@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lord Bridgey and the Cursed Prawn Sandwich</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,400&family=Grandstander:wght@600;800&display=swap">
+<style>
+/* Layout: one picture-book spread at a time — comic panel on top, caption card below, big page-turn buttons */
+:root{
+  --bg:#e4eef1; --card:#fffdf7; --fg:#2b2233; --muted:#5f586c; --accent:#d9486a; --accent-fg:#ffffff;
+  --frame:#2b2233; --track:#c9d6db;
+  --f-display:'Grandstander','Comic Sans MS','Trebuchet MS',system-ui,sans-serif;
+  --f-body:'Andika','Trebuchet MS',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121827; --card:#1e2539; --fg:#f2edf7; --muted:#b8b1c8; --accent:#f07a96; --accent-fg:#1b1020;
+  --frame:#05070d; --track:#323b55; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121827; --card:#1e2539; --fg:#f2edf7; --muted:#b8b1c8; --accent:#f07a96; --accent-fg:#1b1020;
+  --frame:#05070d; --track:#323b55; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 28px}
+.book{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(1.35rem,4.6vw,2rem);line-height:1.15;margin:0;text-wrap:balance}
+h1 span{color:var(--accent)}
+.panel{position:relative;border:4px solid var(--frame);border-radius:16px;overflow:hidden;box-shadow:6px 6px 0 var(--frame);background:#9fd3ea;touch-action:pan-y}
+.panel svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+.panel [data-say]{cursor:pointer}
+.caption{background:var(--card);border:3px solid var(--frame);border-radius:14px;padding:16px 18px;font-size:1.15rem;line-height:1.6;min-width:0}
+.caption p{margin:0 0 .7em;max-width:62ch}
+.caption p:last-child{margin-bottom:0}
+.caption .big{font-family:var(--f-display);font-size:1.4em;color:var(--accent)}
+.caption .loud{font-family:var(--f-display);font-weight:800;color:var(--accent);letter-spacing:.02em}
+.caption .rhyme{font-style:italic;padding-left:14px;border-left:4px solid var(--accent)}
+.caption .end{font-family:var(--f-display);font-weight:800;font-size:1.3em}
+.caption .note{font-size:.88em;color:var(--muted)}
+.caption .lead{font-family:var(--f-display);font-size:1.12em}
+.nav{display:flex;align-items:center;gap:10px}
+.nav .count{flex:1;text-align:center;font-family:var(--f-display);font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.btn{font-family:var(--f-display);font-weight:800;font-size:1.1rem;padding:.6em 1.2em;border:3px solid var(--frame);border-radius:999px;background:var(--accent);color:var(--accent-fg);box-shadow:3px 3px 0 var(--frame);cursor:pointer}
+.btn.ghost{background:var(--card);color:var(--fg)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--frame)}
+.btn:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.bar{height:8px;border-radius:99px;background:var(--track);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+.spread,.left,.right{display:flex;flex-direction:column;gap:14px;min-width:0}
+@media (min-width:820px){
+  .book{max-width:1320px;gap:12px}
+  .spread{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:24px;align-items:stretch}
+  .left{align-self:start;width:100%;max-width:calc((100vh - 150px) * 1.538);justify-self:end}
+  .right{gap:12px}
+  .capwrap{position:relative;flex:1;min-height:220px}
+  .capwrap .caption{position:absolute;inset:0;overflow-y:auto;font-size:1.2rem}
+  .hint{margin-top:-4px}
+}
+.voices{background:var(--card);border:3px solid var(--frame);border-radius:14px;padding:10px 14px}
+.voices summary{font-family:var(--f-display);font-weight:800;cursor:pointer}
+.vlist{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 10px;align-items:center;margin-top:10px}
+.vlist label{font-family:var(--f-display);font-weight:600}
+.vlist select{min-width:0;width:100%;font:inherit;font-size:.95rem;padding:6px;border:2px solid var(--frame);border-radius:8px;background:var(--bg);color:var(--fg)}
+.vlist button{font-family:var(--f-display);font-weight:800;border:2px solid var(--frame);border-radius:999px;background:var(--accent);color:var(--accent-fg);padding:5px 12px;cursor:pointer}
+.vnote{font-size:.9rem;color:var(--muted);margin:10px 0 0}
+.hint{font-size:.95rem;color:var(--muted);margin:0;text-align:center}
+.say{position:absolute;transform:translate(-50%,-115%);background:#fff;color:#2b2233;border:3px solid #2b2233;border-radius:16px;padding:5px 12px;font-family:var(--f-display);font-weight:800;font-size:1rem;white-space:nowrap;pointer-events:none;animation:sayin .25s ease-out;max-width:90%}
+@keyframes sayin{from{transform:translate(-50%,-80%) scale(.6);opacity:0}}
+
+/* SVG text */
+.bt{font-family:var(--f-display);font-weight:800;font-size:13px;fill:#2b2233}
+.sfx{font-family:var(--f-display);font-weight:800;stroke:#2b2233;stroke-width:5px;paint-order:stroke;stroke-linejoin:round}
+
+/* Animations */
+.bob{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.hop{animation:bob .45s ease-in-out infinite}
+.drift{animation:drift 16s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(40px)}}
+.spin{animation:spin 24s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+.flap{animation:flap .6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:0 50%}
+@keyframes flap{to{transform:scaleX(.75) skewY(4deg)}}
+.wing{animation:wing .3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes wing{to{transform:scaleY(-.7)}}
+.pulse{animation:pulse 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{50%{transform:scale(1.14)}}
+.boing{animation:boing 1s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes boing{to{transform:scale(1.06,.95)}}
+.zzz{animation:zzz 3s ease-out infinite}
+@keyframes zzz{0%{opacity:0;transform:translate(0,0)}20%{opacity:1}100%{opacity:0;transform:translate(16px,-34px)}}
+.wind{stroke-dasharray:22 14;animation:wind .9s linear infinite}
+@keyframes wind{to{stroke-dashoffset:-36}}
+.fly{animation:fly 3.2s ease-in infinite;transform-box:fill-box;transform-origin:center}
+@keyframes fly{0%{transform:translate(0,0) rotate(0)}90%{opacity:1}100%{transform:translate(300px,-70px) rotate(400deg);opacity:0}}
+.flyaway{animation:flyaway 3s ease-in infinite;transform-box:fill-box;transform-origin:center}
+@keyframes flyaway{0%{transform:translate(0,0) rotate(0)}85%{opacity:1}100%{transform:translate(230px,-150px) rotate(540deg);opacity:0}}
+.fall{animation:fall 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes fall{0%{transform:translate(-70px,-120px) rotate(-30deg)}70%,100%{transform:translate(0,0) rotate(0)}}
+.shake{animation:shake .25s linear infinite}
+@keyframes shake{25%{transform:translateX(-1.6px)}75%{transform:translateX(1.6px)}}
+.wag{animation:wag .35s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:100% 100%}
+@keyframes wag{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.cape{animation:cape .45s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:100% 20%}
+@keyframes cape{to{transform:scaleY(.78) skewX(-10deg)}}
+.zoom{animation:zoom 2.4s ease-in-out infinite}
+@keyframes zoom{0%,100%{transform:translateX(-30px)}50%{transform:translateX(30px)}}
+.strut{animation:strut 3s ease-in-out infinite}
+@keyframes strut{0%,100%{transform:translate(0,0)}25%{transform:translate(8px,-3px)}50%{transform:translate(16px,0)}75%{transform:translate(8px,-3px)}}
+.peck{animation:peck .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes peck{to{transform:rotate(16deg)}}
+.twinkle{animation:tw 2.2s ease-in-out infinite}
+@keyframes tw{50%{opacity:.25}}
+.roofoff{animation:roof 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes roof{0%,100%{transform:translate(0,-6px) rotate(-5deg)}50%{transform:translate(20px,-30px) rotate(12deg)}}
+.drop{animation:drop .6s cubic-bezier(.3,1.6,.6,1) both}
+@keyframes drop{from{transform:translateY(-70px);opacity:0}}
+.grow{animation:grow 1.6s ease-out both;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes grow{from{transform:scaleY(.15)}}
+.flash{animation:flash 3s steps(1) infinite}
+@keyframes flash{0%,100%{opacity:0}8%{opacity:1}12%{opacity:0}16%{opacity:1}20%{opacity:0}}
+.alt1{animation:alt 2.2s steps(1) infinite}
+.alt2{animation:alt 2.2s steps(1) infinite;animation-delay:-1.1s}
+@keyframes alt{0%{opacity:1}50%{opacity:0}}
+.crownslip{animation:cslip 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes cslip{50%{transform:translate(-3px,6px) rotate(-8deg)}}
+.wave{animation:wavest .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:0 100%}
+@keyframes wavest{to{transform:rotate(-14deg)}}
+.flicker{animation:flick .3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes flick{to{transform:scale(.85,1.12)}}
+.giggle{animation:giggle .3s ease-in-out infinite alternate}
+@keyframes giggle{to{transform:translate(2px,-2px)}}
+.whisk{animation:whisk .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:left center}
+@keyframes whisk{to{transform:skewY(-14deg)}}
+@media (prefers-reduced-motion:reduce){.panel svg *{animation:none!important}.say{animation:none}}
+</style>
+
+<div class="book">
+  <h1>Lord Bridgey and the <span>Cursed Prawn Sandwich</span></h1>
+  <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+  <div class="spread">
+  <div class="left">
+  <div class="panel" id="panel"><div id="stage"></div></div>
+  <p class="hint" id="hint">Tap the characters to hear them talk. Swipe or use the buttons to turn the page.</p>
+  </div>
+  <div class="right">
+  <div class="capwrap"><div class="caption" id="cap" aria-live="polite"></div></div>
+  <div class="nav">
+    <button class="btn ghost" id="prev" type="button">Back</button>
+    <span class="count" id="count"></span>
+    <button class="btn" id="next" type="button">Next</button>
+  </div>
+  <details class="voices" id="voices"><summary>Choose character voices</summary><div class="vlist" id="vlist"></div><p class="vnote" id="vnote"></p></details>
+  </div>
+  </div>
+</div>
+
+<script>
+const K='#2b2233';
+const OL=`stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+const OL2=`stroke="${K}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"`;
+
+/* wrapper: outer = position, tap = tap bounce, inner = looping animation */
+function W(x,y,s,inner,o={}){
+  const sx=o.flip?-s:s;
+  return `<g transform="translate(${x} ${y}) scale(${sx} ${s})"${o.say?` data-say="${o.say}" data-char="${o.char||''}" data-pitch="${o.pitch||1}" data-rate="${o.rate||.95}"`:''}><g><g class="${o.cls||''}"${o.delay!=null?` style="animation-delay:${o.delay}s"`:''}>${inner}</g></g></g>`;
+}
+function defs(){return `<defs>
+<linearGradient id="day" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4ec"/><stop offset="1" stop-color="#d3f0fb"/></linearGradient>
+<linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121a3c"/><stop offset="1" stop-color="#3a3f78"/></linearGradient>
+<linearGradient id="storm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f5b70"/><stop offset="1" stop-color="#9aa5b5"/></linearGradient>
+<linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f2350"/><stop offset="1" stop-color="#7f6aa6"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#7dff8a" stop-opacity=".85"/><stop offset="1" stop-color="#7dff8a" stop-opacity="0"/></radialGradient>
+<pattern id="check" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#fff"/><rect width="10" height="10" fill="#e8667e"/><rect x="10" y="10" width="10" height="10" fill="#e8667e"/></pattern>
+</defs>`}
+const sky=id=>`<rect width="400" height="260" fill="url(#${id})"/>`;
+const sun=(x,y)=>`<g transform="translate(${x} ${y})"><g class="spin"><path d="M0 -36 V-27 M0 36 V27 M-36 0 H-27 M36 0 H27 M-25 -25 l6 6 M25 25 l-6 -6 M-25 25 l6 -6 M25 -25 l-6 6" stroke="#f2a51f" stroke-width="4" stroke-linecap="round"/></g><circle r="20" fill="#ffd84a" ${OL}/></g>`;
+const cloud=(x,y,s,d=0,cls='drift')=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="${cls}" style="animation-delay:-${d}s"><path d="M-30 10 a14 14 0 0 1 8 -24 a18 18 0 0 1 32 -4 a14 14 0 0 1 22 14 a10 10 0 0 1 -2 14 Z" fill="#fff" ${OL}/></g></g>`;
+const moon=(x,y)=>`<g transform="translate(${x} ${y})"><circle r="18" fill="#fff3b0" ${OL}/><circle cx="-5" cy="-4" r="4" fill="#efdf8f"/><circle cx="6" cy="6" r="3" fill="#efdf8f"/></g>`;
+function stars(n=14){let s='';const pts=[[30,20],[70,44],[120,16],[160,50],[210,22],[250,46],[290,14],[330,40],[370,22],[20,70],[100,80],[190,76],[280,72],[360,80]];for(let i=0;i<n;i++){const[a,b]=pts[i%pts.length];s+=`<circle cx="${a}" cy="${b}" r="2" fill="#fff6c8" class="twinkle" style="animation-delay:-${(i*.37)%2}s"/>`}return s}
+const wind=(d,c='#fff',w=4)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" class="wind" opacity=".9"/>`;
+function sfx(x,y,txt,size=30,rot=0,fill='#ffd84a',cls=''){return `<g transform="translate(${x} ${y}) rotate(${rot})"><g class="${cls}"><text class="sfx" font-size="${size}" text-anchor="middle" fill="${fill}">${txt}</text></g></g>`}
+function bubble(x,y,txt,tx,ty){const w=txt.length*7.4+24,h=30;const bx=Math.max(x+16,Math.min(tx,x+w-16));
+  return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="#fff" ${OL}/><path d="M${bx-7} ${y+h-3} L${tx} ${ty} L${bx+7} ${y+h-3}" fill="#fff" ${OL}/><text x="${x+w/2}" y="${y+20}" text-anchor="middle" class="bt">${txt}</text></g>`}
+function star(x,y,r,c='#ffd84a',cls='pulse',d=0){const q=r*.35;return `<g transform="translate(${x} ${y})"><g class="${cls}" style="animation-delay:-${d}s"><path d="M0 ${-r} L${q} ${-q} L${r} 0 L${q} ${q} L0 ${r} L${-q} ${q} L${-r} 0 L${-q} ${-q} Z" fill="${c}" ${OL2}/></g></g>`}
+const heart=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="pulse"><path d="M0 8 C-14 -2 -14 -14 -6 -14 C-2 -14 0 -10 0 -8 C0 -10 2 -14 6 -14 C14 -14 14 -2 0 8 Z" fill="#e8506e" ${OL2}/></g></g>`;
+function sign(x,y,txt){const w=txt.length*8.5+18;return `<g><rect x="${x-3}" y="${y-32}" width="6" height="34" fill="#8a5a34" ${OL2}/><rect x="${x-w/2}" y="${y-54}" width="${w}" height="24" rx="4" fill="#e2b376" ${OL}/><text x="${x}" y="${y-37}" text-anchor="middle" class="bt" font-size="12">${txt}</text></g>`}
+function flag(x,y,txt){const w=txt.length*7+14;return `<g><line x1="${x}" y1="${y}" x2="${x}" y2="${y-40}" stroke="${K}" stroke-width="3"/><rect x="${x}" y="${y-40}" width="${w}" height="18" rx="3" fill="#fff" ${OL2}/><text x="${x+w/2}" y="${y-27}" text-anchor="middle" class="bt" font-size="10.5">${txt}</text></g>`}
+function flowers(list){return list.map(([x,y,c],i)=>`<g transform="translate(${x} ${y})"><line y2="8" stroke="#3d7a35" stroke-width="2"/><circle r="4" fill="${c}" ${OL2}/><circle r="1.5" fill="#ffd84a"/></g>`).join('')}
+
+/* ---------- props ---------- */
+function prawn(x,y,r=1,rot=0){return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${r})"><path d="M8 -2 A8 8 0 1 0 -2 8" fill="none" stroke="${K}" stroke-width="8.5" stroke-linecap="round"/><path d="M8 -2 A8 8 0 1 0 -2 8" fill="none" stroke="#f08a74" stroke-width="5.5" stroke-linecap="round"/><path d="M8 -2 A8 8 0 1 0 -2 8" fill="none" stroke="#fbc0b0" stroke-width="2" stroke-dasharray="2 3"/><path d="M-2 8 l-6 4 M-2 8 l-1 7" stroke="#d96a55" stroke-width="2.5" stroke-linecap="round"/></g>`}
+function sandwich(x,y,s,o={}){const n=o.prawns??12;let p='';
+  for(let i=0;i<n;i++){const row=i<6?0:1;p+=prawn(-30+(i%6)*12+(row?6:0),row?-13:-5,.5,row?-20:20)}
+  return W(x,y,s,`${o.cursed?`<ellipse cx="0" cy="-10" rx="64" ry="38" fill="url(#glow)" class="pulse"/>`:''}
+  <rect x="-40" y="-6" width="80" height="14" rx="6" fill="#f5deb0" ${OL}/>
+  <path d="M-42 -6 q6 -7 12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0" fill="#7ac74f" stroke="${K}" stroke-width="2.5"/>
+  <path d="M-34 -10 q34 -6 68 0" stroke="#f29bb0" stroke-width="5" fill="none" stroke-linecap="round"/>
+  ${p}
+  <g transform="rotate(-6)"><rect x="-40" y="-31" width="80" height="13" rx="6" fill="#f5deb0" ${OL}/><path d="M-32 -26 h64" stroke="#e2bd80" stroke-width="2"/></g>
+  ${o.cursed?`<path d="M-52 -42 l4 -8 l4 8 M46 -46 l4 -8 l4 8 M-8 -52 l4 -8 l4 8" stroke="#3fcf54" stroke-width="3" fill="none" stroke-linecap="round"/>`:''}`,o)}
+const plate=(x,y,rx)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${rx*.2}" fill="#dfe4ea" ${OL}/><ellipse cx="${x}" cy="${y-1}" rx="${rx*.72}" ry="${rx*.13}" fill="#eef1f4"/>`;
+const lettuce=(x,y,s,cls,d=0)=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="${cls}" style="animation-delay:-${d}s"><path d="M0 0 q10 -16 24 -6 q-4 14 -24 6 Z" fill="#7ac74f" ${OL2}/><path d="M3 -1 q10 -6 18 -4" stroke="#4f9a30" stroke-width="1.5" fill="none"/></g></g>`;
+function brick(x,y,w,h,c,cls='',d=0){let st='';const n=Math.max(1,Math.round(w/10));for(let i=0;i<n;i++)st+=`<rect x="${x+w/n/2-2.5+i*w/n}" y="${y-3.5}" width="5" height="3.5" rx="1" fill="${c}" stroke="${K}" stroke-width="1.4"/>`;
+  return `<g class="${cls}" style="animation-delay:${d}s">${st}<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="${c}" stroke="${K}" stroke-width="2"/></g>`}
+
+/* ---------- buildings & landscapes ---------- */
+function castle(x,y,s){const cr=(a)=>[0,8,16].map(d=>`<rect x="${a+d}" y="-82" width="6" height="8" fill="#c9c3b8" ${OL2}/>`).join('');
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+  <rect x="-30" y="-50" width="60" height="50" fill="#b9b3a8" ${OL}/>
+  ${cr(-44)}${cr(22)}
+  <rect x="-44" y="-74" width="22" height="74" fill="#c9c3b8" ${OL}/><rect x="22" y="-74" width="22" height="74" fill="#c9c3b8" ${OL}/>
+  <path d="M-10 0 v-18 a10 10 0 0 1 20 0 v18 Z" fill="#5a3b28" ${OL}/>
+  <rect x="-36" y="-56" width="6" height="10" rx="3" fill="#3a2a22"/><rect x="30" y="-56" width="6" height="10" rx="3" fill="#3a2a22"/>
+  <line x1="-33" y1="-82" x2="-33" y2="-108" stroke="${K}" stroke-width="3"/>
+  <g class="flap"><path d="M-33 -108 l24 6 l-24 7 Z" fill="#d9486a" ${OL2}/></g></g>`}
+function oldCathedral(x,y,s,o={}){
+  const roof=`<path d="M-54 -34 L-44 -54 L26 -54 L34 -34 Z" fill="#8a5a44" ${OL}/>`;
+  const win=[-40,-20,0].map(w=>`<path d="M${w} -8 v-12 a5 5 0 0 1 10 0 v12 Z" fill="#4a6fa5" ${OL2}/>`).join('');
+  return `<g transform="translate(${x} ${y}) scale(${s})"${o.say?` data-say="${o.say}"`:''}><g>
+  <rect x="-50" y="-34" width="82" height="34" fill="#e3dccb" ${OL}/>${win}
+  <rect x="30" y="-64" width="22" height="64" fill="#e3dccb" ${OL}/><path d="M28 -64 L41 -82 L54 -64 Z" fill="#8a5a44" ${OL}/>
+  <path d="M41 -82 V-94 M36 -89 H46" stroke="${K}" stroke-width="2.5"/><path d="M36 -30 v-10 a5 5 0 0 1 10 0 v10 Z" fill="#4a6fa5" ${OL2}/>
+  ${o.roofOff?`<g class="roofoff">${roof}</g>`:roof}</g></g>`}
+function salisbury(x,y,s,o={}){const win=[-96,-76,-56,30,50,70,90].map(w=>`<path d="M${w} -10 v-16 a4 4 0 0 1 8 0 v16 Z" fill="#4a6fa5" ${OL2}/>`).join('');
+  return `<g transform="translate(${x} ${y}) scale(${s})"${o.say?` data-say="${o.say}"`:''}><g>
+  <rect x="-108" y="-40" width="216" height="40" fill="#e3dccb" ${OL}/>
+  <path d="M-112 -40 L-104 -56 L104 -56 L112 -40 Z" fill="#8f8a80" ${OL}/>
+  <rect x="-122" y="-68" width="22" height="68" fill="#e3dccb" ${OL}/><path d="M-122 -68 l5 -10 l6 10 l5 -10 l6 10" fill="#e3dccb" ${OL2}/>
+  <rect x="-36" y="-60" width="24" height="60" fill="#e3dccb" ${OL}/><path d="M-38 -60 L-24 -74 L-10 -60 Z" fill="#8f8a80" ${OL}/>
+  ${win}
+  <g class="grow"><rect x="-14" y="-98" width="28" height="58" fill="#e3dccb" ${OL}/><path d="M-6 -60 v-14 a4 4 0 0 1 12 0 v14 Z" fill="#4a6fa5" ${OL2}/>
+  <path d="M-14 -98 L0 -192 L14 -98 Z" fill="#cfc8b6" ${OL}/><path d="M-9 -130 h18 M-6 -150 h12" stroke="#a9a293" stroke-width="2"/>
+  <path d="M0 -192 V-204 M-5 -199 H5" stroke="${K}" stroke-width="2.5"/></g></g></g>`}
+function hill(o={}){
+  let s=`<path d="M-20 270 L-20 200 Q70 112 200 104 Q330 112 420 200 L420 270 Z" fill="#79bd62" ${OL}/>
+  <ellipse cx="200" cy="124" rx="138" ry="26" fill="#93d37a" ${OL}/>
+  <ellipse cx="200" cy="124" rx="118" ry="20" fill="#5c9a4b"/>
+  <ellipse cx="200" cy="122" rx="102" ry="16" fill="#93d37a" ${OL}/>
+  <ellipse cx="200" cy="121" rx="80" ry="11" fill="#5c9a4b"/>
+  <ellipse cx="200" cy="119" rx="66" ry="8" fill="#a5dc8d" ${OL}/>`;
+  s+=castle(176,120,.5)+oldCathedral(236,121,.48);
+  return s}
+function throneRoom(){return `<rect width="400" height="260" fill="#e9dcc2"/>
+  <path d="M0 60 H400 M0 120 H400 M0 180 H400 M60 0 V60 M180 0 V60 M300 0 V60 M120 60 V120 M240 60 V120 M360 60 V120 M60 120 V180 M180 120 V180 M300 120 V180" stroke="#d6c6a6" stroke-width="3"/>
+  <path d="M30 14 h44 v84 l-22 -13 l-22 13 Z" fill="#b8324a" ${OL}/><path d="M42 40 l4 -8 l6 6 l6 -6 l4 8 Z" fill="#f2c230" ${OL2}/>
+  <path d="M326 14 h44 v84 l-22 -13 l-22 13 Z" fill="#b8324a" ${OL}/><path d="M338 40 l4 -8 l6 6 l6 -6 l4 8 Z" fill="#f2c230" ${OL2}/>
+  <rect x="-10" y="215" width="420" height="50" fill="#a7754e" ${OL}/>`}
+const throne=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-44 0 V-150 Q0 -186 44 -150 V0 Z" fill="#d9a520" ${OL}/><path d="M-34 0 V-142 Q0 -170 34 -142 V0 Z" fill="#7d2a3a" ${OL}/></g>`;
+function meadow(){return sky('day')+sun(345,42)+cloud(80,46,.9,3)+cloud(240,28,.7,9)+
+  `<path d="M-10 182 Q40 128 110 150 Q150 160 170 182 Z" fill="#79bd62" ${OL}/>`+castle(70,148,.28)+
+  `<rect x="-10" y="178" width="420" height="90" fill="#8fcf78" ${OL}/>
+  <path d="M-10 186 Q100 180 200 188 T410 184 V202 Q300 210 200 200 T-10 204 Z" fill="#6fb6e0" ${OL}/>
+  <path d="M40 193 h20 M150 195 h24 M280 194 h18" stroke="#fff" stroke-width="2.5" stroke-linecap="round" class="wind"/>`+
+  flowers([[30,232,'#fff'],[370,236,'#ffd84a'],[60,252,'#e8667e'],[350,252,'#fff'],[200,250,'#b48ce0']])}
+
+/* ---------- characters ---------- */
+function bridgey(x,y,s,o={}){o={char:'bridgey',pitch:0.85,rate:0.9,...o};
+  const m=o.mode||'happy';
+  let eyes=`<circle cx="-8" cy="-91" r="3.2" fill="${K}"/><circle cx="8" cy="-91" r="3.2" fill="${K}"/>`;
+  let mouth=`<path d="M-7 -67 q7 6 14 0" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`,extra='';
+  if(m==='asleep'){eyes=`<path d="M-13 -91 q5 4 10 0 M3 -91 q5 4 10 0" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`;mouth=`<ellipse cx="0" cy="-66" rx="5" ry="6" fill="#7a2a33" ${OL2}/>`}
+  if(m==='sad'){mouth=`<path d="M-7 -64 q7 -6 14 0" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`;extra=`<path d="M-11 -86 q-4 7 0 10 q4 -3 0 -10 Z" fill="#7cc4ec" ${OL2}/>`}
+  if(m==='wide'){eyes=`<circle cx="-8" cy="-91" r="6" fill="#fff" ${OL2}/><circle cx="8" cy="-91" r="6" fill="#fff" ${OL2}/><circle cx="-7" cy="-91" r="2.6" fill="${K}"/><circle cx="9" cy="-91" r="2.6" fill="${K}"/>`;mouth=`<path d="M-8 -68 q8 9 16 0 Z" fill="#7a2a33" ${OL2}/>`}
+  const crownShape=`<path d="M-20 -102 L-20 -120 L-10 -110 L0 -124 L10 -110 L20 -120 L20 -102 Z" fill="#f2c230" ${OL}/><circle cx="0" cy="-108" r="3" fill="#d62f3a"/>`;
+  let crown;
+  if(o.nightcap) crown=`<path d="M-22 -98 Q-6 -130 36 -96 Q12 -112 22 -98 Z" fill="#5b7bd5" ${OL}/><rect x="-23" y="-102" width="46" height="8" rx="4" fill="#fff" ${OL2}/><circle cx="38" cy="-94" r="5" fill="#fff" ${OL2}/>`;
+  else if(m==='asleep') crown=`<g transform="translate(1 15) rotate(-8 0 -110)">${crownShape}</g>`;
+  else crown=`<g transform="rotate(-16 -10 -104)"><g class="crownslip">${crownShape}</g></g>`;
+  const arms=o.sandwich
+    ? `<ellipse cx="-30" cy="-38" rx="8" ry="15" fill="#b8324a" transform="rotate(14 -30 -38)" ${OL}/><circle cx="-34" cy="-24" r="6" fill="#f6c9a4" ${OL2}/>
+       <ellipse cx="28" cy="-52" rx="8" ry="15" fill="#b8324a" transform="rotate(-50 28 -52)" ${OL}/>`+sandwich(42,-62,.34)+`<circle cx="36" cy="-62" r="6" fill="#f6c9a4" ${OL2}/>`
+    : `<ellipse cx="-30" cy="-38" rx="8" ry="15" fill="#b8324a" transform="rotate(14 -30 -38)" ${OL}/><circle cx="-34" cy="-24" r="6" fill="#f6c9a4" ${OL2}/><ellipse cx="30" cy="-38" rx="8" ry="15" fill="#b8324a" transform="rotate(-14 30 -38)" ${OL}/><circle cx="34" cy="-24" r="6" fill="#f6c9a4" ${OL2}/>`;
+  return W(x,y,s,`
+  <ellipse cx="-12" cy="-4" rx="12" ry="6" fill="#3b2a20" ${OL}/><ellipse cx="12" cy="-4" rx="12" ry="6" fill="#3b2a20" ${OL}/>
+  <path d="M-32 -6 Q-36 -62 0 -66 Q36 -62 32 -6 Z" fill="#b8324a" ${OL}/>
+  <path d="M-32 -6 Q0 2 32 -6 L31 -15 Q0 -7 -31 -15 Z" fill="#fbf6ea" ${OL2}/>
+  <circle cx="0" cy="-50" r="3" fill="#f2c230" ${OL2}/><circle cx="0" cy="-38" r="3" fill="#f2c230" ${OL2}/><circle cx="0" cy="-26" r="3" fill="#f2c230" ${OL2}/>
+  ${arms}
+  <circle cx="-22" cy="-86" r="5" fill="#f6c9a4" ${OL2}/><circle cx="22" cy="-86" r="5" fill="#f6c9a4" ${OL2}/>
+  <circle cx="0" cy="-88" r="22" fill="#f6c9a4" ${OL}/>
+  <circle cx="-14" cy="-78" r="4" fill="#f3a3a0" opacity=".7"/><circle cx="14" cy="-78" r="4" fill="#f3a3a0" opacity=".7"/>
+  ${eyes}${extra}
+  <circle cx="0" cy="-82" r="4.5" fill="#eaa184" ${OL2}/>
+  ${mouth}
+  <path d="M0 -76 C-8 -80 -16 -78 -19 -72 C-21 -68 -17 -65 -15 -68" fill="none" stroke="#5b3a22" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M0 -76 C8 -80 16 -78 19 -72 C21 -68 17 -65 15 -68" fill="none" stroke="#5b3a22" stroke-width="4.5" stroke-linecap="round"/>
+  ${crown}`,o)}
+
+function bishop(x,y,s,o={}){if(o.wide)o={char:'pudding',pitch:.85,rate:.88,...o};o={char:'roger',pitch:1,rate:0.95,...o};
+  const robe=o.robe||'#f3efe6',trim=o.trim||'#d9a520';
+  const body=o.wide?`<path d="M-40 -6 Q-42 -62 0 -66 Q42 -62 40 -6 Z" fill="${robe}" ${OL}/>`:`<path d="M-30 -6 Q-32 -62 0 -66 Q32 -62 30 -6 Z" fill="${robe}" ${OL}/>`;
+  let eyes=`<circle cx="-7" cy="-88" r="3" fill="${K}"/><circle cx="7" cy="-88" r="3" fill="${K}"/>`;
+  if(o.sleepy) eyes=`<path d="M-13 -87 h9 M4 -87 h9" stroke="${K}" stroke-width="3" stroke-linecap="round"/><path d="M-13 -88 q4.5 -5 9 0 M4 -88 q4.5 -5 9 0" fill="#f3c7a2" stroke="${K}" stroke-width="2"/>`;
+  if(o.glasses) eyes+=`<circle cx="-7" cy="-88" r="7" fill="none" stroke="${K}" stroke-width="2"/><circle cx="7" cy="-88" r="7" fill="none" stroke="${K}" stroke-width="2"/>`;
+  const scroll=o.scroll?`<g transform="translate(26 -40) rotate(-20)"><rect x="-4" y="-22" width="30" height="34" fill="#fbf1d0" ${OL2}/><path d="M2 -12 h18 M2 -4 h18 M2 4 h12" stroke="#8a7a5a" stroke-width="2"/><path d="M8 -18 l6 -6 l6 6" stroke="#4a6fa5" stroke-width="2" fill="none"/></g><circle cx="22" cy="-36" r="6" fill="#f3c7a2" ${OL2}/>`:'';
+  return W(x,y,s,`
+  <ellipse cx="-11" cy="-3" rx="10" ry="5" fill="#3b2a20" ${OL}/><ellipse cx="11" cy="-3" rx="10" ry="5" fill="#3b2a20" ${OL}/>
+  ${body}<path d="M-6 -64 L-6 -6 L6 -6 L6 -64 Z" fill="${trim}" ${OL2}/>
+  ${scroll}
+  <circle cx="0" cy="-86" r="20" fill="#f3c7a2" ${OL}/>
+  <circle cx="-12" cy="-78" r="4" fill="#f3a3a0" opacity=".7"/><circle cx="12" cy="-78" r="4" fill="#f3a3a0" opacity=".7"/>
+  ${eyes}
+  <path d="M-6 -76 q6 5 12 0" fill="none" stroke="${K}" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M-17 -100 L-17 -116 Q-8 -128 0 -138 Q8 -128 17 -116 L17 -100 Z" fill="${robe}" ${OL}/>
+  <path d="M0 -132 V-104 M-7 -116 H7" stroke="${trim}" stroke-width="3.5"/>`,o)}
+
+function keith(x,y,s,o={}){o={char:'keith',pitch:1.3,rate:1.05,...o};
+  const tail=r=>`<g transform="rotate(${r} -12 -20)"><path d="M-10 -24 L-80 -40 L-76 -32 L-10 -16 Z" fill="#c98a4a" ${OL}/><path d="M-28 -27 l3 -6 M-44 -31 l3 -6 M-60 -35 l3 -6" stroke="${K}" stroke-width="2"/></g>`;
+  const tails=o.duster?tail(48)+tail(66)+tail(84):tail(0);
+  const legs=o.oneLeg
+    ?`<path d="M3 -10 L3 0 M-3 0 h11 M-6 -12 l-8 -4 l-2 4" stroke="#a0662e" stroke-width="3" stroke-linecap="round" fill="none"/>`
+    :`<path d="M-5 -10 L-7 0 M5 -10 L7 0 M-12 0 h8 M4 0 h8" stroke="#a0662e" stroke-width="3" stroke-linecap="round" fill="none"/>`;
+  return W(x,y,s,`${tails}${legs}
+  <path d="M6 -28 Q12 -38 12 -46 L26 -46 Q24 -34 18 -24 Z" fill="#1f5a5a" ${OL}/>
+  <ellipse cx="0" cy="-22" rx="22" ry="14" fill="#b5562a" ${OL}/>
+  <path d="M-15 -24 Q0 -35 10 -22 Q0 -13 -15 -24 Z" fill="#8a3f1e" ${OL2}/>
+  <path d="M-8 -20 l3 3 l3 -3 M2 -16 l3 3 l3 -3 M-12 -12 l3 3 l3 -3" stroke="#e6a35f" stroke-width="1.5" fill="none"/>
+  <ellipse cx="16" cy="-33" rx="7" ry="3" fill="#fff" ${OL2}/>
+  <path d="M12 -55 l-3 -9 l7 5 Z M22 -56 l1 -9 l4 8 Z" fill="#1f5a5a" ${OL2}/>
+  <circle cx="19" cy="-47" r="10" fill="#1f5a5a" ${OL}/>
+  <ellipse cx="22" cy="-47" rx="5" ry="6" fill="#d8323a"/>
+  <circle cx="22" cy="-48" r="2.5" fill="#fff"/><circle cx="22.6" cy="-48" r="1.3" fill="${K}"/>
+  <path d="M28 -46 l9 2 l-9 3 Z" fill="#f2c230" ${OL2}/>`,o)}
+
+function dog(x,y,s,o={}){o={char:'dog',pitch:1.2,rate:1.05,...o};
+  return W(x,y,s,`
+  <g transform="translate(-6 -42)"><g class="cape"><path d="M0 -2 Q-44 -18 -70 10 Q-52 8 -46 20 Q-30 8 -2 10 Z" fill="#d62f3a" ${OL}/></g></g>
+  <g class="wag"><path d="M-24 -32 q-12 -8 -10 -26" fill="none" stroke="${K}" stroke-width="8" stroke-linecap="round"/><path d="M-24 -32 q-12 -8 -10 -26" fill="none" stroke="#e8b46a" stroke-width="4.5" stroke-linecap="round"/></g>
+  <rect x="-22" y="-22" width="9" height="22" rx="4" fill="#d9a35c" ${OL}/><rect x="-9" y="-22" width="9" height="22" rx="4" fill="#d9a35c" ${OL}/>
+  <rect x="7" y="-22" width="9" height="22" rx="4" fill="#d9a35c" ${OL}/><rect x="18" y="-22" width="9" height="22" rx="4" fill="#d9a35c" ${OL}/>
+  <ellipse cx="0" cy="-30" rx="28" ry="16" fill="#e8b46a" ${OL}/>
+  <ellipse cx="4" cy="-23" rx="13" ry="6" fill="#f6dcb0"/>
+  <path d="M12 -40 q14 8 26 -2" stroke="#2f6fd0" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="25" cy="-34" r="4" fill="#f2c230" ${OL2}/>
+  <circle cx="28" cy="-52" r="17" fill="#e8b46a" ${OL}/>
+  <ellipse cx="17" cy="-50" rx="7" ry="14" transform="rotate(18 17 -50)" fill="#8a5a34" ${OL}/>
+  <ellipse cx="42" cy="-46" rx="11" ry="8" fill="#f6dcb0" ${OL}/>
+  <circle cx="52" cy="-49" r="4" fill="${K}"/>
+  <circle cx="32" cy="-57" r="3.2" fill="${K}"/><circle cx="33" cy="-58" r="1" fill="#fff"/>
+  <path d="M40 -40 q5 4 10 0" fill="none" stroke="${K}" stroke-width="2" stroke-linecap="round"/>
+  <path d="M43 -39 q2 6 6 2" fill="#e8506e" ${OL2}/>`,o)}
+
+function witch(x,y,s,o={}){o={char:'witch',pitch:1.15,rate:0.9,...o};
+  const skin='#cfe0b0';
+  let arm=`<circle cx="22" cy="-30" r="6" fill="${skin}" ${OL2}/>`;
+  if(o.wave) arm=`<g class="wave"><path d="M20 -50 L50 -102" stroke="#6b4a2a" stroke-width="5" stroke-linecap="round"/><path d="M50 -104 l3 -10 l3 10 l10 3 l-10 3 l-3 10 l-3 -10 l-10 -3 Z" fill="#9dff7a" ${OL2}/><circle cx="20" cy="-52" r="6" fill="${skin}" ${OL2}/></g>`;
+  if(o.reach) arm=`<path d="M14 -56 L36 -96" stroke="#5b3f7a" stroke-width="10" stroke-linecap="round"/><circle cx="38" cy="-100" r="7" fill="${skin}" ${OL2}/>`;
+  if(o.prawn) arm=`<path d="M14 -56 L24 -76" stroke="#5b3f7a" stroke-width="10" stroke-linecap="round"/>`+prawn(30,-90,.8,20)+`<circle cx="26" cy="-80" r="6" fill="${skin}" ${OL2}/>`;
+  const brows=o.smile?'':`<path d="M-11 -94 l7 3 M9 -94 l-7 3" stroke="${K}" stroke-width="2.5" stroke-linecap="round"/>`;
+  const mouth=o.smile?`<path d="M-8 -74 q7 7 14 0" fill="none" stroke="${K}" stroke-width="2.5" stroke-linecap="round"/>`:`<path d="M-8 -71 q7 -5 14 0" fill="none" stroke="${K}" stroke-width="2.5" stroke-linecap="round"/>`;
+  const nose=o.smile?'#f4a6b4':'#efe1b0';
+  return W(x,y,s,`
+  <path d="M-28 0 L-14 -66 L14 -66 L28 0 Z" fill="#5b3f7a" ${OL}/>
+  <path d="M-20 -14 L20 -14" stroke="#8a6aae" stroke-width="3"/>
+  <circle cx="-22" cy="-30" r="6" fill="${skin}" ${OL2}/>
+  ${arm}
+  <path d="M-18 -88 q-12 10 -6 26 M18 -88 q12 10 6 26" fill="none" stroke="#b6b2bd" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="0" cy="-84" r="18" fill="${skin}" ${OL}/>
+  <circle cx="-6" cy="-88" r="2.6" fill="${K}"/><circle cx="7" cy="-88" r="2.6" fill="${K}"/>${brows}
+  ${o.smile?`<circle cx="-11" cy="-78" r="3.5" fill="#f3a3a0" opacity=".8"/><circle cx="12" cy="-78" r="3.5" fill="#f3a3a0" opacity=".8"/>`:''}
+  ${mouth}
+  <path d="M3 -86 L32 -77 L3 -78 Z" fill="${nose}" ${OL2}/><path d="M12 -82 l2 3 M20 -80 l2 3" stroke="#b49d63" stroke-width="1.5"/><path d="M3 -86 l-4 -6 M3 -86 l0 -7" stroke="#5e9a3c" stroke-width="2"/>
+  <path d="M-22 -98 L0 -152 L22 -98 Z" fill="#f07a2a" ${OL}/>
+  <path d="M-17 -110 L-13.5 -118 L13.5 -118 L17 -110 Z M-10 -128 L-7.5 -134 L7.5 -134 L10 -128 Z" fill="#fff"/>
+  <rect x="-30" y="-102" width="60" height="7" rx="3" fill="#f07a2a" ${OL}/>`,o)}
+
+function cat(x,y,s,o={}){o={char:'cat',pitch:1.35,rate:1,...o};
+  return W(x,y,s,`
+  <path d="M12 -6 q26 -2 22 -28" fill="none" stroke="${K}" stroke-width="8" stroke-linecap="round"/><path d="M12 -6 q26 -2 22 -28" fill="none" stroke="#8e8aa0" stroke-width="4.5" stroke-linecap="round"/>
+  <ellipse cx="0" cy="-14" rx="16" ry="14" fill="#8e8aa0" ${OL}/>
+  <path d="M-14 -40 L-12 -53 L-5 -44 Z M-3 -44 L4 -53 L6 -40 Z" fill="#8e8aa0" ${OL2}/>
+  <circle cx="-4" cy="-34" r="11" fill="#8e8aa0" ${OL}/>
+  ${o.asleep?`<path d="M-10 -35 q2.5 2 5 0 M0 -35 q2.5 2 5 0" stroke="${K}" stroke-width="2" fill="none"/>`:`<circle cx="-8" cy="-36" r="2.2" fill="#3aa65a"/><circle cx="1" cy="-36" r="2.2" fill="#3aa65a"/>`}
+  <path d="M-5 -31 l2 2 l2 -2 Z" fill="#f29bb0"/>
+  <g class="${o.whisk?'whisk':''}"><path d="M3 -31 h13 M3 -28 l13 3 M-13 -31 h-13 M-13 -28 l-13 3" stroke="${K}" stroke-width="1.5"/></g>
+  ${o.sauce?`<circle cx="-6" cy="-44" r="5" fill="#f29bb0" ${OL2}/><circle cx="3" cy="-20" r="6" fill="#f29bb0" ${OL2}/><circle cx="-10" cy="-14" r="3" fill="#f29bb0"/>`:''}`,o)}
+
+function gull(x,y,s,o={}){o={char:'gull',pitch:1.3,rate:1.1,...o};return W(x,y,s,`
+  <ellipse cx="0" cy="0" rx="18" ry="9" fill="#fff" ${OL}/><circle cx="16" cy="-6" r="7" fill="#fff" ${OL}/>
+  <path d="M22 -6 l10 2 l-10 3 Z" fill="#f2c230" ${OL2}/><circle cx="18" cy="-8" r="1.6" fill="${K}"/>
+  <circle cx="18.5" cy="-8" r="4.6" fill="#dff3ff" fill-opacity=".55" stroke="${K}" stroke-width="1.8"/><path d="M14 -9 l-7 -2" stroke="${K}" stroke-width="1.6" stroke-linecap="round"/>
+  ${o.steamy?`<path d="M16 -16 q2 -4 0 -7 M21 -16 q2 -4 0 -7" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" class="twinkle"/>`:''}
+  ${o.stand?`<path d="M-3 8 V19 M5 8 V19 M-7 19 h6 M1 19 h7" stroke="#f2a51f" stroke-width="3" stroke-linecap="round"/>`:''}
+  <path d="M-17 -2 l-9 -5 l2 9 Z" fill="#c9cfd6" ${OL2}/>
+  <g class="wing"><path d="M-6 -4 Q0 -28 14 -30 Q8 -14 6 -4 Z" fill="#c9cfd6" ${OL}/></g>`,o)}
+
+function person(x,y,s,o={}){o=o.tall?{char:'ben',pitch:.9,rate:1.05,...o}:{char:'person',pitch:0.95,rate:0.95,...o};
+  const k=o.kind||'priest';
+  const robe=k==='soldier'?'#8d939e':k==='roman'?'#b8324a':'#5b4636';
+  let body=`<ellipse cx="-8" cy="-3" rx="8" ry="4" fill="#3b2a20" ${OL2}/><ellipse cx="8" cy="-3" rx="8" ry="4" fill="#3b2a20" ${OL2}/><path d="M-18 -4 Q-20 -46 0 -50 Q20 -46 18 -4 Z" fill="${robe}" ${OL}/>`;
+  if(k==='soldier') body+=`<path d="M-12 -40 h24 M-14 -30 h28 M-15 -20 h30" stroke="#6f7580" stroke-width="2" stroke-dasharray="2 3"/><line x1="24" y1="0" x2="24" y2="-82" stroke="#8a5a34" stroke-width="3"/><path d="M24 -92 l-5 10 h10 Z" fill="#c9cfd6" ${OL2}/>`;
+  if(k==='roman') body+=`<rect x="-14" y="-42" width="28" height="18" fill="#d9a520" ${OL2}/>`;
+  const brows=o.mood==='cross'?`<path d="M-10 -72 l6 2 M10 -72 l-6 2" stroke="${K}" stroke-width="2.5" stroke-linecap="round"/>`:'';
+  const mouth=o.mood==='cross'?`<path d="M-5 -56 q5 -4 10 0" fill="none" stroke="${K}" stroke-width="2.5" stroke-linecap="round"/>`:`<path d="M-5 -58 q5 4 10 0" fill="none" stroke="${K}" stroke-width="2.5" stroke-linecap="round"/>`;
+  let head;
+  if(o.hood) head=`<path d="M-22 -40 Q-26 -94 0 -96 Q26 -94 22 -40 Z" fill="${robe}" ${OL}/><path d="M-19 -48 l-14 -16 M19 -48 l14 -16" stroke="${K}" stroke-width="5" stroke-linecap="round"/><path d="M-19 -48 l-14 -16 M19 -48 l14 -16" stroke="${robe}" stroke-width="2.5" stroke-linecap="round"/>`;
+  else{
+    head=`<circle cx="0" cy="-64" r="14" fill="#f3c7a2" ${OL}/><circle cx="-5" cy="-66" r="2" fill="${K}"/><circle cx="5" cy="-66" r="2" fill="${K}"/>${brows}${mouth}`;
+    if(k==='soldier') head+=`<path d="M-15 -68 Q-15 -88 0 -90 Q15 -88 15 -68 Z" fill="#9aa3ad" ${OL}/><rect x="-2" y="-70" width="4" height="11" fill="#9aa3ad" ${OL2}/>`;
+    if(k==='roman') head+=`<path d="M-15 -68 Q-15 -88 0 -90 Q15 -88 15 -68 Z" fill="#d9a520" ${OL}/><path d="M-10 -88 Q0 -104 12 -88 Z" fill="#d62f3a" ${OL2}/>`;
+    if(k==='priest') head+=`<path d="M-15 -58 Q-19 -84 0 -84 Q19 -84 15 -58" fill="none" stroke="${K}" stroke-width="7"/><path d="M-15 -58 Q-19 -84 0 -84 Q19 -84 15 -58" fill="none" stroke="${robe}" stroke-width="4"/>`;
+  }
+  if(o.tall){
+    body=body.replace(/<ellipse cx="-8".*?\/><ellipse cx="8".*?\/>/,'');
+    const legs=`<rect x="-12" y="-42" width="8" height="40" rx="3" fill="#f3c7a2" ${OL2}/><rect x="4" y="-42" width="8" height="40" rx="3" fill="#f3c7a2" ${OL2}/><path d="M-12 -14 h8 M-12 -24 h8 M4 -14 h8 M4 -24 h8" stroke="#8a5a34" stroke-width="2"/><ellipse cx="-9" cy="-2" rx="8" ry="4" fill="#8a5a34" ${OL2}/><ellipse cx="9" cy="-2" rx="8" ry="4" fill="#8a5a34" ${OL2}/>`;
+    const bonk=o.bonk?`<circle cx="4" cy="-128" r="5" fill="#f08a8a" ${OL2}/><g transform="translate(0 -146)"><g class="spin" style="animation-duration:2s">${[0,1,2].map(i=>{const a=i*2.09;return `<path transform="translate(${Math.cos(a)*18} ${Math.sin(a)*6})" d="M0 -5 L1.5 -1.5 L5 0 L1.5 1.5 L0 5 L-1.5 1.5 L-5 0 L-1.5 -1.5 Z" fill="#ffd84a" stroke="${K}" stroke-width="1.2"/>`}).join('')}</g></g>`:'';
+    return W(x,y,s,legs+`<g transform="translate(0 -36)">${body}${head}</g>`+bonk,o)}
+  return W(x,y,s,body+head,o)}
+
+function bard(x,y,s,o={}){o={char:'joanna',pitch:1.1,rate:.95,...o};
+  return W(x,y,s,`
+  <ellipse cx="-9" cy="-3" rx="8" ry="4" fill="#3b2a20" ${OL2}/><ellipse cx="9" cy="-3" rx="8" ry="4" fill="#3b2a20" ${OL2}/>
+  <path d="M-26 -4 Q-24 -56 0 -60 Q24 -56 26 -4 Z" fill="#2f8a6a" ${OL}/>
+  <path d="M-10 -58 L0 -40 L10 -58" fill="none" stroke="#f2c230" stroke-width="3"/>
+  <path d="M-16 -82 q-6 18 2 30 M16 -82 q6 18 -2 30" fill="none" stroke="#8a4a24" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="0" cy="-78" r="17" fill="#f6c9a4" ${OL}/>
+  <path d="M-6 -82 q2.5 -3 5 0 M2 -82 q2.5 -3 5 0" stroke="${K}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <circle cx="-10" cy="-73" r="3.5" fill="#f3a3a0" opacity=".7"/><circle cx="10" cy="-73" r="3.5" fill="#f3a3a0" opacity=".7"/>
+  <ellipse cx="0" cy="-69" rx="4" ry="3.5" fill="#7a2a33" ${OL2}/>
+  <path d="M-20 -92 Q0 -108 22 -92 Q2 -86 -20 -92 Z" fill="#7d2a3a" ${OL}/>
+  <path d="M10 -100 Q30 -128 40 -126 Q28 -112 14 -98" fill="#f2c230" ${OL2}/>
+  <g transform="rotate(-30 4 -32)"><ellipse cx="4" cy="-26" rx="15" ry="12" fill="#b07a3e" ${OL}/><circle cx="4" cy="-26" r="4" fill="#5a3b28"/><rect x="0" y="-62" width="7" height="26" fill="#8a5a34" ${OL2}/><path d="M2 -60 V-24 M5 -60 V-24" stroke="#fbf1d0" stroke-width="1"/></g>
+  <circle cx="-14" cy="-34" r="6" fill="#f6c9a4" ${OL2}/>
+  ${[0,1,2].map(i=>`<g transform="translate(${28+i*12} ${-80-i*14})"><g class="zzz" style="animation-delay:-${i}s"><path d="M0 0 V-12 l7 -3" fill="none" stroke="${K}" stroke-width="2"/><ellipse cx="-2" cy="0" rx="3.5" ry="2.6" fill="${K}"/></g></g>`).join('')}`,o)}
+
+/* ---------- scenes ---------- */
+const S={
+cover:()=>sky('day')+sun(345,45)+cloud(70,48,1,0)+cloud(235,30,.8,6)+hill()+
+  bridgey(85,252,1,{say:'Hello! I am Lord Bridgey!',sandwich:true,cls:'bob'})+
+  dog(215,254,.9,{say:'Woof! I am Super Dog!'})+keith(335,254,.95,{say:'Kok-kok! I am Keith the pheasant!',cls:'bob',delay:-1})+
+  sfx(200,52,'OLD SARUM',30,-4,'#ffd84a'),
+hill:()=>sky('day')+sun(340,45)+cloud(60,50,1,0)+cloud(220,28,.8,6)+cloud(330,90,.6,10)+
+  `<g data-say="Old Sarum: the giant doughnut hill!"><g>${hill()}</g></g>`+sign(66,242,'OLD SARUM')+sign(334,246,'WILTSHIRE'),
+bridgey:()=>throneRoom()+throne(170,222,1)+bridgey(170,250,1.45,{say:'Clomp, clomp, clomp!',cls:'bob'})+
+  `<circle cx="252" cy="96" r="5" fill="#fff" ${OL2}/><circle cx="266" cy="80" r="8" fill="#fff" ${OL2}/><ellipse cx="325" cy="58" rx="56" ry="38" fill="#fff" ${OL}/>`+
+  sandwich(322,74,.75,{say:'A prawn sandwich!'})+heart(360,40,1.1),
+sandwich:()=>`<rect width="400" height="260" fill="#f6e3ae"/><rect x="40" y="26" width="90" height="70" rx="6" fill="#bfe6f6" ${OL}/><path d="M85 26 V96 M40 61 H130" stroke="${K}" stroke-width="3"/>`+
+  `<rect x="-10" y="168" width="420" height="100" fill="url(#check)" ${OL}/>`+plate(200,214,120)+
+  sandwich(200,206,2.3,{say:'Ahhh. Perfect.',cls:'boing'})+star(80,130,12,'#ffd84a','pulse',0)+star(325,112,9,'#fff','pulse',.6)+star(340,170,7,'#ffd84a','pulse',1.1)+
+  sfx(290,62,'12 PRAWNS!',30,-6,'#f29bb0'),
+history:()=>sky('day')+sun(345,42)+cloud(70,46,.9,2)+hill()+flag(66,198,'IRON AGE')+flag(118,140,'ROMANS')+flag(270,140,'SAXONS')+flag(318,198,'NORMANS')+
+  person(70,256,.55,{kind:'roman',tall:true,cls:'zoom',say:'I am Ben! Left, right! Ouch!'})+person(140,256,.55,{kind:'roman',cls:'zoom',delay:-.4})+
+  `<g transform="translate(220 240) rotate(-20)"><path d="M0 0 q20 -6 34 -26 M14 -6 l4 -12 M24 -14 l8 -6" fill="none" stroke="#f3ead6" stroke-width="5" stroke-linecap="round"/><path d="M0 0 q20 -6 34 -26 M14 -6 l4 -12 M24 -14 l8 -6" fill="none" stroke="${K}" stroke-width="1.5" stroke-linecap="round" opacity=".5"/></g>`,
+ben:()=>sky('day')+sun(345,40)+`<rect x="-10" y="60" width="420" height="210" fill="#b9b3a8" ${OL}/><path d="M0 120 H400 M0 180 H400 M60 60 V120 M300 60 V120 M30 180 V260 M370 180 V260" stroke="#a39d92" stroke-width="2.5"/>`+
+  `<rect x="128" y="80" width="144" height="190" fill="#4a3428" ${OL}/>`+
+  person(200,254,1.25,{kind:'roman',tall:true,bonk:true,say:'Ouch! Who put that there?'})+
+  `<rect x="112" y="78" width="176" height="22" fill="#c9c3b8" ${OL}/><rect x="112" y="98" width="18" height="170" fill="#c9c3b8" ${OL}/><rect x="270" y="98" width="18" height="170" fill="#c9c3b8" ${OL}/>`+
+  sfx(330,150,'BONK!',42,10,'#ffd84a','pulse')+sfx(70,150,'OUCH!',26,-10,'#fff'),
+roger:()=>sky('day')+sun(60,42)+cloud(170,40,.8,4)+`<rect x="-10" y="205" width="420" height="60" fill="#8fcf78" ${OL}/>`+
+  oldCathedral(305,210,1.5)+bishop(110,252,1.3,{glasses:true,scroll:true,say:'I love building things!'})+
+  keith(215,254,1.05,{say:'Kok-kok! Good morning! I am Keith!',cls:'strut'}),
+pudding:()=>`<rect width="400" height="260" fill="#ddd3c1"/><path d="M0 70 H400 M0 140 H400" stroke="#cbbfa8" stroke-width="3"/>
+  <path d="M290 200 V80 Q330 30 370 80 V200 Z" fill="#4a6fa5" ${OL}/><path d="M330 46 V200 M290 120 H370" stroke="${K}" stroke-width="3"/>
+  <path d="M292 120 V82 Q310 56 328 52 V120 Z" fill="#e8667e"/><path d="M332 52 Q352 58 368 82 V120 H332 Z" fill="#f2c230"/><path d="M292 198 V122 H328 V198 Z" fill="#7ac74f"/><path d="M332 122 H368 V198 H332 Z" fill="#b48ce0"/>
+  <path d="M290 200 V80 Q330 30 370 80 V200 Z M330 46 V200 M290 120 H370" fill="none" stroke="${K}" stroke-width="3"/>
+  <rect x="-10" y="215" width="420" height="50" fill="#9a8a72" ${OL}/>`+
+  [40,250].map(cx=>`<rect x="${cx-6}" y="170" width="12" height="44" fill="#fbf6ea" ${OL2}/><g transform="translate(${cx} 168)"><g class="flicker"><path d="M0 0 q-7 -9 0 -20 q7 11 0 20 Z" fill="#ffb53a" ${OL2}/></g></g>`).join('')+
+  bishop(160,252,1.45,{sleepy:true,wide:true,robe:'#7d5aa6',trim:'#f2c230',say:'Zzz… is that a prawn sandwich?'})+
+  `<g transform="translate(205 92)"><g class="zzz"><text class="sfx" font-size="22" fill="#fff">z</text></g></g><g transform="translate(220 76)"><g class="zzz" style="animation-delay:-1s"><text class="sfx" font-size="28" fill="#fff">Z</text></g></g><g transform="translate(236 58)"><g class="zzz" style="animation-delay:-2s"><text class="sfx" font-size="34" fill="#fff">Z</text></g></g>`,
+witch:()=>sky('day')+cloud(70,40,.8,2)+cloud(300,34,.7,8)+`<rect x="-10" y="100" width="420" height="170" fill="#79bd62" ${OL}/>`+
+  `<path d="M70 100 Q110 100 130 170 Q200 262 270 170 Q290 100 330 100 Z" fill="#3f5a36" ${OL}/>`+
+  witch(200,238,1.15,{say:'My tummy is rumbling!',cls:'bob'})+sfx(330,180,'RUMBLE!',26,-8,'#b48ce0','shake')+flowers([[30,150,'#fff'],[370,140,'#ffd84a'],[50,220,'#e8667e'],[360,230,'#fff']]),
+ask:()=>sky('day')+sun(340,40)+`<path d="M-10 170 H200 Q230 170 245 210 L262 270 H-10 Z" fill="#93d37a" ${OL}/><path d="M245 210 Q300 280 410 236 V270 H262 Z" fill="#3f5a36" ${OL}/>`+
+  castle(60,172,.5)+bridgey(130,170,.85,{sandwich:true,say:'Mmf! Mine!'})+witch(330,266,.95,{reach:true,say:'Could I have just one little prawn?'})+
+  bubble(30,24,'Mmf! Mine!',120,84)+bubble(210,90,'Just ONE little prawn?',330,134),
+curse:()=>sky('dusk')+stars(9)+moon(345,40)+`<rect x="-10" y="215" width="420" height="50" fill="#4f7a44" ${OL}/>`+
+  witch(110,252,1.2,{wave:true,say:'Prawns and bread and sauce so pink!'})+
+  [0,1,2,3,4].map(i=>`<g transform="translate(${170+i*8} ${130-i*4})"><g class="zzz" style="animation-delay:-${i*.6}s"><circle r="${10+i*2}" fill="#9fe0a0" opacity=".75" ${OL2}/></g></g>`).join('')+
+  `<path d="M180 130 Q250 70 300 170" fill="none" stroke="#9dff7a" stroke-width="4" class="wind" stroke-linecap="round"/>`+
+  plate(300,226,60)+sandwich(300,222,1.3,{cursed:true,cls:'shake',say:'Uh oh… it is cursed!'})+sfx(285,92,'CURSED!',34,-6,'#9dff7a'),
+snore:()=>throneRoom()+throne(160,222,1)+bridgey(160,250,1.35,{mode:'asleep',say:'HONK… SHOOO…'})+
+  wind('M185 162 Q230 150 270 162 T360 160')+wind('M185 172 Q240 180 290 172 T380 178')+
+  `<rect x="312" y="196" width="60" height="8" fill="#7a4f30" ${OL2}/><rect x="338" y="204" width="8" height="12" fill="#7a4f30" ${OL2}/>`+sandwich(342,192,.5,{cls:'shake'})+
+  `<g class="alt1">${sfx(290,72,'HONNNK…',34,-6,'#ffd84a')}</g><g class="alt2">${sfx(290,72,'SHOOOOO…',34,4,'#bfe6f6')}</g>`,
+whoosh:()=>sky('day')+cloud(80,40,.8,1,'zoom')+cloud(290,60,.7,2,'zoom')+`<rect x="-10" y="215" width="420" height="50" fill="#8fcf78" ${OL}/>`+
+  wind('M-10 90 Q100 70 200 90 T420 88')+wind('M-10 150 Q120 130 220 150 T420 146')+
+  lettuce(30,120,1.6,'fly',0)+`<g transform="translate(40 80)"><g class="fly" style="animation-delay:-1.1s">${prawn(0,0,1.4,0)}</g></g>`+
+  `<g transform="translate(20 170)"><g class="fly" style="animation-delay:-2.1s"><circle r="8" fill="#f29bb0" ${OL2}/><circle cx="9" cy="5" r="4" fill="#f29bb0"/></g></g>`+
+  cat(310,252,1.5,{sauce:true,say:'Mrrrow! Pink sauce!'})+sfx(150,48,'WHOOSH!',36,-8,'#fff'),
+roof:()=>sky('storm')+`<g class="flash"><path d="M70 10 L52 60 L70 60 L56 104 L96 46 L76 46 L90 10 Z" fill="#ffe14a" ${OL2}/></g>`+
+  `<rect x="-10" y="215" width="420" height="50" fill="#6f9a5c" ${OL}/>`+wind('M-10 70 Q120 50 220 70 T420 66')+
+  oldCathedral(225,218,1.7,{roofOff:true,say:'My lovely roof!'})+
+  person(50,254,.95,{kind:'priest',hood:true,cls:'shake'})+person(100,254,.9,{kind:'priest',hood:true,cls:'shake',delay:-.1})+
+  keith(350,254,.95,{duster:true,say:'Kok-kok! Keith is very cross!'})+sfx(320,52,'CRASH!',30,8,'#ffd84a'),
+three:()=>`<rect width="400" height="260" fill="#f6e3ae"/><rect x="-10" y="176" width="420" height="90" fill="url(#check)" ${OL}/>`+
+  plate(282,214,80)+sandwich(282,206,1.6,{prawns:3})+bridgey(105,252,1.4,{mode:'sad',say:'A king cannot live on three prawns!'})+
+  sfx(300,108,'3!',70,-8,'#f29bb0','pulse'),
+squabble:()=>sky('day')+`<circle cx="200" cy="40" r="44" fill="#fff6c0" opacity=".7"/>`+sun(200,40)+`<rect x="-10" y="208" width="420" height="60" fill="#eef0e2" ${OL}/>`+
+  `<path d="M186 214 L190 248 L214 248 L218 214 Z" fill="#9aa3ad" ${OL}/><ellipse cx="202" cy="214" rx="16" ry="4" fill="#6fb6e0" ${OL2}/>`+
+  person(95,254,1.02,{kind:'roman',tall:true,bonk:true,mood:'cross',say:'Your pheasant pecked my boot! Ouch!'})+person(310,252,1.35,{kind:'priest',mood:'cross',say:'Your trumpets are too loud!'})+
+  keith(160,254,.75,{flip:true,cls:'peck',say:'Kok-kok! Keith is not sorry!'})+
+  bubble(14,40,'Too long!',90,120)+bubble(262,40,'Too loud!',310,120),
+locked:()=>sky('night')+stars(10)+moon(345,32)+person(250,190,.9,{kind:'roman',tall:true,bonk:true,say:'Where did I put the key?'})+
+  `<rect x="-10" y="72" width="420" height="200" fill="#8f8a9a" ${OL}/><path d="M0 120 H400 M0 170 H400 M0 220 H400 M60 72 V120 M180 72 V120 M300 72 V120 M120 120 V170 M240 120 V170 M360 120 V170" stroke="#7b7686" stroke-width="2.5"/>`+
+  [0,1,2,3,4,5,6,7].map(i=>`<rect x="${-5+i*52}" y="56" width="30" height="18" fill="#8f8a9a" ${OL}/>`).join('')+
+  `<path d="M150 262 V160 Q200 110 250 160 V262 Z" fill="#3a2a22" ${OL}/><path d="M165 140 V262 M182 128 V262 M200 124 V262 M218 128 V262 M235 140 V262 M152 180 H248 M150 214 H250 M150 246 H250" stroke="#6b5b4a" stroke-width="3"/>`+
+  person(60,256,1.05,{kind:'priest',cls:'shake'})+person(115,256,.95,{kind:'priest',cls:'shake',delay:-.12})+
+  bishop(310,256,1.1,{glasses:true,cls:'shake',say:'Brrr! Let us in!'})+keith(318,226,.42,{say:'Kok… Keith is cold!'})+
+  wind('M-10 100 Q100 90 200 100 T420 96','#cfe3ff',3)+sfx(200,46,'BRRRR!',26,0,'#bfe6f6','shake'),
+bigsnore:()=>throneRoom()+throne(100,222,.9)+bridgey(100,250,1.25,{mode:'asleep',say:'HONNNNK… SHOOOOOO!'})+
+  wind('M124 166 Q190 150 260 160 T400 150','#fff',5)+wind('M124 176 Q200 190 280 176 T410 182','#fff',5)+
+  `<g transform="translate(160 150)"><g class="flyaway">${sandwich(0,0,.8)}</g></g>`+
+  sfx(270,66,'HONNNNK…',36,-6,'#ffd84a','shake')+sfx(285,120,'SHOOOOO!',30,4,'#bfe6f6'),
+points:()=>sky('day')+cloud(90,50,.8,3)+`<g transform="translate(345 58)"><g class="pulse">${sandwich(0,0,.35)}</g></g>`+
+  `<path d="M262 100 Q300 70 330 66" fill="none" stroke="#ffd84a" stroke-width="4" stroke-linecap="round" class="wind"/>`+
+  `<rect x="-10" y="170" width="420" height="100" fill="#b9b3a8" ${OL}/>`+[0,1,2,3,4,5,6,7].map(i=>`<rect x="${-5+i*50}" y="152" width="30" height="20" fill="#b9b3a8" ${OL}/>`).join('')+
+  `<path d="M0 210 H400 M60 170 V210 M180 170 V210 M300 170 V210 M120 210 V260 M240 210 V260" stroke="#a39d92" stroke-width="2.5"/>`+
+  keith(210,154,1.25,{say:'Kok-kok-KOK! Keith says that way!',cls:'bob'})+bishop(70,262,.95,{glasses:true,say:'Keith has spotted it!'})+
+  bubble(14,58,'That way!',70,150),
+superdog:()=>`<rect width="400" height="260" fill="#ffc94a"/><g transform="translate(200 140)"><g class="spin">`+
+  Array.from({length:12},(_,i)=>`<path d="M0 0 L${Math.cos(i*Math.PI/6)*420} ${Math.sin(i*Math.PI/6)*420} L${Math.cos(i*Math.PI/6+.26)*420} ${Math.sin(i*Math.PI/6+.26)*420} Z" fill="#ffe27a"/>`).join('')+`</g></g>`+
+  dog(185,222,2.1,{say:'WOOF! Super Dog to the rescue!',cls:'bob'})+sfx(200,46,'SUPER DOG!',42,-4,'#d62f3a')+star(50,90,12,'#fff','pulse',0)+star(350,110,10,'#fff','pulse',.7),
+chase:()=>sky('day')+sun(340,40)+`<path d="M-10 72 Q150 92 260 200 Q300 240 410 240 V270 H-10 Z" fill="#79bd62" ${OL}/>`+
+  `<path d="M262 266 Q330 244 410 252 V270 H262 Z" fill="#6fb6e0" ${OL}/>`+
+  `<path d="M90 120 h-50 M100 132 h-60 M95 144 h-40" stroke="#fff" stroke-width="4" stroke-linecap="round" class="wind"/>`+
+  dog(185,148,1,{cls:'zoom',say:'Woof woof!'})+keith(80,92,.75,{cls:'hop',say:'Kok-kok! Wait for Keith!'})+
+  gull(300,74,1.1,{say:'Squawk! Louise is off! Run away!',cls:'bob'})+sfx(270,124,'WOOF!',26,-10,'#fff')+
+  `<g transform="translate(345 230)"><g class="fall">${sandwich(0,0,.75)}</g></g>`,
+louise:()=>sky('day')+cloud(90,40,.8,2)+`<path d="M-10 60 Q120 70 200 170 Q230 200 260 210 L-10 210 Z" fill="#79bd62" ${OL}/><rect x="-10" y="206" width="420" height="60" fill="#8fcf78" ${OL}/><path d="M-10 236 Q120 224 220 236 T410 232 V262 H-10 Z" fill="#6fb6e0" ${OL}/>`+
+  wind('M-10 100 Q90 90 180 110 T380 120')+
+  [0,1,2].map(i=>`<g transform="translate(${290+i*24} ${150+i*10})"><g class="fall" style="animation-delay:-${i*1.1}s">${prawn(0,0,1.1,i*40)}</g></g>`).join('')+
+  `<rect x="214" y="176" width="16" height="70" fill="#8a5a34" ${OL}/>`+
+  gull(222,158,2.3,{stand:true,say:'Squawk! Free prawns! I am Louise!'})+sfx(300,62,'FREE PRAWNS!',30,-6,'#fff'),
+sorry:()=>meadow()+bridgey(115,252,1.3,{sandwich:true,say:'Would you like a prawn, Louise?'})+
+  gull(275,236,1.9,{stand:true,steamy:true,say:'Squawk! Yes please! Sorry for pinching!'})+prawn(232,190,1,0)+
+  heart(330,120,1.2)+bubble(220,40,'Sorry for pinching!',275,150),
+meadow:()=>meadow()+sandwich(205,236,1.1,{say:'Not a single prawn missing!',cls:'boing'})+
+  dog(305,250,1,{say:'Woof! I saved it!'})+keith(110,252,1,{oneLeg:true,say:'Kok-kok! Keith helped too!'})+sfx(205,150,'PLOP!',26,-6,'#fff'),
+awake:()=>meadow()+bridgey(150,252,1.45,{mode:'wide',sandwich:true,say:'Not one tiny snore!'})+
+  bishop(320,252,1.05,{glasses:true,say:'The curse only works on the hill!'})+bubble(210,40,'Only on the hill!',318,130),
+share:()=>meadow()+[0,1,2,3].map(i=>`<circle cx="${250+i*16}" cy="${110+(i%2)*14}" r="${18+i*3}" fill="#9fe0a0" opacity=".7" class="pulse" style="animation-delay:-${i*.3}s" ${OL2}/>`).join('')+
+  witch(280,252,1.25,{smile:true,prawn:true,say:'Thank you, Your Majesty!'})+bridgey(120,252,1.3,{sandwich:true,say:"I'm sorry I didn't share."})+
+  heart(200,120,1.4)+heart(225,96,.9)+sfx(340,60,'PING!',32,8,'#9dff7a'),
+bag:()=>meadow()+bridgey(110,252,1.35,{mode:'wide',say:'Clickety-clack!'})+
+  `<path d="M220 252 Q206 200 236 188 L290 188 Q320 200 306 252 Z" fill="#a8783f" ${OL}/><path d="M236 190 q27 -10 54 0" stroke="#6b4a2a" stroke-width="4" fill="none"/>`+
+  brick(300,240,20,10,'#d62f3a','drop',.1)+brick(326,232,20,10,'#2f6fd0','drop',.3)+brick(350,244,30,10,'#f2c230','drop',.5)+brick(312,212,20,10,'#3fa65a','drop',.7)+brick(240,170,20,10,'#9aa0a8','drop',.9)+brick(270,160,20,10,'#d62f3a','drop',1.1)+
+  sfx(280,96,'CLICKETY-CLACK!',22,-6,'#ffd84a'),
+lego:()=>{let m='';let d=0;
+  for(let r=0;r<4;r++){for(let c=0;c<7;c++){const col=(r===1||r===2)&&c%2===1?'#3c4350':((r+c)%2?'#9aa0a8':'#b3b8bf');m+=brick(124+c*22,220-r*12,22,12,col,'drop',(d++)*.05)}}
+  [[178,172,44],[178,160,44],[182,148,36],[188,136,24],[194,124,12]].forEach(([x,y,w])=>{m+=brick(x,y,w,12,'#9aa0a8','drop',(d++)*.05)});
+  return meadow()+`<g data-say="That's our new cathedral!"><g>${m}</g></g>`+cat(136,174,.55,{say:'Mrrow! Comfy!'})+
+  brick(250,246,14,8,'#d62f3a')+keith(300,256,.6,{flip:true,say:'Kok-kok! Keith thinks it is a berry!',cls:'peck'})+
+  bishop(60,254,.8,{glasses:true,say:'Ooh, building!'})+bridgey(352,254,.8,{say:"That's our new cathedral!"})},
+cathedral:()=>sky('day')+sun(60,40)+`<g transform="translate(232 30)"><g class="giggle">${cloud(0,0,.8,0,'')}</g></g>`+cloud(340,70,.6,4)+
+  `<rect x="-10" y="226" width="420" height="40" fill="#8fcf78" ${OL}/><path d="M-10 250 Q100 240 200 250 T410 246 V262 H-10 Z" fill="#6fb6e0" ${OL}/>`+
+  salisbury(200,236,1.1,{say:'The tallest spire in all of England!'})+person(42,252,.62,{kind:'roman',tall:true,bonk:true,say:'A door tall enough for Ben! BONK. Oops.'})+bard(352,254,.75,{say:'Twelve prawns, a dog, a pheasant too!'})+sfx(200,22,'SALISBURY',22,0,'#fff'),
+picnic:()=>meadow()+salisbury(345,180,.42)+`<path d="M24 252 L76 212 L326 212 L378 252 Z" fill="url(#check)" ${OL}/>`+
+  bridgey(82,232,.62,{sandwich:true,say:'Twelve prawns. Perfect!'})+bishop(144,230,.6,{wide:true,robe:'#7d5aa6',trim:'#f2c230',say:'Thank you, Your Majesty!'})+
+  bishop(204,230,.6,{glasses:true,say:'Delicious!'})+witch(266,232,.62,{smile:true,say:'Mmm, prawns!'})+
+  dog(150,258,.55,{say:'Woof! The thirteenth prawn!'})+prawn(183,229,.7,0)+keith(310,258,.55,{say:'Kok-kok! Thank you, says Keith!'})+lettuce(334,226,.8,'bob')+gull(366,240,.8,{stand:true,say:'Squawk! Louise asked nicely!'}),
+night:()=>`<rect width="400" height="260" fill="#2b2f57"/><rect x="40" y="30" width="90" height="80" rx="4" fill="url(#night)" ${OL}/>`+
+  `<circle cx="104" cy="56" r="12" fill="#fff3b0"/><circle cx="60" cy="48" r="1.8" fill="#fff" class="twinkle"/><circle cx="84" cy="88" r="1.8" fill="#fff" class="twinkle" style="animation-delay:-1s"/>`+
+  `<path d="M85 30 V110 M40 70 H130" stroke="${K}" stroke-width="3"/><path d="M30 24 Q50 70 34 118 H24 V24 Z M140 24 Q120 70 136 118 H146 V24 Z" fill="#b8324a" ${OL2}/>`+
+  `<rect x="110" y="112" width="180" height="80" rx="10" fill="#8a5a34" ${OL}/><ellipse cx="200" cy="150" rx="46" ry="16" fill="#fff" ${OL}/>`+
+  bridgey(200,232,1.15,{mode:'asleep',nightcap:true,say:'honk… shoo…'})+
+  `<path d="M86 166 Q200 150 314 166 L326 262 L74 262 Z" fill="#5b7bd5" ${OL}/>`+star(130,200,5,'#ffd84a','',0)+star(250,214,5,'#ffd84a','',0)+star(190,236,4,'#fff','',0)+
+  cat(345,252,.9,{whisk:true,asleep:true,say:'(my whiskers are blowing!)'})+`<g class="alt1">${sfx(300,96,'honk…',18,-6,'#bfe6f6')}</g><g class="alt2">${sfx(300,96,'shoo…',18,4,'#bfe6f6')}</g>`,
+today:()=>sky('day')+sun(345,40)+cloud(170,40,.7,5)+
+  `<rect x="-10" y="210" width="420" height="60" fill="#8fcf78" ${OL}/><path d="M220 238 Q300 226 410 236 V250 Q300 244 220 252 Z" fill="#6fb6e0" ${OL2}/>`+
+  salisbury(330,228,.4,{say:'Salisbury, where the sandwich landed!'})+
+  `<path d="M-20 270 L-20 140 Q70 92 170 120 Q230 140 260 200 L280 270 Z" fill="#79bd62" ${OL}/>`+
+  `<ellipse cx="110" cy="124" rx="96" ry="20" fill="#93d37a" ${OL}/><ellipse cx="110" cy="124" rx="78" ry="14" fill="#5c9a4b"/><ellipse cx="110" cy="122" rx="62" ry="10" fill="#a5dc8d" ${OL}/>`+
+  `<g data-say="The old stones are still here!"><g><rect x="86" y="108" width="16" height="12" fill="#b9b3a8" ${OL2}/><rect x="104" y="112" width="12" height="9" fill="#c9c3b8" ${OL2}/><rect x="120" y="104" width="10" height="16" fill="#b9b3a8" ${OL2}/></g></g>`+
+  `<g transform="translate(60 236)" data-say="Is that a red cape?"><g><g class="wag"><path d="M0 0 l10 -18 l10 18 Z" fill="#d62f3a" ${OL2}/></g></g></g>`+
+  keith(200,250,.6,{say:'Kok-kok! Hello, I am Keith!',cls:'bob'})+gull(105,98,.8,{stand:true,say:'Squawk! Hello from Louise!'})+
+  `<path d="M150 252 l4 -12 l3 12 M170 254 l4 -14 l3 14 M226 254 l4 -12 l3 12 M248 252 l3 -12 l4 12" stroke="#3d7a35" stroke-width="3" fill="none" stroke-linecap="round"/>`+
+  sfx(200,68,'THE END',40,-4,'#ffd84a'),
+facts:()=>`<rect width="400" height="260" fill="#f3e6c4"/><path d="M0 0 H400 V260 H0 Z" fill="none" stroke="#d9c595" stroke-width="20"/>`+
+  `<g transform="translate(80 150)" data-say="Real: a very windy hill!"><g><path d="M-50 40 Q0 -20 50 40 Z" fill="#79bd62" ${OL}/><ellipse cx="0" cy="12" rx="30" ry="6" fill="#93d37a" ${OL2}/></g></g>`+
+  bishop(170,196,.7,{glasses:true,say:'Real: Bishop Roger!'})+keith(250,196,.8,{say:'Keith is made up! Kok-kok!'})+gull(250,120,.9,{say:'Louise is made up too!',cls:'bob'})+
+  `<g data-say="Lego came 700 years later!"><g>`+brick(300,170,30,14,'#d62f3a')+brick(316,156,30,14,'#2f6fd0')+brick(306,142,20,14,'#f2c230')+`</g></g>`+
+  sfx(200,56,'REAL OR MADE UP?',28,0,'#f29bb0')+sfx(80,236,'REAL',18,0,'#7ac74f')+sfx(170,236,'REAL',18,0,'#7ac74f')+sfx(250,236,'MADE UP',18,0,'#f29bb0')+sfx(325,236,'MADE UP',18,0,'#f29bb0')
+};
+
+/* ---------- story text ---------- */
+const P=[
+{s:'cover',t:`<p class="lead">A bedtime story from Old Sarum, with Lord Bridgey, Bishop Roger, Keith the pheasant, Louise the seagull, Ben the Roman, Joanna the bard, Grizelda the Grumbly Witch and Super Dog.</p><p class="note">Press <b>Next</b> to begin. Tap anyone in the pictures to hear what they say!</p>`},
+{s:'hill',t:`<p>Once upon a time, in a green and rolling part of England called Wiltshire, there was a hill unlike any other. It was round, with enormous grassy rings around it, one inside the other, like a giant had pressed a doughnut into the ground.</p><p>This hill was called <b>Old Sarum</b>, and on top of it lived a king named <b>Matthew Bridgeworth</b>. Everyone called him <b>Lord Bridgey</b>.</p>`},
+{s:'bridgey',t:`<p>Lord Bridgey had a twirly moustache, boots that went <i>clomp clomp clomp</i>, and a crown that slipped over one eye whenever he nodded. But more than anything in the whole wide world, Lord Bridgey loved one thing:</p><p class="big">A prawn sandwich.</p>`},
+{s:'sandwich',t:`<p>Not just any prawn sandwich. It had to be soft white bread, crunchy lettuce, a big dollop of pink sauce, and exactly <i>twelve</i> juicy prawns. Every day at lunchtime, the royal cook carried it up on a silver plate, and Lord Bridgey said, "Ahhh. Perfect."</p>`},
+{s:'history',t:`<p>Now, Lord Bridgey's hill was <i>very</i> old. Long before there were any kings, Iron Age people had dug those great rings by hand, with tools made of antler and wood, to keep out wolves and enemies. Later the Romans marched past in shiny helmets. Then came the Saxons, and then the Normans, who built a stone castle on a mound in the middle, like a cherry on top of a cake.</p>`},
+{s:'ben',t:`<p>The tallest Roman of all was a soldier called <b>Ben</b>. Ben was <i>far</i> too tall. He banged his head on branches. He banged his head on doorways. He once banged his head on a cloud (well, nearly).</p><p class="loud">BONK! "Ouch! Who put that there?"</p><p>When the other Romans went home, Ben took a wrong turn, tripped over his own sandals, and never left. So he was <i>still</i> there, guarding the castle gate, when Lord Bridgey became king. Nobody quite knew how. Least of all Ben.</p>`},
+{s:'roger',t:`<p>Lord Bridgey lived in that castle. Next door stood a magnificent <b>cathedral</b>, full of singing priests and flickering candles. In charge of it all was <b>Bishop Roger</b>, a clever, busy bishop who loved building things: new walls, new halls, new towers. Wherever Bishop Roger went, his pet pheasant <b>Keith</b> went too, strutting along behind him with his shiny copper feathers, his bright red face, and his long stripy tail. <i>Kok-kok!</i> said Keith, which meant "Good morning." <i>Kok-kok!</i> also meant "Hello," "Goodbye," and "Is that a sandwich?"</p>`},
+{s:'pudding',t:`<p>Bishop Roger's best friend was the gentle, sleepy Bishop Pudding, who <i>also</i> liked prawn sandwiches, though he was too polite to ask for one.</p>`},
+{s:'witch',t:`<p>But deep down in the bottom of the biggest ditch lived somebody else. <b>Grizelda the Grumbly Witch.</b> She had a nose like a parsnip, a hat like a traffic cone, and a tummy that rumbled louder than thunder.</p>`},
+{s:'ask',t:`<p>One day, Grizelda climbed up out of the ditch and saw Lord Bridgey eating his prawn sandwich.</p><p>"Ooh," she said. "Could I have just <i>one</i> little prawn?"</p><p>But Lord Bridgey was so busy munching that he said, "Mmf! Mine!" and didn't share a single one.</p>`},
+{s:'curse',t:`<p>Grizelda was <i>very</i> cross. She waved her crooked stick over the silver plate and croaked:</p><p class="rhyme">Prawns and bread and sauce so pink,<br>Now you're cursed, so have a think!<br>Eat it on this hill, and snore,<br>Till the wind blows out the door!</p><p>And with a puff of green smoke, she hopped back into her ditch.</p>`},
+{s:'snore',t:`<p>From that day on, the prawn sandwich was <b>cursed</b>.</p><p>Every lunchtime, Lord Bridgey took one bite, and his eyes went droopy. His head went nodding. His crown slipped down over both eyes. And then…</p><p class="loud">"HONNNNK… SHOOOOOO… HONNNNK… SHOOOOOO…"</p><p>Lord Bridgey snored. And not a little snore, either. The biggest, loudest, rumbliest snore anyone had ever heard. And every time he went <i>SHOOOOO</i>, a great gust of wind went <b>WHOOOOOSH</b> right across the hill.</p>`},
+{s:'whoosh',t:`<p><i>Whoosh!</i> Off flew the lettuce.<br><i>Whoosh!</i> Away went a prawn.<br><i>Whoosh!</i> Pink sauce splattered on the royal cat.</p>`},
+{s:'louise',t:`<p>And who was waiting at the bottom of the hill, catching every prawn that blew away? <b>Louise the seagull.</b></p><p>Louise wore a pair of little round glasses on the end of her beak, because without them she couldn't tell a prawn from a pebble. Every lunchtime she perched on her post by the river, and every time Lord Bridgey snored, prawns came raining down. "Squawk! Free prawns!" cried Louise, catching one, two, three in her beak. As far as Louise was concerned, the snoring king was the best thing that had ever happened.</p>`},
+{s:'roof',t:`<p>The snoring wind blew the priests' robes over their faces so they bumped into each other. It blew Keith's tail feathers straight up in the air, so he looked like a feather duster. One night, after a <i>very</i> late sandwich, Lord Bridgey snored so hard that part of the cathedral roof blew clean off! "My lovely roof!" cried Bishop Roger. <i>Kok-kok!</i> cried Keith, very crossly.</p>`},
+{s:'three',t:`<p>By the time Lord Bridgey woke up, there were usually only <i>three</i> prawns left. "Three!" he wailed. "A king cannot live on three prawns!"</p>`},
+{s:'squabble',t:`<p>There were other problems too. The chalk hill was so white and bright that everyone squinted like moles. There was hardly any water at the top, so the cook had to carry buckets up from the river to wash the lettuce. <i>Huff, puff.</i> And with all that snoring, nobody got any sleep, so the soldiers in the castle and the priests in the cathedral were always grumpy and squabbling.</p><p>"Your trumpets are too loud!" said the priests.</p><p>"Your singing is too long!" said the soldiers.</p><p>"Your pheasant pecked my boot!" said Ben the Roman, hopping about on one foot until, <i>BONK</i>, he banged his head on the gate.</p><p><i>Kok-kok,</i> said Keith, who was not at all sorry.</p><p>"And the KING'S SNORING is the loudest of all!" they <i>all</i> said.</p>`},
+{s:'locked',t:`<p>One day, the priests went down the hill for a parade, and when they came back, the grumpy, sleepy soldiers had locked the gates! Ben was supposed to open them, but he had banged his head on the gatehouse so many times that he couldn't remember where he'd put the key. The poor priests stood outside all night in the snore-wind, shivering and very, very hungry. Keith snuggled under Bishop Roger's cloak to keep warm.</p>`},
+{s:'bigsnore',t:`<p>The very next lunchtime, the cook carried up the silver plate. Lord Bridgey took one bite. His eyes went droopy. His head went nodding. And then he did the <b>BIGGEST SNORE EVER</b>:</p><p class="loud">"HONNNNNNNNK… SHOOOOOOOOOOOOOO!"</p><p>The snore-wind whipped the whole sandwich off the plate! It spun into the sky, over the castle, over the cathedral, over the giant rings, flapping like a little bready bird…</p>`},
+{s:'points',t:`<p>The snore was so loud it even woke <i>Lord Bridgey</i> up. "Oh no!" he cried. "Someone save my sandwich!"</p><p><i>Kok-kok-KOK!</i> Keith flapped onto the top of the wall and pointed his beak. "That way!" said Bishop Roger. "Keith has spotted it!"</p>`},
+{s:'superdog',t:`<p>Then, from behind the castle wall, came a bark. <i>Woof!</i> A flash of red cape. A blur of fluffy ears.</p><p>It was <b class="loud">SUPER DOG!</b></p>`},
+{s:'chase',t:`<p>Super Dog zoomed down the hill faster than a horse, faster than an arrow, faster than the wind itself, with Keith flapping and hopping behind him as fast as a pheasant can go (which is not very fast, but he tried his best). Louise the seagull swooped in, glasses flashing in the sun, to grab a prawn, but Super Dog leapt into the air, <i>WOOF!</i>, and Keith puffed up his feathers, <i>KOK!</i>, and Louise flapped away in a fright, her glasses wobbling on the end of her beak. The sandwich floated gently down to a soft green meadow by the river, <i>plop</i>, and Super Dog sat right beside it, guarding it like treasure.</p>`},
+{s:'meadow',t:`<p>Lord Bridgey clomped after it, with Bishop Roger, Bishop Pudding, the cook, the soldiers, the priests, and the cat all puffing behind. Ben tripped over a sheep and rolled most of the way down.</p><p>When they reached the meadow, there was the sandwich, <i>not a single prawn missing</i>, with Super Dog wagging his tail and Keith standing proudly on one leg. The sun was gentle. The river sparkled. And there was no wind at all.</p>`},
+{s:'awake',t:`<p>Lord Bridgey looked at the sandwich. Everyone held their breath. He took one big bite…</p><p>…and he <i>didn't</i> fall asleep! Not one droopy eye. Not one tiny snore.</p><p>"The curse only works on the hill!" said Bishop Roger.</p>`},
+{s:'share',t:`<p>Just then, there was a puff of green smoke, and out popped Grizelda the Grumbly Witch, her tummy rumbling louder than ever.</p><p>Lord Bridgey thought very hard. Then he held out his sandwich. "Grizelda," he said, "I'm sorry I didn't share. Would you like a prawn?"</p><p>Grizelda's parsnip nose went pink. She took a prawn, popped it in her mouth, and smiled for the first time in five hundred years. "Thank you, Your Majesty," she said, and she waved her crooked stick. <i>Ping!</i> The curse was gone for good.</p>`},
+{s:'sorry',t:`<p>Then there was a flap of wings, and down landed Louise the seagull. She pushed her glasses up her beak and looked at her feet.</p><p>"Sorry I tried to pinch your prawns," she said.</p><p>"That's all right," said Lord Bridgey. "I'm sharing now. Would you like one?"</p><p>"Squawk! Yes please!" said Louise. She was so happy that her glasses steamed up, and she had to wipe them on Keith.</p><p><i>Kok-kok,</i> said Keith, who did not like being a hanky.</p>`},
+{s:'bag',t:`<p>Lord Bridgey took another bite and said, "Mmmm. <i>This</i> is where we should live."</p><p>"But how will we know what to build?" asked Bishop Pudding.</p><p>Lord Bridgey grinned. He reached into his royal pocket and pulled out a bag that went <i>clickety-clack</i>. It was full of <b>Lego</b>!</p><p>"Ooh, building!" said Bishop Roger, rolling up his sleeves.</p>`},
+{s:'lego',t:`<p>All afternoon, Lord Bridgey, the two bishops and Grizelda sat in the meadow, clicking bricks together. Grey bricks for the walls. Long thin bricks for the windows. A tall pointy tower right in the middle, made of every grey piece they had. Super Dog sniffed it, the cat sat on it (just once), Keith tried to eat a little red brick, thinking it was a berry, and Ben trod on a brick in his bare toes, hopped backwards, and banged his head on a tree. When it was finished, everyone gasped.</p><p>"<i>That's</i> our new cathedral," said Lord Bridgey.</p>`},
+{s:'cathedral',t:`<p>So everyone packed up. They even carried some old stones down from the hill to help build the new town. Right where the sandwich had landed, they built a real cathedral, just like the Lego one, only a million times bigger. It was the most beautiful anyone had ever seen, with a spire so tall it looked like it was tickling the clouds. It became the tallest spire in all of England. The new town was called <b>New Sarum</b>, and today we call it <b>Salisbury</b>.</p><p>The cathedral had the tallest doors in England, so for the first time in his life, Ben walked through a doorway without banging his head. He was so pleased that he turned round to wave, and walked straight into the door. <i>BONK.</i></p><p>On opening day, <b>Joanna the bard</b>, the best poet in all of Wiltshire, plucked her lute and made up a poem on the spot:</p><p class="rhyme">Twelve prawns, a dog, a pheasant too,<br>A snoring king, and Louise flew,<br>A sandwich fell, a spire grew,<br>And Ben went BONK. (He always do.)</p><p>Everyone clapped, except Ben, who was rubbing his head.</p>`},
+{s:'picnic',t:`<p>Every lunchtime after that, Lord Bridgey sat by the river with a prawn sandwich: twelve prawns, crunchy lettuce, pink sauce, and nothing blowing away. He made one for Bishop Pudding, one for Bishop Roger, and one for Grizelda. The thirteenth prawn, the extra-special juicy one, always went to Super Dog, the hero of Old Sarum. The crunchy lettuce went to Keith, who said <i>Kok-kok!</i>, which this time meant "Thank you." And Louise got a prawn of her very own, as long as she asked nicely (and didn't wipe her glasses on anyone). The soldiers and priests finally got a good night's sleep, and they stopped squabbling, mostly because everyone was busy eating sandwiches (and building more Lego).</p>`},
+{s:'night',t:`<p>Well… <i>almost</i> everyone slept well. Because every night, when Lord Bridgey climbed into his big royal bed, curse or no curse, you could still hear a teeny, tiny snore:</p><p><i>"honk… shoo… honk… shoo…"</i></p><p>But it was only a little one, and it didn't blow anything away. Except, sometimes, the cat's whiskers.</p>`},
+{s:'today',t:`<p>Up on the windy hill, the old castle slowly crumbled and the grass grew over the stones. But the giant rings are still there. If you climb up today, you can look down and see the tall spire of Salisbury Cathedral, just where a sandwich once landed.</p><p>So if you go, hold on tight to your lunch. Keep an eye out for a red cape. If you hear <i>kok-kok!</i> in the long grass, say hello to Keith. If a seagull in glasses lands beside you, that's Louise, so hold your lunch extra tight. And if you hear a <i>BONK!</i>, it's probably Ben. And if you meet a witch with a parsnip nose, always share your prawns.</p><p class="end">The End.</p>`},
+{s:'facts',t:`<p><b>Fun for the 8-year-old:</b> Old Sarum is real and you can visit it. It really is a very windy hill, though the wind there is from the weather, not a snoring king! The roof blowing off, the shortage of water, and the priests getting locked out by the soldiers are all real stories.</p><p>Bishop Roger was real too: about 900 years ago he was one of the most powerful men in England and loved putting up grand new buildings at Old Sarum. Keith, Louise, Ben, Joanna, Grizelda and the curse are made up (though the Romans really did build a road and a little fort near the hill). The real legend says the new cathedral's spot was chosen by an arrow, not a sandwich, and the builders drew plans rather than using Lego, since Lego wasn't invented for another 700 years!</p>`}
+];
+
+/* ---------- reader ---------- */
+const stage=document.getElementById('stage'),cap=document.getElementById('cap'),count=document.getElementById('count'),
+  prev=document.getElementById('prev'),next=document.getElementById('next'),bar=document.getElementById('bar'),panel=document.getElementById('panel'),hint=document.getElementById('hint');
+let i=0;
+try{const v=parseInt(localStorage.getItem('bridgey-page'),10);if(v>=0&&v<P.length)i=v}catch(e){}
+function render(){
+  const p=P[i];
+  stage.innerHTML=`<svg viewBox="0 0 400 260" role="img" aria-label="Story picture ${i+1}">${defs()}${S[p.s]()}</svg>`;
+  cap.innerHTML=p.t;fitText();
+  count.textContent=`Page ${i+1} of ${P.length}`;
+  bar.style.width=((i+1)/P.length*100)+'%';
+  prev.disabled=i===0;
+  next.textContent=i===P.length-1?'Read again':'Next';
+  hint.hidden=i>1;
+  try{localStorage.setItem('bridgey-page',i)}catch(e){}
+}
+function go(d){const n=i+d;if(n<0)return;i=n>=P.length?0:n;render();if(cap.getBoundingClientRect().top<0)panel.scrollIntoView({behavior:'smooth',block:'start'})}
+prev.addEventListener('click',()=>go(-1));
+next.addEventListener('click',()=>go(1));
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
+let sx=null,sy=null;
+panel.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+panel.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1)});
+let sayEl=null,sayT=null;
+stage.addEventListener('click',e=>{
+  const t=e.target.closest('[data-say]');if(!t)return;
+  const tap=t.firstElementChild;
+  if(tap&&tap.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)tap.animate([{transform:'translateY(0)'},{transform:'translateY(-12px)'},{transform:'translateY(0)'}],{duration:360,easing:'ease-out'});
+  const r=panel.getBoundingClientRect();
+  if(sayEl)sayEl.remove();clearTimeout(sayT);
+  speak(t.dataset.say,+t.dataset.pitch||1,+t.dataset.rate||.95,t.dataset.char);
+  sayEl=document.createElement('div');sayEl.className='say';sayEl.textContent=t.dataset.say;
+  panel.appendChild(sayEl);
+  const w=sayEl.offsetWidth;
+  let x=e.clientX-r.left;x=Math.max(w/2+8,Math.min(r.width-w/2-8,x));
+  const y=Math.max(sayEl.offsetHeight+10,e.clientY-r.top);
+  sayEl.style.left=x+'px';sayEl.style.top=y+'px';
+  sayT=setTimeout(()=>{if(sayEl){sayEl.remove();sayEl=null}},2200);
+});
+/* ---------- character voices ---------- */
+const synth=window.speechSynthesis;
+const PREF={bridgey:/ryan|thomas|daniel|arthur|george|uk english male/i,roger:/elliot|oliver|ethan|rishi|guy/i,pudding:/noah|aaron|thomas|fred|ralph/i,
+  witch:/libby|serena|martha|kate|hollie|abbi/i,keith:/maisie|alfie|bella|fiona|moira|karen/i,dog:/ethan|alfie|maisie|samantha|aria|guy/i,
+  cat:/bella|olivia|sonia|tessa|stephanie/i,gull:/hollie|abbi|olivia|sonia|jenny/i,person:/thomas|ryan|daniel|oliver/i,ben:/guy|ryan|elliot|alfie|tom|rishi/i,joanna:/hollie|libby|sonia|serena|kate|olivia|female/i};
+const NOVELTY=/zarvox|trinoids|bad news|good news|bells|boing|bubbles|cellos|whisper|wobble|albert|jester|organ|superstar|ralph|fred|junior|grandpa|grandma|rocko|eddy|flo|reed|sandy|shelley/i;
+const QUALITY=/natural|neural|online|premium|enhanced|google/i;
+let vmap={};
+const NAMES={bridgey:'Lord Bridgey',roger:'Bishop Roger',pudding:'Bishop Pudding',witch:'Grizelda',keith:'Keith',dog:'Super Dog',cat:'Royal cat',gull:'Louise the seagull',person:'Soldiers & priests',ben:'Ben the Roman',joanna:'Joanna the bard'};
+const SAMPLE={bridgey:'Hello! I am Lord Bridgey!',roger:'I love building things!',pudding:'Zzz… is that a prawn sandwich?',witch:'Prawns and bread and sauce so pink!',keith:'Kok-kok! I am Keith the pheasant!',dog:'Woof! Super Dog to the rescue!',cat:'Mrrow! Pink sauce!',gull:'Squawk! I am Louise! Free prawns!',person:'Your trumpets are too loud!',ben:'Ouch! Who put that there?',joanna:'Twelve prawns, a dog, a pheasant too!'};
+const PV={bridgey:[.85,.9],roger:[1,.95],pudding:[.8,.85],witch:[1.15,.9],keith:[1.3,1.05],dog:[1.2,1.05],cat:[1.35,1],gull:[1.3,1.1],person:[.95,.95],ben:[.9,1.05],joanna:[1.1,.95]};
+const WIDE={bridgey:.65,roger:1,pudding:.5,witch:1.45,keith:1.8,dog:1.35,cat:1.95,gull:1.65,person:.85,ben:.75,joanna:1.25};
+let chosen={};try{chosen=JSON.parse(localStorage.getItem('bridgey-voices')||'{}')||{}}catch(e){}
+function pickVoices(){if(!synth)return;const raw=synth.getVoices();const all=raw.filter(v=>!NOVELTY.test(v.name));const en=all.filter(v=>/^en/i.test(v.lang));const pool=en.length?en:(all.length?all:raw);vmap={};const used=new Set();
+  const score=(v,c)=>(QUALITY.test(v.name)?4:0)+(PREF[c].test(v.name)?3:0)+(/en[-_]GB/i.test(v.lang)?1:0)-(used.has(v.name)?10:0);
+  Object.keys(PREF).forEach(c=>{const pick=chosen[c]&&raw.find(v=>v.name===chosen[c]);const v=pick||[...pool].sort((a,b)=>score(b,c)-score(a,c))[0];if(v){vmap[c]=v;used.add(v.name)}})}
+function speak(t,p,r,ch){
+  if(!synth||!window.SpeechSynthesisUtterance)return;
+  synth.cancel();if(!Object.keys(vmap).length)pickVoices();
+  const u=new SpeechSynthesisUtterance(t.replace(/[()]/g,'').replace(/([A-Za-z])\1{3,}/g,'$1$1$1'));
+  const v=vmap[ch];if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';
+  const shared=!v||Object.values(vmap).filter(x=>x.name===v.name).length>1;
+  const [bp,br]=PV[ch]||[p||1,r||.95];
+  u.pitch=Math.min(2,shared?(WIDE[ch]||bp):bp);u.rate=br;synth.speak(u)}
+const vlist=document.getElementById('vlist'),vnote=document.getElementById('vnote'),vbox=document.getElementById('voices');
+function esc(t){return t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function buildVoiceUI(){
+  const vs=synth?synth.getVoices():[];
+  if(!vs.length){vlist.innerHTML='';vnote.textContent="This browser doesn't offer any voices here. Try opening the page in Microsoft Edge or Chrome.";return}
+  pickVoices();
+  const en=vs.filter(v=>/^en/i.test(v.lang)),list=en.length?en:vs;
+  vlist.innerHTML=Object.keys(NAMES).map(c=>`<label for="v-${c}">${NAMES[c]}</label><select id="v-${c}" data-c="${c}"><option value="">Automatic${vmap[c]?' ('+esc(vmap[c].name)+')':''}</option>${list.map(v=>`<option value="${esc(v.name)}"${chosen[c]===v.name?' selected':''}>${esc(v.name)} · ${v.lang}</option>`).join('')}</select><button type="button" data-test="${c}">Hear</button>`).join('');
+  vnote.textContent=list.length<4?`Your browser only has ${list.length} English voice${list.length===1?'':'s'}, so characters share voices and get higher or lower pitches instead. Microsoft Edge has many more natural voices.`:`Your browser has ${list.length} English voices. Your choices are remembered on this device.`}
+vlist.addEventListener('change',e=>{const c=e.target.dataset.c;if(!c)return;if(e.target.value)chosen[c]=e.target.value;else delete chosen[c];try{localStorage.setItem('bridgey-voices',JSON.stringify(chosen))}catch(err){}pickVoices();speak(SAMPLE[c],1,1,c)});
+vlist.addEventListener('click',e=>{const c=e.target.dataset&&e.target.dataset.test;if(c)speak(SAMPLE[c],1,1,c)});
+vbox.addEventListener('toggle',()=>{if(vbox.open)buildVoiceUI();fitText()});
+/* ---------- shrink text to fit its box ---------- */
+function fitText(){
+  cap.style.fontSize='';
+  if(getComputedStyle(cap).position!=='absolute')return;
+  let size=1.35;cap.style.fontSize=size+'rem';
+  while(cap.scrollHeight>cap.clientHeight+1&&size>.72){size-=.03;cap.style.fontSize=size.toFixed(2)+'rem'}
+}
+window.addEventListener('resize',fitText);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitText);
+render();
+</script>

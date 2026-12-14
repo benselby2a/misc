@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lord Bridgey’s Fireworks Night</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,400&family=Grandstander:wght@600;800&display=swap">
+<style>
+/* Layout: one picture-book spread at a time — comic panel on top, caption card below, big page-turn buttons */
+:root{
+  --bg:#e4eef1; --card:#fffdf7; --fg:#2b2233; --muted:#5f586c; --accent:#d9486a; --accent-fg:#ffffff;
+  --frame:#2b2233; --track:#c9d6db;
+  --f-display:'Grandstander','Comic Sans MS','Trebuchet MS',system-ui,sans-serif;
+  --f-body:'Andika','Trebuchet MS',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121827; --card:#1e2539; --fg:#f2edf7; --muted:#b8b1c8; --accent:#f07a96; --accent-fg:#1b1020;
+  --frame:#05070d; --track:#323b55; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121827; --card:#1e2539; --fg:#f2edf7; --muted:#b8b1c8; --accent:#f07a96; --accent-fg:#1b1020;
+  --frame:#05070d; --track:#323b55; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 28px}
+.book{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(1.35rem,4.6vw,2rem);line-height:1.15;margin:0;text-wrap:balance}
+h1 span{color:var(--accent)}
+.panel{position:relative;border:4px solid var(--frame);border-radius:16px;overflow:hidden;box-shadow:6px 6px 0 var(--frame);background:#9fd3ea;touch-action:pan-y}
+.panel svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+.panel [data-say]{cursor:pointer}
+.caption{background:var(--card);border:3px solid var(--frame);border-radius:14px;padding:16px 18px;font-size:1.15rem;line-height:1.6;min-width:0}
+.caption p{margin:0 0 .7em;max-width:62ch}
+.caption p:last-child{margin-bottom:0}
+.caption .big{font-family:var(--f-display);font-size:1.4em;color:var(--accent)}
+.caption .loud{font-family:var(--f-display);font-weight:800;color:var(--accent);letter-spacing:.02em}
+.caption .rhyme{font-style:italic;padding-left:14px;border-left:4px solid var(--accent)}
+.caption .end{font-family:var(--f-display);font-weight:800;font-size:1.3em}
+.caption .note{font-size:.88em;color:var(--muted)}
+.caption .lead{font-family:var(--f-display);font-size:1.12em}
+.nav{display:flex;align-items:center;gap:10px}
+.nav .count{flex:1;text-align:center;font-family:var(--f-display);font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.btn{font-family:var(--f-display);font-weight:800;font-size:1.1rem;padding:.6em 1.2em;border:3px solid var(--frame);border-radius:999px;background:var(--accent);color:var(--accent-fg);box-shadow:3px 3px 0 var(--frame);cursor:pointer}
+.btn.ghost{background:var(--card);color:var(--fg)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--frame)}
+.btn:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.bar{height:8px;border-radius:99px;background:var(--track);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+.spread,.left,.right{display:flex;flex-direction:column;gap:14px;min-width:0}
+@media (min-width:820px){
+  .book{max-width:1320px;gap:12px}
+  .spread{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:24px;align-items:stretch}
+  .left{align-self:start;width:100%;max-width:calc((100vh - 150px) * 1.538);justify-self:end}
+  .right{gap:12px}
+  .capwrap{position:relative;flex:1;min-height:220px}
+  .capwrap .caption{position:absolute;inset:0;overflow-y:auto;font-size:1.2rem}
+  .hint{margin-top:-4px}
+}
+.voices{background:var(--card);border:3px solid var(--frame);border-radius:14px;padding:10px 14px}
+.voices summary{font-family:var(--f-display);font-weight:800;cursor:pointer}
+.vlist{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 10px;align-items:center;margin-top:10px}
+.vlist label{font-family:var(--f-display);font-weight:600}
+.vlist select{min-width:0;width:100%;font:inherit;font-size:.95rem;padding:6px;border:2px solid var(--frame);border-radius:8px;background:var(--bg);color:var(--fg)}
+.vlist button{font-family:var(--f-display);font-weight:800;border:2px solid var(--frame);border-radius:999px;background:var(--accent);color:var(--accent-fg);padding:5px 12px;cursor:pointer}
+.vnote{font-size:.9rem;color:var(--muted);margin:10px 0 0}
+.hint{font-size:.95rem;color:var(--muted);margin:0;text-align:center}
+.say{position:absolute;transform:translate(-50%,-115%);background:#fff;color:#2b2233;border:3px solid #2b2233;border-radius:16px;padding:5px 12px;font-family:var(--f-display);font-weight:800;font-size:1rem;white-space:nowrap;pointer-events:none;animation:sayin .25s ease-out;max-width:90%}
+@keyframes sayin{from{transform:translate(-50%,-80%) scale(.6);opacity:0}}
+
+/* SVG text */
+.bt{font-family:var(--f-display);font-weight:800;font-size:13px;fill:#2b2233}
+.sfx{font-family:var(--f-display);font-weight:800;stroke:#2b2233;stroke-width:5px;paint-order:stroke;stroke-linejoin:round}
+
+/* Animations */
+.bob{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.hop{animation:bob .45s ease-in-out infinite}
+.drift{animation:drift 16s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(40px)}}
+.spin{animation:spin 24s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+.flap{animation:flap .6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:0 50%}
+@keyframes flap{to{transform:scaleX(.75) skewY(4deg)}}
+.wing{animation:wing .3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes wing{to{transform:scaleY(-.7)}}
+.pulse{animation:pulse 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{50%{transform:scale(1.14)}}
+.boing{animation:boing 1s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes boing{to{transform:scale(1.06,.95)}}
+.zzz{animation:zzz 3s ease-out infinite}
+@keyframes zzz{0%{opacity:0;transform:translate(0,0)}20%{opacity:1}100%{opacity:0;transform:translate(16px,-34px)}}
+.wind{stroke-dasharray:22 14;animation:wind .9s linear infinite}
+@keyframes wind{to{stroke-dashoffset:-36}}
+.fly{animation:fly 3.2s ease-in infinite;transform-box:fill-box;transform-origin:center}
+@keyframes fly{0%{transform:translate(0,0) rotate(0)}90%{opacity:1}100%{transform:translate(300px,-70px) rotate(400deg);opacity:0}}
+.flyaway{animation:flyaway 3s ease-in infinite;transform-box:fill-box;transform-origin:center}
+@keyframes flyaway{0%{transform:translate(0,0) rotate(0)}85%{opacity:1}100%{transform:translate(230px,-150px) rotate(540deg);opacity:0}}
+.fall{animation:fall 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes fall{0%{transform:translate(-70px,-120px) rotate(-30deg)}70%,100%{transform:translate(0,0) rotate(0)}}
+.shake{animation:shake .25s linear infinite}
+@keyframes shake{25%{transform:translateX(-1.6px)}75%{transform:translateX(1.6px)}}
+.wag{animation:wag .35s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:100% 100%}
+@keyframes wag{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.cape{animation:cape .45s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:100% 20%}
+@keyframes cape{to{transform:scaleY(.78) skewX(-10deg)}}
+.zoom{animation:zoom 2.4s ease-in-out infinite}
+@keyframes zoom{0%,100%{transform:translateX(-30px)}50%{transform:translateX(30px)}}
+.strut{animation:strut 3s ease-in-out infinite}
+@keyframes strut{0%,100%{transform:translate(0,0)}25%{transform:translate(8px,-3px)}50%{transform:translate(16px,0)}75%{transform:translate(8px,-3px)}}
+.peck{animation:peck .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes peck{to{transform:rotate(16deg)}}
+.twinkle{animation:tw 2.2s ease-in-out infinite}
+@keyframes tw{50%{opacity:.25}}
+.roofoff{animation:roof 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes roof{0%,100%{transform:translate(0,-6px) rotate(-5deg)}50%{transform:translate(20px,-30px) rotate(12deg)}}
+.drop{animation:drop .6s cubic-bezier(.3,1.6,.6,1) both}
+@keyframes drop{from{transform:translateY(-70px);opacity:0}}
+.grow{animation:grow 1.6s ease-out both;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes grow{from{transform:scaleY(.15)}}
+.flash{animation:flash 3s steps(1) infinite}
+@keyframes flash{0%,100%{opacity:0}8%{opacity:1}12%{opacity:0}16%{opacity:1}20%{opacity:0}}
+.alt1{animation:alt 2.2s steps(1) infinite}
+.alt2{animation:alt 2.2s steps(1) infinite;animation-delay:-1.1s}
+@keyframes alt{0%{opacity:1}50%{opacity:0}}
+.crownslip{animation:cslip 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes cslip{50%{transform:translate(-3px,6px) rotate(-8deg)}}
+.wave{animation:wavest .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:0 100%}
+@keyframes wavest{to{transform:rotate(-14deg)}}
+.flicker{animation:flick .3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes flick{to{transform:scale(.85,1.12)}}
+.giggle{animation:giggle .3s ease-in-out infinite alternate}
+@keyframes giggle{to{transform:translate(2px,-2px)}}
+.whisk{animation:whisk .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:left center}
+@keyframes whisk{to{transform:skewY(-14deg)}}
+.burst{animation:burst 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes burst{0%{transform:scale(.15);opacity:1}60%{opacity:1}100%{transform:scale(1.1);opacity:0}}
+.rise{animation:rise 2.4s ease-in infinite}
+@keyframes rise{0%{transform:translateY(60px);opacity:0}10%{opacity:1}80%{opacity:1}100%{transform:translateY(-70px);opacity:0}}
+.dance{animation:dance .7s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes dance{from{transform:rotate(-7deg)}to{transform:rotate(7deg) translateY(-5px)}}
+.caption .aside{font-size:.9em;color:var(--muted);font-style:italic;border-left:4px dashed var(--accent);padding-left:12px}
+.blink{animation:blink 1.4s steps(1) infinite}
+@keyframes blink{0%{opacity:1}25%{opacity:.15}32%{opacity:1}55%{opacity:.05}68%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.panel svg *{animation:none!important}.say{animation:none}}
+</style>
+
+<div class="book">
+  <h1>Lord Bridgey and the <span>Fifth of November</span></h1>
+  <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+  <div class="spread">
+  <div class="left">
+  <div class="panel" id="panel"><div id="stage"></div></div>
+  <p class="hint" id="hint">Tap the characters to hear them talk. Swipe or use the buttons to turn the page.</p>
+  </div>
+  <div class="right">
+  <div class="capwrap"><div class="caption" id="cap" aria-live="polite"></div></div>
+  <div class="nav">
+    <button class="btn ghost" id="prev" type="button">Back</button>
+    <span class="count" id="count"></span>
+    <button class="btn" id="next" type="button">Next</button>
+  </div>
+  <details class="voices" id="voices"><summary>Choose character voices</summary><div class="vlist" id="vlist"></div><p class="vnote" id="vnote"></p></details>
+  </div>
+  </div>
+</div>
+
+<script>
+const K='#2b2233';
+const OL=`stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+const OL2=`stroke="${K}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"`;
+
+/* wrapper: outer = position, tap = tap bounce, inner = looping animation */
+function W(x,y,s,inner,o={}){
+  const sx=o.flip?-s:s;
+  return `<g transform="translate(${x} ${y}) scale(${sx} ${s})"${o.say?` data-say="${o.say}" data-char="${o.char||''}" data-pitch="${o.pitch||1}" data-rate="${o.rate||.95}"`:''}><g><g class="${o.cls||''}"${o.delay!=null?` style="animation-delay:${o.delay}s"`:''}>${inner}</g></g></g>`;
+}
+function defs(){return `<defs>
+<linearGradient id="day" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4ec"/><stop offset="1" stop-color="#d3f0fb"/></linearGradient>
+<linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121a3c"/><stop offset="1" stop-color="#3a3f78"/></linearGradient>
+<linearGradient id="storm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f5b70"/><stop offset="1" stop-color="#9aa5b5"/></linearGradient>
+<linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f2350"/><stop offset="1" stop-color="#7f6aa6"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#7dff8a" stop-opacity=".85"/><stop offset="1" stop-color="#7dff8a" stop-opacity="0"/></radialGradient>
+<pattern id="check" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#fff"/><rect width="10" height="10" fill="#e8667e"/><rect x="10" y="10" width="10" height="10" fill="#e8667e"/></pattern>
+</defs>`}
+const sky=id=>`<rect width="400" height="260" fill="url(#${id})"/>`;
+const sun=(x,y)=>`<g transform="translate(${x} ${y})"><g class="spin"><path d="M0 -36 V-27 M0 36 V27 M-36 0 H-27 M36 0 H27 M-25 -25 l6 6 M25 25 l-6 -6 M-25 25 l6 -6 M25 -25 l-6 6" stroke="#f2a51f" stroke-width="4" stroke-linecap="round"/></g><circle r="20" fill="#ffd84a" ${OL}/></g>`;
+const cloud=(x,y,s,d=0,cls='drift')=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="${cls}" style="animation-delay:-${d}s"><path d="M-30 10 a14 14 0 0 1 8 -24 a18 18 0 0 1 32 -4 a14 14 0 0 1 22 14 a10 10 0 0 1 -2 14 Z" fill="#fff" ${OL}/></g></g>`;
+const moon=(x,y)=>`<g transform="translate(${x} ${y})"><circle r="18" fill="#fff3b0" ${OL}/><circle cx="-5" cy="-4" r="4" fill="#efdf8f"/><circle cx="6" cy="6" r="3" fill="#efdf8f"/></g>`;
+function stars(n=14){let s='';const pts=[[30,20],[70,44],[120,16],[160,50],[210,22],[250,46],[290,14],[330,40],[370,22],[20,70],[100,80],[190,76],[280,72],[360,80]];for(let i=0;i<n;i++){const[a,b]=pts[i%pts.length];s+=`<circle cx="${a}" cy="${b}" r="2" fill="#fff6c8" class="twinkle" style="animation-delay:-${(i*.37)%2}s"/>`}return s}
+const wind=(d,c='#fff',w=4)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" class="wind" opacity=".9"/>`;
+function sfx(x,y,txt,size=30,rot=0,fill='#ffd84a',cls=''){return `<g transform="translate(${x} ${y}) rotate(${rot})"><g class="${cls}"><text class="sfx" font-size="${size}" text-anchor="middle" fill="${fill}">${txt}</text></g></g>`}
+function bubble(x,y,txt,tx,ty){const w=txt.length*7.4+24,h=30;const bx=Math.max(x+16,Math.min(tx,x+w-16));
+  return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="#fff" ${OL}/><path d="M${bx-7} ${y+h-3} L${tx} ${ty} L${bx+7} ${y+h-3}" fill="#fff" ${OL}/><text x="${x+w/2}" y="${y+20}" text-anchor="middle" class="bt">${txt}</text></g>`}
+function star(x,y,r,c='#ffd84a',cls='pulse',d=0){const q=r*.35;return `<g transform="translate(${x} ${y})"><g class="${cls}" style="animation-delay:-${d}s"><path d="M0 ${-r} L${q} ${-q} L${r} 0 L${q} ${q} L0 ${r} L${-q} ${q} L${-r} 0 L${-q} ${-q} Z" fill="${c}" ${OL2}/></g></g>`}
+const heart=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="pulse"><path d="M0 8 C-14 -2 -14 -14 -6 -14 C-2 -14 0 -10 0 -8 C0 -10 2 -14 6 -14 C14 -14 14 -2 0 8 Z" fill="#e8506e" ${OL2}/></g></g>`;
+function sign(x,y,txt){const w=txt.length*8.5+18;return `<g><rect x="${x-3}" y="${y-32}" width="6" height="34" fill="#8a5a34" ${OL2}/><rect x="${x-w/2}" y="${y-54}" width="${w}" height="24" rx="4" fill="#e2b376" ${OL}/><text x="${x}" y="${y-37}" text-anchor="middle" class="bt" font-size="12">${txt}</text></g>`}
+function flag(x,y,txt){const w=txt.length*7+14;return `<g><line x1="${x}" y1="${y}" x2="${x}" y2="${y-40}" stroke="${K}" stroke-width="3"/><rect x="${x}" y="${y-40}" width="${w}" height="18" rx="3" fill="#fff" ${OL2}/><text x="${x+w/2}" y="${y-27}" text-anchor="middle" class="bt" font-size="10.5">${txt}</text></g>`}
+function flowers(list){return list.map(([x,y,c],i)=>`<g transform="translate(${x} ${y})"><line y2="8" stroke="#3d7a35" stroke-width="2"/><circle r="4" fill="${c}" ${OL2}/><circle r="1.5" fill="#ffd84a"/></g>`).join('')}
+
+/* ---------- props ---------- */
+function prawn(x,y,r=1,rot=0){return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${r})"><path d="M8 -2 A8 8 0 1 0 -2 8" fill="none" stroke="${K}" stroke-width="8.5" stroke-linecap="round"/><path d="M8 -2 A8 8 0 1 0 -2 8" fill="none" stroke="#f08a74" stroke-width="5.5" stroke-linecap="round"/><path d="M8 -2 A8 8 0 1 0 -2 8" fill="none" stroke="#fbc0b0" stroke-width="2" stroke-dasharray="2 3"/><path d="M-2 8 l-6 4 M-2 8 l-1 7" stroke="#d96a55" stroke-width="2.5" stroke-linecap="round"/></g>`}
+function sandwich(x,y,s,o={}){const n=o.prawns??12;let p='';
+  for(let i=0;i<n;i++){const row=i<6?0:1;p+=prawn(-30+(i%6)*12+(row?6:0),row?-13:-5,.5,row?-20:20)}
+  return W(x,y,s,`${o.cursed?`<ellipse cx="0" cy="-10" rx="64" ry="38" fill="url(#glow)" class="pulse"/>`:''}
+  <rect x="-40" y="-6" width="80" height="14" rx="6" fill="#f5deb0" ${OL}/>
+  <path d="M-42 -6 q6 -7 12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0" fill="#7ac74f" stroke="${K}" stroke-width="2.5"/>
+  <path d="M-34 -10 q34 -6 68 0" stroke="#f29bb0" stroke-width="5" fill="none" stroke-linecap="round"/>
+  ${p}
+  <g transform="rotate(-6)"><rect x="-40" y="-31" width="80" height="13" rx="6" fill="#f5deb0" ${OL}/><path d="M-32 -26 h64" stroke="#e2bd80" stroke-width="2"/></g>
+  ${o.cursed?`<path d="M-52 -42 l4 -8 l4 8 M46 -46 l4 -8 l4 8 M-8 -52 l4 -8 l4 8" stroke="#3fcf54" stroke-width="3" fill="none" stroke-linecap="round"/>`:''}`,o)}
+const plate=(x,y,rx)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${rx*.2}" fill="#dfe4ea" ${OL}/><ellipse cx="${x}" cy="${y-1}" rx="${rx*.72}" ry="${rx*.13}" fill="#eef1f4"/>`;
+const lettuce=(x,y,s,cls,d=0)=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="${cls}" style="animation-delay:-${d}s"><path d="M0 0 q10 -16 24 -6 q-4 14 -24 6 Z" fill="#7ac74f" ${OL2}/><path d="M3 -1 q10 -6 18 -4" stroke="#4f9a30" stroke-width="1.5" fill="none"/></g></g>`;
+function brick(x,y,w,h,c,cls='',d=0){let st='';const n=Math.max(1,Math.round(w/10));for(let i=0;i<n;i++)st+=`<rect x="${x+w/n/2-2.5+i*w/n}" y="${y-3.5}" width="5" height="3.5" rx="1" fill="${c}" stroke="${K}" stroke-width="1.4"/>`;
+  return `<g class="${cls}" style="animation-delay:${d}s">${st}<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="${c}" stroke="${K}" stroke-width="2"/></g>`}
+
+/* ---------- buildings & landscapes ---------- */
+function castle(x,y,s){const cr=(a)=>[0,8,16].map(d=>`<rect x="${a+d}" y="-82" width="6" height="8" fill="#c9c3b8" ${OL2}/>`).join('');
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+  <rect x="-30" y="-50" width="60" height="50" fill="#b9b3a8" ${OL}/>
+  ${cr(-44)}${cr(22)}
+  <rect x="-44" y="-74" width="22" height="74" fill="#c9c3b8" ${OL}/><rect x="22" y="-74" width="22" height="74" fill="#c9c3b8" ${OL}/>
+  <path d="M-10 0 v-18 a10 10 0 0 1 20 0 v18 Z" fill="#5a3b28" ${OL}/>
+  <rect x="-36" y="-56" width="6" height="10" rx="3" fill="#3a2a22"/><rect x="30" y="-56" width="6" height="10" rx="3" fill="#3a2a22"/>
+  <line x1="-33" y1="-82" x2="-33" y2="-108" stroke="${K}" stroke-width="3"/>
+  <g class="flap"><path d="M-33 -108 l24 6 l-24 7 Z" fill="#d9486a" ${OL2}/></g></g>`}
+function oldCathedral(x,y,s,o={}){
+  const roof=`<path d="M-54 -34 L-44 -54 L26 -54 L34 -34 Z" fill="#8a5a44" ${OL}/>`;
+  const win=[-40,-20,0].map(w=>`<path d="M${w} -8 v-12 a5 5 0 0 1 10 0 v12 Z" fill="#4a6fa5" ${OL2}/>`).join('');
+  return `<g transform="translate(${x} ${y}) scale(${s})"${o.say?` data-say="${o.say}"`:''}><g>
+  <rect x="-50" y="-34" width="82" height="34" fill="#e3dccb" ${OL}/>${win}
+  <rect x="30" y="-64" width="22" height="64" fill="#e3dccb" ${OL}/><path d="M28 -64 L41 -82 L54 -64 Z" fill="#8a5a44" ${OL}/>
+  <path d="M41 -82 V-94 M36 -89 H46" stroke="${K}" stroke-width="2.5"/><path d="M36 -30 v-10 a5 5 0 0 1 10 0 v10 Z" fill="#4a6fa5" ${OL2}/>
+  ${o.roofOff?`<g class="roofoff">${roof}</g>`:roof}</g></g>`}
+function salisbury(x,y,s,o={}){const win=[-96,-76,-56,30,50,70,90].map(w=>`<path d="M${w} -10 v-16 a4 4 0 0 1 8 0 v16 Z" fill="#4a6fa5" ${OL2}/>`).join('');
+  return `<g transform="translate(${x} ${y}) scale(${s})"${o.say?` data-say="${o.say}"`:''}><g>
+  <rect x="-108" y="-40" width="216" height="40" fill="#e3dccb" ${OL}/>
+  <path d="M-112 -40 L-104 -56 L104 -56 L112 -40 Z" fill="#8f8a80" ${OL}/>
+  <rect x="-122" y="-68" width="22" height="68" fill="#e3dccb" ${OL}/><path d="M-122 -68 l5 -10 l6 10 l5 -10 l6 10" fill="#e3dccb" ${OL2}/>
+  <rect x="-36" y="-60" width="24" height="60" fill="#e3dccb" ${OL}/><path d="M-38 -60 L-24 -74 L-10 -60 Z" fill="#8f8a80" ${OL}/>
+  ${win}
+  <g class="grow"><rect x="-14" y="-98" width="28" height="58" fill="#e3dccb" ${OL}/><path d="M-6 -60 v-14 a4 4 0 0 1 12 0 v14 Z" fill="#4a6fa5" ${OL2}/>
+  <path d="M-14 -98 L0 -192 L14 -98 Z" fill="#cfc8b6" ${OL}/><path d="M-9 -130 h18 M-6 -150 h12" stroke="#a9a293" stroke-width="2"/>
+  <path d="M0 -192 V-204 M-5 -199 H5" stroke="${K}" stroke-width="2.5"/></g></g></g>`}
+function hill(o={}){
+  let s=`<path d="M-20 270 L-20 200 Q70 112 200 104 Q330 112 420 200 L420 270 Z" fill="#79bd62" ${OL}/>
+  <ellipse cx="200" cy="124" rx="138" ry="26" fill="#93d37a" ${OL}/>
+  <ellipse cx="200" cy="124" rx="118" ry="20" fill="#5c9a4b"/>
+  <ellipse cx="200" cy="122" rx="102" ry="16" fill="#93d37a" ${OL}/>
+  <ellipse cx="200" cy="121" rx="80" ry="11" fill="#5c9a4b"/>
+  <ellipse cx="200" cy="119" rx="66" ry="8" fill="#a5dc8d" ${OL}/>`;
+  s+=castle(176,120,.5)+oldCathedral(236,121,.48);
+  return s}
+function throneRoom(){return `<rect width="400" height="260" fill="#e9dcc2"/>
+  <path d="M0 60 H400 M0 120 H400 M0 180 H400 M60 0 V60 M180 0 V60 M300 0 V60 M120 60 V120 M240 60 V120 M360 60 V120 M60 120 V180 M180 120 V180 M300 120 V180" stroke="#d6c6a6" stroke-width="3"/>
+  <path d="M30 14 h44 v84 l-22 -13 l-22 13 Z" fill="#b8324a" ${OL}/><path d="M42 40 l4 -8 l6 6 l6 -6 l4 8 Z" fill="#f2c230" ${OL2}/>
+  <path d="M326 14 h44 v84 l-22 -13 l-22 13 Z" fill="#b8324a" ${OL}/><path d="M338 40 l4 -8 l6 6 l6 -6 l4 8 Z" fill="#f2c230" ${OL2}/>
+  <rect x="-10" y="215" width="420" height="50" fill="#a7754e" ${OL}/>`}
+const throne=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-44 0 V-150 Q0 -186 44 -150 V0 Z" fill="#d9a520" ${OL}/><path d="M-34 0 V-142 Q0 -170 34 -142 V0 Z" fill="#7d2a3a" ${OL}/></g>`;
+function meadow(){return sky('day')+sun(345,42)+cloud(80,46,.9,3)+cloud(240,28,.7,9)+
+  `<path d="M-10 182 Q40 128 110 150 Q150 160 170 182 Z" fill="#79bd62" ${OL}/>`+castle(70,148,.28)+
+  `<rect x="-10" y="178" width="420" height="90" fill="#8fcf78" ${OL}/>
+  <path d="M-10 186 Q100 180 200 188 T410 184 V202 Q300 210 200 200 T-10 204 Z" fill="#6fb6e0" ${OL}/>
+  <path d="M40 193 h20 M150 195 h24 M280 194 h18" stroke="#fff" stroke-width="2.5" stroke-linecap="round" class="wind"/>`+
+  flowers([[30,232,'#fff'],[370,236,'#ffd84a'],[60,252,'#e8667e'],[350,252,'#fff'],[200,250,'#b48ce0']])}
+
+/* ---------- characters ---------- */
+function bridgey(x,y,s,o={}){o={char:'bridgey',pitch:0.85,rate:0.9,...o};
+  const m=o.mode||'happy';
+  let eyes=`<circle cx="-8" cy="-91" r="3.2" fill="${K}"/><circle cx="8" cy="-91" r="3.2" fill="${K}"/>`;
+  let mouth=`<path d="M-7 -67 q7 6 14 0" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`,extra='';
+  if(m==='asleep'){eyes=`<path d="M-13 -91 q5 4 10 0 M3 -91 q5 4 10 0" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`;mouth=`<ellipse cx="0" cy="-66" rx="5" ry="6" fill="#7a2a33" ${OL2}/>`}
+  if(m==='sad'){mouth=`<path d="M-7 -64 q7 -6 14 0" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`;extra=`<path d="M-11 -86 q-4 7 0 10 q4 -3 0 -10 Z" fill="#7cc4ec" ${OL2}/>`}
+  if(m==='wide'){eyes=`<circle cx="-8" cy="-91" r="6" fill="#fff" ${OL2}/><circle cx="8" cy="-91" r="6" fill="#fff" ${OL2}/><circle cx="-7" cy="-91" r="2.6" fill="${K}"/><circle cx="9" cy="-91" r="2.6" fill="${K}"/>`;mouth=`<path d="M-8 -68 q8 9 16 0 Z" fill="#7a2a33" ${OL2}/>`}
+  const crownShape=`<path d="M-20 -102 L-20 -120 L-10 -110 L0 -124 L10 -110 L20 -120 L20 -102 Z" fill="#f2c230" ${OL}/><circle cx="0" cy="-108" r="3" fill="#d62f3a"/>`;
+  let crown;
+  if(o.nightcap) crown=`<path d="M-22 -98 Q-6 -130 36 -96 Q12 -112 22 -98 Z" fill="#5b7bd5" ${OL}/><rect x="-23" y="-102" width="46" height="8" rx="4" fill="#fff" ${OL2}/><circle cx="38" cy="-94" r="5" fill="#fff" ${OL2}/>`;
+  else if(m==='asleep') crown=`<g transform="translate(1 15) rotate(-8 0 -110)">${crownShape}</g>`;
+  else crown=`<g transform="rotate(-16 -10 -104)"><g class="crownslip">${crownShape}</g></g>`;
+  const arms=o.sandwich
+    ? `<ellipse cx="-30" cy="-38" rx="8" ry="15" fill="#b8324a" transform="rotate(14 -30 -38)" ${OL}/><circle cx="-34" cy="-24" r="6" fill="#f6c9a4" ${OL2}/>
+       <ellipse cx="28" cy="-52" rx="8" ry="15" fill="#b8324a" transform="rotate(-50 28 -52)" ${OL}/>`+sandwich(42,-62,.34)+`<circle cx="36" cy="-62" r="6" fill="#f6c9a4" ${OL2}/>`
+    : `<ellipse cx="-30" cy="-38" rx="8" ry="15" fill="#b8324a" transform="rotate(14 -30 -38)" ${OL}/><circle cx="-34" cy="-24" r="6" fill="#f6c9a4" ${OL2}/><ellipse cx="30" cy="-38" rx="8" ry="15" fill="#b8324a" transform="rotate(-14 30 -38)" ${OL}/><circle cx="34" cy="-24" r="6" fill="#f6c9a4" ${OL2}/>`;
+  return W(x,y,s,`
+  <ellipse cx="-12" cy="-4" rx="12" ry="6" fill="#3b2a20" ${OL}/><ellipse cx="12" cy="-4" rx="12" ry="6" fill="#3b2a20" ${OL}/>
+  <path d="M-32 -6 Q-36 -62 0 -66 Q36 -62 32 -6 Z" fill="#b8324a" ${OL}/>
+  <path d="M-32 -6 Q0 2 32 -6 L31 -15 Q0 -7 -31 -15 Z" fill="#fbf6ea" ${OL2}/>
+  <circle cx="0" cy="-50" r="3" fill="#f2c230" ${OL2}/><circle cx="0" cy="-38" r="3" fill="#f2c230" ${OL2}/><circle cx="0" cy="-26" r="3" fill="#f2c230" ${OL2}/>
+  ${arms}
+  <circle cx="-22" cy="-86" r="5" fill="#f6c9a4" ${OL2}/><circle cx="22" cy="-86" r="5" fill="#f6c9a4" ${OL2}/>
+  <circle cx="0" cy="-88" r="22" fill="#f6c9a4" ${OL}/>
+  <circle cx="-14" cy="-78" r="4" fill="#f3a3a0" opacity=".7"/><circle cx="14" cy="-78" r="4" fill="#f3a3a0" opacity=".7"/>
+  ${eyes}${extra}
+  <circle cx="0" cy="-82" r="4.5" fill="#eaa184" ${OL2}/>
+  ${mouth}
+  <path d="M0 -76 C-8 -80 -16 -78 -19 -72 C-21 -68 -17 -65 -15 -68" fill="none" stroke="#5b3a22" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M0 -76 C8 -80 16 -78 19 -72 C21 -68 17 -65 15 -68" fill="none" stroke="#5b3a22" stroke-width="4.5" stroke-linecap="round"/>
+  ${crown}`,o)}
+
+function bishop(x,y,s,o={}){if(o.wide)o={char:'pudding',pitch:.85,rate:.88,...o};o={char:'roger',pitch:1,rate:0.95,...o};
+  const robe=o.robe||'#f3efe6',trim=o.trim||'#d9a520';
+  const body=o.wide?`<path d="M-40 -6 Q-42 -62 0 -66 Q42 -62 40 -6 Z" fill="${robe}" ${OL}/>`:`<path d="M-30 -6 Q-32 -62 0 -66 Q32 -62 30 -6 Z" fill="${robe}" ${OL}/>`;
+  let eyes=`<circle cx="-7" cy="-88" r="3" fill="${K}"/><circle cx="7" cy="-88" r="3" fill="${K}"/>`;
+  if(o.sleepy) eyes=`<path d="M-13 -87 h9 M4 -87 h9" stroke="${K}" stroke-width="3" stroke-linecap="round"/><path d="M-13 -88 q4.5 -5 9 0 M4 -88 q4.5 -5 9 0" fill="#f3c7a2" stroke="${K}" stroke-width="2"/>`;
+  if(o.glasses) eyes+=`<circle cx="-7" cy="-88" r="7" fill="none" stroke="${K}" stroke-width="2"/><circle cx="7" cy="-88" r="7" fill="none" stroke="${K}" stroke-width="2"/>`;
+  const scroll=o.scroll?`<g transform="translate(26 -40) rotate(-20)"><rect x="-4" y="-22" width="30" height="34" fill="#fbf1d0" ${OL2}/><path d="M2 -12 h18 M2 -4 h18 M2 4 h12" stroke="#8a7a5a" stroke-width="2"/><path d="M8 -18 l6 -6 l6 6" stroke="#4a6fa5" stroke-width="2" fill="none"/></g><circle cx="22" cy="-36" r="6" fill="#f3c7a2" ${OL2}/>`:'';
+  return W(x,y,s,`
+  <ellipse cx="-11" cy="-3" rx="10" ry="5" fill="#3b2a20" ${OL}/><ellipse cx="11" cy="-3" rx="10" ry="5" fill="#3b2a20" ${OL}/>
+  ${body}<path d="M-6 -64 L-6 -6 L6 -6 L6 -64 Z" fill="${trim}" ${OL2}/>
+  ${scroll}
+  <circle cx="0" cy="-86" r="20" fill="#f3c7a2" ${OL}/>
+  <circle cx="-12" cy="-78" r="4" fill="#f3a3a0" opacity=".7"/><circle cx="12" cy="-78" r="4" fill="#f3a3a0" opacity=".7"/>
+  ${eyes}
+  <path d="M-6 -76 q6 5 12 0" fill="none" stroke="${K}" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M-17 -100 L-17 -116 Q-8 -128 0 -138 Q8 -128 17 -116 L17 -100 Z" fill="${robe}" ${OL}/>
+  <path d="M0 -132 V-104 M-7 -116 H7" stroke="${trim}" stroke-width="3.5"/>`,o)}
+
+function keith(x,y,s,o={}){o={char:'keith',pitch:1.3,rate:1.05,...o};
+  const tail=r=>`<g transform="rotate(${r} -12 -20)"><path d="M-10 -24 L-80 -40 L-76 -32 L-10 -16 Z" fill="#c98a4a" ${OL}/><path d="M-28 -27 l3 -6 M-44 -31 l3 -6 M-60 -35 l3 -6" stroke="${K}" stroke-width="2"/></g>`;
+  const tails=o.duster?tail(48)+tail(66)+tail(84):tail(0);
+  const legs=o.oneLeg
+    ?`<path d="M3 -10 L3 0 M-3 0 h11 M-6 -12 l-8 -4 l-2 4" stroke="#a0662e" stroke-width="3" stroke-linecap="round" fill="none"/>`
+    :`<path d="M-5 -10 L-7 0 M5 -10 L7 0 M-12 0 h8 M4 0 h8" stroke="#a0662e" stroke-width="3" stroke-linecap="round" fill="none"/>`;
+  return W(x,y,s,`${tails}${legs}
+  <path d="M6 -28 Q12 -38 12 -46 L26 -46 Q24 -34 18 -24 Z" fill="#1f5a5a" ${OL}/>
+  <ellipse cx="0" cy="-22" rx="22" ry="14" fill="#b5562a" ${OL}/>
+  <path d="M-15 -24 Q0 -35 10 -22 Q0 -13 -15 -24 Z" fill="#8a3f1e" ${OL2}/>
+  <path d="M-8 -20 l3 3 l3 -3 M2 -16 l3 3 l3 -3 M-12 -12 l3 3 l3 -3" stroke="#e6a35f" stroke-width="1.5" fill="none"/>
+  <ellipse cx="16" cy="-33" rx="7" ry="3" fill="#fff" ${OL2}/>
+  <path d="M12 -55 l-3 -9 l7 5 Z M22 -56 l1 -9 l4 8 Z" fill="#1f5a5a" ${OL2}/>
+  <circle cx="19" cy="-47" r="10" fill="#1f5a5a" ${OL}/>
+  <ellipse cx="22" cy="-47" rx="5" ry="6" fill="#d8323a"/>
+  <circle cx="22" cy="-48" r="2.5" fill="#fff"/><circle cx="22.6" cy="-48" r="1.3" fill="${K}"/>
+  <path d="M28 -46 l9 2 l-9 3 Z" fill="#f2c230" ${OL2}/>`,o)}
+
+function dog(x,y,s,o={}){o={char:'dog',pitch:1.2,rate:1.05,...o};
+  return W(x,y,s,`
+  <g transform="translate(-6 -42)"><g class="cape"><path d="M0 -2 Q-44 -18 -70 10 Q-52 8 -46 20 Q-30 8 -2 10 Z" fill="#d62f3a" ${OL}/></g></g>
+  <g class="wag"><path d="M-24 -32 q-12 -8 -10 -26" fill="none" stroke="${K}" stroke-width="8" stroke-linecap="round"/><path d="M-24 -32 q-12 -8 -10 -26" fill="none" stroke="#e8b46a" stroke-width="4.5" stroke-linecap="round"/></g>
+  <rect x="-22" y="-22" width="9" height="22" rx="4" fill="#d9a35c" ${OL}/><rect x="-9" y="-22" width="9" height="22" rx="4" fill="#d9a35c" ${OL}/>
+  <rect x="7" y="-22" width="9" height="22" rx="4" fill="#d9a35c" ${OL}/><rect x="18" y="-22" width="9" height="22" rx="4" fill="#d9a35c" ${OL}/>
+  <ellipse cx="0" cy="-30" rx="28" ry="16" fill="#e8b46a" ${OL}/>
+  <ellipse cx="4" cy="-23" rx="13" ry="6" fill="#f6dcb0"/>
+  <path d="M12 -40 q14 8 26 -2" stroke="#2f6fd0" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="25" cy="-34" r="4" fill="#f2c230" ${OL2}/>
+  <circle cx="28" cy="-52" r="17" fill="#e8b46a" ${OL}/>
+  <ellipse cx="17" cy="-50" rx="7" ry="14" transform="rotate(18 17 -50)" fill="#8a5a34" ${OL}/>
+  <ellipse cx="42" cy="-46" rx="11" ry="8" fill="#f6dcb0" ${OL}/>
+  <circle cx="52" cy="-49" r="4" fill="${K}"/>
+  <circle cx="32" cy="-57" r="3.2" fill="${K}"/><circle cx="33" cy="-58" r="1" fill="#fff"/>
+  <path d="M40 -40 q5 4 10 0" fill="none" stroke="${K}" stroke-width="2" stroke-linecap="round"/>
+  <path d="M43 -39 q2 6 6 2" fill="#e8506e" ${OL2}/>`,o)}
+
+function witch(x,y,s,o={}){o={char:'witch',pitch:1.15,rate:0.9,...o};
+  const skin='#cfe0b0';
+  let arm=`<circle cx="22" cy="-30" r="6" fill="${skin}" ${OL2}/>`;
+  if(o.wave) arm=`<g class="wave"><path d="M20 -50 L50 -102" stroke="#6b4a2a" stroke-width="5" stroke-linecap="round"/><path d="M50 -104 l3 -10 l3 10 l10 3 l-10 3 l-3 10 l-3 -10 l-10 -3 Z" fill="#9dff7a" ${OL2}/><circle cx="20" cy="-52" r="6" fill="${skin}" ${OL2}/></g>`;
+  if(o.reach) arm=`<path d="M14 -56 L36 -96" stroke="#5b3f7a" stroke-width="10" stroke-linecap="round"/><circle cx="38" cy="-100" r="7" fill="${skin}" ${OL2}/>`;
+  if(o.prawn) arm=`<path d="M14 -56 L24 -76" stroke="#5b3f7a" stroke-width="10" stroke-linecap="round"/>`+prawn(30,-90,.8,20)+`<circle cx="26" cy="-80" r="6" fill="${skin}" ${OL2}/>`;
+  const brows=o.smile?'':`<path d="M-11 -94 l7 3 M9 -94 l-7 3" stroke="${K}" stroke-width="2.5" stroke-linecap="round"/>`;
+  const mouth=o.smile?`<path d="M-8 -74 q7 7 14 0" fill="none" stroke="${K}" stroke-width="2.5" stroke-linecap="round"/>`:`<path d="M-8 -71 q7 -5 14 0" fill="none" stroke="${K}" stroke-width="2.5" stroke-linecap="round"/>`;
+  const nose=o.smile?'#f4a6b4':'#efe1b0';
+  return W(x,y,s,`
+  <path d="M-28 0 L-14 -66 L14 -66 L28 0 Z" fill="#5b3f7a" ${OL}/>
+  <path d="M-20 -14 L20 -14" stroke="#8a6aae" stroke-width="3"/>
+  <circle cx="-22" cy="-30" r="6" fill="${skin}" ${OL2}/>
+  ${arm}
+  <path d="M-18 -88 q-12 10 -6 26 M18 -88 q12 10 6 26" fill="none" stroke="#b6b2bd" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="0" cy="-84" r="18" fill="${skin}" ${OL}/>
+  <circle cx="-6" cy="-88" r="2.6" fill="${K}"/><circle cx="7" cy="-88" r="2.6" fill="${K}"/>${brows}
+  ${o.smile?`<circle cx="-11" cy="-78" r="3.5" fill="#f3a3a0" opacity=".8"/><circle cx="12" cy="-78" r="3.5" fill="#f3a3a0" opacity=".8"/>`:''}
+  ${mouth}
+  <path d="M3 -86 L32 -77 L3 -78 Z" fill="${nose}" ${OL2}/><path d="M12 -82 l2 3 M20 -80 l2 3" stroke="#b49d63" stroke-width="1.5"/><path d="M3 -86 l-4 -6 M3 -86 l0 -7" stroke="#5e9a3c" stroke-width="2"/>
+  <path d="M-22 -98 L0 -152 L22 -98 Z" fill="#f07a2a" ${OL}/>
+  <path d="M-17 -110 L-13.5 -118 L13.5 -118 L17 -110 Z M-10 -128 L-7.5 -134 L7.5 -134 L10 -128 Z" fill="#fff"/>
+  <rect x="-30" y="-102" width="60" height="7" rx="3" fill="#f07a2a" ${OL}/>`,o)}
+
+function cat(x,y,s,o={}){o={char:'cat',pitch:1.35,rate:1,...o};
+  return W(x,y,s,`
+  <path d="M12 -6 q26 -2 22 -28" fill="none" stroke="${K}" stroke-width="8" stroke-linecap="round"/><path d="M12 -6 q26 -2 22 -28" fill="none" stroke="#8e8aa0" stroke-width="4.5" stroke-linecap="round"/>
+  <ellipse cx="0" cy="-14" rx="16" ry="14" fill="#8e8aa0" ${OL}/>
+  <path d="M-14 -40 L-12 -53 L-5 -44 Z M-3 -44 L4 -53 L6 -40 Z" fill="#8e8aa0" ${OL2}/>
+  <circle cx="-4" cy="-34" r="11" fill="#8e8aa0" ${OL}/>
+  ${o.asleep?`<path d="M-10 -35 q2.5 2 5 0 M0 -35 q2.5 2 5 0" stroke="${K}" stroke-width="2" fill="none"/>`:`<circle cx="-8" cy="-36" r="2.2" fill="#3aa65a"/><circle cx="1" cy="-36" r="2.2" fill="#3aa65a"/>`}
+  <path d="M-5 -31 l2 2 l2 -2 Z" fill="#f29bb0"/>
+  <g class="${o.whisk?'whisk':''}"><path d="M3 -31 h13 M3 -28 l13 3 M-13 -31 h-13 M-13 -28 l-13 3" stroke="${K}" stroke-width="1.5"/></g>
+  ${o.sauce?`<circle cx="-6" cy="-44" r="5" fill="#f29bb0" ${OL2}/><circle cx="3" cy="-20" r="6" fill="#f29bb0" ${OL2}/><circle cx="-10" cy="-14" r="3" fill="#f29bb0"/>`:''}`,o)}
+
+function gull(x,y,s,o={}){o={char:'gull',pitch:1.3,rate:1.1,...o};return W(x,y,s,`
+  <ellipse cx="0" cy="0" rx="18" ry="9" fill="#fff" ${OL}/><circle cx="16" cy="-6" r="7" fill="#fff" ${OL}/>
+  <path d="M22 -6 l10 2 l-10 3 Z" fill="#f2c230" ${OL2}/><circle cx="18" cy="-8" r="1.6" fill="${K}"/>
+  <circle cx="18.5" cy="-8" r="4.6" fill="#dff3ff" fill-opacity=".55" stroke="${K}" stroke-width="1.8"/><path d="M14 -9 l-7 -2" stroke="${K}" stroke-width="1.6" stroke-linecap="round"/>
+  ${o.steamy?`<path d="M16 -16 q2 -4 0 -7 M21 -16 q2 -4 0 -7" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" class="twinkle"/>`:''}
+  ${o.stand?`<path d="M-3 8 V19 M5 8 V19 M-7 19 h6 M1 19 h7" stroke="#f2a51f" stroke-width="3" stroke-linecap="round"/>`:''}
+  <path d="M-17 -2 l-9 -5 l2 9 Z" fill="#c9cfd6" ${OL2}/>
+  <g class="wing"><path d="M-6 -4 Q0 -28 14 -30 Q8 -14 6 -4 Z" fill="#c9cfd6" ${OL}/></g>`,o)}
+
+function person(x,y,s,o={}){o=o.tall?{char:'ben',pitch:.9,rate:1.05,...o}:{char:'person',pitch:0.95,rate:0.95,...o};
+  const k=o.kind||'priest';
+  const robe=k==='soldier'?'#8d939e':k==='roman'?'#b8324a':'#5b4636';
+  let body=`<ellipse cx="-8" cy="-3" rx="8" ry="4" fill="#3b2a20" ${OL2}/><ellipse cx="8" cy="-3" rx="8" ry="4" fill="#3b2a20" ${OL2}/><path d="M-18 -4 Q-20 -46 0 -50 Q20 -46 18 -4 Z" fill="${robe}" ${OL}/>`;
+  if(k==='soldier') body+=`<path d="M-12 -40 h24 M-14 -30 h28 M-15 -20 h30" stroke="#6f7580" stroke-width="2" stroke-dasharray="2 3"/><line x1="24" y1="0" x2="24" y2="-82" stroke="#8a5a34" stroke-width="3"/><path d="M24 -92 l-5 10 h10 Z" fill="#c9cfd6" ${OL2}/>`;
+  if(k==='roman') body+=`<rect x="-14" y="-42" width="28" height="18" fill="#d9a520" ${OL2}/>`;
+  const brows=o.mood==='cross'?`<path d="M-10 -72 l6 2 M10 -72 l-6 2" stroke="${K}" stroke-width="2.5" stroke-linecap="round"/>`:'';
+  const mouth=o.mood==='cross'?`<path d="M-5 -56 q5 -4 10 0" fill="none" stroke="${K}" stroke-width="2.5" stroke-linecap="round"/>`:`<path d="M-5 -58 q5 4 10 0" fill="none" stroke="${K}" stroke-width="2.5" stroke-linecap="round"/>`;
+  let head;
+  if(o.hood) head=`<path d="M-22 -40 Q-26 -94 0 -96 Q26 -94 22 -40 Z" fill="${robe}" ${OL}/><path d="M-19 -48 l-14 -16 M19 -48 l14 -16" stroke="${K}" stroke-width="5" stroke-linecap="round"/><path d="M-19 -48 l-14 -16 M19 -48 l14 -16" stroke="${robe}" stroke-width="2.5" stroke-linecap="round"/>`;
+  else{
+    head=`<circle cx="0" cy="-64" r="14" fill="#f3c7a2" ${OL}/><circle cx="-5" cy="-66" r="2" fill="${K}"/><circle cx="5" cy="-66" r="2" fill="${K}"/>${brows}${mouth}`;
+    if(k==='soldier') head+=`<path d="M-15 -68 Q-15 -88 0 -90 Q15 -88 15 -68 Z" fill="#9aa3ad" ${OL}/><rect x="-2" y="-70" width="4" height="11" fill="#9aa3ad" ${OL2}/>`;
+    if(k==='roman') head+=`<path d="M-15 -68 Q-15 -88 0 -90 Q15 -88 15 -68 Z" fill="#d9a520" ${OL}/><path d="M-10 -88 Q0 -104 12 -88 Z" fill="#d62f3a" ${OL2}/>`;
+    if(k==='priest') head+=`<path d="M-15 -58 Q-19 -84 0 -84 Q19 -84 15 -58" fill="none" stroke="${K}" stroke-width="7"/><path d="M-15 -58 Q-19 -84 0 -84 Q19 -84 15 -58" fill="none" stroke="${robe}" stroke-width="4"/>`;
+  }
+  if(o.tall){
+    body=body.replace(/<ellipse cx="-8".*?\/><ellipse cx="8".*?\/>/,'');
+    const legs=`<rect x="-12" y="-42" width="8" height="40" rx="3" fill="#f3c7a2" ${OL2}/><rect x="4" y="-42" width="8" height="40" rx="3" fill="#f3c7a2" ${OL2}/><path d="M-12 -14 h8 M-12 -24 h8 M4 -14 h8 M4 -24 h8" stroke="#8a5a34" stroke-width="2"/><ellipse cx="-9" cy="-2" rx="8" ry="4" fill="#8a5a34" ${OL2}/><ellipse cx="9" cy="-2" rx="8" ry="4" fill="#8a5a34" ${OL2}/>`;
+    const bonk=o.bonk?`<circle cx="4" cy="-128" r="5" fill="#f08a8a" ${OL2}/><g transform="translate(0 -146)"><g class="spin" style="animation-duration:2s">${[0,1,2].map(i=>{const a=i*2.09;return `<path transform="translate(${Math.cos(a)*18} ${Math.sin(a)*6})" d="M0 -5 L1.5 -1.5 L5 0 L1.5 1.5 L0 5 L-1.5 1.5 L-5 0 L-1.5 -1.5 Z" fill="#ffd84a" stroke="${K}" stroke-width="1.2"/>`}).join('')}</g></g>`:'';
+    const lego=o.legohat?`<g transform="translate(0 -36)"><path d="M-19 -64 Q-19 -98 0 -100 Q19 -98 19 -64 Z" fill="#f2c230" ${OL}/><path d="M-19 -66 H19" stroke="#fff" stroke-width="5"/><path d="M-19 -66 H19" stroke="${K}" stroke-width="1.5" stroke-dasharray="3 3"/><path d="M14 -66 Q30 -66 32 -60 H12 Z" fill="#f2c230" ${OL2}/>${[-10,0,10].map(x=>`<rect x="${x-3.5}" y="${x?-97:-103}" width="7" height="5" rx="1.5" fill="#f2c230" stroke="${K}" stroke-width="1.4"/>`).join("")}</g>`:"";
+    return W(x,y,s,legs+`<g transform="translate(0 -36)">${body}${head}</g>`+lego+(o.legohat?"":bonk),o)}
+  return W(x,y,s,body+head,o)}
+
+function bard(x,y,s,o={}){o={char:'joanna',pitch:1.1,rate:.95,...o};
+  return W(x,y,s,`
+  <ellipse cx="-9" cy="-3" rx="8" ry="4" fill="#3b2a20" ${OL2}/><ellipse cx="9" cy="-3" rx="8" ry="4" fill="#3b2a20" ${OL2}/>
+  <path d="M-26 -4 Q-24 -56 0 -60 Q24 -56 26 -4 Z" fill="#2f8a6a" ${OL}/>
+  <path d="M-10 -58 L0 -40 L10 -58" fill="none" stroke="#f2c230" stroke-width="3"/>
+  <path d="M-16 -82 q-6 18 2 30 M16 -82 q6 18 -2 30" fill="none" stroke="#8a4a24" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="0" cy="-78" r="17" fill="#f6c9a4" ${OL}/>
+  <path d="M-6 -82 q2.5 -3 5 0 M2 -82 q2.5 -3 5 0" stroke="${K}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <circle cx="-10" cy="-73" r="3.5" fill="#f3a3a0" opacity=".7"/><circle cx="10" cy="-73" r="3.5" fill="#f3a3a0" opacity=".7"/>
+  <ellipse cx="0" cy="-69" rx="4" ry="3.5" fill="#7a2a33" ${OL2}/>
+  <path d="M-20 -92 Q0 -108 22 -92 Q2 -86 -20 -92 Z" fill="#7d2a3a" ${OL}/>
+  <path d="M10 -100 Q30 -128 40 -126 Q28 -112 14 -98" fill="#f2c230" ${OL2}/>
+  <g transform="rotate(-30 4 -32)"><ellipse cx="4" cy="-26" rx="15" ry="12" fill="#b07a3e" ${OL}/><circle cx="4" cy="-26" r="4" fill="#5a3b28"/><rect x="0" y="-62" width="7" height="26" fill="#8a5a34" ${OL2}/><path d="M2 -60 V-24 M5 -60 V-24" stroke="#fbf1d0" stroke-width="1"/></g>
+  <circle cx="-14" cy="-34" r="6" fill="#f6c9a4" ${OL2}/>
+  ${[0,1,2].map(i=>`<g transform="translate(${28+i*12} ${-80-i*14})"><g class="zzz" style="animation-delay:-${i}s"><path d="M0 0 V-12 l7 -3" fill="none" stroke="${K}" stroke-width="2"/><ellipse cx="-2" cy="0" rx="3.5" ry="2.6" fill="${K}"/></g></g>`).join('')}`,o)}
+
+/* ---------- sequel helpers ---------- */
+function L(k,d){return (window.SAYS&&SAYS[k])||d}
+const SQ=!window.ADULT;
+const nightBase=()=>sky('night')+stars(14)+moon(350,34);
+const nightGround=(y=226)=>`<rect x="-10" y="${y}" width="420" height="${270-y}" fill="#2f4a36" ${OL}/>`;
+function barrel(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-16 0 Q-21 -22 -16 -44 H16 Q21 -22 16 0 Z" fill="#9a6232" ${OL}/><path d="M-18 -10 H18 M-19 -34 H19" stroke="#4a4a52" stroke-width="3"/><path d="M-6 -2 V-42 M6 -2 V-42" stroke="#7a4a22" stroke-width="1.5"/></g>`}
+function lantern(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s})"><circle cy="-6" r="26" fill="#ffd84a" opacity=".22" class="pulse"/><path d="M-4 -22 q4 -6 8 0" fill="none" stroke="${K}" stroke-width="2"/><path d="M-8 -18 h16 l-3 -3 h-10 Z" fill="#3b2a20" ${OL2}/><rect x="-7" y="-18" width="14" height="18" fill="#ffe27a" ${OL2}/><path d="M0 -14 q-3 4 0 8 q3 -4 0 -8" fill="#f2a51f"/><rect x="-8" y="0" width="16" height="3" fill="#3b2a20"/></g>`}
+function letter(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s}) rotate(-8)"><rect x="-26" y="-18" width="52" height="36" fill="#fbf1d0" ${OL2}/><path d="M-18 -8 h36 M-18 0 h36 M-18 8 h22" stroke="#8a7a5a" stroke-width="2"/><circle cx="18" cy="12" r="6" fill="#d62f3a" ${OL2}/></g>`}
+function crate(x,y,w,h,label){let r='';for(let i=0;i<3;i++)r+=`<path d="M${x+12+i*(w-24)/2} ${y-h} v-${16+i*6}" stroke="#8a5a34" stroke-width="2"/><path d="M${x+8+i*(w-24)/2} ${y-h-16-i*6} v-14 l4 -6 l4 6 v14 Z" fill="${['#d62f3a','#2f6fd0','#f2c230'][i]}" ${OL2}/>`;
+  return `<g>${r}<rect x="${x}" y="${y-h}" width="${w}" height="${h}" fill="#c98c5a" ${OL}/><path d="M${x} ${y-h/2} H${x+w}" stroke="#a46d3e" stroke-width="2"/><text x="${x+w/2}" y="${y-h/2+5}" text-anchor="middle" class="bt" font-size="11">${label}</text></g>`}
+function bonfire(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s})">
+  <path d="M-40 0 L30 -14 M-30 -14 L40 0 M-34 -6 L36 -6" stroke="${K}" stroke-width="12" stroke-linecap="round"/><path d="M-40 0 L30 -14 M-30 -14 L40 0 M-34 -6 L36 -6" stroke="#7a4f2a" stroke-width="8" stroke-linecap="round"/>
+  <g transform="translate(0 -8)"><g class="flicker"><path d="M-30 0 Q-34 -40 -10 -56 Q-14 -34 0 -30 Q-2 -64 16 -80 Q14 -50 30 -40 Q34 -16 30 0 Z" fill="#f07a2a" ${OL}/></g></g>
+  <g transform="translate(0 -8)"><g class="flicker" style="animation-delay:-.15s"><path d="M-18 0 Q-20 -24 -4 -36 Q-2 -20 6 -22 Q8 -40 18 -46 Q22 -20 18 0 Z" fill="#ffd84a"/></g></g>
+  ${[0,1,2,3].map(i=>`<g transform="translate(${-20+i*14} -66)"><g class="zzz" style="animation-delay:-${i*.7}s"><circle r="2.5" fill="#ffd84a"/></g></g>`).join('')}</g>`}
+function burst(x,y,r,c,d=0,c2='#fff'){let l='';for(let i=0;i<12;i++){const a=i*Math.PI/6,x1=Math.cos(a)*r*.3,y1=Math.sin(a)*r*.3,x2=Math.cos(a)*r,y2=Math.sin(a)*r;
+  l+=`<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${c}" stroke-width="3" stroke-linecap="round"/><circle cx="${(x2*1.1).toFixed(1)}" cy="${(y2*1.1).toFixed(1)}" r="2.6" fill="${c2}"/>`}
+  return `<g transform="translate(${x} ${y})"><g class="burst" style="animation-delay:-${d}s">${l}</g></g>`}
+const rocketUp=(x,y,c,d)=>`<g transform="translate(${x} ${y})"><g class="rise" style="animation-delay:-${d}s"><path d="M0 10 V36" stroke="#ffd84a" stroke-width="3" stroke-dasharray="3 4"/><path d="M-4 10 V-8 L0 -16 L4 -8 V10 Z" fill="${c}" ${OL2}/></g></g>`;
+const heartWorks=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="pulse"><path d="M0 8 C-14 -2 -14 -14 -6 -14 C-2 -14 0 -10 0 -8 C0 -10 2 -14 6 -14 C14 -14 14 -2 0 8 Z" fill="none" stroke="#ff7ab0" stroke-width="1.4" stroke-dasharray="1 1.6" stroke-linecap="round"/></g></g>`;
+function cellarBg(){return `<rect width="400" height="260" fill="#2a2430"/><path d="M-10 270 V120 Q60 36 130 120 V270 M130 270 V120 Q200 36 270 120 V270 M270 270 V120 Q340 36 410 120 V270" fill="none" stroke="#463c52" stroke-width="12"/><rect x="-10" y="234" width="420" height="40" fill="#3a3240" ${OL}/>`}
+function storeBg(){return `<rect width="400" height="260" fill="#7a685a"/><path d="M0 60 H400 M0 120 H400 M0 180 H400 M50 60 V120 M170 60 V120 M290 60 V120 M110 120 V180 M230 120 V180 M350 120 V180 M50 180 V240 M170 180 V240 M290 180 V240" stroke="#6a5a4e" stroke-width="3"/><rect x="-10" y="234" width="420" height="40" fill="#5a4a40" ${OL}/>`}
+function autumnTree(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-8 0 L-6 -60 L6 -60 L8 0 Z" fill="#7a4f2a" ${OL}/><circle cx="-18" cy="-70" r="24" fill="#e8823a" ${OL}/><circle cx="16" cy="-76" r="26" fill="#d9542f" ${OL}/><circle cx="0" cy="-96" r="24" fill="#f2b03a" ${OL}/></g>`}
+function oak(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-18 0 Q-12 -60 -14 -110 L14 -110 Q12 -60 18 0 Z" fill="#7a4f2a" ${OL}/><ellipse cx="0" cy="-70" rx="8" ry="11" fill="#2a1a12" ${OL2}/><circle cx="-36" cy="-120" r="34" fill="#d9542f" ${OL}/><circle cx="30" cy="-128" r="38" fill="#e8823a" ${OL}/><circle cx="-4" cy="-158" r="34" fill="#f2b03a" ${OL}/></g>`}
+const leaves=()=>[[60,30,0],[180,20,1.2],[300,40,2.1],[360,10,.6]].map(([x,y,d])=>`<g transform="translate(${x} ${y})"><g class="fall" style="animation-delay:-${d}s"><ellipse rx="6" ry="3" fill="#e8823a" ${OL2}/></g></g>`).join('');
+function easel(x,y,s,mode){const art=mode==='fireworks'
+  ?`<path d="M-28 -58 l12 -28" stroke="#d62f3a" stroke-width="3"/>${star(-14,-94,9,'#ffd84a','',0)}${star(-26,-104,4,'#7cc4ec','',0)}<path d="M2 -114 h32 v58 h-32 Z" fill="#b6bccb" ${OL2}/><text x="18" y="-80" text-anchor="middle" class="bt" font-size="18">?</text>`
+  :`<rect x="-34" y="-116" width="68" height="62" fill="#ffd9a8"/><circle cx="0" cy="-82" r="12" fill="#f2a51f"/><path d="M-34 -62 Q0 -80 34 -62 V-54 H-34 Z" fill="#7ac74f"/>`;
+  return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-26 0 L-8 -122 M26 0 L8 -122 M0 -122 V0" stroke="#8a5a34" stroke-width="5" stroke-linecap="round"/><rect x="-36" y="-118" width="72" height="66" fill="#fffdf2" ${OL}/>${art}<rect x="-38" y="-54" width="76" height="6" fill="#8a5a34" ${OL2}/></g>`}
+function legoParliament(x,y,s,o={}){let m='',d=0;const an=o.anim?'drop':'';
+  for(let r=0;r<3;r++)for(let c=0;c<9;c++){const win=r===1&&c%2===1;m+=brick(-100+c*20,-12*(r+1),20,12,win?(o.glow?'#ffe27a':'#5a4a3a'):((r+c)%2?'#e2c98f':'#d4b97c'),an,(d++)*.04)}
+  for(let c=0;c<9;c+=2)m+=brick(-96+c*20,-48,10,12,'#d4b97c',an,(d++)*.04);
+  for(let r=0;r<9;r++)m+=brick(80,-12*(r+1),24,12,r===7?(o.glow?'#ffe27a':'#e2c98f'):(r%2?'#e2c98f':'#d4b97c'),an,(d++)*.04);
+  m+=`<g class="${an}" style="animation-delay:${d*.04}s"><circle cx="92" cy="-90" r="7" fill="#fff" ${OL2}/><path d="M92 -90 V-95 M92 -90 h4" stroke="${K}" stroke-width="1.6"/><path d="M80 -108 L92 -134 L104 -108 Z" fill="#d4b97c" ${OL2}/></g>`;
+  const lights=o.glow?Array.from({length:10},(_,i)=>`<circle cx="${-96+i*20}" cy="-50" r="2.6" fill="#ffd84a" class="twinkle" style="animation-delay:-${i*.3}s"/>`).join('')+`<rect x="-104" y="-4" width="212" height="8" rx="4" fill="#ffd84a" opacity=".35"/>`:'';
+  return `<g transform="translate(${x} ${y}) scale(${s})"${o.say?` data-say="${o.say}" data-char="ted" data-pitch="1.3" data-rate="1.1"`:''}><g>${m}${lights}</g></g>`}
+
+function spellbook(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s})">
+  <path d="M-34 0 L-28 -10 H28 L34 0 Z" fill="#5b3f7a" ${OL}/><path d="M-20 -4 h40" stroke="#f2c230" stroke-width="1.5" stroke-dasharray="2 3"/>
+  <path d="M-28 -10 L-24 -58 H24 L28 -10 Z" fill="#5b3f7a" ${OL}/>
+  <g class="blink"><path d="M-21 -14 L-18 -53 H18 L21 -14 Z" fill="#9fe8ff"/><path d="M-12 -40 h22 M-12 -32 h16 M-12 -24 h20" stroke="#4a8fb0" stroke-width="2"/></g>
+  <path d="M-21 -14 L-18 -53 H18 L21 -14 Z" fill="none" stroke="${K}" stroke-width="2"/>
+  <path d="M-14 -46 l12 22 M6 -50 l-4 10" stroke="#fff" stroke-width="1.4" opacity=".8"/>
+  ${star(30,-60,5,'#ffd84a','pulse',0)}${star(-32,-48,4,'#fff','pulse',.5)}</g>`}
+/* ---------- sequel characters ---------- */
+function pheasant(x,y,s,o={}){
+  const C={tail:'#c98a4a',neck:'#1f5a5a',head:'#1f5a5a',body:'#b5562a',wing:'#8a3f1e',face:'#d8323a',ring:'#fff',crest:'#f2c230',cape:'#f07a2a',...(o.pal||{})};
+  const tail=r=>`<g transform="rotate(${r} -12 -20)"><path d="M-10 -24 L-80 -40 L-76 -32 L-10 -16 Z" fill="${C.tail}" ${OL}/><path d="M-28 -27 l3 -6 M-44 -31 l3 -6 M-60 -35 l3 -6" stroke="${K}" stroke-width="2"/></g>`;
+  return W(x,y,s,`${tail(0)}
+  <path d="M-5 -10 L-7 0 M5 -10 L7 0 M-12 0 h8 M4 0 h8" stroke="#a0662e" stroke-width="3" stroke-linecap="round" fill="none"/>
+  ${o.scarf?`<g transform="translate(10 -34)"><g class="flap"><path d="M0 0 Q-30 4 -52 22 L-46 30 Q-26 14 2 8 Z" fill="#7d4ab0" ${OL2}/><path d="M-44 24 l-4 6 M-48 22 l-6 4" stroke="#f2c230" stroke-width="2"/></g></g>`:''}
+  <path d="M6 -28 Q12 -38 12 -46 L26 -46 Q24 -34 18 -24 Z" fill="${C.neck}" ${OL}/>
+  <ellipse cx="0" cy="-22" rx="22" ry="14" fill="${C.body}" ${OL}/>
+  <path d="M-15 -24 Q0 -35 10 -22 Q0 -13 -15 -24 Z" fill="${C.wing}" ${OL2}/>
+  <path d="M-8 -20 l3 3 l3 -3 M2 -16 l3 3 l3 -3 M-12 -12 l3 3 l3 -3" stroke="#e6a35f" stroke-width="1.5" fill="none"/>
+  <ellipse cx="16" cy="-33" rx="7" ry="3" fill="${C.ring}" ${OL2}/>
+  ${o.cape?`<path d="M8 -46 Q0 -36 4 -24 L20 -28 Q24 -40 22 -48 Z" fill="${C.cape}" ${OL2}/><path d="M8 -38 h12 M6 -32 h14" stroke="${K}" stroke-width="1.5"/>`:''}
+  ${o.crest?`<path d="M14 -54 Q2 -72 -16 -66 Q0 -60 12 -50 Z" fill="${C.crest}" ${OL2}/>`:`<path d="M12 -55 l-3 -9 l7 5 Z M22 -56 l1 -9 l4 8 Z" fill="${C.head}" ${OL2}/>`}
+  <circle cx="19" cy="-47" r="10" fill="${C.head}" ${OL}/>
+  <ellipse cx="22" cy="-47" rx="5" ry="6" fill="${C.face}"/>
+  <circle cx="22" cy="-48" r="2.5" fill="#fff"/><circle cx="22.6" cy="-48" r="1.3" fill="${K}"/>
+  ${o.blush?`<circle cx="16" cy="-42" r="3" fill="#ff9ab0" opacity=".9"/>`:''}
+  <path d="M28 -46 l9 2 l-9 3 Z" fill="#f2c230" ${OL2}/>
+  ${o.megaphone?`<path d="M36 -46 l18 -10 v22 Z" fill="#d62f3a" ${OL2}/>`:''}
+  ${o.hat?`<g transform="translate(18 -55)"><path d="M-7 0 L-6 -17 H6 L7 0 Z" fill="#1b1720" ${OL2}/><ellipse cx="0" cy="0" rx="13" ry="3" fill="#1b1720" ${OL2}/><rect x="-3.5" y="-8" width="7" height="5" fill="none" stroke="#f2c230" stroke-width="1.6"/></g>`:''}`,o)}
+function guyp(x,y,s,o={}){return pheasant(x,y,s,{char:'guyp',pitch:1.05,rate:1,hat:true,scarf:!!window.ADULT,pal:{head:'#2b2b38',neck:'#dfe2ea',body:'#5a6078',wing:'#2f6fd0',tail:'#c9cfd6',face:'#d8323a',ring:'#fff'},...o})}
+function keith(x,y,s,o={}){return pheasant(x,y,s,{char:'keith',pitch:1.3,rate:1.05,...o})}
+function bryan(x,y,s,o={}){return pheasant(x,y,s,{char:'bryan',pitch:1.05,rate:1,crest:true,cape:true,scarf:true,pal:{head:'#f2c230',neck:'#f07a2a',body:'#d62f3a',wing:'#2f6fd0',tail:'#d9a520',face:'#f6c9a4',ring:'#f2c230'},...o})}
+function guy(x,y,s,o={}){o={char:'guy',pitch:.8,rate:.9,...o};
+  const eyes=o.surprised?`<circle cx="-6" cy="-84" r="4.5" fill="#fff" ${OL2}/><circle cx="6" cy="-84" r="4.5" fill="#fff" ${OL2}/><circle cx="-6" cy="-84" r="1.8" fill="${K}"/><circle cx="6" cy="-84" r="1.8" fill="${K}"/>`:`<path d="M-9 -85 h6 M3 -85 h6" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`;
+  return W(x,y,s,`<ellipse cx="-10" cy="-3" rx="9" ry="4" fill="#1b1720" ${OL2}/><ellipse cx="10" cy="-3" rx="9" ry="4" fill="#1b1720" ${OL2}/>
+  <path d="M-30 -4 Q-30 -60 0 -64 Q30 -60 30 -4 Z" fill="#3a3448" ${OL}/>
+  <path d="M-14 -62 Q0 -50 14 -62 L10 -56 Q0 -50 -10 -56 Z" fill="#fff" ${OL2}/>
+  <circle cx="0" cy="-80" r="17" fill="#f3c7a2" ${OL}/>${eyes}
+  <path d="M-10 -73 Q0 -50 10 -73 Q0 -66 -10 -73 Z" fill="#7a4a22" ${OL2}/>
+  <path d="M0 -74 q-8 -3 -13 2 M0 -74 q8 -3 13 2" fill="none" stroke="#7a4a22" stroke-width="3.5" stroke-linecap="round"/>
+  ${o.surprised?`<ellipse cx="0" cy="-67" rx="3" ry="3.5" fill="#7a2a33"/>`:''}
+  <path d="M-13 -95 L-11 -124 H11 L13 -95 Z" fill="#1b1720" ${OL}/><ellipse cx="0" cy="-95" rx="26" ry="5" fill="#1b1720" ${OL}/>
+  <rect x="-6" y="-106" width="12" height="9" fill="none" stroke="#f2c230" stroke-width="2.5"/>
+  <circle cx="24" cy="-30" r="6" fill="#f3c7a2" ${OL2}/>`+lantern(26,-6,1),o)}
+function squirrel(x,y,s,o={}){const fr=o.who==='freya';o={char:fr?'freya':'ted',pitch:fr?1.45:1.3,rate:1.1,...o};
+  return W(x,y,s,`
+  <path d="M-6 -8 Q-44 -6 -40 -48 Q-36 -80 -10 -70 Q-28 -60 -22 -40 Q-16 -22 -2 -16 Z" fill="#c8682c" ${OL}/>
+  <path d="M-14 -20 Q-34 -24 -32 -48 Q-30 -64 -18 -66" fill="none" stroke="#e8955a" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="-6" cy="-3" rx="7" ry="4" fill="#b85a22" ${OL2}/><ellipse cx="8" cy="-3" rx="7" ry="4" fill="#b85a22" ${OL2}/>
+  <ellipse cx="0" cy="-20" rx="14" ry="17" fill="#d9783a" ${OL}/><ellipse cx="3" cy="-18" rx="7" ry="11" fill="#f6dcb0"/>
+  <path d="M-3 -52 l-3 -13 l9 8 Z M8 -55 l4 -12 l3 11 Z" fill="#d9783a" ${OL2}/>
+  <circle cx="4" cy="-44" r="12" fill="#d9783a" ${OL}/>
+  <ellipse cx="11" cy="-40" rx="6" ry="4.5" fill="#f6dcb0"/><circle cx="16" cy="-42" r="2.2" fill="#e8667e"/>
+  <circle cx="7" cy="-47" r="2.4" fill="${K}"/><circle cx="7.6" cy="-47.6" r=".8" fill="#fff"/>
+  ${fr?`<ellipse cx="2" cy="-57" rx="12" ry="4.5" fill="#d62f3a" ${OL2}/><circle cx="2" cy="-62" r="2" fill="#d62f3a"/>
+       <path d="M12 -24 L30 -46" stroke="#8a5a34" stroke-width="3" stroke-linecap="round"/><path d="M30 -46 l4 -7 l3 2 l-3 7 Z" fill="${o.paint||'#2f6fd0'}" ${OL2}/><circle cx="12" cy="-24" r="4" fill="#d9783a" ${OL2}/>`
+     :`<path d="M-9 -52 Q4 -68 17 -52 Z" fill="#f2c230" ${OL2}/><rect x="-11" y="-54" width="30" height="3.5" rx="1.5" fill="#f2c230" ${OL2}/>`+brick(6,-34,16,10,'#d62f3a')+`<circle cx="8" cy="-26" r="4" fill="#d9783a" ${OL2}/><circle cx="20" cy="-26" r="4" fill="#d9783a" ${OL2}/>`}`,o)}
+const ben=(x,y,s,o={})=>person(x,y,s,{kind:'roman',tall:true,...o});
+const pudding=(x,y,s,o={})=>bishop(x,y,s,{wide:true,robe:'#7d5aa6',trim:'#f2c230',...o});
+
+/* ---------- sequel scenes ---------- */
+const S={
+cover:()=>nightBase()+burst(90,64,40,'#ff7ab0',0)+burst(300,74,46,'#7cc4ec',.8)+burst(200,40,30,'#ffd84a',1.6)+salisbury(200,232,.85)+nightGround()+
+  bridgey(60,256,.75,{say:L('c_b','Fireworks night! Hooray!')})+keith(345,256,.75,{flip:true,say:L('c_k','Kok-kok! I am the Firework Announcer! LIFT-OFF!')})+
+  (SQ?squirrel(150,256,.8,{who:'freya',say:'I am Freya! I paint!'})+squirrel(230,256,.8,{who:'ted',say:'I am Ted! I build Lego!'})
+     :guyp(250,256,.75,{say:'G’day, possums! I am Guy!'})+ben(150,256,.55,{bonk:true,say:'Ouch! Who put the sky there?'})),
+announce:()=>sky('day')+cloud(170,36,.7,3)+leaves()+`<rect x="-10" y="222" width="420" height="50" fill="#8fcf78" ${OL}/>`+autumnTree(36,226,1)+autumnTree(372,226,.9)+
+  salisbury(255,228,.72)+bridgey(100,254,1.15,{say:L('a_b','The biggest fireworks night ever!')})+ben(190,254,.75,{say:'Why the fifth of November?'})+
+  bubble(14,24,L('a_bub','Biggest fireworks EVER!'),100,100),
+joanna:()=>sky('dusk')+stars(6)+`<rect x="-10" y="215" width="420" height="55" fill="#4f7a44" ${OL}/>`+
+  bard(200,252,1.35,{say:L('j','Gather round for a story!')})+bridgey(68,254,.7,{say:'Ooh, a story!'})+keith(330,256,.75,{flip:true,say:L('j_k','Kok-kok! I love stories!')})+sfx(320,58,'1605',38,-6,'#ffd84a'),
+cellar:()=>cellarBg()+[180,216,252,288,324,360].map(x=>barrel(x,236,1)).join('')+[198,234,270,306,342].map(x=>barrel(x,192,1)).join('')+[216,252,288,324].map(x=>barrel(x,148,1)).join('')+
+  guy(95,252,1.15,{say:L('g1','Shh! My name is John Johnson!')})+sfx(290,44,'36 BARRELS!',24,0,'#ffd84a'),
+caught:()=>cellarBg()+[250,286,322,358].map(x=>barrel(x,236,1)).join('')+[268,304,340].map(x=>barrel(x,192,1)).join('')+
+  guy(195,252,1.1,{surprised:true,say:L('g2','It is not what it looks like!')})+
+  person(70,254,1,{kind:'soldier',mood:'cross',say:'Caught you, Guy Fawkes!'})+lantern(38,176,1.2)+letter(60,44,1.1)+
+  sfx(220,40,'CAUGHT!',32,-4,'#ff7ab0'),
+bonfire:()=>nightBase()+burst(70,70,30,'#ffd84a',0)+burst(330,76,34,'#ff7ab0',1)+nightGround(222)+bonfire(200,236,1.3)+
+  person(70,254,.9,{kind:'priest',say:'Hooray! The king is safe!'})+person(330,254,.9,{kind:'soldier',flip:true,say:'Light the bonfires!'})+
+  sfx(200,36,'REMEMBER, REMEMBER!',22,0,'#ffd84a'),
+benguard:()=>storeBg()+crate(220,236,96,50,'FIREWORKS')+crate(320,236,70,40,'ROCKETS')+
+  ben(140,254,1.2,{bonk:true,say:L('bg','Who put a ceiling there?')})+`<rect x="-10" y="74" width="420" height="26" fill="#5a3b28" ${OL}/>`+sfx(60,150,'BONK!',30,-10,'#ffd84a','pulse'),
+squirrels:()=>sky('day')+leaves()+`<rect x="-10" y="226" width="420" height="44" fill="#8fcf78" ${OL}/>`+oak(80,232,1.15)+easel(262,252,.9,'sunset')+
+  squirrel(196,254,1.4,{who:'freya',paint:'#f2a51f',say:'I am Freya! I can paint anything!'})+
+  brick(330,244,20,10,'#2f6fd0')+brick(352,246,14,8,'#f2c230')+squirrel(350,236,1.3,{who:'ted',say:'I am Ted! I build with Lego!'}),
+tedlego:()=>meadow()+legoParliament(185,232,.95,{anim:true,say:'My Lego Parliament!'})+squirrel(46,254,1.1,{who:'ted',say:L('t','Every brick in the right place!')})+
+  ben(352,254,.62,{say:'A tower named after me!'})+bubble(250,30,'Named after me?',352,158),
+freya:()=>sky('day')+leaves()+`<rect x="-10" y="226" width="420" height="44" fill="#8fcf78" ${OL}/>`+easel(220,252,1.6,'fireworks')+
+  squirrel(80,254,1.5,{who:'freya',say:L('f','No peeking!')})+bridgey(345,254,.8,{say:'Just a tiny peek?'})+`<circle cx="345" cy="188" r="5" fill="#2f6fd0" ${OL2}/>`+
+  bubble(30,20,'No peeking!',90,150),
+keith:()=>meadow()+`<ellipse cx="200" cy="246" rx="86" ry="12" fill="#6fb6e0" ${OL}/>`+keith(205,240,1.5,{cls:'dance',blush:!SQ,megaphone:SQ,say:L('k1','LIFT-OFF! Look up, everybody!')})+
+  star(110,120,8,'#ffd84a','pulse',0)+star(300,100,6,'#fff','pulse',.5)+
+  (SQ?bishop(345,254,.7,{wide:true,robe:'#7d5aa6',trim:'#f2c230',sleepy:true,cls:'shake',say:'Gracious! I was napping!'}):dog(340,254,.65,{say:'Why so excited, Keith?'}))+
+  sfx(200,52,L('k_sfx','LIFT-OFF!'),26,-4,'#ff7ab0'),
+potion:()=>sky('dusk')+stars(6)+`<rect x="-10" y="215" width="420" height="55" fill="#4f7a44" ${OL}/>`+
+  witch(110,252,1.2,{smile:true,say:'Honey, lemon, and a secret ingredient!'})+
+  `<g transform="translate(205 236)"><path d="M-14 0 Q-16 -18 -14 -22 H14 Q16 -18 14 0 Z" fill="#fff" ${OL}/><path d="M14 -16 q10 0 8 8 q-2 6 -8 4" fill="none" stroke="${K}" stroke-width="3"/>${[0,1,2].map(i=>`<g transform="translate(${-6+i*6} -28)"><g class="zzz" style="animation-delay:-${i}s"><path d="M0 0 q-4 -6 0 -12 q4 -6 0 -12" fill="none" stroke="#fff" stroke-width="2"/></g></g>`).join('')}</g>`+
+  keith(300,252,1.3,{flip:true,say:'lift… off? (croak)'})+sfx(310,80,'lift… off?',20,6,'#fff'),
+bryan:()=>meadow()+keith(130,248,1.3,{blush:true,say:L('k2','Kok-kok! Hello, gorgeous!')})+bryan(280,248,1.3,{flip:true,say:L('e1','G’day, darling! I have come for the big bang.')})+heart(205,118,1.8)+star(300,90,7,'#ffd84a','pulse',.3),
+couple:()=>nightBase()+burst(320,70,36,'#ff7ab0',.4)+nightGround(222)+bridgey(140,252,1.25,{say:L('cp_b','Stand well back!')})+(window.ADULT?bard(262,252,1.25,{say:L('cp_w','Light my blue touchpaper!')}):witch(262,252,1.25,{smile:true,say:L('cp_w','Light my blue touchpaper!')}))+heart(200,110,1.4)+
+  pudding(360,254,.62,{sleepy:true,cls:'shake',say:'Sherry! I need a sherry!'}),
+rockets:()=>storeBg()+crate(150,236,70,40,'BANGERS')+crate(320,236,70,40,'SPARKLERS')+
+  `<g transform="translate(270 236)"><path d="M0 0 V-40" stroke="#8a5a34" stroke-width="5"/><path d="M-16 -50 L-32 -28 L-16 -40 M16 -50 L32 -28 L16 -40" fill="#2f6fd0" ${OL2}/><path d="M-16 -40 V-150 L0 -190 L16 -150 V-40 Z" fill="#d62f3a" ${OL}/><path d="M-16 -90 H16 M-16 -120 H16" stroke="#f2c230" stroke-width="5"/></g>`+
+  bishop(80,252,1.1,{glasses:true,say:L('r_r','The bigger the rocket, the bigger the bang!')})+pudding(185,254,.8,{say:L('r_p','Ooh! It is enormous!')})+bubble(14,22,L('r_bub','It is enormous!'),185,150),
+midnight:()=>cellarBg()+crate(220,236,96,50,'FIREWORKS')+crate(320,236,70,40,'ROCKETS')+
+  ben(120,254,1.1,{bonk:true,say:L('m','A plot! Just like Guy Fawkes!')})+lantern(196,160,1.5)+
+  sfx(300,92,'rustle… crinkle…',18,0,'#bfe6f6','shake')+sfx(300,50,L('m_sfx','A PLOT?!'),30,-6,'#ffd84a'),
+louise:()=>cellarBg()+crate(190,236,96,50,'FIREWORKS')+gull(262,190,2.1,{stand:true,say:L('l','It is only me! Just snacking!')})+prawn(334,186,1,0)+
+  ben(80,254,1,{say:L('l_b','It is only Louise!')})+lantern(128,150,1.3)+sfx(250,50,L('l_sfx','IT’S ONLY ME!'),26,-6,'#fff'),
+safety:()=>nightBase()+nightGround()+`<rect x="160" y="208" width="80" height="28" fill="#8a5a34" ${OL}/>`+bridgey(200,210,1,{say:L('s','Grown-ups light the fireworks. Everyone else, stand back!')})+
+  [30,130,270,370].map(x=>`<rect x="${x-3}" y="226" width="6" height="26" fill="#8a5a34" ${OL2}/>`).join('')+`<path d="M30 230 Q80 244 130 230 M270 230 Q320 244 370 230" fill="none" stroke="#d9a520" stroke-width="3"/>`+
+  sign(330,206,'STAND BACK')+dog(80,258,.6,{say:'Woof! My poor ears!'})+(SQ?squirrel(150,258,.6,{who:'ted',say:'Standing well back!'}):guyp(130,258,.6,{say:'Projection, Bridgey!'})),
+show:()=>nightBase()+burst(70,70,40,'#ff7ab0',0)+burst(200,50,50,'#ffd84a',.6)+burst(330,80,44,'#7cc4ec',1.2)+burst(140,124,30,'#9dff7a',1.8)+
+  rocketUp(250,170,'#d62f3a',0)+rocketUp(100,190,'#2f6fd0',1.1)+nightGround(228)+
+  (SQ?legoParliament(115,234,.55,{glow:true,say:'It glows!'}):'')+salisbury(305,234,.6)+keith(200,256,.6,{megaphone:SQ,say:L('sh_k','LIFT-OFF!')})+
+  sfx(70,160,'WHOOSH!',20,-8,'#fff')+sfx(340,150,'BANG!',26,8,'#ffd84a')+sfx(210,110,'CRACKLE!',18,0,'#bfe6f6'),
+dance:()=>nightBase()+heartWorks(200,78,4)+burst(60,60,28,'#ffd84a',.4)+burst(340,60,28,'#7cc4ec',1)+nightGround(228)+
+  (SQ?keith(200,250,1.3,{cls:'dance',say:L('d_k','Kok-kok! Everybody dance!')})+squirrel(60,256,.9,{who:'freya',cls:'dance',say:'Hooray!'})+squirrel(330,256,.9,{who:'ted',flip:true,cls:'dance',say:'Hooray!'})+bridgey(110,256,.6,{cls:'dance'})+guyp(285,256,.5,{cls:'dance',say:'Kok-kok! Dance, Keith!'})
+     :keith(150,250,1.15,{cls:'dance',blush:true,say:L('d_k','Kok-kok! I am not finished yet!')})+guyp(250,250,1.15,{flip:true,cls:'dance',say:L('d_e','Darling, you always light my fuse.')})),
+finale:()=>nightBase()+`<circle cx="200" cy="100" r="80" fill="#ffd84a" opacity=".2" class="pulse"/>`+burst(200,100,92,'#ffd84a',0,'#fff')+
+  sandwich(200,118,2,{say:L('fi_s','The prawn sandwich firework!')})+star(80,60,8,'#fff','pulse',0)+star(320,50,7,'#fff','pulse',.6)+nightGround(228)+
+  bridgey(64,256,.72,{mode:'wide',say:L('fi_b','The most beautiful thing I have ever seen!')})+
+  (SQ?squirrel(150,256,.8,{who:'freya',say:'Ta-da!'})+squirrel(225,256,.8,{who:'ted',say:'Ta-da!'}):keith(150,256,.55,{say:'I’m a kok, and we made that!'})+guyp(250,256,.55,{flip:true,say:'All night in the cellar, darling!'}))+
+  ben(330,256,.6,{bonk:true,say:'Ouch! I bowed into a bishop!'})+sfx(200,28,'OOOOH!',28,0,'#fff'),
+joannasong:()=>sky('dusk')+stars(5)+leaves()+`<rect x="-10" y="222" width="420" height="50" fill="#4f7a44" ${OL}/>`+autumnTree(46,226,1)+
+  bard(180,252,1.3,{say:L('js_j','What rhymes with November?')})+`<g transform="translate(250 200) rotate(-10)"><rect x="-18" y="-24" width="36" height="46" fill="#fbf1d0" ${OL2}/><path d="M-12 -14 h24 M-12 -6 h24 M-12 2 h16 M-12 10 h20" stroke="#8a7a5a" stroke-width="2"/><path d="M14 -30 L28 -52" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`+
+  ben(345,254,.7,{bonk:true,say:L('js_b','Sep-tember? Ouch!')})+bubble(260,34,L('js_bub','Sep-tember?'),345,150)+sfx(150,40,L('js_sfx','NOVEMBER… ?'),22,-4,'#ffd84a'),
+song:()=>nightBase()+burst(70,70,36,'#ff7ab0',0)+burst(330,64,40,'#7cc4ec',.9)+burst(200,40,26,'#ffd84a',1.7)+nightGround(228)+
+  `<rect x="150" y="208" width="100" height="28" fill="#8a5a34" ${OL}/>`+bard(200,212,1.15,{say:L('song','The rockets go up and the sparkles come down!')})+
+  keith(330,256,.7,{flip:true,say:L('song_k','KOK! Go on, Joanna!')})+bridgey(64,256,.6,{say:'Bravo!'})+(SQ?squirrel(120,258,.55,{who:'freya',say:'Encore!'}):ben(100,258,.45,{say:'Is the song about me?'})+gull(142,240,.6,{stand:true,say:'Evening, soldier.'})),
+guyarrives:()=>meadow()+`<g transform="translate(300 236)"><rect x="-56" y="-34" width="112" height="26" fill="#a46d3e" ${OL}/><circle cx="-36" cy="-4" r="11" fill="#7a4f2a" ${OL}/><circle cx="36" cy="-4" r="11" fill="#7a4f2a" ${OL}/></g>`+
+  crate(248,202,48,28,'36')+crate(298,202,48,28,'CRATES')+`<path d="M330 170 q8 8 16 0 q8 8 16 0 q8 8 16 0" fill="none" stroke="#b5562a" stroke-width="7" stroke-linecap="round"/><path d="M330 170 q8 8 16 0 q8 8 16 0 q8 8 16 0" fill="none" stroke="${K}" stroke-width="1.5" opacity=".4"/>`+
+  guyp(190,252,1.35,{say:L('ga','Hello! My name is Guy. Guy Fawkes.')})+bridgey(62,254,.85,{mode:'wide',say:'Guy FAWKES?!'})+sfx(200,40,'GUY FAWKES?!',30,-4,'#ffd84a'),
+guyhides:()=>cellarBg()+[200,250,300].map((x,i)=>crate(x,236,46,32,'')).join('')+crate(224,204,46,32,'')+crate(274,204,46,32,'')+
+  guyp(120,252,1.25,{say:L('gh','It is a surprise! Shh!')})+ben(372,254,.85,{say:'Very suspicious…'})+sfx(110,60,'SHH!',30,-6,'#fff'),
+caughtguy:()=>cellarBg()+`<rect x="196" y="176" width="90" height="60" fill="#b6bccb" ${OL}/><path d="M196 176 Q240 160 286 176" fill="#9aa2b4" ${OL2}/>`+
+  guyp(150,252,1.15,{say:'You caught us! It is a present for Lord Bridgey!'})+lantern(206,150,1.2)+
+  squirrel(312,250,1,{who:'freya',say:'Please do not tell!'})+ben(60,254,.95,{say:'Your secret is safe with me.'})+sfx(250,48,'A SURPRISE!',28,-4,'#ffd84a'),
+rehearsal:()=>cellarBg()+`<rect x="236" y="176" width="90" height="60" fill="#b6bccb" ${OL}/>`+lantern(70,150,1.3)+
+  keith(170,252,1.05,{blush:true,say:'I’m a kok!'})+guyp(270,252,1.05,{flip:true,say:'We were rehearsing, darling!'})+heart(220,150,1)+
+  ben(60,256,.85,{bonk:true,say:'A PLOT?!'})+sfx(230,44,'IT’S NOT WHAT IT LOOKS LIKE!',18,-3,'#fff'),
+spellbook:()=>nightBase()+
+  `<path d="M60 270 V96 h18 v-12 h22 v12 h22 v-12 h22 v12 h22 v-12 h22 v12 h22 v-12 h22 v12 h18 V270 Z" fill="#8f8a9a" ${OL}/>`+
+  `<g class="blink"><path d="M112 150 L20 260 H300 L208 150 Z" fill="#9fe8ff" opacity=".22"/></g>`+
+  `<defs><clipPath id="winclip"><path d="M112 236 V150 Q160 104 208 150 V236 Z"/></clipPath></defs>`+
+  `<g clip-path="url(#winclip)"><rect x="100" y="100" width="120" height="140" fill="#3a2a22"/>`+bridgey(150,300,1,{mode:'wide',say:L('sb_b','Come on, you blasted thing!')})+spellbook(186,236,.85)+`</g>`+
+  `<path d="M112 236 V150 Q160 104 208 150 V236 Z" fill="none" stroke="${K}" stroke-width="5"/><rect x="104" y="234" width="112" height="8" fill="#b9b3a8" ${OL2}/>`+
+  gull(330,74,1.35,{say:L('sb_l','What is he welding down there?')})+bubble(150,14,'What’s he welding?',318,62)+sfx(268,170,'BZZT!',22,-8,'#9fe8ff','shake'),
+louisesky:()=>nightBase()+cloud(110,70,.7,2)+cloud(300,110,.6,6)+salisbury(200,240,.7)+nightGround(232)+
+  gull(150,120,1.6,{cls:'bob',say:'Squawk! Chief Sky Lookout reporting!'})+bubble(210,26,'Skies all clear!',190,104)+
+  squirrel(330,256,.7,{who:'ted',say:'Louise can see for miles!'})+star(380,150,6,'#fff','pulse',.4),
+tedhelmet:()=>meadow()+ben(220,254,1.15,{legohat:true,say:'I cannot feel a thing! Brilliant!'})+
+  squirrel(90,254,1.2,{who:'ted',say:'One Special Safety Hat, coming up!'})+brick(120,240,20,10,'#2f6fd0')+brick(140,246,14,8,'#f2c230')+
+  gull(330,236,1,{stand:true,say:'Squawk! Very stylish, Ben!'})+sfx(300,70,'CLACK!',34,-6,'#ffd84a','pulse'),
+tedlaunch:()=>nightBase()+nightGround(228)+`<g transform="translate(200 236)">`+[0,1,2,3,4,5].map(r=>brick(-30,-14*(r+1),60,14,r%2?'#d62f3a':'#f2c230')).join('')+`</g>`+
+  `<g transform="translate(200 150)"><path d="M-10 0 V-70 L0 -92 L10 -70 V0 Z" fill="#2f6fd0" ${OL}/><path d="M-10 -40 H10" stroke="#f2c230" stroke-width="4"/></g>`+
+  squirrel(110,256,1.1,{who:'ted',say:'The Lego launch tower is ready!'})+gull(300,90,1.2,{cls:'bob',say:'Squawk! Sky is clear!'})+
+  bishop(330,256,.8,{glasses:true,say:'Splendid work, Ted!'}),
+end:()=>nightBase()+burst(80,70,26,'#ff7ab0',.5)+burst(320,60,30,'#9dff7a',1.2)+nightGround(228)+salisbury(200,234,.8)+
+  sfx(200,40,'THE END',36,-4,'#ffd84a')+sfx(70,150,'Remember,',14,0,'#fff')+sfx(330,150,'remember!',14,0,'#fff'),
+facts:()=>`<rect width="400" height="260" fill="#f3e6c4"/><path d="M0 0 H400 V260 H0 Z" fill="none" stroke="#d9c595" stroke-width="20"/>`+
+  barrel(60,214,1.2)+barrel(100,214,1.2)+guy(180,220,.8,{say:'I was caught in 1605!'})+legoParliament(318,214,.6,{say:'Big Ben is the bell inside!'})+
+  sfx(200,44,'REAL OR MADE UP?',24,0,'#f29bb0')
+};
+
+const P=[
+{s:'cover',t:`<p class="lead">The sequel! Lord Bridgey and friends get ready for the biggest fireworks night Salisbury has ever seen.</p><p class="note">About ten minutes. Press <b>Next</b> to begin, and tap anyone in the pictures to hear them talk.</p>`},
+{s:'announce',t:`<p>It was autumn in Salisbury. The leaves had turned orange, the river was chilly, and Lord Bridgey had an idea.</p><p>"This year," he announced, twirling his moustache, "we shall have the biggest, brightest, <i>BANGIEST</i> fireworks night ever! On the fifth of November!"</p><p>"Why the fifth of November?" asked Ben the Roman.</p>`},
+{s:'cellar',t:`<p>Joanna the bard, who knew every story there was, strummed her lute. "In 1605," she said, "a man called <b>Guy Fawkes</b> hid thirty-six barrels of gunpowder in a cellar under the Houses of Parliament, to blow up King James. But a secret letter gave the game away. The guards found Guy in the cellar at midnight, holding a lantern, and the king was saved. Everyone was so happy they lit bonfires, and we've had Bonfire Night ever since."</p><p><i>"Remember, remember, the fifth of November!"</i> sang Joanna.</p><p>"I can't remember where I left my helmet," said Ben. It was on his head.</p>`},
+{s:'benguard',t:`<p>Lord Bridgey put Ben in charge of guarding the fireworks. They were kept, just like Guy Fawkes's barrels, in a cellar: the one underneath the cathedral.</p><p>Ben was very proud. He marched down the steps, stood up straight to salute, and…</p><p class="loud">BONK!</p><p>"Who put a ceiling there?" After that, Ben guarded the fireworks sitting down.</p>`},
+{s:'squirrels',t:`<p>Meanwhile, in the big oak tree by the cathedral, lived two squirrels called <b>Freya</b> and <b>Ted</b>.</p><p>Freya was a world-class artist. She could paint anything: a sunset, a sandwich, even every single stripe on Keith's tail. Ted was a Lego expert. Lord Bridgey once lent him one brick, and Ted built a working windmill out of it. (Nobody knows how.)</p>`},
+{s:'tedlego',t:`<p>Ted's job was the centrepiece: a giant Lego model of the Houses of Parliament, with fairy lights inside so it would glow on the big night. He built the long walls, the pointy windows and the tall clock tower.</p><p>"Ooh," said Ben. "Is that tower named after me?"</p><p>"That's Big Ben," said Ted.</p><p>"Exactly," said Ben, delighted.</p>`},
+{s:'tedhelmet',t:`<p>Ted had one more building job, a secret one. He'd noticed how often Ben banged his head, so he built him a Lego hat with a big, bouncy, padded top. He called it the <b>Special Safety Hat</b>, or SST for short.</p><p>Ben put it on, stood up very straight, and walked right into a branch. <i>CLACK!</i></p><p>"I didn't feel a thing!" said Ben. He walked into the branch three more times, just to be sure. <i>CLACK! CLACK! CLACK!</i></p>`},
+{s:'freya',t:`<p>Freya's job was designing the fireworks. With her finest brush she painted a rocket that would burst into a shooting star, one that would sparkle like Louise's glasses, and a secret one, the grand finale, which she covered with a cloth.</p><p>"No peeking," she said.</p><p>Lord Bridgey peeked. Freya flicked blue paint on his nose.</p>`},
+{s:'louisesky',t:`<p>Louise the seagull wanted a job too. "I've got the best eyes in Salisbury," she said, pushing up her glasses. "Well, with these on."</p><p>So Lord Bridgey made her <b>Chief Sky Lookout</b>. Every night that week, Louise flew high over the town to check for rain clouds, kites, and sleepy owls who might wander into the fireworks. "Squawk! Skies all clear!" she'd call down.</p><p>"You can see the whole world up there," said Ted, gazing up.</p><p>"Climb on," said Louise. And for the first time in his life, Ted flew right over the cathedral spire.</p>`},
+{s:'joannasong',t:`<p>Joanna had a big job too. Lord Bridgey asked her to write a brand-new song for the night, and to sing it while the fireworks went off.</p><p>Joanna had sung at lots of weddings, and some even livelier hen nights, but never in front of the whole of Salisbury. Her knees went wobbly just thinking about it.</p><p>"What rhymes with November?" she sighed.</p><p>"Remember!" said everyone. "Ember!" said Freya. "Sep-tember?" said Ben, and bonked his head on a branch.</p>`},
+{s:'keith',t:`<p>And Keith the pheasant had the proudest job of all. Lord Bridgey made him <b>Official Firework Announcer</b>. Before every firework, Keith would strut to the front, puff out his chest and shout "LIFT-OFF!" so everybody knew to look up.</p><p>Keith practised all week. He practised on the castle wall. He practised in the bath. He practised right in the middle of Bishop Pudding's nap. <i>LIFT-OFF!</i></p><p>"Gracious!" said Bishop Pudding, and fell off his chair.</p>`},
+{s:'guyarrives',t:`<p>On the third of November, Louise spotted something from the sky. "Squawk! Cart coming!" A cart came rattling into the meadow, pulled by a smart grey pheasant in a tall black hat.</p><p>"Hello! I'm Keith's friend from the woods," he said. "I've brought thirty-six crates of fireworks, and sausages for the bonfire. Big bangers."</p><p>"Ooh," said the cook.</p><p>"And what's your name?" asked Lord Bridgey.</p><p>"Guy," said the pheasant. "Guy Fawkes."</p><p>Everybody gasped. Ben dropped his spear on his own foot.</p>`},
+{s:'guyhides',t:`<p>"It's just a name!" said Guy. "Lots of pheasants are called Guy." But then he asked to hide all thirty-six crates in the cellar under the cathedral, because, he said with a wink, "I'm planning a surprise."</p><p>Ben narrowed his eyes. A Guy Fawkes. Thirty-six crates. A cellar. A surprise.</p><p>"That," said Ben, "is very suspicious indeed."</p>`},
+{s:'rockets',t:`<p>Bishop Roger was in charge of the biggest rocket of all. It was even taller than Ben, which nobody had thought possible.</p><p>"The bigger the rocket," said Bishop Roger proudly, "the bigger the bang."</p><p>Bishop Pudding went pink.</p>`},
+{s:'potion',t:`<p>But the day before the big night, Keith opened his beak to practise his "LIFT-OFF!", and out came… "lift… off?" A tiny, croaky squeak.</p><p>He had practised so hard he'd lost his voice! Keith looked so sad that even Grizelda the witch felt sorry for him. She stirred up a potion of warm honey, lemon and a secret ingredient that smelled suspiciously like Bishop Pudding's sherry. "Sip it slowly," she said, "and rest that beak tonight. No practising!"</p>`},
+{s:'midnight',t:`<p>That night, the fourth of November, Ben hid in the cellar with his lantern.</p><p>Just before midnight, the door creaked. Footsteps. Rustling. Something being dragged across the floor.</p><p>"A plot!" whispered Ben. "Just like 1605!" He leapt up. <i>CLACK!</i> (Thank goodness for the SST.) Then, rubbing his head, he held his lantern high…</p>`},
+{s:'caughtguy',t:`<p>…and there was Guy, with a lantern of his own, standing beside a mysterious crate covered with a cloth. Freya the squirrel peeped out from behind it.</p><p>"You've caught us!" said Guy. "But it isn't a plot. It's a present, for Lord Bridgey. Freya painted the design, and I built it. Please don't tell!"</p><p>Ben thought about it. Then he smiled. "Your secret's safe with me," he said, and clacked his SST on the way out, just to keep things normal.</p>`},
+{s:'safety',t:`<p>At last it was the fifth of November. Everyone gathered in the meadow, wrapped up warm. Lord Bridgey stood on a box.</p><p>"Remember the most important firework rule," he said. "Fireworks are only lit by grown-ups who know what they're doing. Everybody else stands well back behind the rope."</p><p>Everybody stood well back. Super Dog stood well, <i>well</i> back, with his paws over his ears.</p>`},
+{s:'tedlaunch',t:`<p>Bishop Roger's biggest rocket needed something very special to stand on, so Ted built a tall Lego launch tower, red and yellow and perfectly straight. "Every brick in the right place," he said proudly.</p><p>High above, Louise did one last check of the sky. Not a cloud. Not a kite. Not a single sleepy owl. "Squawk! All clear for launch!"</p>`},
+{s:'show',t:`<p>Keith strutted to the front. He took a deep breath. Would his voice work?</p><p class="loud">"LIFT-OFF!"</p><p>It was back, louder than ever! <i>WHOOSH!</i> A rocket shot into the sky and burst into a shooting star. <i>BANG!</i> Red and gold and green! <i>CRACKLE!</i> Silver sparkles, just like Louise's glasses! Ted's Lego Parliament glowed with fairy lights, and everyone said "Ooooh!" and "Aaaah!"</p>`},
+{s:'song',t:`<p>Then it was Joanna's turn. She climbed onto the box, knees wobbling. Keith gave her a little "kok-kok" for luck. She took a deep breath, strummed her lute, and sang:</p><p class="rhyme">The rockets go up and the sparkles come down,<br>There's never been fireworks like these in the town!<br>So wrap up warm and stand well back,<br>And wait for the WHIZZ and the BANG and the CRACK!</p><p>A firework burst at the end of every line, just as she'd planned. Everyone cheered so loudly that Joanna's knees stopped wobbling completely.</p>`},
+{s:'dance',t:`<p>When a pink firework burst into a giant heart, Keith couldn't help himself. He did his victory dance, wiggling his tail and stamping his feet. Guy joined in. Freya and Ted joined in. Lord Bridgey, both bishops and Grizelda joined in, and even Ben danced, and managed not to bang his head on the sky.</p>`},
+{s:'finale',t:`<p>Then Ben whispered, "Here comes the surprise!" Keith gave the biggest <i>LIFT-OFF!</i> of his life. Up went the last rocket, higher and higher, and burst into the biggest firework anyone had ever seen: a giant, glittering prawn sandwich, twelve prawns, lettuce and all, right across the sky.</p><p>"Who made that?" gasped Lord Bridgey.</p><p>"Guy built it, and Freya painted it," said Ben proudly. "I was guarding it."</p><p>"Three cheers for Guy Fawkes!" shouted Lord Bridgey, which is something nobody in England had ever shouted before.</p>`},
+{s:'end',t:`<p>And so they all walked home under the stars, warm and happy and just a little bit deaf.</p><p><i>Remember, remember, the fifth of November</i>, and remember Lord Bridgey's sandwich too.</p><p class="end">The End.</p>`},
+{s:'facts',t:`<p><b>Real or made up?</b> The Gunpowder Plot is real. In 1605, Guy Fawkes was caught in the cellar under the House of Lords with 36 barrels of gunpowder, after a secret letter warned a lord. He even pretended his name was John Johnson. People lit bonfires to celebrate the king being safe, which is why we still have Bonfire Night.</p><p>Even today, before the King opens Parliament, guards search the cellars, just in case! And Big Ben is really the name of the giant bell inside the clock tower. Guy the pheasant, Freya, Ted, the Special Safety Hat, Joanna's song and the prawn sandwich firework are made up. And remember: fireworks are only for grown-ups to light.</p>`}
+];
+
+/* ---------- reader ---------- */
+const stage=document.getElementById('stage'),cap=document.getElementById('cap'),count=document.getElementById('count'),
+  prev=document.getElementById('prev'),next=document.getElementById('next'),bar=document.getElementById('bar'),panel=document.getElementById('panel'),hint=document.getElementById('hint');
+let i=0;
+try{const v=parseInt(localStorage.getItem('bridgey-fw-page'),10);if(v>=0&&v<P.length)i=v}catch(e){}
+function render(){
+  const p=P[i];
+  stage.innerHTML=`<svg viewBox="0 0 400 260" role="img" aria-label="Story picture ${i+1}">${defs()}${S[p.s]()}</svg>`;
+  cap.innerHTML=p.t;fitText();
+  count.textContent=`Page ${i+1} of ${P.length}`;
+  bar.style.width=((i+1)/P.length*100)+'%';
+  prev.disabled=i===0;
+  next.textContent=i===P.length-1?'Read again':'Next';
+  hint.hidden=i>1;
+  try{localStorage.setItem('bridgey-fw-page',i)}catch(e){}
+}
+function go(d){const n=i+d;if(n<0)return;i=n>=P.length?0:n;render();if(cap.getBoundingClientRect().top<0)panel.scrollIntoView({behavior:'smooth',block:'start'})}
+prev.addEventListener('click',()=>go(-1));
+next.addEventListener('click',()=>go(1));
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
+let sx=null,sy=null;
+panel.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+panel.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1)});
+let sayEl=null,sayT=null;
+stage.addEventListener('click',e=>{
+  const t=e.target.closest('[data-say]');if(!t)return;
+  const tap=t.firstElementChild;
+  if(tap&&tap.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)tap.animate([{transform:'translateY(0)'},{transform:'translateY(-12px)'},{transform:'translateY(0)'}],{duration:360,easing:'ease-out'});
+  const r=panel.getBoundingClientRect();
+  if(sayEl)sayEl.remove();clearTimeout(sayT);
+  speak(t.dataset.say,+t.dataset.pitch||1,+t.dataset.rate||.95,t.dataset.char);
+  sayEl=document.createElement('div');sayEl.className='say';sayEl.textContent=t.dataset.say;
+  panel.appendChild(sayEl);
+  const w=sayEl.offsetWidth;
+  let x=e.clientX-r.left;x=Math.max(w/2+8,Math.min(r.width-w/2-8,x));
+  const y=Math.max(sayEl.offsetHeight+10,e.clientY-r.top);
+  sayEl.style.left=x+'px';sayEl.style.top=y+'px';
+  sayT=setTimeout(()=>{if(sayEl){sayEl.remove();sayEl=null}},2200);
+});
+/* ---------- character voices ---------- */
+const synth=window.speechSynthesis;
+const PREF={bridgey:/ryan|thomas|daniel|arthur|george|uk english male/i,roger:/elliot|oliver|ethan|rishi|guy/i,pudding:/noah|aaron|thomas|fred|ralph/i,
+  witch:/libby|serena|martha|kate|hollie|abbi/i,keith:/maisie|alfie|bella|fiona|moira|karen/i,dog:/ethan|alfie|maisie|samantha|aria|guy/i,
+  cat:/bella|olivia|sonia|tessa|stephanie/i,gull:/hollie|abbi|olivia|sonia|jenny/i,person:/thomas|ryan|daniel|oliver/i,ben:/guy|ryan|elliot|alfie|tom|rishi/i,guy:/thomas|george|daniel|ryan/i,bryan:/en-au|william|james|lee|gordon/i,guyp:/en-au|william|james|lee|elliot|oliver/i,freya:/maisie|bella|olivia|libby/i,ted:/alfie|ethan|noah/i,joanna:/hollie|libby|sonia|serena|kate|olivia|female/i};
+const NOVELTY=/zarvox|trinoids|bad news|good news|bells|boing|bubbles|cellos|whisper|wobble|albert|jester|organ|superstar|ralph|fred|junior|grandpa|grandma|rocko|eddy|flo|reed|sandy|shelley/i;
+const QUALITY=/natural|neural|online|premium|enhanced|google/i;
+let vmap={};
+const NAMES={bridgey:'Lord Bridgey',roger:'Bishop Roger',pudding:'Bishop Pudding',witch:'Grizelda',keith:'Keith',dog:'Super Dog',cat:'Royal cat',gull:'Louise the seagull',person:'Soldiers & priests',ben:'Ben the Roman',guy:'Guy Fawkes',bryan:'Bryan',guyp:'Guy the pheasant',freya:'Freya',ted:'Ted',joanna:'Joanna the bard'};
+const SAMPLE={bridgey:'Hello! I am Lord Bridgey!',roger:'I love building things!',pudding:'Zzz… is that a prawn sandwich?',witch:'Prawns and bread and sauce so pink!',keith:window.ADULT?'Kok-kok! I am Keith the pheasant!':'LIFT-OFF! I am the Firework Announcer!',dog:'Woof! Super Dog to the rescue!',cat:'Mrrow! Pink sauce!',gull:'Squawk! I am Louise! Free prawns!',person:'Your trumpets are too loud!',ben:'Ouch! Who put that there?',guy:'My name is John Johnson!',bryan:'G’day, possums!',guyp:window.ADULT?'G’day, possums!':'Hello! I am Guy, Keith’s friend!',freya:'No peeking!',ted:'Every brick in the right place!',joanna:'Twelve prawns, a dog, a pheasant too!'};
+const PV={bridgey:[.85,.9],roger:[1,.95],pudding:[.8,.85],witch:[1.15,.9],keith:[1.3,1.05],dog:[1.2,1.05],cat:[1.35,1],gull:[1.3,1.1],person:[.95,.95],ben:[.9,1.05],guy:[.8,.9],bryan:[1.05,1],guyp:[1.05,1],freya:[1.45,1.1],ted:[1.3,1.1],joanna:[1.1,.95]};
+const WIDE={bridgey:.65,roger:1,pudding:.5,witch:1.45,keith:1.8,dog:1.35,cat:1.95,gull:1.65,person:.85,ben:.75,guy:.6,bryan:1.1,guyp:1.15,freya:1.7,ted:1.5,joanna:1.25};
+let chosen={};try{chosen=JSON.parse(localStorage.getItem('bridgey-voices')||'{}')||{}}catch(e){}
+function pickVoices(){if(!synth)return;const raw=synth.getVoices();const all=raw.filter(v=>!NOVELTY.test(v.name));const en=all.filter(v=>/^en/i.test(v.lang));const pool=en.length?en:(all.length?all:raw);vmap={};const used=new Set();
+  const score=(v,c)=>(c==='guyp'&&window.ADULT&&/en[-_]AU/i.test(v.lang)?6:0)+(QUALITY.test(v.name)?4:0)+(PREF[c].test(v.name)?3:0)+(/en[-_]GB/i.test(v.lang)?1:0)-(used.has(v.name)?10:0);
+  Object.keys(PREF).forEach(c=>{const pick=chosen[c]&&raw.find(v=>v.name===chosen[c]);const v=pick||[...pool].sort((a,b)=>score(b,c)-score(a,c))[0];if(v){vmap[c]=v;used.add(v.name)}})}
+function speak(t,p,r,ch){
+  if(!synth||!window.SpeechSynthesisUtterance)return;
+  synth.cancel();if(!Object.keys(vmap).length)pickVoices();
+  const u=new SpeechSynthesisUtterance(t.replace(/[()]/g,'').replace(/([A-Za-z])\1{3,}/g,'$1$1$1'));
+  const v=vmap[ch];if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';
+  const shared=!v||Object.values(vmap).filter(x=>x.name===v.name).length>1;
+  const [bp,br]=PV[ch]||[p||1,r||.95];
+  u.pitch=Math.min(2,shared?(WIDE[ch]||bp):bp);u.rate=br;synth.speak(u)}
+const vlist=document.getElementById('vlist'),vnote=document.getElementById('vnote'),vbox=document.getElementById('voices');
+function esc(t){return t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function buildVoiceUI(){
+  const vs=synth?synth.getVoices():[];
+  if(!vs.length){vlist.innerHTML='';vnote.textContent="This browser doesn't offer any voices here. Try opening the page in Microsoft Edge or Chrome.";return}
+  pickVoices();
+  const en=vs.filter(v=>/^en/i.test(v.lang)),list=en.length?en:vs;
+  vlist.innerHTML=Object.keys(NAMES).filter(c=>c!=='bryan'&&(window.ADULT?!['freya','ted'].includes(c):true)).map(c=>`<label for="v-${c}">${NAMES[c]}</label><select id="v-${c}" data-c="${c}"><option value="">Automatic${vmap[c]?' ('+esc(vmap[c].name)+')':''}</option>${list.map(v=>`<option value="${esc(v.name)}"${chosen[c]===v.name?' selected':''}>${esc(v.name)} · ${v.lang}</option>`).join('')}</select><button type="button" data-test="${c}">Hear</button>`).join('');
+  vnote.textContent=list.length<4?`Your browser only has ${list.length} English voice${list.length===1?'':'s'}, so characters share voices and get higher or lower pitches instead. Microsoft Edge has many more natural voices.`:`Your browser has ${list.length} English voices. Your choices are remembered on this device.`}
+vlist.addEventListener('change',e=>{const c=e.target.dataset.c;if(!c)return;if(e.target.value)chosen[c]=e.target.value;else delete chosen[c];try{localStorage.setItem('bridgey-voices',JSON.stringify(chosen))}catch(err){}pickVoices();speak(SAMPLE[c],1,1,c)});
+vlist.addEventListener('click',e=>{const c=e.target.dataset&&e.target.dataset.test;if(c)speak(SAMPLE[c],1,1,c)});
+vbox.addEventListener('toggle',()=>{if(vbox.open)buildVoiceUI();fitText()});
+/* ---------- shrink text to fit its box ---------- */
+function fitText(){
+  cap.style.fontSize='';
+  if(getComputedStyle(cap).position!=='absolute')return;
+  let size=1.35;cap.style.fontSize=size+'rem';
+  while(cap.scrollHeight>cap.clientHeight+1&&size>.72){size-=.03;cap.style.fontSize=size.toFixed(2)+'rem'}
+}
+window.addEventListener('resize',fitText);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitText);
+render();
+</script>
