@@ -5,3 +5,7 @@ Illustrated, animated picture-book comics about Lord Bridgey of Old Sarum, for c
 - `bridgey-comic.html`: Lord Bridgey and the Cursed Prawn Sandwich (about 15–18 minutes)
 - `bridgey-fireworks.html`: the sequel, Lord Bridgey and the Fifth of November (about 13 minutes)
 - `bridgey-quiz.html`: a three-question picture quiz on the first story
+
+## Website
+
+Open `index.html` (or the GitHub Pages site) for a launcher page that links to each story.
