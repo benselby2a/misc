@@ -16,12 +16,13 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 40px}
-.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+.wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
 header{display:flex;flex-direction:column;gap:6px}
 h1{font-family:var(--f-display);font-weight:800;font-size:clamp(2rem,6vw,3.2rem);line-height:1.05;margin:0;text-wrap:balance}
 h1 span{color:var(--accent)}
 .intro{margin:0;color:var(--muted);font-size:1.1rem;max-width:60ch}
-.shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px}
+.shelf{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+@media (min-width:720px){.shelf{grid-template-columns:repeat(2,minmax(0,1fr))}}
 a.story{display:flex;flex-direction:column;background:var(--card);color:var(--fg);text-decoration:none;border:4px solid var(--frame);border-radius:18px;overflow:hidden;box-shadow:6px 6px 0 var(--frame);transition:transform .15s,box-shadow .15s;min-width:0}
 a.story:hover{transform:translate(-2px,-4px);box-shadow:8px 10px 0 var(--frame)}
 a.story:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--frame)}
@@ -85,6 +86,12 @@ footer{color:var(--muted);font-size:.95rem}
       <div class="body"><span class="kind">Story 2</span><h2>Lord Bridgey and the Fifth of November</h2>
         <p>Bonfire Night is coming. A pheasant called Guy Fawkes arrives with 36 crates, Ted builds with Lego, Freya paints, and Keith shouts LIFT-OFF!</p>
         <div class="meta"><span class="time">About 13 minutes</span><span class="go">Read</span></div></div>
+    </a>
+    <a class="story" href="bridgey/bridgey-christmas.html">
+      <div class="pic" id="pic4"></div>
+      <div class="body"><span class="kind">Story 3</span><h2>Lord Bridgey and the Christmas Clock</h2>
+        <p>On Christmas Eve the cathedral's ancient clock stops at five to midnight. Can Lord Bridgey's Lego, Super Dog and Ben's head save Christmas?</p>
+        <div class="meta"><span class="time">About 14 minutes</span><span class="go">Read</span></div></div>
     </a>
     <a class="story" href="bridgey/bridgey-quiz.html">
       <div class="pic" id="pic3"></div>
@@ -465,5 +472,6 @@ const pudding=(x,y,s,o={})=>bishop(x,y,s,{wide:true,robe:'#7d5aa6',trim:'#f2c230
 const pic=(id,inner)=>{document.getElementById(id).innerHTML=`<svg viewBox="0 0 400 230" aria-hidden="true">${defs()}${inner}</svg>`};
 pic('pic1',sky('day')+sun(345,40)+cloud(80,44,.9,0)+cloud(240,28,.7,5)+`<g transform="translate(0 -30)">${hill()}</g>`+bridgey(110,226,.95,{sandwich:true,cls:'bob'})+dog(290,228,.85));
 pic('pic2',sky('night')+stars(12)+moon(350,34)+burst(90,64,40,'#ff7ab0',0)+burst(250,54,46,'#ffd84a',.9)+salisbury(200,206,.75)+`<rect x="-10" y="200" width="420" height="40" fill="#2f4a36" ${OL}/>`+keith(110,214,.8,{cls:'dance'})+guyp(300,214,.8,{flip:true}));
+pic('pic4',sky('night')+stars(10)+moon(350,34)+salisbury(220,200,.72)+`<path d="M-10 196 Q100 188 200 196 T410 192 V240 H-10 Z" fill="#f4f8fb" ${OL}/>`+bridgey(90,226,.85,{cls:'bob'})+dog(320,228,.8)+[...Array(24)].map((_,k)=>`<circle cx="${(k*53)%400+(k*7)%11}" cy="${(k*37)%200}" r="${1.6+k%3}" fill="#fff" opacity=".9"/>`).join(''));
 pic('pic3',`<rect width="400" height="230" fill="#fbe7a8"/>`+`<rect x="-10" y="196" width="420" height="40" fill="#8fcf78" ${OL}/>`+sfx(200,96,'?',90,-6,'#d9486a','pulse')+plate(84,190,46)+sandwich(84,182,.95)+keith(330,200,1)+star(140,60,12,'#ffd84a','pulse',0)+star(270,50,9,'#ffd84a','pulse',.6));
 </script>
