@@ -61,6 +61,9 @@ for key,sis in _passes.items():
     if _ORDER=='rev':backs=backs[::-1]
     posn=[j-(k-1)/2 for j in range(k)]
     for si,pz in zip(backs+fwds,posn):lane[si]=pz*dr[si]
+# Walkwood Rise is driven 3 times: up (east strip), back down (middle), home (west strip) - keeps the three strips in a fixed order
+if len(path)>121:
+    lane[4]=1.0;lane[21]=0.0;lane[120]=1.0
 for si,(a,b) in enumerate(zip(path,path[1:])):
     A=pr(a);B=pr(b);n=max(1,int(d(a,b)//6))
     nm=segnames[si]
@@ -104,6 +107,51 @@ while _i<len(tr)-3:
     _i+=1
 print('loops cut',_cut,file=sys.stderr)
 tr=smooth(tr,3);tr[-1]=tr[0]
+# ---- Walkwood Rise roundabout drawn as a clean hairpin (up strip -> U-turn -> middle strip) with the road home passing round the north side,
+# so the three passes never cross
+if len(path)>121:
+    ix=[0]
+    for a_,b_ in zip(path,path[1:]):ix.append(ix[-1]+max(1,int(d(a_,b_)//6)))
+    P5=pr(path[5]);fx,fy=P5[0]-pr(path[4])[0],P5[1]-pr(path[4])[1];fl=math.hypot(fx,fy);fx/=fl;fy/=fl;rx,ry=-fy,fx
+    sp_=fl/max(1,ix[5]-ix[4])
+    loc=lambda X,Y:(P5[0]+fx*Y+rx*X,P5[1]+fy*Y+ry*X)
+    toloc=lambda p:((p[0]-P5[0])*rx+(p[1]-P5[1])*ry,(p[0]-P5[0])*fx+(p[1]-P5[1])*fy)
+    def resample(poly,n):
+        cl=[0]
+        for a_,b_ in zip(poly,poly[1:]):cl.append(cl[-1]+math.hypot(b_[0]-a_[0],b_[1]-a_[1]))
+        out=[];j=0
+        for k in range(n):
+            t=cl[-1]*k/(n-1)
+            while j<len(poly)-2 and cl[j+1]<t:j+=1
+            u=(t-cl[j])/((cl[j+1]-cl[j]) or 1);out.append((poly[j][0]+(poly[j+1][0]-poly[j][0])*u,poly[j][1]+(poly[j+1][1]-poly[j][1])*u))
+        return out
+    def blend(i0,newp,ramp=12):
+        n=len(newp)
+        for k in range(n):
+            w=min(1,k/ramp,(n-1-k)/ramp);o=tr[i0+k];tr[i0+k]=(o[0]*(1-w)+newp[k][0]*w,o[1]*(1-w)+newp[k][1]*w)
+    def fillet(vs,r,steps=10):
+        out=[vs[0]]
+        for k in range(1,len(vs)-1):
+            a_,b_,c_=vs[k-1],vs[k],vs[k+1]
+            l1=math.hypot(b_[0]-a_[0],b_[1]-a_[1]);l2=math.hypot(c_[0]-b_[0],c_[1]-b_[1]);rr=min(r,l1*.48,l2*.48)
+            p1=(b_[0]+(a_[0]-b_[0])*rr/l1,b_[1]+(a_[1]-b_[1])*rr/l1);p2=(b_[0]+(c_[0]-b_[0])*rr/l2,b_[1]+(c_[1]-b_[1])*rr/l2)
+            for q in range(steps+1):
+                t=q/steps;out.append(((1-t)**2*p1[0]+2*t*(1-t)*b_[0]+t*t*p2[0],(1-t)**2*p1[1]+2*t*(1-t)*b_[1]+t*t*p2[1]))
+        out.append(vs[-1]);return out
+    Yc=-.25*OFF
+    # passes 1+2: up the east strip, U-turn, down the middle strip
+    i0=ix[4]+12;i1=ix[22]-12
+    y0=-(ix[5]-i0)*sp_;y1=-(i1-ix[21])*sp_
+    hp=[loc(OFF,y0),loc(OFF,Yc)]+[loc(OFF/2+OFF/2*math.cos(t*math.pi/24),Yc+OFF/2*math.sin(t*math.pi/24)) for t in range(25)]+[loc(0,Yc),loc(0,y1)]
+    blend(i0,resample(hp,i1-i0+1))
+    # pass 3: down from Walkwood End, west across the north side of the U-turn, then down the west strip
+    j0=ix[113];j1=ix[121]-12
+    Xs,Ys=toloc(tr[j0]);Yh=min(1.35*OFF,Ys-.12*OFF);yE=-(ix[121]-j1)*sp_
+    print('pass3 start local',round(Xs),round(Ys),'Yh',round(Yh),'OFF',round(OFF),file=sys.stderr)
+    vs=[loc(Xs,Ys),loc(Xs,Yh),loc(-OFF,Yh),loc(-OFF,yE)]
+    blend(j0,resample(fillet(vs,.6*OFF),j1-j0+1))
+    tr[-1]=tr[0]
+
 # cumulative distance (along centreline)
 cum=[0]
 for a,b in zip(pts,pts[1:]):cum.append(cum[-1]+math.hypot(a[0]-b[0],a[1]-b[1]))

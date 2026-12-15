@@ -29,13 +29,19 @@ a('''<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="v
 html,body{margin:0;height:100%;background:#173d1b;overflow:hidden;overscroll-behavior:none;touch-action:none}
 #board{position:fixed;left:0;right:0;top:var(--bh);bottom:0;width:100vw;height:calc(100vh - var(--bh));display:block;touch-action:none;cursor:grab;user-select:none}#board.drag{cursor:grabbing}
 :root{--bh:62px}
-#bar{position:fixed;left:0;right:0;top:0;height:var(--bh);z-index:4;background:#0b0b0e;border-bottom:5px solid #d3171b;box-sizing:border-box;display:flex;align-items:center;gap:18px;padding:0 16px 0 18px;overflow:hidden;box-shadow:0 4px 14px #0009}
-#bar .ttl{font-size:clamp(14px,2.1vw,25px);transform:skewX(-10deg);white-space:nowrap;background:linear-gradient(#fff 0,#cfd6e0 45%,#6c7686 50%,#e8edf4 62%,#fff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(2px 2px 0 #000)}
-#bar .sub{background:#1b3f9a;color:#ffd400;font-style:italic;font-size:clamp(10px,1.2vw,15px);padding:9px 16px;border-top:3px solid #d3171b;white-space:nowrap;transform:skewX(-10deg)}
-#bar .st{display:flex;gap:16px;align-items:center;color:#fff;font:700 14px Arial,sans-serif;white-space:nowrap;min-width:0;overflow:hidden}#bar .st b{color:#ffd400;font-family:Michroma,Arial Black,sans-serif;font-size:13px}
-#bar .bdg{margin-left:auto;flex:none;width:46px;height:46px;border-radius:50%;background:#ffd400;border:4px solid #d3171b;box-sizing:border-box;display:grid;place-items:center;margin-right:96px}#bar .bdg i{font:900 italic 21px Arial Black,Arial;color:#d3171b}
-#more{position:fixed;left:0;right:0;top:var(--bh);z-index:4;background:#0b0b0ef0;color:#ddd;font:600 14px/1.45 Arial,sans-serif;padding:10px 20px;border-bottom:4px solid #d3171b;display:none}#more p{margin:3px 0}#more .cr{color:#999;font-size:11px}body.showinfo #more{display:block}
-@media(max-width:1000px){#bar .st span{display:none}#bar .st{gap:8px}}@media(max-width:640px){#bar .sub,#bar .bdg{display:none}}
+#bar{position:fixed;left:0;right:0;top:0;z-index:4;background:#0b0b0e;border-bottom:5px solid #d3171b;box-sizing:border-box;display:flex;align-items:stretch;gap:22px;padding:8px 14px 8px 18px;box-shadow:0 4px 14px #0009;color:#fff;font-family:Arial,sans-serif}
+#bar .c1{flex:none;display:flex;flex-direction:column;justify-content:center;gap:6px}
+#bar .ttl{display:flex;flex-direction:column;line-height:1.08;transform:skewX(-10deg);background:linear-gradient(#fff 0,#cfd6e0 45%,#6c7686 50%,#e8edf4 62%,#fff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(2px 2px 0 #000)}
+#bar .ttl span:first-child{font-size:clamp(15px,1.7vw,22px)}#bar .ttl span:last-child{font-size:clamp(22px,2.5vw,33px)}
+#bar .sub{background:#1b3f9a;color:#ffd400;font-style:italic;font-size:clamp(10px,1.05vw,14px);padding:6px 12px;border-top:3px solid #d3171b;white-space:nowrap;transform:skewX(-10deg)}
+#bar .c2{flex:none;display:flex;flex-direction:column;justify-content:center;gap:4px}#bar .lap{color:#ffd400;font:400 14px Michroma,Arial Black,sans-serif}
+#bar ul{margin:0;padding:0;list-style:none;columns:2;column-gap:18px;font-weight:700;font-size:13.5px;line-height:1.4;white-space:nowrap}#bar li:before{content:"● "}
+#bar .c3{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px;border-left:3px solid #d3171b;padding-left:18px}
+#bar .c3 p{margin:0}#bar .rt{font-weight:700;font-size:13px;color:#ccc;line-height:1.35}#bar .a40{color:#ffd400;font-weight:700;font-size:13px}#bar .cr{color:#999;font-size:10.5px}
+#bar .c4{flex:none;display:flex;align-items:center;gap:14px;margin-right:96px}#bar .cmp{width:42px;height:46px}
+#bar .bdg{width:78px;height:78px;border-radius:50%;background:#ffd400;border:5px solid #d3171b;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#111}#bar .bdg i{font:900 italic 30px/1 Arial Black,Arial;color:#d3171b}#bar .bdg small{font:900 8.5px Arial;margin-top:1px}
+#more{position:fixed;left:0;right:0;top:var(--bh);max-height:60vh;overflow:auto;z-index:4;background:#0b0b0ef0;color:#ddd;font:600 14px/1.45 Arial,sans-serif;padding:10px 20px;border-bottom:4px solid #d3171b;display:none}#more p{margin:3px 0}#more .cr{color:#999;font-size:11px}body.showinfo #more{display:block}
+@media(max-width:1250px){#bar .c3{display:none}#bar .c4{margin-left:auto}}@media(max-width:860px){#bar .c2,#bar .c4 .cmp{display:none}}@media(max-width:560px){#bar .c4{display:none}#bar .sub{display:none}}
 .ctl{position:fixed;z-index:5;background:#ffd400;color:#111;border:3px solid #111;border-radius:6px;font:900 18px "Arial Black",Arial,sans-serif;width:42px;height:42px;cursor:pointer;box-shadow:0 3px 8px #0008;padding:0}
 #info{width:auto;font-size:12px;padding:0 12px;letter-spacing:.08em;height:auto;padding:8px 12px;left:140px;bottom:12px}
 .f{font-family:"Michroma","Arial Black",Arial,sans-serif}
@@ -244,9 +250,11 @@ a(car('#1b6fd6',3,36,-23))
 a('<path fill-rule="evenodd" d="M-3000,-3000H5000V5000H-3000Z M50,38 Q50,28 60,28 H1126 Q1136,28 1136,38 V862 Q1136,872 1126,872 H60 Q50,872 50,862Z" fill="#173d1b"/><rect x="50" y="28" width="1086" height="844" rx="10" fill="none" stroke="#f4efe0" stroke-width="5"/><rect x="56" y="34" width="1074" height="832" rx="6" fill="none" stroke="#d3171b" stroke-width="2" stroke-dasharray="14 10"/>')
 # right-hand title panel
 a('''</svg>
-<div id="bar"><div class="ttl f"><span>BEACONSFIELD</span> <span>SPEEDWAY</span></div><div class="sub f">WATTLETON ROAD 5K</div>
-<div class="st"><b>1 LAP = 5.04 KM</b><span>Flat run · start HP9 1TS</span><span>4 km markers</span><span>About 0.5 km on the A40</span></div><div class="bdg"><i>5K</i></div></div>
-<div id="more"><p><b>Route:</b> Wattleton Rd → Walkwood Rise roundabout → A40 → Burgess Wood Rd S → North Drive → Cherry Tree Rd → Chestnut Rd → Penington Rd → Burkes Rd → Ellwood Rd → Westfield Rd → home.</p><p>1 roundabout to double back · 1 hairpin at Walkwood Rise · 3 cars on track</p><p class="cr">Map © OpenStreetMap contributors · flatness not checked · hobby artwork · route approximates real roads – check before you run.</p></div>
+<div id="bar"><div class="c1"><div class="ttl f"><span>BEACONSFIELD</span><span>SPEEDWAY</span></div><div class="sub f">WATTLETON ROAD 5K</div></div>
+<div class="c2"><b class="lap">1 LAP = 5.04 KM</b><ul><li>Flat run · start at HP9 1TS</li><li>4 kilometre markers</li><li>1 roundabout to double back</li><li>1 hairpin at Walkwood Rise</li><li>3 cars on track</li></ul></div>
+<div class="c3"><p class="rt">Wattleton Rd → Walkwood Rise roundabout → A40 → Burgess Wood Rd S → North Drive → Cherry Tree Rd → Chestnut Rd → Penington Rd → Burkes Rd → Ellwood Rd → Westfield Rd → home.</p><p class="a40">About 0.5 km on the A40.</p><p class="cr">Map © OpenStreetMap contributors · flatness not checked · hobby artwork · route approximates real roads – check before you run.</p></div>
+<div class="c4"><svg class="cmp" viewBox="-32 -38 64 70"><circle r="26" fill="#fff" stroke="#111" stroke-width="3"/><path d="M0,-20 L7,5 L0,0 L-7,5Z" fill="#d3171b" stroke="#111" stroke-width="1.4"/><text y="-30" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" font-family="Arial">N</text></svg><div class="bdg"><i>5K</i><small>FLAT RUN</small></div></div></div>
+<div id="more"><b>Wattleton Rd → Walkwood Rise roundabout → A40 → Burgess Wood Rd S → North Drive → Cherry Tree Rd → Chestnut Rd → Penington Rd → Burkes Rd → Ellwood Rd → Westfield Rd → home.</b><p>Flat run · start at HP9 1TS · 4 kilometre markers · 1 roundabout to double back · 1 hairpin at Walkwood Rise · 3 cars on track · about 0.5 km on the A40</p><p class="cr">Map © OpenStreetMap contributors · flatness not checked · hobby artwork · route approximates real roads – check before you run.</p></div>
 ''')
 a('''
 <button class="ctl" id="zi" style="left:12px;top:calc(var(--bh) + 12px)" aria-label="Zoom in">+</button><button class="ctl" id="zo" style="left:12px;top:calc(var(--bh) + 60px)" aria-label="Zoom out">−</button><button class="ctl" id="zr" style="left:12px;top:calc(var(--bh) + 108px);font-size:15px" aria-label="Reset view">⌂</button>
@@ -282,6 +290,7 @@ apply();
 addEventListener("keydown",function(e){if(document.body.classList.contains("open")===false&&document.getElementById("lid"))return;var s=60/z;
  if(e.key==="+"||e.key==="=")cz(1.4);else if(e.key==="-")cz(1/1.4);else if(e.key==="0"){z=1;cx=B.x+B.w/2;cy=B.y+B.h/2;apply()}
  else if(e.key==="ArrowLeft"){cx-=s;apply()}else if(e.key==="ArrowRight"){cx+=s;apply()}else if(e.key==="ArrowUp"){cy-=s;apply()}else if(e.key==="ArrowDown"){cy+=s;apply()}});
-addEventListener("resize",apply);apply();})();
+function bh(){document.documentElement.style.setProperty('--bh',document.getElementById('bar').offsetHeight+'px');apply()}
+addEventListener("resize",bh);document.fonts&&document.fonts.ready.then(bh);bh();})();
 </script></body></html>''')
 open(H+'/index.html','w').write("\n".join(o))
