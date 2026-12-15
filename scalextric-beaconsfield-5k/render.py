@@ -57,8 +57,24 @@ html,body{margin:0;height:100%;background:#173d1b;overflow:hidden;overscroll-beh
 <rect width="1600" height="900" fill="url(#stripe)"/>''')
 random.seed(11)
 a('<defs><clipPath id="fr"><rect x="50" y="28" width="1086" height="844" rx="10"/></clipPath></defs><g id="realmap" clip-path="url(#fr)">'+basemap()+'</g>')
-_rp=" ".join("%.1f,%.1f"%tuple(q) for q in L["pts"])
-a(f'<g fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="{_rp}" stroke="#1a4a1d" stroke-opacity=".6" stroke-width="23"/><polyline points="{_rp}" stroke="#fbf5dc" stroke-width="19"/></g>')
+_HW=19.0
+# the real road, drawn wide enough to surround every strip that runs along it (edges = the actual road line)
+_C=L['pts'];_nT=len(tp);_ext=[]
+for i in range(_nT):
+    c=_C[min(len(_C)-1,2*i)];_ext.append(math.hypot(c[0]-tp[i][0],c[1]-tp[i][1]))
+_cells={}
+for i,c in enumerate(_C[::2][:_nT]):_cells.setdefault((int(c[0]//6),int(c[1]//6)),[]).append(i)
+_W=[]
+for i in range(_nT):
+    c=_C[min(len(_C)-1,2*i)];m=0
+    for gx in (-1,0,1):
+        for gy in (-1,0,1):
+            for j in _cells.get((int(c[0]//6)+gx,int(c[1]//6)+gy),()):
+                cj=_C[min(len(_C)-1,2*j)]
+                if (cj[0]-c[0])**2+(cj[1]-c[1])**2<36:m=max(m,_ext[j])
+    _W.append(m+_HW)
+_segs=[(_C[min(len(_C)-1,2*i)],_C[min(len(_C)-1,2*i+2)],_W[i]) for i in range(_nT-1)]
+a('<g fill="none" stroke-linecap="round">'+"".join(f'<line x1="{p1[0]:.1f}" y1="{p1[1]:.1f}" x2="{p2[0]:.1f}" y2="{p2[1]:.1f}" stroke="#4d3f22" stroke-opacity=".8" stroke-width="{2*w+3.5:.1f}"/>' for p1,p2,w in _segs)+"".join(f'<line x1="{p1[0]:.1f}" y1="{p1[1]:.1f}" x2="{p2[0]:.1f}" y2="{p2[1]:.1f}" stroke="#efe6c8" stroke-width="{2*w:.1f}"/>' for p1,p2,w in _segs)+'</g>')
 # pond, hills, trees, away from the track
 for (x,y,rx,ry) in [(1020,790,70,34),(150,760,60,30)]:
     if far(x,y,60):
@@ -74,7 +90,7 @@ for st,w,extra in [('#000',54,' opacity=".3" transform="translate(4,6)"'),('#9aa
     pass
 import sys;sys.path.insert(0,H)
 from trackart import track_svg
-_svg,_nk,_nx=track_svg(track,0.68);a(_svg);print('kerb runs',_nk,'crossovers',_nx)
+_svg,_nk,_nx=track_svg(track,0.5);a(_svg);print('kerb runs',_nk,'crossovers',_nx)
 p=L['poi']
 # ---- labels: every label is a rotated rectangle; none may overlap the track, another label, a marker or the frame edge
 SP=L['pts'];NM=L['names'][:len(SP)]
@@ -119,7 +135,7 @@ CHIPS=[]
 for num,(na,nb) in enumerate([(4,5),(21,22),(120,121)],1):
     for fr_ in (.18,.8):
         k_=int(_ix0[na]+(_ix0[nb]-_ix0[na])*fr_);k_=min(k_*len(tp)//len(SP),len(tp)-1);x_,y_=tp[k_]
-        CHIPS.append(f'<g><circle cx="{x_:.1f}" cy="{y_:.1f}" r="9.5" fill="#ffd400" stroke="#111" stroke-width="2"/><text x="{x_:.1f}" y="{y_+4.6:.1f}" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="13" fill="#111">{num}</text></g>')
+        CHIPS.append(f'<g><circle cx="{x_:.1f}" cy="{y_:.1f}" r="8" fill="#ffd400" stroke="#111" stroke-width="1.8"/><text x="{x_:.1f}" y="{y_+4.2:.1f}" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="11.5" fill="#111">{num}</text></g>')
         OBST.append(poly(x_,y_,22,22,0))
 def free(cx,cy,w,h,th,tcl=22):
     P=poly(cx,cy,w,h,th,2)
