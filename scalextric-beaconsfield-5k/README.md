@@ -1,6 +1,7 @@
 # Beaconsfield 5K – slot-car box-cover map
 
-Open `index.html`. Regenerate with `python3 build.py && python3 render.py`.
+Open `index.html`: the box lid shows first; click it to open the full-screen track map (`#map` skips the lid).
+Regenerate: `python3 build.py && python3 build.py wide && python3 render.py && python3 render_cover.py && python3 combine.py`.
 
 - Route: Wattleton Road → Aylesbury End → London End (A40) → Park Lane → Candlemas Lane → Station Road,
   with a Maxwell Road out-and-back sized so the lap is exactly 5,000 m.
