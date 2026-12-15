@@ -146,10 +146,11 @@ if len(path)>121:
     blend(i0,resample(hp,i1-i0+1))
     # pass 3: down from Walkwood End, west across the north side of the U-turn, then down the west strip
     j0=ix[len(path)-13];j1=ix[len(path)-5]-12
-    Xs,Ys=toloc(tr[j0]);Yh=min(1.35*OFF,Ys-.12*OFF);yE=-(ix[121]-j1)*sp_
+    Xs,Ys=toloc(tr[j0]);Yh=min(1.35*OFF,Ys-.12*OFF);yE=-(ix[len(path)-5]-j1)*sp_
     print('pass3 start local',round(Xs),round(Ys),'Yh',round(Yh),'OFF',round(OFF),file=sys.stderr)
     vs=[loc(Xs,Ys),loc(Xs,Yh),loc(-OFF,Yh),loc(-OFF,yE)]
     blend(j0,resample(fillet(vs,.6*OFF),j1-j0+1))
+    if os.environ.get('DBG'):print([ (k,tuple(round(v) for v in toloc(tr[k]))) for k in range(ix[len(path)-17],ix[len(path)-5],4)],file=sys.stderr)
     tr[-1]=tr[0]
 
 # cumulative distance (along centreline)

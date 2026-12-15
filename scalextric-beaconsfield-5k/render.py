@@ -132,7 +132,7 @@ def _dd(a_,b_):
 _ix0=[0]
 for a_,b_ in zip(_P0,_P0[1:]):_ix0.append(_ix0[-1]+max(1,int(_dd(a_,b_)//6)))
 CHIPS=[]
-for num,(na,nb) in enumerate([(4,5),(21,22),(120,121)],1):
+for num,(na,nb) in enumerate([(4,5),(21,22),(len(_P0)-6,len(_P0)-5)],1):
     for fr_ in (.18,.8):
         k_=int(_ix0[na]+(_ix0[nb]-_ix0[na])*fr_);k_=min(k_*len(tp)//len(SP),len(tp)-1);x_,y_=tp[k_]
         CHIPS.append(f'<g><circle cx="{x_:.1f}" cy="{y_:.1f}" r="8" fill="#ffd400" stroke="#111" stroke-width="1.8"/><text x="{x_:.1f}" y="{y_+4.2:.1f}" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="11.5" fill="#111">{num}</text></g>')
@@ -210,9 +210,27 @@ def _d(a_,b_):
     la=math.radians((a_[1]+b_[1])/2);return math.hypot((a_[0]-b_[0])*111320*math.cos(la),(a_[1]-b_[1])*110574)
 _ix=[0]
 for a_,b_ in zip(_P,_P[1:]):_ix.append(_ix[-1]+max(1,int(_d(a_,b_)//6)))
-FEAT=[('Wattleton Straight',0,3),('Walkwood Corner',4,4),('Roundabout Hairpin',9,15),('Wycombe End Straight',24,28),('South Drive Esses',29,33),('Cromerton Chicane',39,43),('North Drive Hairpin',43,47),
-('Cherry Tree Corner',67,69),('Penington Straight',75,76),('Burkes Climb',79,82),('Ellwood Esses',84,90),('Back Straight',92,97),('Burgess Curve',99,105),
-('Westfield Hairpin',106,107),('Walkwood End Sweep',110,112)]
+_SN=list(_R['names'])
+for _i in range(len(_SN)):
+    if _SN[_i]=='link' and _i:_SN[_i]=_SN[_i-1]
+_RUNS={}
+for _i,_n in enumerate(_SN):
+    if _RUNS.get(_n) and _RUNS[_n][-1][1]==_i-1:_RUNS[_n][-1][1]=_i
+    else:_RUNS.setdefault(_n,[]).append([_i,_i])
+def _at(road,occ,fr):
+    rr=_RUNS.get(road)
+    if not rr:return None
+    a_,b_=rr[occ];n_=int(a_+(b_+1-a_)*fr);return n_
+FEATSPEC=[('Wattleton Straight','Wattleton Road',0,.6),('Walkwood Corner','Walkwood Rise',0,0),('Roundabout Hairpin',None,0,0),
+('Wycombe End Straight','Wycombe End',0,.5),('North Drive Hairpin','North Drive',0,.5),('A40 Dash','A40',0,.5),('Holtspur Corner','Holtspur Top Lane',0,0.05),
+('Mayflower Straight','Mayflower Way',0,.5),('Holtspur Straight','Holtspur Top Lane',0,.6),('Cherry Tree Sweeps','Cherry Tree Road',0,.5),('Chestnut Straight','Chestnut Road',0,.5),
+('Burgess Curve','Burgess Wood Road South',0,.5),('Penington Straight','Penington Road',0,.5),('Back Straight','Burgess Wood Road',0,.5),('Westfield Hairpin','Westfield Road',0,.1),
+('Burkes Climb','Burkes Road',-1,.5),('Walkwood End Sweep','Walkwood End',0,.5)]
+FEAT=[]
+for _l,_rd,_o,_f in FEATSPEC:
+    if _l=='Roundabout Hairpin':FEAT.append((_l,9,15));continue
+    _n=_at(_rd,_o,_f)
+    if _n is not None:FEAT.append((_l,_n,_n))
 for nm,na,nb in FEAT:
     i=max(1,min(len(SP)-2,(_ix[na]+_ix[nb])//2));px,py=SP[i];w=len(nm)*7.4+16;h=20
     q=spiral(px,py,w,h,0.0,24)
@@ -280,8 +298,8 @@ a('<path fill-rule="evenodd" d="M-3000,-3000H5000V5000H-3000Z M50,38 Q50,28 60,2
 # right-hand title panel
 a('''</svg>
 <div id="bar"><div class="c1"><div class="ttl f"><span>BEACONSFIELD</span><span>SPEEDWAY</span></div><div class="sub f">WATTLETON ROAD 5K</div></div>
-<div class="c2"><b class="lap">1 LAP = 5.04 KM</b><ul><li>Flat run · start at HP9 1TS</li><li>4 kilometre markers</li><li>1 roundabout to double back</li><li>1 hairpin at Walkwood Rise</li><li>3 cars on track</li></ul></div>
-<div class="c3"><p class="rt">Wattleton Rd → Walkwood Rise roundabout → A40 → Burgess Wood Rd S → North Drive → Cherry Tree Rd → Chestnut Rd → Penington Rd → Burkes Rd → Ellwood Rd → Westfield Rd → home.</p><p class="a40">About 0.5 km on the A40.</p><p class="cr">Map © OpenStreetMap contributors · flatness not checked · hobby artwork · route approximates real roads – check before you run.</p></div>
+<div class="c2"><b class="lap">1 LAP = 4.97 KM</b><ul><li>Flat run · start at HP9 1TS</li><li>4 kilometre markers</li><li>1 roundabout to double back</li><li>1 hairpin at Walkwood Rise</li><li>3 cars on track</li></ul></div>
+<div class="c3"><p class="rt">Wattleton Rd → Walkwood Rise roundabout → A40 → North Drive → Holtspur Top Lane → Mayflower Way → Cherry Tree Rd → Chestnut Rd → Burgess Wood Rd → Westfield Rd → Burkes Rd → home.</p><p class="a40">About 0.6 km on the A40.</p><p class="cr">Map © OpenStreetMap contributors · flatness not checked · hobby artwork · route approximates real roads – check before you run.</p></div>
 <div class="c4"><svg class="cmp" viewBox="-32 -38 64 70"><circle r="26" fill="#fff" stroke="#111" stroke-width="3"/><path d="M0,-20 L7,5 L0,0 L-7,5Z" fill="#d3171b" stroke="#111" stroke-width="1.4"/><text y="-30" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" font-family="Arial">N</text></svg><div class="bdg"><i>5K</i><small>FLAT RUN</small></div></div></div>
 
 ''')
