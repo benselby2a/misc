@@ -27,8 +27,15 @@ a('''<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="v
 <link href="https://fonts.googleapis.com/css2?family=Michroma&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;height:100%;background:#173d1b;overflow:hidden;overscroll-behavior:none;touch-action:none}
-#board{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none;cursor:grab;user-select:none}#board.drag{cursor:grabbing}
-#panel{position:fixed;right:0;top:0;height:100vh;width:calc(100vh*418/900);max-width:30vw;z-index:4;transition:transform .35s}#panel svg{width:100%;height:100%;display:block}body.nopanel #panel{transform:translateX(105%)}
+#board{position:fixed;left:0;right:0;top:var(--bh);bottom:0;width:100vw;height:calc(100vh - var(--bh));display:block;touch-action:none;cursor:grab;user-select:none}#board.drag{cursor:grabbing}
+:root{--bh:62px}
+#bar{position:fixed;left:0;right:0;top:0;height:var(--bh);z-index:4;background:#0b0b0e;border-bottom:5px solid #d3171b;box-sizing:border-box;display:flex;align-items:center;gap:18px;padding:0 16px 0 18px;overflow:hidden;box-shadow:0 4px 14px #0009}
+#bar .ttl{font-size:clamp(14px,2.1vw,25px);transform:skewX(-10deg);white-space:nowrap;background:linear-gradient(#fff 0,#cfd6e0 45%,#6c7686 50%,#e8edf4 62%,#fff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(2px 2px 0 #000)}
+#bar .sub{background:#1b3f9a;color:#ffd400;font-style:italic;font-size:clamp(10px,1.2vw,15px);padding:9px 16px;border-top:3px solid #d3171b;white-space:nowrap;transform:skewX(-10deg)}
+#bar .st{display:flex;gap:16px;align-items:center;color:#fff;font:700 14px Arial,sans-serif;white-space:nowrap;min-width:0;overflow:hidden}#bar .st b{color:#ffd400;font-family:Michroma,Arial Black,sans-serif;font-size:13px}
+#bar .bdg{margin-left:auto;flex:none;width:46px;height:46px;border-radius:50%;background:#ffd400;border:4px solid #d3171b;box-sizing:border-box;display:grid;place-items:center;margin-right:96px}#bar .bdg i{font:900 italic 21px Arial Black,Arial;color:#d3171b}
+#more{position:fixed;left:0;right:0;top:var(--bh);z-index:4;background:#0b0b0ef0;color:#ddd;font:600 14px/1.45 Arial,sans-serif;padding:10px 20px;border-bottom:4px solid #d3171b;display:none}#more p{margin:3px 0}#more .cr{color:#999;font-size:11px}body.showinfo #more{display:block}
+@media(max-width:1000px){#bar .st span{display:none}#bar .st{gap:8px}}@media(max-width:640px){#bar .sub,#bar .bdg{display:none}}
 .ctl{position:fixed;z-index:5;background:#ffd400;color:#111;border:3px solid #111;border-radius:6px;font:900 18px "Arial Black",Arial,sans-serif;width:42px;height:42px;cursor:pointer;box-shadow:0 3px 8px #0008;padding:0}
 #info{width:auto;font-size:12px;padding:0 12px;letter-spacing:.08em;height:auto;padding:8px 12px;left:140px;bottom:12px}
 .f{font-family:"Michroma","Arial Black",Arial,sans-serif}
@@ -236,33 +243,19 @@ a(car('#d3171b',1,36,0));a(car('#f08a1c',2,36,-11))
 a(car('#1b6fd6',3,36,-23))
 a('<path fill-rule="evenodd" d="M-3000,-3000H5000V5000H-3000Z M50,38 Q50,28 60,28 H1126 Q1136,28 1136,38 V862 Q1136,872 1126,872 H60 Q50,872 50,862Z" fill="#173d1b"/><rect x="50" y="28" width="1086" height="844" rx="10" fill="none" stroke="#f4efe0" stroke-width="5"/><rect x="56" y="34" width="1074" height="832" rx="6" fill="none" stroke="#d3171b" stroke-width="2" stroke-dasharray="14 10"/>')
 # right-hand title panel
-a('''</svg><div id="panel"><svg viewBox="1182 0 418 900" xmlns="http://www.w3.org/2000/svg"><rect x="1182" y="0" width="418" height="900" fill="#0b0b0e" opacity=".94"/><rect x="1182" y="0" width="6" height="900" fill="#d3171b"/>
-<g transform="skewX(-10)" class="f">
-<text x="1262" y="92" font-size="26" fill="#000" transform="translate(3,3)">BEACONSFIELD</text><text x="1262" y="92" font-size="26" fill="url(#chrome)" stroke="#222" stroke-width="1">BEACONSFIELD</text>
-<text x="1262" y="146" font-size="37" fill="#000" transform="translate(3,3)">SPEEDWAY</text><text x="1262" y="146" font-size="37" fill="url(#chrome)" stroke="#222" stroke-width="1">SPEEDWAY</text></g>
-<rect x="1188" y="170" width="412" height="52" fill="#1b3f9a"/><rect x="1188" y="170" width="412" height="4" fill="#d3171b"/>
-<g transform="skewX(-10)" class="f"><text x="1260" y="208" font-size="19" fill="#ffd400">WATTLETON ROAD 5K</text></g>
-<g font-family="Arial,sans-serif" font-weight="700" fill="#fff" font-size="17">
-<text x="1218" y="290" font-family="Michroma,Arial Black,sans-serif" font-size="17" fill="#ffd400">1 LAP = 5.04 KM</text>
-<text x="1218" y="330">● Flat run · start at HP9 1TS</text>
-<text x="1218" y="360">● 4 kilometre markers</text>
-<text x="1218" y="390">● 1 roundabout to double back</text>
-<text x="1218" y="420">● 1 hairpin at Walkwood Rise</text>
-<text x="1218" y="450">● 3 cars on track</text></g>
-<line x1="1218" y1="478" x2="1566" y2="478" stroke="#d3171b" stroke-width="3"/>
-<g font-family="Arial,sans-serif" font-weight="700" fill="#ccc" font-size="14"><text x="1218" y="510">Wattleton Rd → Walkwood Rise roundabout →</text><text x="1218" y="532">A40 → Burgess Wood Rd S → North Drive → Cherry</text><text x="1218" y="554">Tree Rd → Chestnut Rd → Penington Rd → Burkes</text><text x="1218" y="576">→ Ellwood Rd → Westfield Rd → home.</text><text x="1218" y="598" fill="#ffd400">About 0.5 km on the A40.</text></g>
-<g transform="translate(1390,700)"><circle r="62" fill="#ffd400" stroke="#d3171b" stroke-width="7"/><text y="-8" text-anchor="middle" font-size="42" font-weight="900" font-style="italic" fill="#d3171b" font-family="Arial Black,Arial">5K</text><text y="18" text-anchor="middle" font-size="14" font-weight="900" fill="#111" font-family="Arial Black,Arial">FLAT RUN</text><text y="36" text-anchor="middle" font-size="11" font-weight="900" fill="#111" font-family="Arial Black,Arial">1 LAP</text></g>
-<g transform="translate(1250,640)"><circle r="26" fill="#fff" stroke="#111" stroke-width="3"/><path d="M0,-20 L7,5 L0,0 L-7,5Z" fill="#d3171b" stroke="#111" stroke-width="1.4"/><text y="-31" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">N</text></g>
-<text x="1218" y="860" font-family="Arial,sans-serif" font-size="11" fill="#999">Map © OpenStreetMap contributors · flatness not checked · hobby artwork</text>
-<text x="1218" y="878" font-family="Arial,sans-serif" font-size="11" fill="#999">Route approximates real roads – check before you run.</text>
-</svg></div>
-<button class="ctl" id="zi" style="left:12px;top:12px" aria-label="Zoom in">+</button><button class="ctl" id="zo" style="left:12px;top:60px" aria-label="Zoom out">−</button><button class="ctl" id="zr" style="left:12px;top:108px;font-size:15px" aria-label="Reset view">⌂</button>
+a('''</svg>
+<div id="bar"><div class="ttl f"><span>BEACONSFIELD</span> <span>SPEEDWAY</span></div><div class="sub f">WATTLETON ROAD 5K</div>
+<div class="st"><b>1 LAP = 5.04 KM</b><span>Flat run · start HP9 1TS</span><span>4 km markers</span><span>About 0.5 km on the A40</span></div><div class="bdg"><i>5K</i></div></div>
+<div id="more"><p><b>Route:</b> Wattleton Rd → Walkwood Rise roundabout → A40 → Burgess Wood Rd S → North Drive → Cherry Tree Rd → Chestnut Rd → Penington Rd → Burkes Rd → Ellwood Rd → Westfield Rd → home.</p><p>1 roundabout to double back · 1 hairpin at Walkwood Rise · 3 cars on track</p><p class="cr">Map © OpenStreetMap contributors · flatness not checked · hobby artwork · route approximates real roads – check before you run.</p></div>
+''')
+a('''
+<button class="ctl" id="zi" style="left:12px;top:calc(var(--bh) + 12px)" aria-label="Zoom in">+</button><button class="ctl" id="zo" style="left:12px;top:calc(var(--bh) + 60px)" aria-label="Zoom out">−</button><button class="ctl" id="zr" style="left:12px;top:calc(var(--bh) + 108px);font-size:15px" aria-label="Reset view">⌂</button>
 <button class="ctl" id="info" type="button">ℹ INFO</button>
 <script>
 (function(){
 var svg=document.getElementById("board"),B={x:50,y:28,w:1086,h:844},M=14,z=1,cx=B.x+B.w/2,cy=B.y+B.h/2,MAXZ=10;
-function pf(){if(document.body.classList.contains("nopanel"))return 0;var p=document.getElementById("panel").getBoundingClientRect().width;return Math.min(.5,p/innerWidth)}
-function base(){var f=pf(),ar=innerWidth*(1-f)/innerHeight,w=B.w+2*M,h=B.h+2*M;if(ar>w/h)w=h*ar;else h=w/ar;return{w:w,h:h,vw:w/(1-f)}}
+function pf(){return 0}
+function base(){var f=pf(),ar=svg.clientWidth*(1-f)/svg.clientHeight,w=B.w+2*M,h=B.h+2*M;if(ar>w/h)w=h*ar;else h=w/ar;return{w:w,h:h,vw:w/(1-f)}}
 function apply(){var b=base(),w=b.w/z,h=b.h/z,vw=b.vw/z;
  var lx=B.x-M+w/2,hx=B.x+B.w+M-w/2;cx=lx>hx?B.x+B.w/2:Math.min(hx,Math.max(lx,cx));
  var ly=B.y-M+h/2,hy=B.y+B.h+M-h/2;cy=ly>hy?B.y+B.h/2:Math.min(hy,Math.max(ly,cy));
@@ -281,11 +274,11 @@ svg.addEventListener("pointermove",function(e){if(!P[e.pointerId])return;var ids
 function up(e){delete P[e.pointerId];svg.classList.remove("drag")}
 svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",up);
 svg.addEventListener("dblclick",function(e){zoomAt(z>=4?1/z:2.2,e.clientX,e.clientY)});
-function cz(f){zoomAt(f,innerWidth*(1-pf())/2,innerHeight/2)}
+function cz(f){var q=svg.getBoundingClientRect();zoomAt(f,q.left+q.width/2,q.top+q.height/2)}
 document.getElementById("zi").onclick=function(){cz(1.6)};document.getElementById("zo").onclick=function(){cz(1/1.6)};
 document.getElementById("zr").onclick=function(){z=1;cx=B.x+B.w/2;cy=B.y+B.h/2;apply()};
-var info=document.getElementById("info");info.onclick=function(){document.body.classList.toggle("nopanel");apply()};
-if(innerWidth<1000||innerWidth<innerHeight*1.15)document.body.classList.add("nopanel");apply();
+var info=document.getElementById("info");info.onclick=function(){document.body.classList.toggle("showinfo")};
+apply();
 addEventListener("keydown",function(e){if(document.body.classList.contains("open")===false&&document.getElementById("lid"))return;var s=60/z;
  if(e.key==="+"||e.key==="=")cz(1.4);else if(e.key==="-")cz(1/1.4);else if(e.key==="0"){z=1;cx=B.x+B.w/2;cy=B.y+B.h/2;apply()}
  else if(e.key==="ArrowLeft"){cx-=s;apply()}else if(e.key==="ArrowRight"){cx+=s;apply()}else if(e.key==="ArrowUp"){cy-=s;apply()}else if(e.key==="ArrowDown"){cy+=s;apply()}});
