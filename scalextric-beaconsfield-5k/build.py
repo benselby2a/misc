@@ -33,39 +33,21 @@ def sp(a,b):
     while p[-1]!=a:p.append(P[p[-1]][0])
     return p[::-1]
 def plen(p):return sum(d(a,b) for a,b in zip(p,p[1:]))
-# ---- key points
-# Start: postcode HP9 1TS (centroid -0.65386,51.59945), snapped to Wattleton Road.
-START=near((-0.65386,51.59945))
-W=near((-0.6564,51.6001))                     # west end of Wattleton Road in the OSM extract
-A=near((-0.6567683,51.5991568))               # nearest A40 (Wycombe End) vertex; the two meet in reality
-adj[W].append((A,d(W,A),'link'));adj[A].append((W,d(W,A),'link'))
-J=near((-0.63866,51.6042)); L1=near((-0.6370,51.6018)); L2=near((-0.6320,51.6025))
-L3=near((-0.6333,51.6051)); C=near((-0.6409,51.6068))
-def chain(way):
-    p=[]
-    for x,y in zip(way,way[1:]):
-        s_=sp(x,y);p+=s_ if not p else s_[1:]
-    return p
-a_=chain([START,J,C]); b_=chain([C,L3,L2,L1,A,W,START])
-mx=sp(C,near((-0.6305,51.6120)))
-need=(5000-plen(a_)-plen(b_))/2
-spur=[C];acc=0
-for x,y in zip(mx,mx[1:]):
-    seg=d(x,y)
-    if acc+seg>=need:
-        t=(need-acc)/seg;spur.append((x[0]+(y[0]-x[0])*t,x[1]+(y[1]-x[1])*t));break
-    acc+=seg;spur.append(y)
-path=a_+spur[1:]+list(reversed(spur))[1:]+b_[1:]
-total=plen(path);print('total m',round(total),'spur',round(need),file=sys.stderr)
+# ---- route (chosen with the runner; see README): HP9 1TS -> Walkwood Rise roundabout and back -> A40 west ->
+# Burkes Rd -> left Ellwood Rd -> Burgess Wood Rd S -> North Drive -> Cherry Tree Rd -> Holtspur Top Lane -> A40 east -> home
+R=json.load(open(HERE+'/data/route.json'))
+path=[tuple(p) for p in R['path']];segnames=R['names']
+plen=lambda p:sum(d(a,b) for a,b in zip(p,p[1:]))
+total=plen(path);print('total m',round(total),file=sys.stderr)
 # ---- repeated edges (out-and-back) -> offset so they draw as two side-by-side lanes
 cnt=collections.Counter(frozenset((a,b)) for a,b in zip(path,path[1:]))
 # ---- project + densify
 lat0=51.604;kx=111320*math.cos(math.radians(lat0));ky=110574
 pr=lambda p:((p[0]+0.64)*kx,-(p[1]-lat0)*ky)
 pts=[];rep=[];names=[]
-for a,b in zip(path,path[1:]):
+for si,(a,b) in enumerate(zip(path,path[1:])):
     A=pr(a);B=pr(b);n=max(1,int(d(a,b)//6))
-    nm=([x[2] for x in adj[a] if x[0]==b] or [x[2] for x in adj[b] if x[0]==a] or ['Maxwell Road'])[0]
+    nm=segnames[si]
     for i in range(n):
         pts.append((A[0]+(B[0]-A[0])*i/n,A[1]+(B[1]-A[1])*i/n));rep.append(cnt[frozenset((a,b))]>1);names.append(nm)
 pts.append(pr(path[-1]));rep.append(rep[-1]);names.append(names[-1])
@@ -90,7 +72,7 @@ for a,b in zip(pts,pts[1:]):cum.append(cum[-1]+math.hypot(a[0]-b[0],a[1]-b[1]))
 # ---- fit to canvas
 xs=[p[0] for p in tr];ys=[p[1] for p in tr]
 WIDE=len(sys.argv)>1
-MAPX,MAPY,MAPW,MAPH=(80,110,1040,690) if WIDE else (60,200,700,520)
+MAPX,MAPY,MAPW,MAPH=(60,110,1000,690) if WIDE else (50,205,610,520)
 sc=min(MAPW/(max(xs)-min(xs)),MAPH/(max(ys)-min(ys)))
 ox=MAPX+(MAPW-(max(xs)-min(xs))*sc)/2-min(xs)*sc;oy=MAPY+(MAPH-(max(ys)-min(ys))*sc)/2-min(ys)*sc
 T=lambda p:(p[0]*sc+ox,p[1]*sc+oy)
@@ -109,9 +91,9 @@ runs=collections.defaultdict(list)
 for i,nm in enumerate(names):runs[nm].append(i)
 labels=[]
 for nm,idx in runs.items():
-    if nm=='link' or nm=='Shepherds Lane':continue
+    if nm in('link','Cromerton Close','Broad Lane'):continue
     mid=idx[len(idx)//3] if nm in('Station Road','Wattleton Road') else idx[len(idx)//2];labels.append((nm,)+sp_[mid]+(tang(mid),len(idx)))
 json.dump({'tf':[sc,ox,oy,lat0],'track':pathd(sp_),'marks':marks,'labels':labels,'start':sp_[0],'startang':tang(2),'total':total,
            'poi':{k:T(pr(v)) for k,v in {
- 'Beaconsfield School':(-0.6412,51.6031),'High School':(-0.6462,51.6046),'Old Town':(-0.6366,51.6015)}.items()}},
+ 'Roundabout':(-0.6555,51.6023),'Ellwood':(-0.6579,51.6028),'Holtspur':(-0.6670,51.6030)}.items()}},
  open(HERE+('/layout_wide.json' if WIDE else '/layout.json'),'w'))

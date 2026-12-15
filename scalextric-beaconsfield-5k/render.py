@@ -9,7 +9,7 @@ sc_,ox_,oy_,lat0_=L['tf'];kx_=111320*math.cos(math.radians(lat0_));ky_=110574
 def proj(p):return ((p[0]+0.64)*kx_*sc_+ox_,-(p[1]-lat0_)*ky_*sc_+oy_)
 def basemap():
     out=['<g fill="none" stroke-linecap="round" stroke-linejoin="round">']
-    for w in json.load(open(H+'/data/roads.json')):
+    for w in json.load(open(H+'/data/roads.json'))+json.load(open(H+'/data/roads_west.json')):
         pts=" ".join("%.1f,%.1f"%proj(c) for c in w['c'])
         if w['k']=='railway':out.append(f'<polyline points="{pts}" stroke="#fff" stroke-opacity=".28" stroke-width="3" stroke-dasharray="2 7"/>')
         elif w['t'] in('trunk','primary','motorway','secondary'):out.append(f'<polyline points="{pts}" stroke="#fff" stroke-opacity=".5" stroke-width="7"/>')
@@ -71,12 +71,11 @@ def flag(name,x,y,dx,dy):
     w=len(name)*8.4+16
     a(f'<g filter="url(#sh)"><line x1="{x}" y1="{y}" x2="{x+dx}" y2="{y+dy}" stroke="#111" stroke-width="2.5"/><circle cx="{x}" cy="{y}" r="4" fill="#111"/><rect x="{x+dx-w/2}" y="{y+dy-10}" width="{w}" height="22" rx="4" fill="#1b3f9a" stroke="#fff" stroke-width="2"/><text x="{x+dx}" y="{y+dy+6}" text-anchor="middle" class="lab" font-size="11" fill="#fff" style="font-size:11px">{name}</text></g>')
 p=L['poi']
-flag('Beaconsfield School',*p['Beaconsfield School'],-70,52)
-flag('Beaconsfield High',*p['High School'],-40,-50)
-flag('Old Town · A40',*p['Old Town'],-60,40)
+flag('Roundabout',*p['Roundabout'],70,-30)
+flag('Holtspur',*p['Holtspur'],-20,-60)
 # start gantry
 a(f'<g transform="translate({sx:.0f},{sy:.0f}) rotate({ang:.0f})"><rect x="-6" y="-26" width="12" height="52" fill="url(#chk)" stroke="#111" stroke-width="2"/><rect x="-22" y="-30" width="7" height="14" fill="#111"/><rect x="-22" y="16" width="7" height="14" fill="#111"/></g>')
-a(f'<g filter="url(#sh)"><rect x="{sx-100:.0f}" y="{sy+36:.0f}" width="200" height="48" rx="6" fill="#ffd400" stroke="#111" stroke-width="3"/><text x="{sx:.0f}" y="{sy+57:.0f}" text-anchor="middle" font-size="15" font-weight="900" fill="#111" font-family="Arial Black,Arial">START / FINISH</text><text x="{sx:.0f}" y="{sy+75:.0f}" text-anchor="middle" font-size="12" font-weight="700" fill="#111" font-family="Arial,sans-serif">Start: HP9 1TS</text></g>')
+a(f'<g filter="url(#sh)"><rect x="{sx-150:.0f}" y="{sy+36:.0f}" width="200" height="48" rx="6" fill="#ffd400" stroke="#111" stroke-width="3"/><text x="{sx-50:.0f}" y="{sy+57:.0f}" text-anchor="middle" font-size="15" font-weight="900" fill="#111" font-family="Arial Black,Arial">START / FINISH</text><text x="{sx-50:.0f}" y="{sy+75:.0f}" text-anchor="middle" font-size="12" font-weight="700" fill="#111" font-family="Arial,sans-serif">Start: HP9 1TS</text></g>')
 # lapping cars (animated along the track)
 def car(col,num,dur,begin):
     return (f'<g><animateMotion dur="{dur}s" begin="{begin}s" repeatCount="indefinite" rotate="auto" path="{track}"/>'
@@ -96,11 +95,11 @@ a('''<rect x="1182" y="0" width="418" height="900" fill="#0b0b0e" opacity=".9"/>
 <text x="1218" y="290" font-family="Michroma,Arial Black,sans-serif" font-size="17" fill="#ffd400">1 LAP = 5.00 KM</text>
 <text x="1218" y="330">● Flat run · start at HP9 1TS</text>
 <text x="1218" y="360">● 4 kilometre markers</text>
-<text x="1218" y="390">● 2 schools on the grid</text>
-<text x="1218" y="420">● 1 hairpin on Station Road</text>
+<text x="1218" y="390">● 1 roundabout to double back</text>
+<text x="1218" y="420">● 1 hairpin at Walkwood Rise</text>
 <text x="1218" y="450">● 3 cars on track</text></g>
 <line x1="1218" y1="478" x2="1566" y2="478" stroke="#d3171b" stroke-width="3"/>
-<g font-family="Arial,sans-serif" font-weight="700" fill="#ccc" font-size="14"><text x="1218" y="510">Wattleton Rd east → Station Rd →</text><text x="1218" y="532">Candlemas Lane → Park Lane → London</text><text x="1218" y="554">End → A40 Wycombe End → and home.</text></g>
+<g font-family="Arial,sans-serif" font-weight="700" fill="#ccc" font-size="14"><text x="1218" y="510">Wattleton Rd → Walkwood Rise (roundabout) →</text><text x="1218" y="532">A40 west → Burkes Rd → Ellwood Rd → Burgess</text><text x="1218" y="554">Wood Rd S → Cherry Tree Rd → A40 → home.</text></g>
 <g transform="translate(1390,700)"><circle r="62" fill="#ffd400" stroke="#d3171b" stroke-width="7"/><text y="-8" text-anchor="middle" font-size="42" font-weight="900" font-style="italic" fill="#d3171b" font-family="Arial Black,Arial">5K</text><text y="18" text-anchor="middle" font-size="14" font-weight="900" fill="#111" font-family="Arial Black,Arial">FLAT RUN</text><text y="36" text-anchor="middle" font-size="11" font-weight="900" fill="#111" font-family="Arial Black,Arial">1 LAP</text></g>
 <g transform="translate(1250,640)"><circle r="26" fill="#fff" stroke="#111" stroke-width="3"/><path d="M0,-20 L7,5 L0,0 L-7,5Z" fill="#d3171b" stroke="#111" stroke-width="1.4"/><text y="-31" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">N</text></g>
 <text x="1218" y="860" font-family="Arial,sans-serif" font-size="11" fill="#999">Map © OpenStreetMap contributors · flatness not checked · hobby artwork</text>

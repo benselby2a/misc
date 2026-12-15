@@ -50,9 +50,8 @@ for km,x,y,t in L['marks']:
 def flag(name,x,y,dx=0,dy=-30):
     a(f'<g filter="url(#sh)"><line x1="{x}" y1="{y}" x2="{x+dx}" y2="{y+dy}" stroke="#111" stroke-width="2"/><rect x="{x+dx-5}" y="{y+dy-15}" width="{len(name)*7.4+14}" height="16" rx="3" fill="#2457c5" stroke="#111" stroke-width="1.5"/><text x="{x+dx+1}" y="{y+dy-4}" class="lab" font-size="9.5" fill="#fff">{name}</text></g>')
 p=L['poi']
-flag('Beaconsfield School',*p['Beaconsfield School'],dx=-40,dy=44)
-flag('Beaconsfield High',*p['High School'],dx=-6,dy=-40)
-flag('Old Town · A40',*p['Old Town'],dx=-40,dy=24)
+flag('Roundabout',*p['Roundabout'],dx=-30,dy=-40)
+flag('Holtspur',*p['Holtspur'],dx=-20,dy=-40)
 # grandstand + start gantry
 a(f'<g transform="translate({sx:.0f},{sy:.0f}) rotate({ang:.0f})"><rect x="-4" y="-23" width="8" height="46" fill="url(#chk)" stroke="#111" stroke-width="1.5"/>'
   f'<rect x="-14" y="-24" width="4" height="12" fill="#111"/><rect x="-14" y="12" width="4" height="12" fill="#111"/></g>')
@@ -114,10 +113,10 @@ a('''<g transform="translate(838,205)" filter="url(#sh)"><circle r="38" fill="#f
 a('''<g transform="translate(806,582)" font-family="Arial,sans-serif">
 <rect width="364" height="190" rx="6" fill="#0b0b0e" stroke="#f4f4f4" stroke-width="3"/>
 <text x="16" y="30" font-size="17" font-weight="900" fill="#ffd400" font-style="italic" font-family="Arial Black,Arial,sans-serif">SET CONTENTS</text>
-<g font-size="13" font-weight="700" fill="#fff"><text x="16" y="56">● 5,000 m of road circuit  ● 4 km markers</text><text x="16" y="78">● Start / Finish gantry  ● 2 schools on the grid</text><text x="16" y="100">● 1 hairpin (Station Rd)  ● 2 rally cars</text></g>
+<g font-size="13" font-weight="700" fill="#fff"><text x="16" y="56">● 5,000 m of road circuit  ● 4 km markers</text><text x="16" y="78">● Start / Finish gantry  ● 1 roundabout to double back</text><text x="16" y="100">● 1 hairpin (Walkwood Rise)  ● 2 rally cars</text></g>
 <line x1="16" y1="112" x2="348" y2="112" stroke="#d3171b" stroke-width="2"/>
-<text x="16" y="138" font-size="12" fill="#ddd" font-weight="700">Wattleton Rd · Station Rd · Candlemas Lane</text>
-<text x="16" y="156" font-size="12" fill="#ddd" font-weight="700">Park Lane · London End · A40 Wycombe End</text>
+<text x="16" y="138" font-size="12" fill="#ddd" font-weight="700">Wattleton Rd · Walkwood Rise · A40 · Burkes Rd</text>
+<text x="16" y="156" font-size="12" fill="#ddd" font-weight="700">Ellwood Rd · Cherry Tree Rd · Holtspur Top Lane</text>
 <text x="16" y="178" font-size="10" fill="#999">Map © OpenStreetMap contributors · flatness not checked · hobby artwork</text>
 </g>''')
 a('</svg></body></html>')
