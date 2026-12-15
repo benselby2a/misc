@@ -44,6 +44,8 @@ html,body{margin:0;height:100%;background:#173d1b;overflow:hidden;overscroll-beh
 @media(max-width:1250px){#bar .c3{display:none}#bar .c4{margin-left:auto}}@media(max-width:860px){#bar .c2,#bar .c4 .cmp{display:none}}@media(max-width:560px){#bar .c4{display:none}#bar .sub{display:none}}
 .ctl{position:fixed;z-index:5;background:#ffd400;color:#111;border:3px solid #111;border-radius:6px;font:900 18px "Arial Black",Arial,sans-serif;width:42px;height:42px;cursor:pointer;box-shadow:0 3px 8px #0008;padding:0}
 #info{width:auto;font-size:12px;padding:0 12px;letter-spacing:.08em;height:auto;padding:8px 12px;left:140px;bottom:12px}
+#board .rline{display:none}#board.rv .rline{display:inline}#board.rv .gtrack,#board.rv .ftag,#board.rv .car{display:none}
+#rv{width:auto;height:auto;padding:9px 12px;font-size:12px;letter-spacing:.06em;left:12px;top:calc(var(--bh) + 156px)}
 .f{font-family:"Michroma","Arial Black",Arial,sans-serif}
 .lab{font:700 11.5px Arial,sans-serif;letter-spacing:.07em;text-transform:uppercase}
 </style></head><body>
@@ -74,6 +76,7 @@ for i in range(_nT):
                 if (cj[0]-c[0])**2+(cj[1]-c[1])**2<36:m=max(m,_ext[j])
     _W.append(m+_HW)
 _segs=[(_C[min(len(_C)-1,2*i)],_C[min(len(_C)-1,2*i+2)],_W[i]) for i in range(_nT-1)]
+a('<g class="gtrack">')
 a('<g fill="none" stroke-linecap="round">'+"".join(f'<line x1="{p1[0]:.1f}" y1="{p1[1]:.1f}" x2="{p2[0]:.1f}" y2="{p2[1]:.1f}" stroke="#4d3f22" stroke-opacity=".8" stroke-width="{2*w+3.5:.1f}"/>' for p1,p2,w in _segs)+"".join(f'<line x1="{p1[0]:.1f}" y1="{p1[1]:.1f}" x2="{p2[0]:.1f}" y2="{p2[1]:.1f}" stroke="#efe6c8" stroke-width="{2*w:.1f}"/>' for p1,p2,w in _segs)+'</g>')
 # pond, hills, trees, away from the track
 for (x,y,rx,ry) in [(150,760,60,30)]:
@@ -91,6 +94,17 @@ for st,w,extra in [('#000',54,' opacity=".3" transform="translate(4,6)"'),('#9aa
 import sys;sys.path.insert(0,H)
 from trackart import track_svg
 _svg,_nk,_nx=track_svg(track,0.5);a(_svg);print('kerb runs',_nk,'crossovers',_nx)
+a('</g>')
+# route view: the road centreline highlighted with direction chevrons (hidden unless the ROUTE VIEW toggle is on)
+_rl=L['pts'];_rp="M"+" L".join(f"{x:.1f},{y:.1f}" for x,y in _rl[::2]+[_rl[-1]])
+_ch=[]
+_acc=0
+for _i in range(1,len(_rl)-1):
+    _acc+=math.hypot(_rl[_i][0]-_rl[_i-1][0],_rl[_i][1]-_rl[_i-1][1])
+    if _acc>=70:
+        _acc=0;_a=_rl[max(0,_i-3)];_b=_rl[min(len(_rl)-1,_i+3)];_ch.append(f'<path transform="translate({_rl[_i][0]:.1f},{_rl[_i][1]:.1f}) rotate({math.degrees(math.atan2(_b[1]-_a[1],_b[0]-_a[0])):.0f})" d="M-5,-5 L4,0 L-5,5" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>')
+a(f'<g class="rline"><path d="{_rp}" fill="none" stroke="#111" stroke-opacity=".55" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="{_rp}" fill="none" stroke="#ffd400" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>'+"".join(_ch)+'</g>')
+
 p=L['poi']
 # ---- labels: every label is a rotated rectangle; none may overlap the track, another label, a marker or the frame edge
 SP=L['pts'];NM=L['names'][:len(SP)]
@@ -237,7 +251,7 @@ for nm,na,nb in FEAT:
     if not q:print('NO SPOT for feature',nm);continue
     cx,cy=q;commit(cx,cy,w,h,0)
     leader(px,py,cx,cy,w,h,0,'#d3171b')
-    LAB.append(f'<g transform="translate({cx:.0f},{cy:.0f}) skewX(-10)" filter="url(#sh)"><rect x="{-w/2:.0f}" y="-10" width="{w:.0f}" height="20" rx="3" fill="#d3171b" stroke="#fff" stroke-width="1.8"/><text y="4" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-style="italic" font-size="11" letter-spacing=".04em" fill="#fff" style="text-transform:uppercase">{nm}</text></g>')
+    LAB.append(f'<g class="ftag" transform="translate({cx:.0f},{cy:.0f}) skewX(-10)" filter="url(#sh)"><rect x="{-w/2:.0f}" y="-10" width="{w:.0f}" height="20" rx="3" fill="#d3171b" stroke="#fff" stroke-width="1.8"/><text y="4" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-style="italic" font-size="11" letter-spacing=".04em" fill="#fff" style="text-transform:uppercase">{nm}</text></g>')
 # faint names for the other roads
 _used=set(NM)|{'link','Wycombe End'}
 _byname={}
@@ -288,7 +302,7 @@ a(f'<g transform="translate({sx:.0f},{sy:.0f}) rotate({ang:.0f})"><rect x="-6" y
 a(f'<g filter="url(#sh)"><rect x="{sx-150:.0f}" y="{sy+36:.0f}" width="200" height="48" rx="6" fill="#ffd400" stroke="#111" stroke-width="3"/><text x="{sx-50:.0f}" y="{sy+57:.0f}" text-anchor="middle" font-size="15" font-weight="900" fill="#111" font-family="Arial Black,Arial">START / FINISH</text><text x="{sx-50:.0f}" y="{sy+75:.0f}" text-anchor="middle" font-size="12" font-weight="700" fill="#111" font-family="Arial,sans-serif">Wattleton Rd / Walkwood Rise</text></g>')
 # lapping cars (animated along the track)
 def car(col,num,dur,begin):
-    return (f'<g><animateMotion dur="{dur}s" begin="{begin}s" repeatCount="indefinite" rotate="auto" path="{track}"/>'
+    return (f'<g class="car"><animateMotion dur="{dur}s" begin="{begin}s" repeatCount="indefinite" rotate="auto" path="{track}"/>'
             f'<g filter="url(#sh)" transform="scale(.8)"><rect x="-15" y="-7" width="30" height="14" rx="5" fill="{col}" stroke="#111" stroke-width="1.6"/><rect x="-2" y="-5" width="9" height="10" rx="2.5" fill="#bfe6ff" stroke="#111" stroke-width="1"/>'
             f'<rect x="-14" y="-9" width="6" height="3.5" fill="#111"/><rect x="-14" y="5.5" width="6" height="3.5" fill="#111"/><rect x="7" y="-9" width="6" height="3.5" fill="#111"/><rect x="7" y="5.5" width="6" height="3.5" fill="#111"/>'
             f'<text x="-9" y="3.5" font-size="8" font-weight="900" fill="#fff" font-family="Arial Black,Arial">{num}</text></g></g>')
@@ -304,7 +318,7 @@ a('''</svg>
 
 ''')
 a('''
-<button class="ctl" id="zi" style="left:12px;top:calc(var(--bh) + 12px)" aria-label="Zoom in">+</button><button class="ctl" id="zo" style="left:12px;top:calc(var(--bh) + 60px)" aria-label="Zoom out">−</button><button class="ctl" id="zr" style="left:12px;top:calc(var(--bh) + 108px);font-size:15px" aria-label="Reset view">⌂</button>
+<button class="ctl" id="zi" style="left:12px;top:calc(var(--bh) + 12px)" aria-label="Zoom in">+</button><button class="ctl" id="zo" style="left:12px;top:calc(var(--bh) + 60px)" aria-label="Zoom out">−</button><button class="ctl" id="zr" style="left:12px;top:calc(var(--bh) + 108px);font-size:15px" aria-label="Reset view">⌂</button><button class="ctl" id="rv" aria-pressed="false">ROUTE VIEW</button>
 <script>
 (function(){
 var svg=document.getElementById("board"),B={x:50,y:28,w:1086,h:844},M=14,z=1,cx=B.x+B.w/2,cy=B.y+B.h/2,MAXZ=10;
@@ -330,6 +344,7 @@ svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",up);
 svg.addEventListener("dblclick",function(e){zoomAt(z>=4?1/z:2.2,e.clientX,e.clientY)});
 function cz(f){var q=svg.getBoundingClientRect();zoomAt(f,q.left+q.width/2,q.top+q.height/2)}
 document.getElementById("zi").onclick=function(){cz(1.6)};document.getElementById("zo").onclick=function(){cz(1/1.6)};
+document.getElementById("rv").onclick=function(){var on=svg.classList.toggle("rv");this.setAttribute("aria-pressed",on);this.textContent=on?"TRACK VIEW":"ROUTE VIEW"};
 document.getElementById("zr").onclick=function(){z=1;cx=B.x+B.w/2;cy=B.y+B.h/2;apply()};
 
 apply();
