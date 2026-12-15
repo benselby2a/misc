@@ -17,8 +17,8 @@ def basemap():
         else:out.append(f'<polyline points="{pts}" stroke="#fff" stroke-opacity=".42" stroke-width="3.5"/>')
     out.append('</g>');return "".join(out)
 a('''<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Beaconsfield Speedway – 5K from Wattleton Road</title>
-<meta name="claude:search" content="A full-screen slot-car style race track map of a 5 km running route, with red and white kerbs, crash barriers, kilometre markers, a start/finish gantry and two toy cars lapping the circuit. Styled like a retro rally-set box lid. Also known as a route map poster or toy race track layout.">
+<title>Beaconsfield Speedway – 4.7K from Wattleton Road</title>
+<meta name="claude:search" content="A full-screen slot-car style race track map of a 4.7 km running route, with red and white kerbs, crash barriers, kilometre markers, a start/finish gantry and two toy cars lapping the circuit. Styled like a retro rally-set box lid. Also known as a route map poster or toy race track layout.">
 <link href="https://fonts.googleapis.com/css2?family=Michroma&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;height:100%;background:#2f7d2a;overflow:hidden}
@@ -139,9 +139,9 @@ a('''<rect x="1182" y="0" width="418" height="900" fill="#0b0b0e" opacity=".9"/>
 <text x="1262" y="92" font-size="26" fill="#000" transform="translate(3,3)">BEACONSFIELD</text><text x="1262" y="92" font-size="26" fill="url(#chrome)" stroke="#222" stroke-width="1">BEACONSFIELD</text>
 <text x="1262" y="146" font-size="37" fill="#000" transform="translate(3,3)">SPEEDWAY</text><text x="1262" y="146" font-size="37" fill="url(#chrome)" stroke="#222" stroke-width="1">SPEEDWAY</text></g>
 <rect x="1188" y="170" width="412" height="52" fill="#1b3f9a"/><rect x="1188" y="170" width="412" height="4" fill="#d3171b"/>
-<g transform="skewX(-10)" class="f"><text x="1260" y="208" font-size="22" fill="#ffd400">WATTLETON ROAD 5K</text></g>
+<g transform="skewX(-10)" class="f"><text x="1260" y="208" font-size="19" fill="#ffd400">WATTLETON ROAD 4.7K</text></g>
 <g font-family="Arial,sans-serif" font-weight="700" fill="#fff" font-size="17">
-<text x="1218" y="290" font-family="Michroma,Arial Black,sans-serif" font-size="17" fill="#ffd400">1 LAP = 5.00 KM</text>
+<text x="1218" y="290" font-family="Michroma,Arial Black,sans-serif" font-size="17" fill="#ffd400">1 LAP = 4.69 KM</text>
 <text x="1218" y="330">● Flat run · start at HP9 1TS</text>
 <text x="1218" y="360">● 4 kilometre markers</text>
 <text x="1218" y="390">● 1 roundabout to double back</text>
@@ -149,7 +149,7 @@ a('''<rect x="1182" y="0" width="418" height="900" fill="#0b0b0e" opacity=".9"/>
 <text x="1218" y="450">● 3 cars on track</text></g>
 <line x1="1218" y1="478" x2="1566" y2="478" stroke="#d3171b" stroke-width="3"/>
 <g font-family="Arial,sans-serif" font-weight="700" fill="#ccc" font-size="14"><text x="1218" y="510">Wattleton Rd → Walkwood Rise roundabout →</text><text x="1218" y="532">Burkes Rd → Penington Rd → Cherry Tree Rd →</text><text x="1218" y="554">Ellwood Rd → Walkwood End → home.</text><text x="1218" y="576" fill="#ffd400">Only ~250 m on the A40.</text></g>
-<g transform="translate(1390,700)"><circle r="62" fill="#ffd400" stroke="#d3171b" stroke-width="7"/><text y="-8" text-anchor="middle" font-size="42" font-weight="900" font-style="italic" fill="#d3171b" font-family="Arial Black,Arial">5K</text><text y="18" text-anchor="middle" font-size="14" font-weight="900" fill="#111" font-family="Arial Black,Arial">FLAT RUN</text><text y="36" text-anchor="middle" font-size="11" font-weight="900" fill="#111" font-family="Arial Black,Arial">1 LAP</text></g>
+<g transform="translate(1390,700)"><circle r="62" fill="#ffd400" stroke="#d3171b" stroke-width="7"/><text y="-8" text-anchor="middle" font-size="34" font-weight="900" font-style="italic" fill="#d3171b" font-family="Arial Black,Arial">4.7K</text><text y="18" text-anchor="middle" font-size="14" font-weight="900" fill="#111" font-family="Arial Black,Arial">FLAT RUN</text><text y="36" text-anchor="middle" font-size="11" font-weight="900" fill="#111" font-family="Arial Black,Arial">1 LAP</text></g>
 <g transform="translate(1250,640)"><circle r="26" fill="#fff" stroke="#111" stroke-width="3"/><path d="M0,-20 L7,5 L0,0 L-7,5Z" fill="#d3171b" stroke="#111" stroke-width="1.4"/><text y="-31" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">N</text></g>
 <text x="1218" y="860" font-family="Arial,sans-serif" font-size="11" fill="#999">Map © OpenStreetMap contributors · flatness not checked · hobby artwork</text>
 <text x="1218" y="878" font-family="Arial,sans-serif" font-size="11" fill="#999">Route approximates real roads – check before you run.</text>
