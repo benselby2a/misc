@@ -76,7 +76,7 @@ for i in range(_nT):
 _segs=[(_C[min(len(_C)-1,2*i)],_C[min(len(_C)-1,2*i+2)],_W[i]) for i in range(_nT-1)]
 a('<g fill="none" stroke-linecap="round">'+"".join(f'<line x1="{p1[0]:.1f}" y1="{p1[1]:.1f}" x2="{p2[0]:.1f}" y2="{p2[1]:.1f}" stroke="#4d3f22" stroke-opacity=".8" stroke-width="{2*w+3.5:.1f}"/>' for p1,p2,w in _segs)+"".join(f'<line x1="{p1[0]:.1f}" y1="{p1[1]:.1f}" x2="{p2[0]:.1f}" y2="{p2[1]:.1f}" stroke="#efe6c8" stroke-width="{2*w:.1f}"/>' for p1,p2,w in _segs)+'</g>')
 # pond, hills, trees, away from the track
-for (x,y,rx,ry) in [(1020,790,70,34),(150,760,60,30)]:
+for (x,y,rx,ry) in [(150,760,60,30)]:
     if far(x,y,60):
         a(f'<ellipse cx="{x}" cy="{y}" rx="{rx+10}" ry="{ry+8}" fill="#8a7a5a"/><ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" fill="#3a8fd0" stroke="#1d5f96" stroke-width="3"/>')
 n=0
@@ -137,6 +137,14 @@ for num,(na,nb) in enumerate([(4,5),(21,22),(120,121)],1):
         k_=int(_ix0[na]+(_ix0[nb]-_ix0[na])*fr_);k_=min(k_*len(tp)//len(SP),len(tp)-1);x_,y_=tp[k_]
         CHIPS.append(f'<g><circle cx="{x_:.1f}" cy="{y_:.1f}" r="8" fill="#ffd400" stroke="#111" stroke-width="1.8"/><text x="{x_:.1f}" y="{y_+4.2:.1f}" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="11.5" fill="#111">{num}</text></g>')
         OBST.append(poly(x_,y_,22,22,0))
+# a house south of Wattleton Road, beside the start/finish (2a Wattleton Road)
+HX,HY=sx+92,sy+52
+OBST.append(poly(HX,HY,78,66,0))
+HOUSE=(f'<g transform="translate({HX:.0f},{HY:.0f})" filter="url(#sh)"><rect x="-26" y="-6" width="52" height="30" fill="#f3e6c8" stroke="#111" stroke-width="2"/>'
+ '<rect x="9" y="-24" width="8" height="14" fill="#b5532f" stroke="#111" stroke-width="2"/><path d="M-32,-4 L0,-28 L32,-4Z" fill="#c4452b" stroke="#111" stroke-width="2.4" stroke-linejoin="round"/>'
+ '<rect x="-5" y="6" width="10" height="18" fill="#6b3f1d" stroke="#111" stroke-width="1.6"/><circle cx="2.5" cy="15" r="1.1" fill="#ffd400"/>'
+ '<rect x="-21" y="3" width="11" height="9" fill="#9fd3f2" stroke="#111" stroke-width="1.5"/><rect x="10" y="3" width="11" height="9" fill="#9fd3f2" stroke="#111" stroke-width="1.5"/>'
+ '<rect x="-11" y="27" width="22" height="11" rx="2" fill="#fff" stroke="#111" stroke-width="1.6"/><text y="36" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="9.5" fill="#111">2a</text></g>')
 def free(cx,cy,w,h,th,tcl=22):
     P=poly(cx,cy,w,h,th,2)
     if any(not(FR[0]+3<x<FR[2]-3 and FR[1]+3<y<FR[3]-3) for x,y in P):return False
@@ -240,6 +248,7 @@ for nm,ws in sorted(_byname.items(),key=lambda kv:-max(_len(c_) for c_ in kv[1])
         if len(spots)>=2:break
 print('faint names',len(FAINT))
 for t in FAINT:a(t)
+a(HOUSE)
 for t in CHIPS:a(t)
 for t in LAB:a(t)
 # km markers
