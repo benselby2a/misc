@@ -42,7 +42,7 @@ for nm,x,y,t,n in L['labels']:
     if n<12:continue
     t2=t+180 if abs(((t+180)%360)-180)>90 else t
     t2=t if -90<=((t+180)%360)-180<=90 else t+180
-    a(f'<g transform="translate({x:.0f},{y:.0f}) rotate({t2:.0f})"><rect x="{-len(nm)*3.6-7}" y="-27" width="{len(nm)*7.2+14}" height="17" rx="3" fill="#fff" stroke="#111" stroke-width="1.4"/><text y="-14.5" text-anchor="middle" class="lab" fill="#111" font-size="10">{nm}</text></g>')
+    a(f'<g transform="translate({x:.0f},{y:.0f}) rotate({t2:.0f})"><rect x="{-len(nm)*4.3-11}" y="-27" width="{len(nm)*8.6+22}" height="17" rx="3" fill="#fff" stroke="#111" stroke-width="1.4"/><text y="-14.5" text-anchor="middle" class="lab" fill="#111" font-size="10">{nm}</text></g>')
 # km markers
 for km,x,y,t in L['marks']:
     a(f'<g filter="url(#sh)"><circle cx="{x:.0f}" cy="{y:.0f}" r="15" fill="#ffd400" stroke="#111" stroke-width="3"/><text x="{x:.0f}" y="{y+6:.0f}" text-anchor="middle" font-size="16" font-weight="900" fill="#111" font-family="Arial Black,Arial">{km}</text></g>')
