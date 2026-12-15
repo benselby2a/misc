@@ -113,8 +113,8 @@ a('''<g transform="translate(806,582)" font-family="Arial,sans-serif">
 <text x="16" y="30" font-size="17" font-weight="900" fill="#ffd400" font-style="italic" font-family="Arial Black,Arial,sans-serif">SET CONTENTS</text>
 <g font-size="13" font-weight="700" fill="#fff"><text x="16" y="56">● 5,000 m of road circuit  ● 4 km markers</text><text x="16" y="78">● Start / Finish gantry  ● 1 roundabout to double back</text><text x="16" y="100">● 1 hairpin (Walkwood Rise)  ● 2 rally cars</text></g>
 <line x1="16" y1="112" x2="348" y2="112" stroke="#d3171b" stroke-width="2"/>
-<text x="16" y="138" font-size="12" fill="#ddd" font-weight="700">Wattleton Rd · Walkwood Rise · A40 · Burkes Rd</text>
-<text x="16" y="156" font-size="12" fill="#ddd" font-weight="700">Ellwood Rd · Cherry Tree Rd · Holtspur Top Lane</text>
+<text x="16" y="138" font-size="12" fill="#ddd" font-weight="700">Wattleton Rd · Walkwood Rise · Burkes Rd</text>
+<text x="16" y="156" font-size="12" fill="#ddd" font-weight="700">Penington Rd · Cherry Tree Rd · Ellwood Rd</text>
 <text x="16" y="178" font-size="10" fill="#999">Map © OpenStreetMap contributors · flatness not checked · hobby artwork</text>
 </g>''')
 a('</svg></body></html>')
