@@ -52,12 +52,66 @@ for st,w,extra in [('#000',54,' opacity=".3" transform="translate(4,6)"'),('#9aa
 import sys;sys.path.insert(0,H)
 from trackart import track_svg
 _svg,_nk,_nx=track_svg(track,1.0);a(_svg);print('kerb runs',_nk,'crossovers',_nx)
-# street plates
-for nm,x,y,t,n in L['labels']:
-    if n<12:continue
-    t2=t if -90<=((t+180)%360)-180<=90 else t+180
-    w=len(nm)*9.2+18
-    a(f'<g transform="translate({x:.0f},{y:.0f}) rotate({t2:.0f})" filter="url(#sh)"><rect x="{-w/2:.0f}" y="-76" width="{w:.0f}" height="22" rx="4" fill="#fff" stroke="#111" stroke-width="2"/><text y="-60" text-anchor="middle" class="lab" fill="#111">{nm}</text></g>')
+p=L['poi']
+# street plates: one per stretch of every road the track uses, placed clear of the track and of each other
+SP=L['pts'];NM=L['names'][:len(SP)]
+while len(NM)<len(SP):NM.append(NM[-1])
+for i,nm in enumerate(NM):              # unnamed connectors take the name of the road they join
+    if nm=='link':NM[i]=NM[i-1] if i and NM[i-1]!='link' else 'link'
+for i in range(len(NM)-1,-1,-1):
+    if NM[i]=='link' and i+1<len(NM):NM[i]=NM[i+1]
+SHOW={'Wycombe End':'A40 Wycombe End'}
+runs=[];cur=None
+for i,nm in enumerate(NM):
+    if cur and cur[0]==nm:cur[2]=i
+    else:cur=[nm,i,i];runs.append(cur)
+placed=[];trk=SP[::2]
+blocked=[(x,y,34) for _,x,y,_ in L['marks']]+[(p['Roundabout'][0],p['Roundabout'][1],70),(p['Holtspur'][0],p['Holtspur'][1],60)] if False else []
+def tang_at(i):
+    a_=SP[max(0,i-3)];b_=SP[min(len(SP)-1,i+3)];return math.atan2(b_[1]-a_[1],b_[0]-a_[0])
+def axis_pts(cx,cy,th,w):
+    return [(cx+math.cos(th)*s,cy+math.sin(th)*s) for s in range(int(-w/2),int(w/2)+1,14)]
+def clear(cx,cy,th,w):
+    if not(w/2<cx<1182-w/2-6 and 16<cy<884):return False
+    pts_=axis_pts(cx,cy,th,w)
+    for x,y in pts_:
+        if min((x-tx)**2+(y-ty)**2 for tx,ty in trk)<34**2:return False
+        if sx-170<x<sx+60 and sy+20<y<sy+100:return False          # start/finish sign
+        if any((x-mx)**2+(y-my)**2<38**2 for _,mx,my,_ in L['marks']):return False
+        if any((x-fx)**2+(y-fy)**2<(26+0)**2 for fx,fy in FL):return False
+        for (qx,qy) in placed_pts:
+            if (x-qx)**2+(y-qy)**2<26**2:return False
+    return True
+FL=[tuple(p['Roundabout']),tuple(p['Holtspur'])]
+placed_pts=[];placed_names=set()
+def place(nm,i0,i1,final):
+    txt=SHOW.get(nm,nm);w=len(txt)*9.2+18
+    best=None
+    for dist in (56,74,96,124,160,200,250):
+        for frac in (.5,.4,.6,.3,.7,.2,.8,.1,.9):
+            for side in (-1,1):
+                i=int(i0+(i1-i0)*frac);th=tang_at(i)
+                cx=SP[i][0]-math.sin(th)*side*dist;cy=SP[i][1]+math.cos(th)*side*dist
+                for tha in (th if -90<=((math.degrees(th)+180)%360)-180<=90 else th+math.pi,0.0):
+                    if clear(cx,cy,tha,w):best=(cx,cy,tha,i,dist);break
+                if best:break
+            if best:break
+        if best:break
+    if not best:
+        if not final:return False
+        if nm in placed_names:return True
+        i=int((i0+i1)/2);th=tang_at(i);best=(SP[i][0]-math.sin(th)*56,SP[i][1]+math.cos(th)*56,th,i,56);print('no clear spot for',nm)
+    placed_names.add(nm);cx,cy,th,i,dist=best;placed_pts.extend(axis_pts(cx,cy,th,w))
+    if dist>80:a(f'<line x1="{SP[i][0]:.0f}" y1="{SP[i][1]:.0f}" x2="{cx:.0f}" y2="{cy:.0f}" stroke="#111" stroke-width="2" stroke-dasharray="4 3"/><circle cx="{SP[i][0]:.0f}" cy="{SP[i][1]:.0f}" r="3.5" fill="#111"/>')
+    rot=math.degrees(th)
+    a(f'<g transform="translate({cx:.0f},{cy:.0f}) rotate({rot:.0f})" filter="url(#sh)"><rect x="{-w/2:.0f}" y="-11" width="{w:.0f}" height="22" rx="4" fill="#fff" stroke="#111" stroke-width="2"/><text y="4.5" text-anchor="middle" class="lab" fill="#111">{txt}</text></g>')
+    return True
+_deferred=[]
+for nm,i0,i1 in sorted(runs,key=lambda r_:-(r_[2]-r_[1])):
+    if i1-i0<2:continue
+    if not place(nm,i0,i1,False):_deferred.append((nm,i0,i1))
+for nm,i0,i1 in _deferred:
+    if nm not in placed_names:place(nm,i0,i1,True)
 # km markers
 for km,x,y,t in L['marks']:
     a(f'<g filter="url(#sh)"><circle cx="{x:.0f}" cy="{y:.0f}" r="22" fill="#ffd400" stroke="#111" stroke-width="4"/><text x="{x:.0f}" y="{y+9:.0f}" text-anchor="middle" font-size="24" font-weight="900" fill="#111" font-family="Arial Black,Arial">{km}</text><text x="{x:.0f}" y="{y+40:.0f}" text-anchor="middle" font-size="11" font-weight="900" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke" font-family="Arial Black,Arial">KM</text></g>')

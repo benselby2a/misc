@@ -52,6 +52,14 @@ def track_svg(track,k=1.0,turn_deg=28):
         o.append(f'<path d="{f(kp)}" stroke="#fff" stroke-width="{6.5*k:.1f}" stroke-linecap="butt"/><path d="{f(kp)}" stroke="#d3171b" stroke-width="{6.5*k:.1f}" stroke-dasharray="{9*k:.1f} {9*k:.1f}" stroke-linecap="butt"/>')
     o.append(f'<path d="{track}" stroke="#e9e9e9" stroke-width="{1.8*k:.1f}" stroke-dasharray="9 8" stroke-linecap="butt" opacity=".85"/>')
     o.append('</g>')
+    # direction arrows: white chevrons on the tarmac every ~170 px (scaled), each lane pointing its own way
+    gap=170*k;acc=0;nxt=gap*0.6
+    for i in range(1,n-1):
+        acc+=math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1])
+        if acc>=nxt and min(i,n-1-i)>8:
+            nxt+=gap
+            h=math.degrees(_hd(P[i-1],P[i+1]));c=11*k
+            o.append(f'<g transform="translate({P[i][0]:.1f},{P[i][1]:.1f}) rotate({h:.1f})"><path d="M{-c*.7:.1f},{-c*.85:.1f} L{c*.7:.1f},0 L{-c*.7:.1f},{c*.85:.1f} L{-c*.25:.1f},0Z" fill="#fff" stroke="#111" stroke-width="{1.2*k:.1f}" stroke-linejoin="round" opacity=".95"/></g>')
     # crossover tiles: square of tarmac over both strips, slot lines both ways, corner kerbs
     s=(half+4*k)
     for x,y,h in X:

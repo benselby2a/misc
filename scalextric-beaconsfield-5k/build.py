@@ -57,7 +57,7 @@ N=len(pts)
 _mw,_mh=((1000,690) if len(sys.argv)>1 else (610,520))
 _xs=[p[0] for p in pts];_ys=[p[1] for p in pts]
 _sc=min(_mw/(max(_xs)-min(_xs)),_mh/(max(_ys)-min(_ys)))
-OFF=(27.0 if len(sys.argv)>1 else 15.0)/_sc
+OFF=(33.0 if len(sys.argv)>1 else 17.0)/_sc
 off=[]
 for i in range(N):
     a=pts[max(0,i-2)];b=pts[min(N-1,i+2)];dx,dy=b[0]-a[0],b[1]-a[1];h=math.hypot(dx,dy) or 1
@@ -100,7 +100,7 @@ labels=[]
 for nm,idx in runs.items():
     if nm in('link','Cromerton Close','Broad Lane'):continue
     mid=idx[len(idx)//3] if nm in('Station Road','Wattleton Road') else idx[len(idx)//2];labels.append((nm,)+sp_[mid]+(tang(mid),len(idx)))
-json.dump({'tf':[sc,ox,oy,lat0],'track':pathd(sp_),'marks':marks,'labels':labels,'start':sp_[0],'startang':tang(2),'total':total,
+json.dump({'pts':[[round(x,1),round(y,1)] for x,y in sp_],'names':names,'tf':[sc,ox,oy,lat0],'track':pathd(sp_),'marks':marks,'labels':labels,'start':sp_[0],'startang':tang(2),'total':total,
            'poi':{k:T(pr(v)) for k,v in {
  'Roundabout':(-0.6555,51.6023),'Ellwood':(-0.6579,51.6028),'Holtspur':(-0.6670,51.6030)}.items()}},
  open(HERE+('/layout_wide.json' if WIDE else '/layout.json'),'w'))
