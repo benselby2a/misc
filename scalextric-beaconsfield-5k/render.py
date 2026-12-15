@@ -27,11 +27,14 @@ a('''<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="v
 <link href="https://fonts.googleapis.com/css2?family=Michroma&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;height:100%;background:#173d1b;overflow:hidden;overscroll-behavior:none;touch-action:none}
-svg{width:100vw;height:100vh;display:block}
+#board{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none;cursor:grab;user-select:none}#board.drag{cursor:grabbing}
+#panel{position:fixed;right:0;top:0;height:100vh;width:calc(100vh*418/900);max-width:30vw;z-index:4;transition:transform .35s}#panel svg{width:100%;height:100%;display:block}body.nopanel #panel{transform:translateX(105%)}
+.ctl{position:fixed;z-index:5;background:#ffd400;color:#111;border:3px solid #111;border-radius:6px;font:900 18px "Arial Black",Arial,sans-serif;width:42px;height:42px;cursor:pointer;box-shadow:0 3px 8px #0008;padding:0}
+#info{width:auto;font-size:12px;padding:0 12px;letter-spacing:.08em;height:auto;padding:8px 12px;left:140px;bottom:12px}
 .f{font-family:"Michroma","Arial Black",Arial,sans-serif}
 .lab{font:700 11.5px Arial,sans-serif;letter-spacing:.07em;text-transform:uppercase}
 </style></head><body>
-<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+<svg id="board" viewBox="38 16 1110 868" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
 <defs>
 <pattern id="chk" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#111"/><rect x="8" y="8" width="8" height="8" fill="#111"/><rect x="8" width="8" height="8" fill="#fff"/><rect y="8" width="8" height="8" fill="#fff"/></pattern>
 <pattern id="stripe" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(-20)"><rect width="40" height="40" fill="#3f9a35"/><rect width="20" height="40" fill="#47a83b"/></pattern>
@@ -231,9 +234,9 @@ def car(col,num,dur,begin):
             f'<text x="-9" y="3.5" font-size="8" font-weight="900" fill="#fff" font-family="Arial Black,Arial">{num}</text></g></g>')
 a(car('#d3171b',1,36,0));a(car('#f08a1c',2,36,-11))
 a(car('#1b6fd6',3,36,-23))
-a('<path fill-rule="evenodd" d="M0,0H1182V900H0Z M50,38 Q50,28 60,28 H1126 Q1136,28 1136,38 V862 Q1136,872 1126,872 H60 Q50,872 50,862Z" fill="#173d1b"/><rect x="50" y="28" width="1086" height="844" rx="10" fill="none" stroke="#f4efe0" stroke-width="5"/><rect x="56" y="34" width="1074" height="832" rx="6" fill="none" stroke="#d3171b" stroke-width="2" stroke-dasharray="14 10"/>')
+a('<path fill-rule="evenodd" d="M-3000,-3000H5000V5000H-3000Z M50,38 Q50,28 60,28 H1126 Q1136,28 1136,38 V862 Q1136,872 1126,872 H60 Q50,872 50,862Z" fill="#173d1b"/><rect x="50" y="28" width="1086" height="844" rx="10" fill="none" stroke="#f4efe0" stroke-width="5"/><rect x="56" y="34" width="1074" height="832" rx="6" fill="none" stroke="#d3171b" stroke-width="2" stroke-dasharray="14 10"/>')
 # right-hand title panel
-a('''<rect x="1182" y="0" width="418" height="900" fill="#0b0b0e" opacity=".9"/><rect x="1182" y="0" width="6" height="900" fill="#d3171b"/>
+a('''</svg><div id="panel"><svg viewBox="1182 0 418 900" xmlns="http://www.w3.org/2000/svg"><rect x="1182" y="0" width="418" height="900" fill="#0b0b0e" opacity=".94"/><rect x="1182" y="0" width="6" height="900" fill="#d3171b"/>
 <g transform="skewX(-10)" class="f">
 <text x="1262" y="92" font-size="26" fill="#000" transform="translate(3,3)">BEACONSFIELD</text><text x="1262" y="92" font-size="26" fill="url(#chrome)" stroke="#222" stroke-width="1">BEACONSFIELD</text>
 <text x="1262" y="146" font-size="37" fill="#000" transform="translate(3,3)">SPEEDWAY</text><text x="1262" y="146" font-size="37" fill="url(#chrome)" stroke="#222" stroke-width="1">SPEEDWAY</text></g>
@@ -252,5 +255,40 @@ a('''<rect x="1182" y="0" width="418" height="900" fill="#0b0b0e" opacity=".9"/>
 <g transform="translate(1250,640)"><circle r="26" fill="#fff" stroke="#111" stroke-width="3"/><path d="M0,-20 L7,5 L0,0 L-7,5Z" fill="#d3171b" stroke="#111" stroke-width="1.4"/><text y="-31" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">N</text></g>
 <text x="1218" y="860" font-family="Arial,sans-serif" font-size="11" fill="#999">Map © OpenStreetMap contributors · flatness not checked · hobby artwork</text>
 <text x="1218" y="878" font-family="Arial,sans-serif" font-size="11" fill="#999">Route approximates real roads – check before you run.</text>
-</svg></body></html>''')
+</svg></div>
+<button class="ctl" id="zi" style="left:12px;top:12px" aria-label="Zoom in">+</button><button class="ctl" id="zo" style="left:12px;top:60px" aria-label="Zoom out">−</button><button class="ctl" id="zr" style="left:12px;top:108px;font-size:15px" aria-label="Reset view">⌂</button>
+<button class="ctl" id="info" type="button">ℹ INFO</button>
+<script>
+(function(){
+var svg=document.getElementById("board"),B={x:50,y:28,w:1086,h:844},M=14,z=1,cx=B.x+B.w/2,cy=B.y+B.h/2,MAXZ=10;
+function pf(){if(document.body.classList.contains("nopanel"))return 0;var p=document.getElementById("panel").getBoundingClientRect().width;return Math.min(.5,p/innerWidth)}
+function base(){var f=pf(),ar=innerWidth*(1-f)/innerHeight,w=B.w+2*M,h=B.h+2*M;if(ar>w/h)w=h*ar;else h=w/ar;return{w:w,h:h,vw:w/(1-f)}}
+function apply(){var b=base(),w=b.w/z,h=b.h/z,vw=b.vw/z;
+ var lx=B.x-M+w/2,hx=B.x+B.w+M-w/2;cx=lx>hx?B.x+B.w/2:Math.min(hx,Math.max(lx,cx));
+ var ly=B.y-M+h/2,hy=B.y+B.h+M-h/2;cy=ly>hy?B.y+B.h/2:Math.min(hy,Math.max(ly,cy));
+ svg.setAttribute("viewBox",(cx-w/2)+" "+(cy-h/2)+" "+vw+" "+h)}
+function pt(px,py){var r=svg.getBoundingClientRect(),v=svg.viewBox.baseVal;return[v.x+(px-r.left)/r.width*v.width,v.y+(py-r.top)/r.height*v.height]}
+function zoomAt(f,px,py){var p=pt(px,py),nz=Math.min(MAXZ,Math.max(1,z*f));f=nz/z;z=nz;
+ var b=base(),w=b.w/z,h=b.h/z,vw=b.vw/z,r=svg.getBoundingClientRect();
+ cx=p[0]-(px-r.left)/r.width*vw+w/2;cy=p[1]-((py-r.top)/r.height-.5)*h;apply()}
+svg.addEventListener("wheel",function(e){e.preventDefault();zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0016)),e.clientX,e.clientY)},{passive:false});
+var P={},last=null;
+svg.addEventListener("pointerdown",function(e){P[e.pointerId]=[e.clientX,e.clientY];svg.setPointerCapture(e.pointerId);svg.classList.add("drag");last=null});
+svg.addEventListener("pointermove",function(e){if(!P[e.pointerId])return;var ids=Object.keys(P),o=P[e.pointerId];
+ if(ids.length===1){var r=svg.getBoundingClientRect(),v=svg.viewBox.baseVal;cx-=(e.clientX-o[0])/r.width*v.width;cy-=(e.clientY-o[1])/r.height*v.height;P[e.pointerId]=[e.clientX,e.clientY];apply()}
+ else{var q=P[ids[0]==e.pointerId?ids[1]:ids[0]],d0=Math.hypot(o[0]-q[0],o[1]-q[1]);P[e.pointerId]=[e.clientX,e.clientY];var d1=Math.hypot(e.clientX-q[0],e.clientY-q[1]);
+  if(d0>0)zoomAt(d1/d0,(e.clientX+q[0])/2,(e.clientY+q[1])/2)}});
+function up(e){delete P[e.pointerId];svg.classList.remove("drag")}
+svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",up);
+svg.addEventListener("dblclick",function(e){zoomAt(z>=4?1/z:2.2,e.clientX,e.clientY)});
+function cz(f){zoomAt(f,innerWidth*(1-pf())/2,innerHeight/2)}
+document.getElementById("zi").onclick=function(){cz(1.6)};document.getElementById("zo").onclick=function(){cz(1/1.6)};
+document.getElementById("zr").onclick=function(){z=1;cx=B.x+B.w/2;cy=B.y+B.h/2;apply()};
+var info=document.getElementById("info");info.onclick=function(){document.body.classList.toggle("nopanel");apply()};
+if(innerWidth<1000||innerWidth<innerHeight*1.15)document.body.classList.add("nopanel");apply();
+addEventListener("keydown",function(e){if(document.body.classList.contains("open")===false&&document.getElementById("lid"))return;var s=60/z;
+ if(e.key==="+"||e.key==="=")cz(1.4);else if(e.key==="-")cz(1/1.4);else if(e.key==="0"){z=1;cx=B.x+B.w/2;cy=B.y+B.h/2;apply()}
+ else if(e.key==="ArrowLeft"){cx-=s;apply()}else if(e.key==="ArrowRight"){cx+=s;apply()}else if(e.key==="ArrowUp"){cy-=s;apply()}else if(e.key==="ArrowDown"){cy+=s;apply()}});
+addEventListener("resize",apply);apply();})();
+</script></body></html>''')
 open(H+'/index.html','w').write("\n".join(o))
