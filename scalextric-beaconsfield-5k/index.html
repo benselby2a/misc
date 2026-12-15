@@ -504,11 +504,10 @@ body.open #lid{transform:translateY(-105%);opacity:0;pointer-events:none}
 <div class="c2"><b class="lap">1 LAP = 5.04 KM</b><ul><li>Flat run · start at HP9 1TS</li><li>4 kilometre markers</li><li>1 roundabout to double back</li><li>1 hairpin at Walkwood Rise</li><li>3 cars on track</li></ul></div>
 <div class="c3"><p class="rt">Wattleton Rd → Walkwood Rise roundabout → A40 → Burgess Wood Rd S → North Drive → Cherry Tree Rd → Chestnut Rd → Penington Rd → Burkes Rd → Ellwood Rd → Westfield Rd → home.</p><p class="a40">About 0.5 km on the A40.</p><p class="cr">Map © OpenStreetMap contributors · flatness not checked · hobby artwork · route approximates real roads – check before you run.</p></div>
 <div class="c4"><svg class="cmp" viewBox="-32 -38 64 70"><circle r="26" fill="#fff" stroke="#111" stroke-width="3"/><path d="M0,-20 L7,5 L0,0 L-7,5Z" fill="#d3171b" stroke="#111" stroke-width="1.4"/><text y="-30" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" font-family="Arial">N</text></svg><div class="bdg"><i>5K</i><small>FLAT RUN</small></div></div></div>
-<div id="more"><b>Wattleton Rd → Walkwood Rise roundabout → A40 → Burgess Wood Rd S → North Drive → Cherry Tree Rd → Chestnut Rd → Penington Rd → Burkes Rd → Ellwood Rd → Westfield Rd → home.</b><p>Flat run · start at HP9 1TS · 4 kilometre markers · 1 roundabout to double back · 1 hairpin at Walkwood Rise · 3 cars on track · about 0.5 km on the A40</p><p class="cr">Map © OpenStreetMap contributors · flatness not checked · hobby artwork · route approximates real roads – check before you run.</p></div>
+
 
 
 <button class="ctl" id="zi" style="left:12px;top:calc(var(--bh) + 12px)" aria-label="Zoom in">+</button><button class="ctl" id="zo" style="left:12px;top:calc(var(--bh) + 60px)" aria-label="Zoom out">−</button><button class="ctl" id="zr" style="left:12px;top:calc(var(--bh) + 108px);font-size:15px" aria-label="Reset view">⌂</button>
-<button class="ctl" id="info" type="button">ℹ INFO</button>
 <script>
 (function(){
 var svg=document.getElementById("board"),B={x:50,y:28,w:1086,h:844},M=14,z=1,cx=B.x+B.w/2,cy=B.y+B.h/2,MAXZ=10;
@@ -535,7 +534,7 @@ svg.addEventListener("dblclick",function(e){zoomAt(z>=4?1/z:2.2,e.clientX,e.clie
 function cz(f){var q=svg.getBoundingClientRect();zoomAt(f,q.left+q.width/2,q.top+q.height/2)}
 document.getElementById("zi").onclick=function(){cz(1.6)};document.getElementById("zo").onclick=function(){cz(1/1.6)};
 document.getElementById("zr").onclick=function(){z=1;cx=B.x+B.w/2;cy=B.y+B.h/2;apply()};
-var info=document.getElementById("info");info.onclick=function(){document.body.classList.toggle("showinfo")};
+
 apply();
 addEventListener("keydown",function(e){if(document.body.classList.contains("open")===false&&document.getElementById("lid"))return;var s=60/z;
  if(e.key==="+"||e.key==="=")cz(1.4);else if(e.key==="-")cz(1/1.4);else if(e.key==="0"){z=1;cx=B.x+B.w/2;cy=B.y+B.h/2;apply()}
