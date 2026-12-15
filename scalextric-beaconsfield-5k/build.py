@@ -68,7 +68,7 @@ for a,b in zip(path,path[1:]):
     for i in range(n):
         pts.append((A[0]+(B[0]-A[0])*i/n,A[1]+(B[1]-A[1])*i/n));rep.append(cnt[frozenset((a,b))]>1);names.append(nm)
 pts.append(pr(path[-1]));rep.append(rep[-1]);names.append(names[-1])
-N=len(pts);OFF=7.0
+N=len(pts);OFF=11.0 if len(sys.argv)>1 else 7.0
 off=[]
 for i in range(N):
     a=pts[max(0,i-2)];b=pts[min(N-1,i+2)];dx,dy=b[0]-a[0],b[1]-a[1];h=math.hypot(dx,dy) or 1
@@ -88,7 +88,8 @@ cum=[0]
 for a,b in zip(pts,pts[1:]):cum.append(cum[-1]+math.hypot(a[0]-b[0],a[1]-b[1]))
 # ---- fit to canvas
 xs=[p[0] for p in tr];ys=[p[1] for p in tr]
-MAPX,MAPY,MAPW,MAPH=60,200,700,520
+WIDE=len(sys.argv)>1
+MAPX,MAPY,MAPW,MAPH=(80,110,1040,690) if WIDE else (60,200,700,520)
 sc=min(MAPW/(max(xs)-min(xs)),MAPH/(max(ys)-min(ys)))
 ox=MAPX+(MAPW-(max(xs)-min(xs))*sc)/2-min(xs)*sc;oy=MAPY+(MAPH-(max(ys)-min(ys))*sc)/2-min(ys)*sc
 T=lambda p:(p[0]*sc+ox,p[1]*sc+oy)
@@ -112,4 +113,4 @@ for nm,idx in runs.items():
 json.dump({'track':pathd(sp_),'marks':marks,'labels':labels,'start':sp_[0],'startang':tang(2),'total':total,
            'poi':{k:T(pr(v)) for k,v in {
  'Beaconsfield School':(-0.6412,51.6031),'High School':(-0.6462,51.6046),'Old Town':(-0.6366,51.6015)}.items()}},
- open(HERE+'/layout.json','w'))
+ open(HERE+('/layout_wide.json' if WIDE else '/layout.json'),'w'))
