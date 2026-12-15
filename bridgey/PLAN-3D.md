@@ -1,6 +1,12 @@
 # Plan: the Christmas Clock as a full 3D adventure
 
-Status: plan only. The 3D prototype (`bridgey-christmas-3d.html`) covers 9 of the 31 pages, all inside the clock tower. This plan covers the rest.
+Status: built. `bridgey-christmas-3d.html` now has a 3D scene for all 31 pages, using the three sets below in one renderer (Square, Hall, Tower), with the book text beside the picture and the 2D book as the "Just read" fallback.
+
+Where the build differs from the plan:
+
+- **Panic** is in the Square at night (with a pie table), not the Tower. The story has the crowd outside the cathedral when the clock stops, and Pudding falls into the mince pies, so the Tower did not fit.
+- **Countdown** is a small clock-sign chip on the picture ("Four minutes to midnight" and so on) rather than a sign modelled inside the tower, so it also works on the outdoor pages.
+- Not yet checked on a real phone or tablet: only a software renderer was available. Frame rate on older devices still needs a manual look.
 
 ## Goal
 
