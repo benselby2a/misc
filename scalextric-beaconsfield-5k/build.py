@@ -110,7 +110,7 @@ labels=[]
 for nm,idx in runs.items():
     if nm=='link' or nm=='Shepherds Lane':continue
     mid=idx[len(idx)//3] if nm in('Station Road','Wattleton Road') else idx[len(idx)//2];labels.append((nm,)+sp_[mid]+(tang(mid),len(idx)))
-json.dump({'track':pathd(sp_),'marks':marks,'labels':labels,'start':sp_[0],'startang':tang(2),'total':total,
+json.dump({'tf':[sc,ox,oy,lat0],'track':pathd(sp_),'marks':marks,'labels':labels,'start':sp_[0],'startang':tang(2),'total':total,
            'poi':{k:T(pr(v)) for k,v in {
  'Beaconsfield School':(-0.6412,51.6031),'High School':(-0.6462,51.6046),'Old Town':(-0.6366,51.6015)}.items()}},
  open(HERE+('/layout_wide.json' if WIDE else '/layout.json'),'w'))

@@ -5,6 +5,17 @@ track=L['track'];sx,sy=L['start'];ang=L['startang']
 tp=[tuple(map(float,m)) for m in re.findall(r'(-?[\d.]+),(-?[\d.]+)',track)]
 def far(x,y,m):return all(math.hypot(x-a,y-b)>m for a,b in tp[::3])
 o=[];a=o.append
+sc_,ox_,oy_,lat0_=L['tf'];kx_=111320*math.cos(math.radians(lat0_));ky_=110574
+def proj(p):return ((p[0]+0.64)*kx_*sc_+ox_,-(p[1]-lat0_)*ky_*sc_+oy_)
+def basemap():
+    out=['<g fill="none" stroke-linecap="round" stroke-linejoin="round">']
+    for w in json.load(open(H+'/data/roads.json')):
+        pts=" ".join("%.1f,%.1f"%proj(c) for c in w['c'])
+        if w['k']=='railway':out.append(f'<polyline points="{pts}" stroke="#fff" stroke-opacity=".28" stroke-width="3" stroke-dasharray="2 7"/>')
+        elif w['t'] in('trunk','primary','motorway','secondary'):out.append(f'<polyline points="{pts}" stroke="#fff" stroke-opacity=".5" stroke-width="7"/>')
+        elif w['t'] in('footway','path','cycleway','track','pedestrian'):out.append(f'<polyline points="{pts}" stroke="#fff" stroke-opacity=".16" stroke-width="1.5" stroke-dasharray="3 4"/>')
+        else:out.append(f'<polyline points="{pts}" stroke="#fff" stroke-opacity=".42" stroke-width="3.5"/>')
+    out.append('</g>');return "".join(out)
 a('''<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Beaconsfield 5K – Wattleton Road Rally</title>
 <meta name="claude:search" content="A full-screen slot-car style race track map of a 5 km running route, with red and white kerbs, crash barriers, kilometre markers, a start/finish gantry and two toy cars lapping the circuit. Styled like a retro rally-set box lid. Also known as a route map poster or toy race track layout.">
@@ -24,6 +35,7 @@ svg{width:100vw;height:100vh;display:block}
 </defs>
 <rect width="1600" height="900" fill="url(#stripe)"/>''')
 random.seed(11)
+a('<g id="realmap">'+basemap()+'</g>')
 # pond, hills, trees, away from the track
 for (x,y,rx,ry) in [(1020,790,70,34),(150,760,60,30)]:
     if far(x,y,60):
