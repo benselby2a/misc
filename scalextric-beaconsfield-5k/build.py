@@ -51,12 +51,18 @@ for si,(a,b) in enumerate(zip(path,path[1:])):
     for i in range(n):
         pts.append((A[0]+(B[0]-A[0])*i/n,A[1]+(B[1]-A[1])*i/n));rep.append(cnt[frozenset((a,b))]>1);names.append(nm)
 pts.append(pr(path[-1]));rep.append(rep[-1]);names.append(names[-1])
-N=len(pts);OFF=11.0 if len(sys.argv)>1 else 7.0
+N=len(pts)
+# keep every direction of an out-and-back on its own side of the road (left of travel, like a UK pavement),
+# far enough apart that the two tracks read as separate strips: ~half a track width + gap, in canvas px
+_mw,_mh=((1000,690) if len(sys.argv)>1 else (610,520))
+_xs=[p[0] for p in pts];_ys=[p[1] for p in pts]
+_sc=min(_mw/(max(_xs)-min(_xs)),_mh/(max(_ys)-min(_ys)))
+OFF=(27.0 if len(sys.argv)>1 else 15.0)/_sc
 off=[]
 for i in range(N):
     a=pts[max(0,i-2)];b=pts[min(N-1,i+2)];dx,dy=b[0]-a[0],b[1]-a[1];h=math.hypot(dx,dy) or 1
     nx,ny=-dy/h,dx/h  # right-hand normal in y-down coords
-    off.append((nx*OFF*rep[i],ny*OFF*rep[i]))
+    off.append((-nx*OFF*rep[i],-ny*OFF*rep[i]))
 def smooth(v,w):
     out=[]
     for i in range(len(v)):

@@ -62,7 +62,7 @@ for nm,x,y,t,n in L['labels']:
     if n<12:continue
     t2=t if -90<=((t+180)%360)-180<=90 else t+180
     w=len(nm)*9.2+18
-    a(f'<g transform="translate({x:.0f},{y:.0f}) rotate({t2:.0f})" filter="url(#sh)"><rect x="{-w/2:.0f}" y="-49" width="{w:.0f}" height="22" rx="4" fill="#fff" stroke="#111" stroke-width="2"/><text y="-33" text-anchor="middle" class="lab" fill="#111">{nm}</text></g>')
+    a(f'<g transform="translate({x:.0f},{y:.0f}) rotate({t2:.0f})" filter="url(#sh)"><rect x="{-w/2:.0f}" y="-76" width="{w:.0f}" height="22" rx="4" fill="#fff" stroke="#111" stroke-width="2"/><text y="-60" text-anchor="middle" class="lab" fill="#111">{nm}</text></g>')
 # km markers
 for km,x,y,t in L['marks']:
     a(f'<g filter="url(#sh)"><circle cx="{x:.0f}" cy="{y:.0f}" r="22" fill="#ffd400" stroke="#111" stroke-width="4"/><text x="{x:.0f}" y="{y+9:.0f}" text-anchor="middle" font-size="24" font-weight="900" fill="#111" font-family="Arial Black,Arial">{km}</text><text x="{x:.0f}" y="{y+40:.0f}" text-anchor="middle" font-size="11" font-weight="900" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke" font-family="Arial Black,Arial">KM</text></g>')
@@ -71,7 +71,7 @@ def flag(name,x,y,dx,dy):
     w=len(name)*8.4+16
     a(f'<g filter="url(#sh)"><line x1="{x}" y1="{y}" x2="{x+dx}" y2="{y+dy}" stroke="#111" stroke-width="2.5"/><circle cx="{x}" cy="{y}" r="4" fill="#111"/><rect x="{x+dx-w/2}" y="{y+dy-10}" width="{w}" height="22" rx="4" fill="#1b3f9a" stroke="#fff" stroke-width="2"/><text x="{x+dx}" y="{y+dy+6}" text-anchor="middle" class="lab" font-size="11" fill="#fff" style="font-size:11px">{name}</text></g>')
 p=L['poi']
-flag('Roundabout',*p['Roundabout'],70,-30)
+flag('Roundabout',*p['Roundabout'],95,28)
 flag('Holtspur',*p['Holtspur'],-20,-60)
 # start gantry
 a(f'<g transform="translate({sx:.0f},{sy:.0f}) rotate({ang:.0f})"><rect x="-6" y="-26" width="12" height="52" fill="url(#chk)" stroke="#111" stroke-width="2"/><rect x="-22" y="-30" width="7" height="14" fill="#111"/><rect x="-22" y="16" width="7" height="14" fill="#111"/></g>')
