@@ -1230,7 +1230,7 @@ function init3D(){
     if(page.set==='square'){bulbs.forEach((b,k)=>{const s=OPT.strings.visible?Math.min(1,Math.max(0,pt*5-k*.12)):1;b.scale.setScalar(reduce?1:s)})}
     if(OPT.cauldron.visible)steam.forEach(s=>{const p=((reduce?.5:pt*.35)+s.userData.ph)%1;s.position.set(Math.sin(p*6+s.userData.ph*9)*.25,1.4+p*2.2,0);s.scale.setScalar(.5+p*1.4);s.material.opacity=.55*(1-p)});
     if(OPT.dropLantern.visible&&page.set==='square'&&false){}
-    controls.update();renderer.render(scene,camera)}
+    controls.update();if(camera.position.y<.45){camera.position.y=.45;controls.update()}renderer.render(scene,camera)}
   controls.addEventListener('start',()=>{W3.dragging=true;userCam=true;camT=1});controls.addEventListener('end',()=>{W3.dragging=false});
   W3.on=true;loop();return true}
 
