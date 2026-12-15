@@ -34,28 +34,29 @@ def sp(a,b):
     return p[::-1]
 def plen(p):return sum(d(a,b) for a,b in zip(p,p[1:]))
 # ---- key points
-START=near((-0.6418,51.6042))     # on Wattleton Road by the schools (house no. not in OSM -> approximate)
+# Start: postcode HP9 1TS (centroid -0.65386,51.59945), snapped to Wattleton Road.
+START=near((-0.65386,51.59945))
+W=near((-0.6564,51.6001))                     # west end of Wattleton Road in the OSM extract
+A=near((-0.6567683,51.5991568))               # nearest A40 (Wycombe End) vertex; the two meet in reality
+adj[W].append((A,d(W,A),'link'));adj[A].append((W,d(W,A),'link'))
 J=near((-0.63866,51.6042)); L1=near((-0.6370,51.6018)); L2=near((-0.6320,51.6025))
-L3=near((-0.6333,51.6051)); C=near((-0.6409,51.6068)); M=near((-0.6452,51.6101))
-way=[START,J,L1,L2,L3,C,M]
-path=[]
-for a,b in zip(way,way[1:]):
-    s=sp(a,b);path+=s if not path else s[1:]
-# Maxwell Road spur: out to turnaround, sized so the whole run is exactly 5.0 km
-mx=sp(M,near((-0.6305,51.6120)))
-base=plen(path); back=plen(path)  # return leg mirrors outbound for spur + closing J->START
-closing=plen(sp(M,C))+plen(sp(C,J))+plen(sp(J,START))
-need=(5000-base-closing)/2
-spur=[M];acc=0
-for a,b in zip(mx,mx[1:]):
-    seg=d(a,b)
+L3=near((-0.6333,51.6051)); C=near((-0.6409,51.6068))
+def chain(way):
+    p=[]
+    for x,y in zip(way,way[1:]):
+        s_=sp(x,y);p+=s_ if not p else s_[1:]
+    return p
+a_=chain([START,J,C]); b_=chain([C,L3,L2,L1,A,W,START])
+mx=sp(C,near((-0.6305,51.6120)))
+need=(5000-plen(a_)-plen(b_))/2
+spur=[C];acc=0
+for x,y in zip(mx,mx[1:]):
+    seg=d(x,y)
     if acc+seg>=need:
-        t=(need-acc)/seg;spur.append((a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t));break
-    acc+=seg;spur.append(b)
-path+=spur[1:]
-ret=sp(M,C)+sp(C,J)[1:]+sp(J,START)[1:]
-path+=list(reversed(spur))[1:]+ret[1:]
-total=plen(path);print('total m',round(total),file=sys.stderr)
+        t=(need-acc)/seg;spur.append((x[0]+(y[0]-x[0])*t,x[1]+(y[1]-x[1])*t));break
+    acc+=seg;spur.append(y)
+path=a_+spur[1:]+list(reversed(spur))[1:]+b_[1:]
+total=plen(path);print('total m',round(total),'spur',round(need),file=sys.stderr)
 # ---- repeated edges (out-and-back) -> offset so they draw as two side-by-side lanes
 cnt=collections.Counter(frozenset((a,b)) for a,b in zip(path,path[1:]))
 # ---- project + densify

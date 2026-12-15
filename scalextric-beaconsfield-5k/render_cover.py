@@ -58,7 +58,7 @@ a(f'<g transform="translate({sx:.0f},{sy:.0f}) rotate({ang:.0f})"><rect x="-4" y
   f'<rect x="-14" y="-24" width="4" height="12" fill="#111"/><rect x="-14" y="12" width="4" height="12" fill="#111"/></g>')
 a(f'<g filter="url(#sh)"><rect x="{sx-74:.0f}" y="{sy+22:.0f}" width="148" height="34" rx="5" fill="#ffd400" stroke="#111" stroke-width="2.5"/>'
   f'<text x="{sx:.0f}" y="{sy+37:.0f}" text-anchor="middle" font-size="11" font-weight="900" fill="#111" font-family="Arial Black,Arial">START / FINISH</text>'
-  f'<text x="{sx:.0f}" y="{sy+50:.0f}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111" font-family="Arial,sans-serif">2a Wattleton Road (approx.)</text></g>')
+  f'<text x="{sx:.0f}" y="{sy+50:.0f}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111" font-family="Arial,sans-serif">Start: HP9 1TS</text></g>')
 # cars on track near start (top-down)
 def topcar(x,y,r,col,num):
     a(f'<g transform="translate({x:.0f},{y:.0f}) rotate({r:.0f})" filter="url(#sh)"><rect x="-11" y="-5" width="22" height="10" rx="4" fill="{col}" stroke="#111" stroke-width="1.2"/><rect x="-2" y="-3.5" width="7" height="7" rx="2" fill="#bfe6ff" stroke="#111" stroke-width=".8"/><rect x="-10" y="-6.5" width="4" height="2.5" fill="#111"/><rect x="-10" y="4" width="4" height="2.5" fill="#111"/><rect x="5" y="-6.5" width="4" height="2.5" fill="#111"/><rect x="5" y="4" width="4" height="2.5" fill="#111"/><text x="-7" y="3" font-size="6" font-weight="900" fill="#fff" font-family="Arial Black,Arial,sans-serif">{num}</text></g>')
@@ -114,10 +114,10 @@ a('''<g transform="translate(838,205)" filter="url(#sh)"><circle r="38" fill="#f
 a('''<g transform="translate(806,582)" font-family="Arial,sans-serif">
 <rect width="364" height="190" rx="6" fill="#0b0b0e" stroke="#f4f4f4" stroke-width="3"/>
 <text x="16" y="30" font-size="17" font-weight="900" fill="#ffd400" font-style="italic" font-family="Arial Black,Arial,sans-serif">SET CONTENTS</text>
-<g font-size="13" font-weight="700" fill="#fff"><text x="16" y="56">● 5,000 m of road circuit  ● 4 km markers</text><text x="16" y="78">● Start / Finish gantry  ● 2 schools on the grid</text><text x="16" y="100">● 1 hairpin (Maxwell Rd)  ● 2 rally cars</text></g>
+<g font-size="13" font-weight="700" fill="#fff"><text x="16" y="56">● 5,000 m of road circuit  ● 4 km markers</text><text x="16" y="78">● Start / Finish gantry  ● 2 schools on the grid</text><text x="16" y="100">● 1 hairpin (Station Rd)  ● 2 rally cars</text></g>
 <line x1="16" y1="112" x2="348" y2="112" stroke="#d3171b" stroke-width="2"/>
-<text x="16" y="138" font-size="12" fill="#ddd" font-weight="700">Wattleton Rd · Aylesbury End · A40 London End</text>
-<text x="16" y="156" font-size="12" fill="#ddd" font-weight="700">Park Lane · Candlemas Lane · Station Rd · Maxwell Rd</text>
+<text x="16" y="138" font-size="12" fill="#ddd" font-weight="700">Wattleton Rd · Station Rd · Candlemas Lane</text>
+<text x="16" y="156" font-size="12" fill="#ddd" font-weight="700">Park Lane · London End · A40 Wycombe End</text>
 <text x="16" y="178" font-size="10" fill="#999">Map © OpenStreetMap contributors · flatness not checked · hobby artwork</text>
 </g>''')
 a('</svg></body></html>')
