@@ -22,7 +22,7 @@ html,body{margin:0;height:100%;background:#173d1b;overflow:hidden;overscroll-beh
 .ctl{position:fixed;z-index:5;background:#ffd400;color:#111;border:3px solid #111;border-radius:6px;font:900 18px "Arial Black",Arial,sans-serif;width:42px;height:42px;cursor:pointer;box-shadow:0 3px 8px #0008;padding:0}
 #info{width:auto;font-size:12px;padding:0 12px;letter-spacing:.08em;height:auto;padding:8px 12px;left:140px;bottom:12px}
 #board .rline{display:none}#board.rv .rline{display:inline}#board.rv .gtrack,#board.rv .ftag,#board.rv .car{display:none}
-#rv{width:auto;height:auto;padding:9px 12px;font-size:12px;letter-spacing:.06em;left:12px;top:calc(var(--bh) + 156px)}
+#ctls{position:fixed;z-index:5;left:12px;top:calc(var(--bh) + 12px);display:flex;gap:8px;align-items:stretch}#ctls .ctl{position:static}#rv{width:auto;height:auto;padding:0 12px;font-size:12px;letter-spacing:.06em}
 .f{font-family:"Michroma","Arial Black",Arial,sans-serif}
 .lab{font:700 11.5px Arial,sans-serif;letter-spacing:.07em;text-transform:uppercase}
 
@@ -502,7 +502,7 @@ body.open #lid{transform:translateY(-105%);opacity:0;pointer-events:none}
 
 
 
-<button class="ctl" id="zi" style="left:12px;top:calc(var(--bh) + 12px)" aria-label="Zoom in">+</button><button class="ctl" id="zo" style="left:12px;top:calc(var(--bh) + 60px)" aria-label="Zoom out">−</button><button class="ctl" id="zr" style="left:12px;top:calc(var(--bh) + 108px);font-size:15px" aria-label="Reset view">⌂</button><button class="ctl" id="rv" aria-pressed="false">ROUTE VIEW</button>
+<div id="ctls"><button class="ctl" id="zi" aria-label="Zoom in">+</button><button class="ctl" id="zo" aria-label="Zoom out">−</button><button class="ctl" id="zr" style="font-size:15px" aria-label="Reset view">⌂</button><button class="ctl" id="rv" aria-pressed="false">ROUTE VIEW</button></div>
 <script>
 (function(){
 var svg=document.getElementById("board"),B={x:50,y:28,w:1086,h:844},M=14,z=1,cx=B.x+B.w/2,cy=B.y+B.h/2,MAXZ=10;
