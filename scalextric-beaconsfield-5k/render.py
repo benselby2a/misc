@@ -26,7 +26,7 @@ a('''<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="v
 <meta name="claude:search" content="A full-screen slot-car style race track map of a 5 km running route, with red and white kerbs, crash barriers, kilometre markers, a start/finish gantry and two toy cars lapping the circuit. Styled like a retro rally-set box lid. Also known as a route map poster or toy race track layout.">
 <link href="https://fonts.googleapis.com/css2?family=Michroma&display=swap" rel="stylesheet">
 <style>
-html,body{margin:0;height:100%;background:#2f7d2a;overflow:hidden}
+html,body{margin:0;height:100%;background:#173d1b;overflow:hidden;overscroll-behavior:none;touch-action:none}
 svg{width:100vw;height:100vh;display:block}
 .f{font-family:"Michroma","Arial Black",Arial,sans-serif}
 .lab{font:700 11.5px Arial,sans-serif;letter-spacing:.07em;text-transform:uppercase}
@@ -40,7 +40,7 @@ svg{width:100vw;height:100vh;display:block}
 </defs>
 <rect width="1600" height="900" fill="url(#stripe)"/>''')
 random.seed(11)
-a('<g id="realmap">'+basemap()+'</g>')
+a('<defs><clipPath id="fr"><rect x="50" y="28" width="1086" height="844" rx="10"/></clipPath></defs><g id="realmap" clip-path="url(#fr)">'+basemap()+'</g>')
 _rp=" ".join("%.1f,%.1f"%tuple(q) for q in L["pts"])
 a(f'<g fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="{_rp}" stroke="#1a4a1d" stroke-opacity=".6" stroke-width="23"/><polyline points="{_rp}" stroke="#fbf5dc" stroke-width="19"/></g>')
 # pond, hills, trees, away from the track
@@ -49,7 +49,7 @@ for (x,y,rx,ry) in [(1020,790,70,34),(150,760,60,30)]:
         a(f'<ellipse cx="{x}" cy="{y}" rx="{rx+10}" ry="{ry+8}" fill="#8a7a5a"/><ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" fill="#3a8fd0" stroke="#1d5f96" stroke-width="3"/>')
 n=0
 while n<170:
-    x=random.uniform(10,1190);y=random.uniform(10,890)
+    x=random.uniform(62,1124);y=random.uniform(40,860)
     if far(x,y,42):
         r=random.uniform(7,14);n+=1
         a(f'<circle cx="{x+3:.0f}" cy="{y+4:.0f}" r="{r:.0f}" fill="#000" opacity=".18"/><circle cx="{x:.0f}" cy="{y:.0f}" r="{r:.0f}" fill="#1f6a2a"/><circle cx="{x-r*.25:.0f}" cy="{y-r*.25:.0f}" r="{r*.55:.0f}" fill="#2f8a38"/>')
@@ -60,7 +60,7 @@ import sys;sys.path.insert(0,H)
 from trackart import track_svg
 _svg,_nk,_nx=track_svg(track,0.68);a(_svg);print('kerb runs',_nk,'crossovers',_nx)
 p=L['poi']
-# street plates: one per stretch of every road the track uses, placed clear of the track and of each other
+# ---- labels: every label is a rotated rectangle; none may overlap the track, another label, a marker or the frame edge
 SP=L['pts'];NM=L['names'][:len(SP)]
 while len(NM)<len(SP):NM.append(NM[-1])
 for i,nm in enumerate(NM):              # unnamed connectors take the name of the road they join
@@ -68,125 +68,128 @@ for i,nm in enumerate(NM):              # unnamed connectors take the name of th
 for i in range(len(NM)-1,-1,-1):
     if NM[i]=='link' and i+1<len(NM):NM[i]=NM[i+1]
 SHOW={'Wycombe End':'A40 Wycombe End'}
+FR=(50,28,1136,872)
+def poly(cx,cy,w,h,th,pad=0):
+    c,s=math.cos(th),math.sin(th);w=w/2+pad;h=h/2+pad
+    return [(cx+c*x-s*y,cy+s*x+c*y) for x,y in((-w,-h),(w,-h),(w,h),(-w,h))]
+def sat(P,Q):
+    for A in (P,Q):
+        for k in range(4):
+            ex=A[(k+1)%4][0]-A[k][0];ey=A[(k+1)%4][1]-A[k][1];nx,ny=-ey,ex
+            a0=[nx*x+ny*y for x,y in P];b0=[nx*x+ny*y for x,y in Q]
+            if max(a0)<min(b0) or max(b0)<min(a0):return False
+    return True
+_G={}
+for x,y in tp:_G.setdefault((int(x//8),int(y//8)),[]).append((x,y))
+def trackdist(x,y,lim):
+    cx,cy=int(x//8),int(y//8);k=int(lim//8)+1;best=1e9
+    for gx in range(cx-k,cx+k+1):
+        for gy in range(cy-k,cy+k+1):
+            for tx,ty in _G.get((gx,gy),()):
+                d_=(x-tx)**2+(y-ty)**2
+                if d_<best:best=d_
+    return best**.5
+OBST=[poly(x,y+8,48,58,0) for _,x,y,_ in L['marks']]
+OBST.append(poly(sx-50,sy+60,206,54,0));OBST.append(poly(sx,sy,40,64,0))
+for _n,(fx_,fy_,fdx,fdy) in {'Roundabout':(*p['Roundabout'],95,28),'Holtspur':(*p['Holtspur'],-20,-60)}.items():
+    OBST.append(poly(fx_+fdx,fy_+fdy,len(_n)*8.4+20,26,0));OBST.append(poly(fx_,fy_,10,10,0))
+def free(cx,cy,w,h,th,tcl=22):
+    P=poly(cx,cy,w,h,th,2)
+    if any(not(FR[0]+3<x<FR[2]-3 and FR[1]+3<y<FR[3]-3) for x,y in P):return False
+    for Q in OBST:
+        if sat(P,Q):return False
+    c,s=math.cos(th),math.sin(th)
+    for u in range(-int(w/2),int(w/2)+1,9):
+        for v in (-h/2,0,h/2):
+            if trackdist(cx+c*u-s*v,cy+s*u+c*v,tcl)<tcl:return False
+    return True
+def commit(cx,cy,w,h,th):OBST.append(poly(cx,cy,w,h,th,2))
+def norm(th):return th if -math.pi/2<=th<=math.pi/2 else th+math.pi
+def tang_at(i):
+    a_=SP[max(0,i-3)];b_=SP[min(len(SP)-1,i+3)];return math.atan2(b_[1]-a_[1],b_[0]-a_[0])
+def spiral(px,py,w,h,th=0.0,tcl=22):
+    for dist in range(26,420,12):
+        for k_ in range(24):
+            an=math.radians(k_*15+(7 if (dist//12)%2 else 0));cx=px+math.cos(an)*(dist+w/2*abs(math.cos(an)));cy=py+math.sin(an)*(dist+h/2*abs(math.sin(an)))
+            if free(cx,cy,w,h,th,tcl):return cx,cy
+    return None
+def leader(px,py,cx,cy,w,h,th,col):
+    # dotted pointer from the label back to the stretch of road it names
+    if math.hypot(cx-px,cy-py)>max(w,h)/2+34:
+        a(f'<line x1="{px:.0f}" y1="{py:.0f}" x2="{cx:.0f}" y2="{cy:.0f}" stroke="{col}" stroke-width="1.8" stroke-dasharray="3 3"/><circle cx="{px:.0f}" cy="{py:.0f}" r="3.2" fill="{col}" stroke="#fff" stroke-width="1"/>')
 runs=[];cur=None
 for i,nm in enumerate(NM):
     if cur and cur[0]==nm:cur[2]=i
     else:cur=[nm,i,i];runs.append(cur)
-placed=[];trk=SP[::2]
-blocked=[(x,y,34) for _,x,y,_ in L['marks']]+[(p['Roundabout'][0],p['Roundabout'][1],70),(p['Holtspur'][0],p['Holtspur'][1],60)] if False else []
-def tang_at(i):
-    a_=SP[max(0,i-3)];b_=SP[min(len(SP)-1,i+3)];return math.atan2(b_[1]-a_[1],b_[0]-a_[0])
-def axis_pts(cx,cy,th,w):
-    return [(cx+math.cos(th)*s,cy+math.sin(th)*s) for s in range(int(-w/2),int(w/2)+1,14)]
-def clear(cx,cy,th,w):
-    if not(w/2<cx<1182-w/2-6 and 16<cy<884):return False
-    pts_=axis_pts(cx,cy,th,w)
-    for x,y in pts_:
-        if min((x-tx)**2+(y-ty)**2 for tx,ty in trk)<30**2:return False
-        if sx-170<x<sx+60 and sy+20<y<sy+100:return False          # start/finish sign
-        if any((x-mx)**2+(y-my)**2<38**2 for _,mx,my,_ in L['marks']):return False
-        if any((x-fx)**2+(y-fy)**2<62**2 for fx,fy in FL):return False
-        for (qx,qy) in placed_pts:
-            if (x-qx)**2+(y-qy)**2<26**2:return False
-        if any(x0-4<x<x1+4 and y0-14<y<y1+14 for x0,y0,x1,y1 in RECTS):return False
-    return True
-RECTS=[]
-FL=[tuple(p['Roundabout']),tuple(p['Holtspur'])]
-placed_pts=[];placed_names=set();placed_at={}
-def place(nm,i0,i1,final):
+placed_at={};LAB=[]
+def plate(nm,i0,i1):
     _m=SP[(i0+i1)//2]
-    if any(math.hypot(_m[0]-qx,_m[1]-qy)<260 for qx,qy in placed_at.get(nm,[])):return True   # this stretch is already covered by a nearby plate
-    txt=SHOW.get(nm,nm);w=len(txt)*8.3+16
-    best=None
-    for dist in (56,74,96,124,160,200,250):
+    if any(math.hypot(_m[0]-qx,_m[1]-qy)<260 for qx,qy in placed_at.get(nm,[])):return
+    txt=SHOW.get(nm,nm);w=len(txt)*8.3+16;h=22;best=None
+    for dist in (44,58,74,96,124,160,210,270):
         for frac in (.5,.4,.6,.3,.7,.2,.8,.1,.9):
+            i=int(i0+(i1-i0)*frac);th=tang_at(i)
             for side in (-1,1):
-                i=int(i0+(i1-i0)*frac);th=tang_at(i)
                 cx=SP[i][0]-math.sin(th)*side*dist;cy=SP[i][1]+math.cos(th)*side*dist
-                for tha in (th if -90<=((math.degrees(th)+180)%360)-180<=90 else th+math.pi,0.0):
-                    if clear(cx,cy,tha,w):best=(cx,cy,tha,i,dist);break
+                for tha in (norm(th),0.0):
+                    if free(cx,cy,w,h,tha):best=(cx,cy,tha,i);break
                 if best:break
             if best:break
         if best:break
     if not best:
-        if not final:return False
-        if nm in placed_names:return True
-        i=int((i0+i1)/2);th=tang_at(i);best=(SP[i][0]-math.sin(th)*56,SP[i][1]+math.cos(th)*56,th if -90<=((math.degrees(th)+180)%360)-180<=90 else th+math.pi,i,56);print('no clear spot for',nm)
-    placed_names.add(nm);cx,cy,th,i,dist=best;cy=min(cy,868);cx=max(w/2+8,min(cx,1182-w/2-8));placed_at.setdefault(nm,[]).append((SP[i][0],SP[i][1]));placed_pts.extend(axis_pts(cx,cy,th,w))
-    if dist>80:a(f'<line x1="{SP[i][0]:.0f}" y1="{SP[i][1]:.0f}" x2="{cx:.0f}" y2="{cy:.0f}" stroke="#111" stroke-width="2" stroke-dasharray="4 3"/><circle cx="{SP[i][0]:.0f}" cy="{SP[i][1]:.0f}" r="3.5" fill="#111"/>')
-    rot=math.degrees(th)
-    a(f'<g transform="translate({cx:.0f},{cy:.0f}) rotate({rot:.0f})" filter="url(#sh)"><rect x="{-w/2:.0f}" y="-11" width="{w:.0f}" height="22" rx="4" fill="#fff" stroke="#111" stroke-width="2"/><text y="4.5" text-anchor="middle" class="lab" fill="#111">{txt}</text></g>')
-    return True
-
-# ---- racing-circuit names for the corners and straights
+        i=(i0+i1)//2;q=spiral(SP[i][0],SP[i][1],w,h)
+        if not q:print('NO SPOT for',nm);return
+        best=(q[0],q[1],0.0,i)
+    cx,cy,th,i=best;commit(cx,cy,w,h,th);placed_at.setdefault(nm,[]).append((SP[i][0],SP[i][1]))
+    leader(SP[i][0],SP[i][1],cx,cy,w,h,th,'#111')
+    LAB.append(f'<g transform="translate({cx:.0f},{cy:.0f}) rotate({math.degrees(th):.0f})" filter="url(#sh)"><rect x="{-w/2:.0f}" y="-11" width="{w:.0f}" height="22" rx="4" fill="#fff" stroke="#111" stroke-width="2"/><text y="4.5" text-anchor="middle" class="lab" fill="#111">{txt}</text></g>')
+for nm,i0,i1 in sorted(runs,key=lambda r_:-(r_[2]-r_[1])):
+    if i1-i0>=2:plate(nm,i0,i1)
+# racing-circuit names for the corners and straights
 _R=json.load(open(H+'/data/route.json'));_P=[tuple(q) for q in _R['path']]
 def _d(a_,b_):
     la=math.radians((a_[1]+b_[1])/2);return math.hypot((a_[0]-b_[0])*111320*math.cos(la),(a_[1]-b_[1])*110574)
 _ix=[0]
 for a_,b_ in zip(_P,_P[1:]):_ix.append(_ix[-1]+max(1,int(_d(a_,b_)//6)))
 FEAT=[('Wattleton Straight',0,3),('Walkwood Corner',4,4),('Roundabout Hairpin',9,15),('Wycombe End Straight',24,28),('South Drive Esses',29,33),('Cromerton Chicane',39,43),('North Drive Hairpin',43,47),
-('Cherry Tree Corner',67,69),('Burkes Climb',79,82),('Back Straight',92,97),('Burgess Curve',99,105),
+('Cherry Tree Corner',67,69),('Penington Straight',75,76),('Burkes Climb',79,82),('Ellwood Esses',84,90),('Back Straight',92,97),('Burgess Curve',99,105),
 ('Westfield Hairpin',106,107),('Walkwood End Sweep',110,112)]
-def rect_clear(cx,cy,w,h=20,m=3):
-    if not(w/2+6<cx<1182-w/2-6 and h/2+6<cy<894-h/2):return False
-    for x in [cx+k_*w/2 for k_ in (-1,-.5,0,.5,1)]:
-        for y in (cy-h/2,cy,cy+h/2):
-            if min((x-tx)**2+(y-ty)**2 for tx,ty in trk)<26**2:return False
-            if any((x-qx)**2+(y-qy)**2<22**2 for qx,qy in placed_pts):return False
-            if any((x-mx)**2+(y-my)**2<34**2 for _,mx,my,_ in L['marks']):return False
-            if any((x-fx)**2+(y-fy)**2<58**2 for fx,fy in FL):return False
-            if sx-175<x<sx+65 and sy+15<y<sy+105:return False
-    for (x0,y0,x1,y1) in RECTS:
-        if cx-w/2-m<x1 and cx+w/2+m>x0 and cy-h/2-m<y1 and cy+h/2+m>y0:return False
-    return True
 for nm,na,nb in FEAT:
-    i=(_ix[na]+_ix[nb])//2;i=max(1,min(len(SP)-2,i));px,py=SP[i];w=len(nm)*7.4+16;done=False
-    for dist in (30,42,56,74,96,124,160):
-        for k_ in range(16):
-            an=math.radians(k_*22.5+(11 if k_%2 else 0));cx=px+math.cos(an)*(dist+w/2*abs(math.cos(an)));cy=py+math.sin(an)*(dist+10*abs(math.sin(an)))
-            if rect_clear(cx,cy,w):
-                RECTS.append((cx-w/2,cy-10,cx+w/2,cy+10))
-                if dist>44:a(f'<line x1="{px:.0f}" y1="{py:.0f}" x2="{cx:.0f}" y2="{cy:.0f}" stroke="#d3171b" stroke-width="2" stroke-dasharray="3 3"/><circle cx="{px:.0f}" cy="{py:.0f}" r="3" fill="#d3171b" stroke="#fff" stroke-width="1"/>')
-                a(f'<g transform="translate({cx:.0f},{cy:.0f}) skewX(-10)" filter="url(#sh)"><rect x="{-w/2:.0f}" y="-10" width="{w:.0f}" height="20" rx="3" fill="#d3171b" stroke="#fff" stroke-width="1.8"/><text y="4" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-style="italic" font-size="11" letter-spacing=".04em" fill="#fff" style="text-transform:uppercase">{nm}</text></g>')
-                done=True;break
-        if done:break
-    if not done:print('no spot for feature',nm)
-_deferred=[]
-for nm,i0,i1 in sorted(runs,key=lambda r_:-(r_[2]-r_[1])):
-    if i1-i0<2:continue
-    if not place(nm,i0,i1,False):_deferred.append((nm,i0,i1))
-for nm,i0,i1 in _deferred:
-    if nm not in placed_names:place(nm,i0,i1,True)
-
-# ---- faint names for the other roads
-_used={q for q in set(NM)}|{'link'}
+    i=max(1,min(len(SP)-2,(_ix[na]+_ix[nb])//2));px,py=SP[i];w=len(nm)*7.4+16;h=20
+    q=spiral(px,py,w,h,0.0,24)
+    if not q:print('NO SPOT for feature',nm);continue
+    cx,cy=q;commit(cx,cy,w,h,0)
+    leader(px,py,cx,cy,w,h,0,'#d3171b')
+    LAB.append(f'<g transform="translate({cx:.0f},{cy:.0f}) skewX(-10)" filter="url(#sh)"><rect x="{-w/2:.0f}" y="-10" width="{w:.0f}" height="20" rx="3" fill="#d3171b" stroke="#fff" stroke-width="1.8"/><text y="4" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-style="italic" font-size="11" letter-spacing=".04em" fill="#fff" style="text-transform:uppercase">{nm}</text></g>')
+# faint names for the other roads
+_used=set(NM)|{'link','Wycombe End'}
 _byname={}
 for w_ in json.load(open(H+'/data/roads.json'))+json.load(open(H+'/data/roads_west.json')):
-    if w_['k']=='highway' and w_.get('n') and w_['t'] not in('footway','path','cycleway','track','pedestrian','steps') and w_['n'] not in _used and w_['n'] not in ('Wycombe End',):
-        c_=[proj(q) for q in w_['c']];_byname.setdefault(w_['n'],[]).append(c_)
-faint=[]
-for nm,ws in sorted(_byname.items(),key=lambda kv:-max(sum(math.hypot(a_[0]-b_[0],a_[1]-b_[1]) for a_,b_ in zip(c_,c_[1:])) for c_ in kv[1])):
-    wl=len(nm)*6.2+8;spots=0
-    for c_ in sorted(ws,key=lambda c_:-sum(math.hypot(a_[0]-b_[0],a_[1]-b_[1]) for a_,b_ in zip(c_,c_[1:]))):
-        # resample to 8 px and slide a window
-        pp=[c_[0]];
+    if w_['k']=='highway' and w_.get('n') and w_['t'] not in('footway','path','cycleway','track','pedestrian','steps') and w_['n'] not in _used:
+        _byname.setdefault(w_['n'],[]).append([proj(q) for q in w_['c']])
+def _len(c_):return sum(math.hypot(a_[0]-b_[0],a_[1]-b_[1]) for a_,b_ in zip(c_,c_[1:]))
+FAINT=[]
+for nm,ws in sorted(_byname.items(),key=lambda kv:-max(_len(c_) for c_ in kv[1])):
+    wl=len(nm)*6.2+8;spots=[]
+    for c_ in sorted(ws,key=lambda c_:-_len(c_)):
+        pp=[c_[0]]
         for q in c_[1:]:
             while math.hypot(q[0]-pp[-1][0],q[1]-pp[-1][1])>8:
                 a_=pp[-1];dd=math.hypot(q[0]-a_[0],q[1]-a_[1]);pp.append((a_[0]+(q[0]-a_[0])*8/dd,a_[1]+(q[1]-a_[1])*8/dd))
         m=int(wl/8)+1
         for st in range(0,len(pp)-m,max(1,m//2)):
-            seg=pp[st:st+m];A_,B_=seg[0],seg[-1];th=math.atan2(B_[1]-A_[1],B_[0]-A_[0])
-            if math.hypot(B_[0]-A_[0],B_[1]-A_[1])<wl*.9:continue
-            cx=(A_[0]+B_[0])/2;cy=(A_[1]+B_[1])/2
-            if max(abs(math.degrees(math.atan2(q[1]-A_[1],q[0]-A_[0])-th)+180)%360-180 for q in seg[1:])>14 if False else False:continue
-            if th>math.pi/2 or th<-math.pi/2:th+=math.pi
-            if not rect_clear(cx,cy,wl,12,2):continue
-            if any(math.hypot(cx-fx,cy-fy)<150 for fx,fy in [(x_,y_) for n_,x_,y_ in faint if n_==nm]):continue
-            RECTS.append((cx-wl/2,cy-6,cx+wl/2,cy+6))
-            faint.append((nm,cx,cy));a(f'<text transform="translate({cx:.0f},{cy+3:.0f}) rotate({math.degrees(th):.0f})" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="9.5" letter-spacing=".05em" fill="#fff" fill-opacity=".62" stroke="#1d5a22" stroke-opacity=".5" stroke-width="2.4" paint-order="stroke" style="text-transform:uppercase">{nm}</text>');spots+=1
-            if spots>=2:break
-        if spots>=2:break
-print('faint names',len(faint))
+            seg=pp[st:st+m];A_,B_=seg[0],seg[-1]
+            if math.hypot(B_[0]-A_[0],B_[1]-A_[1])<wl*.92:continue
+            th=norm(math.atan2(B_[1]-A_[1],B_[0]-A_[0]));cx=(A_[0]+B_[0])/2;cy=(A_[1]+B_[1])/2
+            if any(math.hypot(cx-x_,cy-y_)<170 for x_,y_ in spots):continue
+            if not free(cx,cy,wl,12,th,16):continue
+            commit(cx,cy,wl,12,th);spots.append((cx,cy))
+            FAINT.append(f'<text transform="translate({cx:.0f},{cy+3:.0f}) rotate({math.degrees(th):.0f})" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="9.5" letter-spacing=".05em" fill="#fff" fill-opacity=".7" stroke="#1d5a22" stroke-opacity=".55" stroke-width="2.4" paint-order="stroke" style="text-transform:uppercase">{nm}</text>')
+            if len(spots)>=2:break
+        if len(spots)>=2:break
+print('faint names',len(FAINT))
+for t in FAINT:a(t)
+for t in LAB:a(t)
 # km markers
 for km,x,y,t in L['marks']:
     a(f'<g filter="url(#sh)"><circle cx="{x:.0f}" cy="{y:.0f}" r="22" fill="#ffd400" stroke="#111" stroke-width="4"/><text x="{x:.0f}" y="{y+9:.0f}" text-anchor="middle" font-size="24" font-weight="900" fill="#111" font-family="Arial Black,Arial">{km}</text><text x="{x:.0f}" y="{y+40:.0f}" text-anchor="middle" font-size="11" font-weight="900" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke" font-family="Arial Black,Arial">KM</text></g>')
@@ -208,6 +211,7 @@ def car(col,num,dur,begin):
             f'<text x="-9" y="3.5" font-size="8" font-weight="900" fill="#fff" font-family="Arial Black,Arial">{num}</text></g></g>')
 a(car('#d3171b',1,36,0));a(car('#f08a1c',2,36,-11))
 a(car('#1b6fd6',3,36,-23))
+a('<path fill-rule="evenodd" d="M0,0H1182V900H0Z M50,38 Q50,28 60,28 H1126 Q1136,28 1136,38 V862 Q1136,872 1126,872 H60 Q50,872 50,862Z" fill="#173d1b"/><rect x="50" y="28" width="1086" height="844" rx="10" fill="none" stroke="#f4efe0" stroke-width="5"/><rect x="56" y="34" width="1074" height="832" rx="6" fill="none" stroke="#d3171b" stroke-width="2" stroke-dasharray="14 10"/>')
 # right-hand title panel
 a('''<rect x="1182" y="0" width="418" height="900" fill="#0b0b0e" opacity=".9"/><rect x="1182" y="0" width="6" height="900" fill="#d3171b"/>
 <g transform="skewX(-10)" class="f">
