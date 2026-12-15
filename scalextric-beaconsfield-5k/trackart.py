@@ -37,7 +37,7 @@ def track_svg(track,k=1.0,turn_deg=28):
     for i in range(n-1):
         for j in range(i+12,n-1):
             hit=_seg_int(P[i],P[i+1],P[j],P[j+1])
-            if hit:
+            if hit and not (i<16 and j>n-18):   # the start/finish point is where the loop closes, not a crossing
                 ang=abs(math.degrees(_wrap(_hd(P[i],P[i+1])-_hd(P[j],P[j+1]))))
                 ang=min(ang,180-ang)
                 if ang>45 and not any(math.hypot(hit[0]-x[0],hit[1]-x[1])<60*k for x in X):
