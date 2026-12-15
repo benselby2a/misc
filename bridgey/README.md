@@ -11,3 +11,7 @@ Illustrated, animated picture-book comics about Lord Bridgey of Old Sarum, for c
 ## Website
 
 Open `index.html` (or the GitHub Pages site) for a launcher page that links to each story.
+
+## Plans
+
+- `PLAN-3D.md`: plan for building the whole Christmas story as a 3D adventure.
