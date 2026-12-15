@@ -73,7 +73,7 @@ N=len(pts)
 _mw,_mh=((1000,690) if len(sys.argv)>1 else (610,520))
 _xs=[p[0] for p in pts];_ys=[p[1] for p in pts]
 _sc=min(_mw/(max(_xs)-min(_xs)),_mh/(max(_ys)-min(_ys)))
-OFF=(66.0 if len(sys.argv)>1 else 34.0)/_sc   # distance between neighbouring strips
+OFF=(46.0 if len(sys.argv)>1 else 34.0)/_sc   # distance between neighbouring strips
 off=[]
 for i in range(N):
     a=pts[max(0,i-2)];b=pts[min(N-1,i+2)];dx,dy=b[0]-a[0],b[1]-a[1];h=math.hypot(dx,dy) or 1
