@@ -1,1 +1,1248 @@
-<!doctype html><meta charset="utf-8"><title>Christmas Clock 3D</title><meta http-equiv="refresh" content="0;url=../"><a href="../">Open the Christmas Clock in 3D</a>
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lord Bridgey’s Christmas Clock in 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,400&family=Grandstander:wght@600;800&display=swap">
+<style>
+/* Layout: one picture-book spread at a time — comic panel on top, caption card below, big page-turn buttons */
+:root{
+  --bg:#e4eef1; --card:#fffdf7; --fg:#2b2233; --muted:#5f586c; --accent:#d9486a; --accent-fg:#ffffff;
+  --frame:#2b2233; --track:#c9d6db;
+  --f-display:'Grandstander','Comic Sans MS','Trebuchet MS',system-ui,sans-serif;
+  --f-body:'Andika','Trebuchet MS',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121827; --card:#1e2539; --fg:#f2edf7; --muted:#b8b1c8; --accent:#f07a96; --accent-fg:#1b1020;
+  --frame:#05070d; --track:#323b55; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121827; --card:#1e2539; --fg:#f2edf7; --muted:#b8b1c8; --accent:#f07a96; --accent-fg:#1b1020;
+  --frame:#05070d; --track:#323b55; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 28px}
+.book{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(1.35rem,4.6vw,2rem);line-height:1.15;margin:0;text-wrap:balance}
+h1 span{color:var(--accent)}
+.panel{position:relative;border:4px solid var(--frame);border-radius:16px;overflow:hidden;box-shadow:6px 6px 0 var(--frame);background:#9fd3ea;touch-action:pan-y}
+.panel svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+.panel [data-say]{cursor:pointer}
+.caption{background:var(--card);border:3px solid var(--frame);border-radius:14px;padding:16px 18px;font-size:1.15rem;line-height:1.6;min-width:0}
+.caption p{margin:0 0 .7em;max-width:62ch}
+.caption p:last-child{margin-bottom:0}
+.caption .big{font-family:var(--f-display);font-size:1.4em;color:var(--accent)}
+.caption .loud{font-family:var(--f-display);font-weight:800;color:var(--accent);letter-spacing:.02em}
+.caption .rhyme{font-style:italic;padding-left:14px;border-left:4px solid var(--accent)}
+.caption .end{font-family:var(--f-display);font-weight:800;font-size:1.3em}
+.caption .note{font-size:.88em;color:var(--muted)}
+.caption .lead{font-family:var(--f-display);font-size:1.12em}
+.nav{display:flex;align-items:center;gap:10px}
+.nav .count{flex:1;text-align:center;font-family:var(--f-display);font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.btn{font-family:var(--f-display);font-weight:800;font-size:1.1rem;padding:.6em 1.2em;border:3px solid var(--frame);border-radius:999px;background:var(--accent);color:var(--accent-fg);box-shadow:3px 3px 0 var(--frame);cursor:pointer}
+.btn.ghost{background:var(--card);color:var(--fg)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--frame)}
+.btn:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.bar{height:8px;border-radius:99px;background:var(--track);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+.spread,.left,.right{display:flex;flex-direction:column;gap:14px;min-width:0}
+@media (min-width:820px){
+  .book{max-width:1320px;gap:12px}
+  .spread{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:24px;align-items:stretch}
+  .left{align-self:start;width:100%;max-width:calc((100vh - 150px) * 1.538);justify-self:end}
+  .right{gap:12px}
+  .capwrap{position:relative;flex:1;min-height:220px}
+  .capwrap .caption{position:absolute;inset:0;overflow-y:auto;font-size:1.2rem}
+  .hint{margin-top:-4px}
+}
+.voices{background:var(--card);border:3px solid var(--frame);border-radius:14px;padding:10px 14px}
+.voices summary{font-family:var(--f-display);font-weight:800;cursor:pointer}
+.vlist{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 10px;align-items:center;margin-top:10px}
+.vlist label{font-family:var(--f-display);font-weight:600}
+.vlist select{min-width:0;width:100%;font:inherit;font-size:.95rem;padding:6px;border:2px solid var(--frame);border-radius:8px;background:var(--bg);color:var(--fg)}
+.vlist button{font-family:var(--f-display);font-weight:800;border:2px solid var(--frame);border-radius:999px;background:var(--accent);color:var(--accent-fg);padding:5px 12px;cursor:pointer}
+.vnote{font-size:.9rem;color:var(--muted);margin:10px 0 0}
+.hint{font-size:.95rem;color:var(--muted);margin:0;text-align:center}
+.say{position:absolute;transform:translate(-50%,-115%);background:#fff;color:#2b2233;border:3px solid #2b2233;border-radius:16px;padding:5px 12px;font-family:var(--f-display);font-weight:800;font-size:1rem;white-space:nowrap;pointer-events:none;animation:sayin .25s ease-out;max-width:90%}
+@keyframes sayin{from{transform:translate(-50%,-80%) scale(.6);opacity:0}}
+
+/* SVG text */
+.bt{font-family:var(--f-display);font-weight:800;font-size:13px;fill:#2b2233}
+.sfx{font-family:var(--f-display);font-weight:800;stroke:#2b2233;stroke-width:5px;paint-order:stroke;stroke-linejoin:round}
+
+/* Animations */
+.bob{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.hop{animation:bob .45s ease-in-out infinite}
+.drift{animation:drift 16s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(40px)}}
+.spin{animation:spin 24s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+.flap{animation:flap .6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:0 50%}
+@keyframes flap{to{transform:scaleX(.75) skewY(4deg)}}
+.wing{animation:wing .3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes wing{to{transform:scaleY(-.7)}}
+.pulse{animation:pulse 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{50%{transform:scale(1.14)}}
+.boing{animation:boing 1s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes boing{to{transform:scale(1.06,.95)}}
+.zzz{animation:zzz 3s ease-out infinite}
+@keyframes zzz{0%{opacity:0;transform:translate(0,0)}20%{opacity:1}100%{opacity:0;transform:translate(16px,-34px)}}
+.wind{stroke-dasharray:22 14;animation:wind .9s linear infinite}
+@keyframes wind{to{stroke-dashoffset:-36}}
+.fly{animation:fly 3.2s ease-in infinite;transform-box:fill-box;transform-origin:center}
+@keyframes fly{0%{transform:translate(0,0) rotate(0)}90%{opacity:1}100%{transform:translate(300px,-70px) rotate(400deg);opacity:0}}
+.flyaway{animation:flyaway 3s ease-in infinite;transform-box:fill-box;transform-origin:center}
+@keyframes flyaway{0%{transform:translate(0,0) rotate(0)}85%{opacity:1}100%{transform:translate(230px,-150px) rotate(540deg);opacity:0}}
+.fall{animation:fall 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes fall{0%{transform:translate(-70px,-120px) rotate(-30deg)}70%,100%{transform:translate(0,0) rotate(0)}}
+.shake{animation:shake .25s linear infinite}
+@keyframes shake{25%{transform:translateX(-1.6px)}75%{transform:translateX(1.6px)}}
+.wag{animation:wag .35s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:100% 100%}
+@keyframes wag{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.cape{animation:cape .45s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:100% 20%}
+@keyframes cape{to{transform:scaleY(.78) skewX(-10deg)}}
+.zoom{animation:zoom 2.4s ease-in-out infinite}
+@keyframes zoom{0%,100%{transform:translateX(-30px)}50%{transform:translateX(30px)}}
+.strut{animation:strut 3s ease-in-out infinite}
+@keyframes strut{0%,100%{transform:translate(0,0)}25%{transform:translate(8px,-3px)}50%{transform:translate(16px,0)}75%{transform:translate(8px,-3px)}}
+.peck{animation:peck .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes peck{to{transform:rotate(16deg)}}
+.twinkle{animation:tw 2.2s ease-in-out infinite}
+@keyframes tw{50%{opacity:.25}}
+.roofoff{animation:roof 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes roof{0%,100%{transform:translate(0,-6px) rotate(-5deg)}50%{transform:translate(20px,-30px) rotate(12deg)}}
+.drop{animation:drop .6s cubic-bezier(.3,1.6,.6,1) both}
+@keyframes drop{from{transform:translateY(-70px);opacity:0}}
+.grow{animation:grow 1.6s ease-out both;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes grow{from{transform:scaleY(.15)}}
+.flash{animation:flash 3s steps(1) infinite}
+@keyframes flash{0%,100%{opacity:0}8%{opacity:1}12%{opacity:0}16%{opacity:1}20%{opacity:0}}
+.alt1{animation:alt 2.2s steps(1) infinite}
+.alt2{animation:alt 2.2s steps(1) infinite;animation-delay:-1.1s}
+@keyframes alt{0%{opacity:1}50%{opacity:0}}
+.crownslip{animation:cslip 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes cslip{50%{transform:translate(-3px,6px) rotate(-8deg)}}
+.wave{animation:wavest .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:0 100%}
+@keyframes wavest{to{transform:rotate(-14deg)}}
+.flicker{animation:flick .3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes flick{to{transform:scale(.85,1.12)}}
+.giggle{animation:giggle .3s ease-in-out infinite alternate}
+@keyframes giggle{to{transform:translate(2px,-2px)}}
+.whisk{animation:whisk .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:left center}
+@keyframes whisk{to{transform:skewY(-14deg)}}
+.snow{animation:snow 6s linear infinite}
+@keyframes snow{from{transform:translate(0,0)}to{transform:translate(14px,280px)}}
+.swing{animation:swing 1.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}
+@keyframes swing{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+#c3d{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+.panel.is3d #stage{visibility:hidden}
+.panel:not(.is3d) #c3d{display:none}
+.chip{position:absolute;left:10px;top:10px;background:#fff;color:#2b2233;border:3px solid #2b2233;border-radius:999px;padding:3px 12px;font-family:var(--f-display);font-weight:800;font-size:.9rem;pointer-events:none;box-shadow:2px 2px 0 #2b2233}
+.panel:not(.is3d) .chip{display:none}
+.viewbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.viewbar .hint{margin:0;text-align:left}
+.viewbar .btn{font-size:.95rem;padding:.45em 1em}
+@media (prefers-reduced-motion:reduce){.panel svg *{animation:none!important}.say{animation:none}}
+</style>
+
+<div class="book">
+  <h1>Lord Bridgey and the <span>Christmas Clock</span> <small style="font-size:.5em;color:var(--muted)">in 3D</small></h1>
+  <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+  <div class="spread">
+  <div class="left">
+  <div class="panel" id="panel"><div id="stage"></div></div>
+  <div class="viewbar"><p class="hint" id="hint">Drag to look around. Tap a character to hear them.</p><button class="btn ghost" id="mode" type="button" hidden>Just read</button></div>
+  </div>
+  <div class="right">
+  <div class="capwrap"><div class="caption" id="cap" aria-live="polite"></div></div>
+  <div class="nav">
+    <button class="btn ghost" id="prev" type="button">Back</button>
+    <span class="count" id="count"></span>
+    <button class="btn" id="next" type="button">Next</button>
+  </div>
+  <details class="voices" id="voices"><summary>Choose character voices</summary><div class="vlist" id="vlist"></div><p class="vnote" id="vnote"></p></details>
+  </div>
+  </div>
+<p class="hint" style="text-align:center;margin-top:6px"><a href="./">All the Lord Bridgey stories</a></p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const K='#2b2233';
+const OL=`stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+const OL2=`stroke="${K}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"`;
+
+/* wrapper: outer = position, tap = tap bounce, inner = looping animation */
+function W(x,y,s,inner,o={}){
+  const sx=o.flip?-s:s;
+  return `<g transform="translate(${x} ${y}) scale(${sx} ${s})"${o.say?` data-say="${o.say}" data-char="${o.char||''}" data-pitch="${o.pitch||1}" data-rate="${o.rate||.95}"`:''}><g><g class="${o.cls||''}"${o.delay!=null?` style="animation-delay:${o.delay}s"`:''}>${inner}</g></g></g>`;
+}
+function defs(){return `<defs>
+<linearGradient id="day" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4ec"/><stop offset="1" stop-color="#d3f0fb"/></linearGradient>
+<linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121a3c"/><stop offset="1" stop-color="#3a3f78"/></linearGradient>
+<linearGradient id="storm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f5b70"/><stop offset="1" stop-color="#9aa5b5"/></linearGradient>
+<linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f2350"/><stop offset="1" stop-color="#7f6aa6"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#7dff8a" stop-opacity=".85"/><stop offset="1" stop-color="#7dff8a" stop-opacity="0"/></radialGradient>
+<pattern id="check" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#fff"/><rect width="10" height="10" fill="#e8667e"/><rect x="10" y="10" width="10" height="10" fill="#e8667e"/></pattern>
+</defs>`}
+const sky=id=>`<rect width="400" height="260" fill="url(#${id})"/>`;
+const sun=(x,y)=>`<g transform="translate(${x} ${y})"><g class="spin"><path d="M0 -36 V-27 M0 36 V27 M-36 0 H-27 M36 0 H27 M-25 -25 l6 6 M25 25 l-6 -6 M-25 25 l6 -6 M25 -25 l-6 6" stroke="#f2a51f" stroke-width="4" stroke-linecap="round"/></g><circle r="20" fill="#ffd84a" ${OL}/></g>`;
+const cloud=(x,y,s,d=0,cls='drift')=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="${cls}" style="animation-delay:-${d}s"><path d="M-30 10 a14 14 0 0 1 8 -24 a18 18 0 0 1 32 -4 a14 14 0 0 1 22 14 a10 10 0 0 1 -2 14 Z" fill="#fff" ${OL}/></g></g>`;
+const moon=(x,y)=>`<g transform="translate(${x} ${y})"><circle r="18" fill="#fff3b0" ${OL}/><circle cx="-5" cy="-4" r="4" fill="#efdf8f"/><circle cx="6" cy="6" r="3" fill="#efdf8f"/></g>`;
+function stars(n=14){let s='';const pts=[[30,20],[70,44],[120,16],[160,50],[210,22],[250,46],[290,14],[330,40],[370,22],[20,70],[100,80],[190,76],[280,72],[360,80]];for(let i=0;i<n;i++){const[a,b]=pts[i%pts.length];s+=`<circle cx="${a}" cy="${b}" r="2" fill="#fff6c8" class="twinkle" style="animation-delay:-${(i*.37)%2}s"/>`}return s}
+const wind=(d,c='#fff',w=4)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" class="wind" opacity=".9"/>`;
+function sfx(x,y,txt,size=30,rot=0,fill='#ffd84a',cls=''){return `<g transform="translate(${x} ${y}) rotate(${rot})"><g class="${cls}"><text class="sfx" font-size="${size}" text-anchor="middle" fill="${fill}">${txt}</text></g></g>`}
+function bubble(x,y,txt,tx,ty){const w=txt.length*7.4+24,h=30;const bx=Math.max(x+16,Math.min(tx,x+w-16));
+  return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="#fff" ${OL}/><path d="M${bx-7} ${y+h-3} L${tx} ${ty} L${bx+7} ${y+h-3}" fill="#fff" ${OL}/><text x="${x+w/2}" y="${y+20}" text-anchor="middle" class="bt">${txt}</text></g>`}
+function star(x,y,r,c='#ffd84a',cls='pulse',d=0){const q=r*.35;return `<g transform="translate(${x} ${y})"><g class="${cls}" style="animation-delay:-${d}s"><path d="M0 ${-r} L${q} ${-q} L${r} 0 L${q} ${q} L0 ${r} L${-q} ${q} L${-r} 0 L${-q} ${-q} Z" fill="${c}" ${OL2}/></g></g>`}
+const heart=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="pulse"><path d="M0 8 C-14 -2 -14 -14 -6 -14 C-2 -14 0 -10 0 -8 C0 -10 2 -14 6 -14 C14 -14 14 -2 0 8 Z" fill="#e8506e" ${OL2}/></g></g>`;
+function sign(x,y,txt){const w=txt.length*8.5+18;return `<g><rect x="${x-3}" y="${y-32}" width="6" height="34" fill="#8a5a34" ${OL2}/><rect x="${x-w/2}" y="${y-54}" width="${w}" height="24" rx="4" fill="#e2b376" ${OL}/><text x="${x}" y="${y-37}" text-anchor="middle" class="bt" font-size="12">${txt}</text></g>`}
+function flag(x,y,txt){const w=txt.length*7+14;return `<g><line x1="${x}" y1="${y}" x2="${x}" y2="${y-40}" stroke="${K}" stroke-width="3"/><rect x="${x}" y="${y-40}" width="${w}" height="18" rx="3" fill="#fff" ${OL2}/><text x="${x+w/2}" y="${y-27}" text-anchor="middle" class="bt" font-size="10.5">${txt}</text></g>`}
+function flowers(list){return list.map(([x,y,c],i)=>`<g transform="translate(${x} ${y})"><line y2="8" stroke="#3d7a35" stroke-width="2"/><circle r="4" fill="${c}" ${OL2}/><circle r="1.5" fill="#ffd84a"/></g>`).join('')}
+
+/* ---------- props ---------- */
+function prawn(x,y,r=1,rot=0){return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${r})"><path d="M8 -2 A8 8 0 1 0 -2 8" fill="none" stroke="${K}" stroke-width="8.5" stroke-linecap="round"/><path d="M8 -2 A8 8 0 1 0 -2 8" fill="none" stroke="#f08a74" stroke-width="5.5" stroke-linecap="round"/><path d="M8 -2 A8 8 0 1 0 -2 8" fill="none" stroke="#fbc0b0" stroke-width="2" stroke-dasharray="2 3"/><path d="M-2 8 l-6 4 M-2 8 l-1 7" stroke="#d96a55" stroke-width="2.5" stroke-linecap="round"/></g>`}
+function sandwich(x,y,s,o={}){const n=o.prawns??12;let p='';
+  for(let i=0;i<n;i++){const row=i<6?0:1;p+=prawn(-30+(i%6)*12+(row?6:0),row?-13:-5,.5,row?-20:20)}
+  return W(x,y,s,`${o.cursed?`<ellipse cx="0" cy="-10" rx="64" ry="38" fill="url(#glow)" class="pulse"/>`:''}
+  <rect x="-40" y="-6" width="80" height="14" rx="6" fill="#f5deb0" ${OL}/>
+  <path d="M-42 -6 q6 -7 12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0" fill="#7ac74f" stroke="${K}" stroke-width="2.5"/>
+  <path d="M-34 -10 q34 -6 68 0" stroke="#f29bb0" stroke-width="5" fill="none" stroke-linecap="round"/>
+  ${p}
+  <g transform="rotate(-6)"><rect x="-40" y="-31" width="80" height="13" rx="6" fill="#f5deb0" ${OL}/><path d="M-32 -26 h64" stroke="#e2bd80" stroke-width="2"/></g>
+  ${o.cursed?`<path d="M-52 -42 l4 -8 l4 8 M46 -46 l4 -8 l4 8 M-8 -52 l4 -8 l4 8" stroke="#3fcf54" stroke-width="3" fill="none" stroke-linecap="round"/>`:''}`,o)}
+const plate=(x,y,rx)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${rx*.2}" fill="#dfe4ea" ${OL}/><ellipse cx="${x}" cy="${y-1}" rx="${rx*.72}" ry="${rx*.13}" fill="#eef1f4"/>`;
+const lettuce=(x,y,s,cls,d=0)=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="${cls}" style="animation-delay:-${d}s"><path d="M0 0 q10 -16 24 -6 q-4 14 -24 6 Z" fill="#7ac74f" ${OL2}/><path d="M3 -1 q10 -6 18 -4" stroke="#4f9a30" stroke-width="1.5" fill="none"/></g></g>`;
+function brick(x,y,w,h,c,cls='',d=0){let st='';const n=Math.max(1,Math.round(w/10));for(let i=0;i<n;i++)st+=`<rect x="${x+w/n/2-2.5+i*w/n}" y="${y-3.5}" width="5" height="3.5" rx="1" fill="${c}" stroke="${K}" stroke-width="1.4"/>`;
+  return `<g class="${cls}" style="animation-delay:${d}s">${st}<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="${c}" stroke="${K}" stroke-width="2"/></g>`}
+
+/* ---------- buildings & landscapes ---------- */
+function castle(x,y,s){const cr=(a)=>[0,8,16].map(d=>`<rect x="${a+d}" y="-82" width="6" height="8" fill="#c9c3b8" ${OL2}/>`).join('');
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+  <rect x="-30" y="-50" width="60" height="50" fill="#b9b3a8" ${OL}/>
+  ${cr(-44)}${cr(22)}
+  <rect x="-44" y="-74" width="22" height="74" fill="#c9c3b8" ${OL}/><rect x="22" y="-74" width="22" height="74" fill="#c9c3b8" ${OL}/>
+  <path d="M-10 0 v-18 a10 10 0 0 1 20 0 v18 Z" fill="#5a3b28" ${OL}/>
+  <rect x="-36" y="-56" width="6" height="10" rx="3" fill="#3a2a22"/><rect x="30" y="-56" width="6" height="10" rx="3" fill="#3a2a22"/>
+  <line x1="-33" y1="-82" x2="-33" y2="-108" stroke="${K}" stroke-width="3"/>
+  <g class="flap"><path d="M-33 -108 l24 6 l-24 7 Z" fill="#d9486a" ${OL2}/></g></g>`}
+function oldCathedral(x,y,s,o={}){
+  const roof=`<path d="M-54 -34 L-44 -54 L26 -54 L34 -34 Z" fill="#8a5a44" ${OL}/>`;
+  const win=[-40,-20,0].map(w=>`<path d="M${w} -8 v-12 a5 5 0 0 1 10 0 v12 Z" fill="#4a6fa5" ${OL2}/>`).join('');
+  return `<g transform="translate(${x} ${y}) scale(${s})"${o.say?` data-say="${o.say}"`:''}><g>
+  <rect x="-50" y="-34" width="82" height="34" fill="#e3dccb" ${OL}/>${win}
+  <rect x="30" y="-64" width="22" height="64" fill="#e3dccb" ${OL}/><path d="M28 -64 L41 -82 L54 -64 Z" fill="#8a5a44" ${OL}/>
+  <path d="M41 -82 V-94 M36 -89 H46" stroke="${K}" stroke-width="2.5"/><path d="M36 -30 v-10 a5 5 0 0 1 10 0 v10 Z" fill="#4a6fa5" ${OL2}/>
+  ${o.roofOff?`<g class="roofoff">${roof}</g>`:roof}</g></g>`}
+function salisbury(x,y,s,o={}){const win=[-96,-76,-56,30,50,70,90].map(w=>`<path d="M${w} -10 v-16 a4 4 0 0 1 8 0 v16 Z" fill="#4a6fa5" ${OL2}/>`).join('');
+  return `<g transform="translate(${x} ${y}) scale(${s})"${o.say?` data-say="${o.say}"`:''}><g>
+  <rect x="-108" y="-40" width="216" height="40" fill="#e3dccb" ${OL}/>
+  <path d="M-112 -40 L-104 -56 L104 -56 L112 -40 Z" fill="#8f8a80" ${OL}/>
+  <rect x="-122" y="-68" width="22" height="68" fill="#e3dccb" ${OL}/><path d="M-122 -68 l5 -10 l6 10 l5 -10 l6 10" fill="#e3dccb" ${OL2}/>
+  <rect x="-36" y="-60" width="24" height="60" fill="#e3dccb" ${OL}/><path d="M-38 -60 L-24 -74 L-10 -60 Z" fill="#8f8a80" ${OL}/>
+  ${win}
+  <g class="grow"><rect x="-14" y="-98" width="28" height="58" fill="#e3dccb" ${OL}/><path d="M-6 -60 v-14 a4 4 0 0 1 12 0 v14 Z" fill="#4a6fa5" ${OL2}/>
+  <path d="M-14 -98 L0 -192 L14 -98 Z" fill="#cfc8b6" ${OL}/><path d="M-9 -130 h18 M-6 -150 h12" stroke="#a9a293" stroke-width="2"/>
+  <path d="M0 -192 V-204 M-5 -199 H5" stroke="${K}" stroke-width="2.5"/></g></g></g>`}
+function hill(o={}){
+  let s=`<path d="M-20 270 L-20 200 Q70 112 200 104 Q330 112 420 200 L420 270 Z" fill="#79bd62" ${OL}/>
+  <ellipse cx="200" cy="124" rx="138" ry="26" fill="#93d37a" ${OL}/>
+  <ellipse cx="200" cy="124" rx="118" ry="20" fill="#5c9a4b"/>
+  <ellipse cx="200" cy="122" rx="102" ry="16" fill="#93d37a" ${OL}/>
+  <ellipse cx="200" cy="121" rx="80" ry="11" fill="#5c9a4b"/>
+  <ellipse cx="200" cy="119" rx="66" ry="8" fill="#a5dc8d" ${OL}/>`;
+  s+=castle(176,120,.5)+oldCathedral(236,121,.48);
+  return s}
+function throneRoom(){return `<rect width="400" height="260" fill="#e9dcc2"/>
+  <path d="M0 60 H400 M0 120 H400 M0 180 H400 M60 0 V60 M180 0 V60 M300 0 V60 M120 60 V120 M240 60 V120 M360 60 V120 M60 120 V180 M180 120 V180 M300 120 V180" stroke="#d6c6a6" stroke-width="3"/>
+  <path d="M30 14 h44 v84 l-22 -13 l-22 13 Z" fill="#b8324a" ${OL}/><path d="M42 40 l4 -8 l6 6 l6 -6 l4 8 Z" fill="#f2c230" ${OL2}/>
+  <path d="M326 14 h44 v84 l-22 -13 l-22 13 Z" fill="#b8324a" ${OL}/><path d="M338 40 l4 -8 l6 6 l6 -6 l4 8 Z" fill="#f2c230" ${OL2}/>
+  <rect x="-10" y="215" width="420" height="50" fill="#a7754e" ${OL}/>`}
+const throne=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-44 0 V-150 Q0 -186 44 -150 V0 Z" fill="#d9a520" ${OL}/><path d="M-34 0 V-142 Q0 -170 34 -142 V0 Z" fill="#7d2a3a" ${OL}/></g>`;
+function meadow(){return sky('day')+sun(345,42)+cloud(80,46,.9,3)+cloud(240,28,.7,9)+
+  `<path d="M-10 182 Q40 128 110 150 Q150 160 170 182 Z" fill="#79bd62" ${OL}/>`+castle(70,148,.28)+
+  `<rect x="-10" y="178" width="420" height="90" fill="#8fcf78" ${OL}/>
+  <path d="M-10 186 Q100 180 200 188 T410 184 V202 Q300 210 200 200 T-10 204 Z" fill="#6fb6e0" ${OL}/>
+  <path d="M40 193 h20 M150 195 h24 M280 194 h18" stroke="#fff" stroke-width="2.5" stroke-linecap="round" class="wind"/>`+
+  flowers([[30,232,'#fff'],[370,236,'#ffd84a'],[60,252,'#e8667e'],[350,252,'#fff'],[200,250,'#b48ce0']])}
+
+/* ---------- characters ---------- */
+function bridgey(x,y,s,o={}){o={char:'bridgey',pitch:0.85,rate:0.9,...o};
+  const m=o.mode||'happy';
+  let eyes=`<circle cx="-8" cy="-91" r="3.2" fill="${K}"/><circle cx="8" cy="-91" r="3.2" fill="${K}"/>`;
+  let mouth=`<path d="M-7 -67 q7 6 14 0" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`,extra='';
+  if(m==='asleep'){eyes=`<path d="M-13 -91 q5 4 10 0 M3 -91 q5 4 10 0" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`;mouth=`<ellipse cx="0" cy="-66" rx="5" ry="6" fill="#7a2a33" ${OL2}/>`}
+  if(m==='sad'){mouth=`<path d="M-7 -64 q7 -6 14 0" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`;extra=`<path d="M-11 -86 q-4 7 0 10 q4 -3 0 -10 Z" fill="#7cc4ec" ${OL2}/>`}
+  if(m==='wide'){eyes=`<circle cx="-8" cy="-91" r="6" fill="#fff" ${OL2}/><circle cx="8" cy="-91" r="6" fill="#fff" ${OL2}/><circle cx="-7" cy="-91" r="2.6" fill="${K}"/><circle cx="9" cy="-91" r="2.6" fill="${K}"/>`;mouth=`<path d="M-8 -68 q8 9 16 0 Z" fill="#7a2a33" ${OL2}/>`}
+  const crownShape=`<path d="M-20 -102 L-20 -120 L-10 -110 L0 -124 L10 -110 L20 -120 L20 -102 Z" fill="#f2c230" ${OL}/><circle cx="0" cy="-108" r="3" fill="#d62f3a"/>`;
+  let crown;
+  if(o.nightcap) crown=`<path d="M-22 -98 Q-6 -130 36 -96 Q12 -112 22 -98 Z" fill="#5b7bd5" ${OL}/><rect x="-23" y="-102" width="46" height="8" rx="4" fill="#fff" ${OL2}/><circle cx="38" cy="-94" r="5" fill="#fff" ${OL2}/>`;
+  else if(m==='asleep') crown=`<g transform="translate(1 15) rotate(-8 0 -110)">${crownShape}</g>`;
+  else crown=`<g transform="rotate(-16 -10 -104)"><g class="crownslip">${crownShape}</g></g>`;
+  const arms=o.sandwich
+    ? `<ellipse cx="-30" cy="-38" rx="8" ry="15" fill="#b8324a" transform="rotate(14 -30 -38)" ${OL}/><circle cx="-34" cy="-24" r="6" fill="#f6c9a4" ${OL2}/>
+       <ellipse cx="28" cy="-52" rx="8" ry="15" fill="#b8324a" transform="rotate(-50 28 -52)" ${OL}/>`+sandwich(42,-62,.34)+`<circle cx="36" cy="-62" r="6" fill="#f6c9a4" ${OL2}/>`
+    : `<ellipse cx="-30" cy="-38" rx="8" ry="15" fill="#b8324a" transform="rotate(14 -30 -38)" ${OL}/><circle cx="-34" cy="-24" r="6" fill="#f6c9a4" ${OL2}/><ellipse cx="30" cy="-38" rx="8" ry="15" fill="#b8324a" transform="rotate(-14 30 -38)" ${OL}/><circle cx="34" cy="-24" r="6" fill="#f6c9a4" ${OL2}/>`;
+  return W(x,y,s,`
+  <ellipse cx="-12" cy="-4" rx="12" ry="6" fill="#3b2a20" ${OL}/><ellipse cx="12" cy="-4" rx="12" ry="6" fill="#3b2a20" ${OL}/>
+  <path d="M-32 -6 Q-36 -62 0 -66 Q36 -62 32 -6 Z" fill="#b8324a" ${OL}/>
+  <path d="M-32 -6 Q0 2 32 -6 L31 -15 Q0 -7 -31 -15 Z" fill="#fbf6ea" ${OL2}/>
+  <circle cx="0" cy="-50" r="3" fill="#f2c230" ${OL2}/><circle cx="0" cy="-38" r="3" fill="#f2c230" ${OL2}/><circle cx="0" cy="-26" r="3" fill="#f2c230" ${OL2}/>
+  ${arms}
+  <circle cx="-22" cy="-86" r="5" fill="#f6c9a4" ${OL2}/><circle cx="22" cy="-86" r="5" fill="#f6c9a4" ${OL2}/>
+  <circle cx="0" cy="-88" r="22" fill="#f6c9a4" ${OL}/>
+  <circle cx="-14" cy="-78" r="4" fill="#f3a3a0" opacity=".7"/><circle cx="14" cy="-78" r="4" fill="#f3a3a0" opacity=".7"/>
+  ${eyes}${extra}
+  <circle cx="0" cy="-82" r="4.5" fill="#eaa184" ${OL2}/>
+  ${mouth}
+  <path d="M0 -76 C-8 -80 -16 -78 -19 -72 C-21 -68 -17 -65 -15 -68" fill="none" stroke="#5b3a22" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M0 -76 C8 -80 16 -78 19 -72 C21 -68 17 -65 15 -68" fill="none" stroke="#5b3a22" stroke-width="4.5" stroke-linecap="round"/>
+  ${crown}`,o)}
+
+function bishop(x,y,s,o={}){if(o.wide)o={char:'pudding',pitch:.85,rate:.88,...o};o={char:'roger',pitch:1,rate:0.95,...o};
+  const robe=o.robe||'#f3efe6',trim=o.trim||'#d9a520';
+  const body=o.wide?`<path d="M-40 -6 Q-42 -62 0 -66 Q42 -62 40 -6 Z" fill="${robe}" ${OL}/>`:`<path d="M-30 -6 Q-32 -62 0 -66 Q32 -62 30 -6 Z" fill="${robe}" ${OL}/>`;
+  let eyes=`<circle cx="-7" cy="-88" r="3" fill="${K}"/><circle cx="7" cy="-88" r="3" fill="${K}"/>`;
+  if(o.sleepy) eyes=`<path d="M-13 -87 h9 M4 -87 h9" stroke="${K}" stroke-width="3" stroke-linecap="round"/><path d="M-13 -88 q4.5 -5 9 0 M4 -88 q4.5 -5 9 0" fill="#f3c7a2" stroke="${K}" stroke-width="2"/>`;
+  if(o.glasses) eyes+=`<circle cx="-7" cy="-88" r="7" fill="none" stroke="${K}" stroke-width="2"/><circle cx="7" cy="-88" r="7" fill="none" stroke="${K}" stroke-width="2"/>`;
+  const scroll=o.scroll?`<g transform="translate(26 -40) rotate(-20)"><rect x="-4" y="-22" width="30" height="34" fill="#fbf1d0" ${OL2}/><path d="M2 -12 h18 M2 -4 h18 M2 4 h12" stroke="#8a7a5a" stroke-width="2"/><path d="M8 -18 l6 -6 l6 6" stroke="#4a6fa5" stroke-width="2" fill="none"/></g><circle cx="22" cy="-36" r="6" fill="#f3c7a2" ${OL2}/>`:'';
+  return W(x,y,s,`
+  <ellipse cx="-11" cy="-3" rx="10" ry="5" fill="#3b2a20" ${OL}/><ellipse cx="11" cy="-3" rx="10" ry="5" fill="#3b2a20" ${OL}/>
+  ${body}<path d="M-6 -64 L-6 -6 L6 -6 L6 -64 Z" fill="${trim}" ${OL2}/>
+  ${scroll}
+  <circle cx="0" cy="-86" r="20" fill="#f3c7a2" ${OL}/>
+  <circle cx="-12" cy="-78" r="4" fill="#f3a3a0" opacity=".7"/><circle cx="12" cy="-78" r="4" fill="#f3a3a0" opacity=".7"/>
+  ${eyes}
+  <path d="M-6 -76 q6 5 12 0" fill="none" stroke="${K}" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M-17 -100 L-17 -116 Q-8 -128 0 -138 Q8 -128 17 -116 L17 -100 Z" fill="${robe}" ${OL}/>
+  <path d="M0 -132 V-104 M-7 -116 H7" stroke="${trim}" stroke-width="3.5"/>`,o)}
+
+function keith(x,y,s,o={}){o={char:'keith',pitch:1.3,rate:1.05,...o};
+  const tail=r=>`<g transform="rotate(${r} -12 -20)"><path d="M-10 -24 L-80 -40 L-76 -32 L-10 -16 Z" fill="#c98a4a" ${OL}/><path d="M-28 -27 l3 -6 M-44 -31 l3 -6 M-60 -35 l3 -6" stroke="${K}" stroke-width="2"/></g>`;
+  const tails=o.duster?tail(48)+tail(66)+tail(84):tail(0);
+  const legs=o.oneLeg
+    ?`<path d="M3 -10 L3 0 M-3 0 h11 M-6 -12 l-8 -4 l-2 4" stroke="#a0662e" stroke-width="3" stroke-linecap="round" fill="none"/>`
+    :`<path d="M-5 -10 L-7 0 M5 -10 L7 0 M-12 0 h8 M4 0 h8" stroke="#a0662e" stroke-width="3" stroke-linecap="round" fill="none"/>`;
+  return W(x,y,s,`${tails}${legs}
+  <path d="M6 -28 Q12 -38 12 -46 L26 -46 Q24 -34 18 -24 Z" fill="#1f5a5a" ${OL}/>
+  <ellipse cx="0" cy="-22" rx="22" ry="14" fill="#b5562a" ${OL}/>
+  <path d="M-15 -24 Q0 -35 10 -22 Q0 -13 -15 -24 Z" fill="#8a3f1e" ${OL2}/>
+  <path d="M-8 -20 l3 3 l3 -3 M2 -16 l3 3 l3 -3 M-12 -12 l3 3 l3 -3" stroke="#e6a35f" stroke-width="1.5" fill="none"/>
+  <ellipse cx="16" cy="-33" rx="7" ry="3" fill="#fff" ${OL2}/>
+  <path d="M12 -55 l-3 -9 l7 5 Z M22 -56 l1 -9 l4 8 Z" fill="#1f5a5a" ${OL2}/>
+  <circle cx="19" cy="-47" r="10" fill="#1f5a5a" ${OL}/>
+  <ellipse cx="22" cy="-47" rx="5" ry="6" fill="#d8323a"/>
+  <circle cx="22" cy="-48" r="2.5" fill="#fff"/><circle cx="22.6" cy="-48" r="1.3" fill="${K}"/>
+  <path d="M28 -46 l9 2 l-9 3 Z" fill="#f2c230" ${OL2}/>`,o)}
+
+function dog(x,y,s,o={}){o={char:'dog',pitch:1.2,rate:1.05,...o};
+  return W(x,y,s,`
+  <g transform="translate(-6 -42)"><g class="cape"><path d="M0 -2 Q-44 -18 -70 10 Q-52 8 -46 20 Q-30 8 -2 10 Z" fill="#d62f3a" ${OL}/></g></g>
+  <g class="wag"><path d="M-24 -32 q-12 -8 -10 -26" fill="none" stroke="${K}" stroke-width="8" stroke-linecap="round"/><path d="M-24 -32 q-12 -8 -10 -26" fill="none" stroke="#e8b46a" stroke-width="4.5" stroke-linecap="round"/></g>
+  <rect x="-22" y="-22" width="9" height="22" rx="4" fill="#d9a35c" ${OL}/><rect x="-9" y="-22" width="9" height="22" rx="4" fill="#d9a35c" ${OL}/>
+  <rect x="7" y="-22" width="9" height="22" rx="4" fill="#d9a35c" ${OL}/><rect x="18" y="-22" width="9" height="22" rx="4" fill="#d9a35c" ${OL}/>
+  <ellipse cx="0" cy="-30" rx="28" ry="16" fill="#e8b46a" ${OL}/>
+  <ellipse cx="4" cy="-23" rx="13" ry="6" fill="#f6dcb0"/>
+  <path d="M12 -40 q14 8 26 -2" stroke="#2f6fd0" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="25" cy="-34" r="4" fill="#f2c230" ${OL2}/>
+  <circle cx="28" cy="-52" r="17" fill="#e8b46a" ${OL}/>
+  <ellipse cx="17" cy="-50" rx="7" ry="14" transform="rotate(18 17 -50)" fill="#8a5a34" ${OL}/>
+  <ellipse cx="42" cy="-46" rx="11" ry="8" fill="#f6dcb0" ${OL}/>
+  <circle cx="52" cy="-49" r="4" fill="${K}"/>
+  <circle cx="32" cy="-57" r="3.2" fill="${K}"/><circle cx="33" cy="-58" r="1" fill="#fff"/>
+  <path d="M40 -40 q5 4 10 0" fill="none" stroke="${K}" stroke-width="2" stroke-linecap="round"/>
+  <path d="M43 -39 q2 6 6 2" fill="#e8506e" ${OL2}/>`,o)}
+
+function witch(x,y,s,o={}){o={char:'witch',pitch:1.15,rate:0.9,...o};
+  const skin='#cfe0b0';
+  let arm=`<circle cx="22" cy="-30" r="6" fill="${skin}" ${OL2}/>`;
+  if(o.wave) arm=`<g class="wave"><path d="M20 -50 L50 -102" stroke="#6b4a2a" stroke-width="5" stroke-linecap="round"/><path d="M50 -104 l3 -10 l3 10 l10 3 l-10 3 l-3 10 l-3 -10 l-10 -3 Z" fill="#9dff7a" ${OL2}/><circle cx="20" cy="-52" r="6" fill="${skin}" ${OL2}/></g>`;
+  if(o.reach) arm=`<path d="M14 -56 L36 -96" stroke="#5b3f7a" stroke-width="10" stroke-linecap="round"/><circle cx="38" cy="-100" r="7" fill="${skin}" ${OL2}/>`;
+  if(o.prawn) arm=`<path d="M14 -56 L24 -76" stroke="#5b3f7a" stroke-width="10" stroke-linecap="round"/>`+prawn(30,-90,.8,20)+`<circle cx="26" cy="-80" r="6" fill="${skin}" ${OL2}/>`;
+  const brows=o.smile?'':`<path d="M-11 -94 l7 3 M9 -94 l-7 3" stroke="${K}" stroke-width="2.5" stroke-linecap="round"/>`;
+  const mouth=o.smile?`<path d="M-8 -74 q7 7 14 0" fill="none" stroke="${K}" stroke-width="2.5" stroke-linecap="round"/>`:`<path d="M-8 -71 q7 -5 14 0" fill="none" stroke="${K}" stroke-width="2.5" stroke-linecap="round"/>`;
+  const nose=o.smile?'#f4a6b4':'#efe1b0';
+  return W(x,y,s,`
+  <path d="M-28 0 L-14 -66 L14 -66 L28 0 Z" fill="#5b3f7a" ${OL}/>
+  <path d="M-20 -14 L20 -14" stroke="#8a6aae" stroke-width="3"/>
+  <circle cx="-22" cy="-30" r="6" fill="${skin}" ${OL2}/>
+  ${arm}
+  <path d="M-18 -88 q-12 10 -6 26 M18 -88 q12 10 6 26" fill="none" stroke="#b6b2bd" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="0" cy="-84" r="18" fill="${skin}" ${OL}/>
+  <circle cx="-6" cy="-88" r="2.6" fill="${K}"/><circle cx="7" cy="-88" r="2.6" fill="${K}"/>${brows}
+  ${o.smile?`<circle cx="-11" cy="-78" r="3.5" fill="#f3a3a0" opacity=".8"/><circle cx="12" cy="-78" r="3.5" fill="#f3a3a0" opacity=".8"/>`:''}
+  ${mouth}
+  <path d="M3 -86 L32 -77 L3 -78 Z" fill="${nose}" ${OL2}/><path d="M12 -82 l2 3 M20 -80 l2 3" stroke="#b49d63" stroke-width="1.5"/><path d="M3 -86 l-4 -6 M3 -86 l0 -7" stroke="#5e9a3c" stroke-width="2"/>
+  <path d="M-22 -98 L0 -152 L22 -98 Z" fill="#f07a2a" ${OL}/>
+  <path d="M-17 -110 L-13.5 -118 L13.5 -118 L17 -110 Z M-10 -128 L-7.5 -134 L7.5 -134 L10 -128 Z" fill="#fff"/>
+  <rect x="-30" y="-102" width="60" height="7" rx="3" fill="#f07a2a" ${OL}/>`,o)}
+
+function cat(x,y,s,o={}){o={char:'cat',pitch:1.35,rate:1,...o};
+  return W(x,y,s,`
+  <path d="M12 -6 q26 -2 22 -28" fill="none" stroke="${K}" stroke-width="8" stroke-linecap="round"/><path d="M12 -6 q26 -2 22 -28" fill="none" stroke="#8e8aa0" stroke-width="4.5" stroke-linecap="round"/>
+  <ellipse cx="0" cy="-14" rx="16" ry="14" fill="#8e8aa0" ${OL}/>
+  <path d="M-14 -40 L-12 -53 L-5 -44 Z M-3 -44 L4 -53 L6 -40 Z" fill="#8e8aa0" ${OL2}/>
+  <circle cx="-4" cy="-34" r="11" fill="#8e8aa0" ${OL}/>
+  ${o.asleep?`<path d="M-10 -35 q2.5 2 5 0 M0 -35 q2.5 2 5 0" stroke="${K}" stroke-width="2" fill="none"/>`:`<circle cx="-8" cy="-36" r="2.2" fill="#3aa65a"/><circle cx="1" cy="-36" r="2.2" fill="#3aa65a"/>`}
+  <path d="M-5 -31 l2 2 l2 -2 Z" fill="#f29bb0"/>
+  <g class="${o.whisk?'whisk':''}"><path d="M3 -31 h13 M3 -28 l13 3 M-13 -31 h-13 M-13 -28 l-13 3" stroke="${K}" stroke-width="1.5"/></g>
+  ${o.sauce?`<circle cx="-6" cy="-44" r="5" fill="#f29bb0" ${OL2}/><circle cx="3" cy="-20" r="6" fill="#f29bb0" ${OL2}/><circle cx="-10" cy="-14" r="3" fill="#f29bb0"/>`:''}`,o)}
+
+function gull(x,y,s,o={}){o={char:'gull',pitch:1.3,rate:1.1,...o};return W(x,y,s,`
+  <ellipse cx="0" cy="0" rx="18" ry="9" fill="#fff" ${OL}/><circle cx="16" cy="-6" r="7" fill="#fff" ${OL}/>
+  <path d="M22 -6 l10 2 l-10 3 Z" fill="#f2c230" ${OL2}/><circle cx="18" cy="-8" r="1.6" fill="${K}"/>
+  <circle cx="18.5" cy="-8" r="4.6" fill="#dff3ff" fill-opacity=".55" stroke="${K}" stroke-width="1.8"/><path d="M14 -9 l-7 -2" stroke="${K}" stroke-width="1.6" stroke-linecap="round"/>
+  ${o.steamy?`<path d="M16 -16 q2 -4 0 -7 M21 -16 q2 -4 0 -7" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" class="twinkle"/>`:''}
+  ${o.stand?`<path d="M-3 8 V19 M5 8 V19 M-7 19 h6 M1 19 h7" stroke="#f2a51f" stroke-width="3" stroke-linecap="round"/>`:''}
+  <path d="M-17 -2 l-9 -5 l2 9 Z" fill="#c9cfd6" ${OL2}/>
+  <g class="wing"><path d="M-6 -4 Q0 -28 14 -30 Q8 -14 6 -4 Z" fill="#c9cfd6" ${OL}/></g>`,o)}
+
+function person(x,y,s,o={}){o=o.tall?{char:'ben',pitch:.9,rate:1.05,...o}:{char:'person',pitch:0.95,rate:0.95,...o};
+  const k=o.kind||'priest';
+  const robe=k==='soldier'?'#8d939e':k==='roman'?'#b8324a':'#5b4636';
+  let body=`<ellipse cx="-8" cy="-3" rx="8" ry="4" fill="#3b2a20" ${OL2}/><ellipse cx="8" cy="-3" rx="8" ry="4" fill="#3b2a20" ${OL2}/><path d="M-18 -4 Q-20 -46 0 -50 Q20 -46 18 -4 Z" fill="${robe}" ${OL}/>`;
+  if(k==='soldier') body+=`<path d="M-12 -40 h24 M-14 -30 h28 M-15 -20 h30" stroke="#6f7580" stroke-width="2" stroke-dasharray="2 3"/><line x1="24" y1="0" x2="24" y2="-82" stroke="#8a5a34" stroke-width="3"/><path d="M24 -92 l-5 10 h10 Z" fill="#c9cfd6" ${OL2}/>`;
+  if(k==='roman') body+=`<rect x="-14" y="-42" width="28" height="18" fill="#d9a520" ${OL2}/>`;
+  const brows=o.mood==='cross'?`<path d="M-10 -72 l6 2 M10 -72 l-6 2" stroke="${K}" stroke-width="2.5" stroke-linecap="round"/>`:'';
+  const mouth=o.mood==='cross'?`<path d="M-5 -56 q5 -4 10 0" fill="none" stroke="${K}" stroke-width="2.5" stroke-linecap="round"/>`:`<path d="M-5 -58 q5 4 10 0" fill="none" stroke="${K}" stroke-width="2.5" stroke-linecap="round"/>`;
+  let head;
+  if(o.hood) head=`<path d="M-22 -40 Q-26 -94 0 -96 Q26 -94 22 -40 Z" fill="${robe}" ${OL}/><path d="M-19 -48 l-14 -16 M19 -48 l14 -16" stroke="${K}" stroke-width="5" stroke-linecap="round"/><path d="M-19 -48 l-14 -16 M19 -48 l14 -16" stroke="${robe}" stroke-width="2.5" stroke-linecap="round"/>`;
+  else{
+    head=`<circle cx="0" cy="-64" r="14" fill="#f3c7a2" ${OL}/><circle cx="-5" cy="-66" r="2" fill="${K}"/><circle cx="5" cy="-66" r="2" fill="${K}"/>${brows}${mouth}`;
+    if(k==='soldier') head+=`<path d="M-15 -68 Q-15 -88 0 -90 Q15 -88 15 -68 Z" fill="#9aa3ad" ${OL}/><rect x="-2" y="-70" width="4" height="11" fill="#9aa3ad" ${OL2}/>`;
+    if(k==='roman') head+=`<path d="M-15 -68 Q-15 -88 0 -90 Q15 -88 15 -68 Z" fill="#d9a520" ${OL}/><path d="M-10 -88 Q0 -104 12 -88 Z" fill="#d62f3a" ${OL2}/>`;
+    if(k==='priest') head+=`<path d="M-15 -58 Q-19 -84 0 -84 Q19 -84 15 -58" fill="none" stroke="${K}" stroke-width="7"/><path d="M-15 -58 Q-19 -84 0 -84 Q19 -84 15 -58" fill="none" stroke="${robe}" stroke-width="4"/>`;
+  }
+  if(o.tall){
+    body=body.replace(/<ellipse cx="-8".*?\/><ellipse cx="8".*?\/>/,'');
+    const legs=`<rect x="-12" y="-42" width="8" height="40" rx="3" fill="#f3c7a2" ${OL2}/><rect x="4" y="-42" width="8" height="40" rx="3" fill="#f3c7a2" ${OL2}/><path d="M-12 -14 h8 M-12 -24 h8 M4 -14 h8 M4 -24 h8" stroke="#8a5a34" stroke-width="2"/><ellipse cx="-9" cy="-2" rx="8" ry="4" fill="#8a5a34" ${OL2}/><ellipse cx="9" cy="-2" rx="8" ry="4" fill="#8a5a34" ${OL2}/>`;
+    const bonk=o.bonk?`<circle cx="4" cy="-128" r="5" fill="#f08a8a" ${OL2}/><g transform="translate(0 -146)"><g class="spin" style="animation-duration:2s">${[0,1,2].map(i=>{const a=i*2.09;return `<path transform="translate(${Math.cos(a)*18} ${Math.sin(a)*6})" d="M0 -5 L1.5 -1.5 L5 0 L1.5 1.5 L0 5 L-1.5 1.5 L-5 0 L-1.5 -1.5 Z" fill="#ffd84a" stroke="${K}" stroke-width="1.2"/>`}).join('')}</g></g>`:'';
+    return W(x,y,s,legs+`<g transform="translate(0 -36)">${body}${head}</g>`+bonk,o)}
+  return W(x,y,s,body+head,o)}
+
+function bard(x,y,s,o={}){o={char:'joanna',pitch:1.1,rate:.95,...o};
+  return W(x,y,s,`
+  <ellipse cx="-9" cy="-3" rx="8" ry="4" fill="#3b2a20" ${OL2}/><ellipse cx="9" cy="-3" rx="8" ry="4" fill="#3b2a20" ${OL2}/>
+  <path d="M-26 -4 Q-24 -56 0 -60 Q24 -56 26 -4 Z" fill="#2f8a6a" ${OL}/>
+  <path d="M-10 -58 L0 -40 L10 -58" fill="none" stroke="#f2c230" stroke-width="3"/>
+  <path d="M-16 -82 q-6 18 2 30 M16 -82 q6 18 -2 30" fill="none" stroke="#8a4a24" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="0" cy="-78" r="17" fill="#f6c9a4" ${OL}/>
+  <path d="M-6 -82 q2.5 -3 5 0 M2 -82 q2.5 -3 5 0" stroke="${K}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <circle cx="-10" cy="-73" r="3.5" fill="#f3a3a0" opacity=".7"/><circle cx="10" cy="-73" r="3.5" fill="#f3a3a0" opacity=".7"/>
+  <ellipse cx="0" cy="-69" rx="4" ry="3.5" fill="#7a2a33" ${OL2}/>
+  <path d="M-20 -92 Q0 -108 22 -92 Q2 -86 -20 -92 Z" fill="#7d2a3a" ${OL}/>
+  <path d="M10 -100 Q30 -128 40 -126 Q28 -112 14 -98" fill="#f2c230" ${OL2}/>
+  <g transform="rotate(-30 4 -32)"><ellipse cx="4" cy="-26" rx="15" ry="12" fill="#b07a3e" ${OL}/><circle cx="4" cy="-26" r="4" fill="#5a3b28"/><rect x="0" y="-62" width="7" height="26" fill="#8a5a34" ${OL2}/><path d="M2 -60 V-24 M5 -60 V-24" stroke="#fbf1d0" stroke-width="1"/></g>
+  <circle cx="-14" cy="-34" r="6" fill="#f6c9a4" ${OL2}/>
+  ${[0,1,2].map(i=>`<g transform="translate(${28+i*12} ${-80-i*14})"><g class="zzz" style="animation-delay:-${i}s"><path d="M0 0 V-12 l7 -3" fill="none" stroke="${K}" stroke-width="2"/><ellipse cx="-2" cy="0" rx="3.5" ry="2.6" fill="${K}"/></g></g>`).join('')}`,o)}
+
+/* ---------- christmas helpers ---------- */
+const nightSky=()=>sky('night')+stars(14)+moon(350,36);
+function snow(n=26){let s='';for(let i=0;i<n;i++){const x=(i*53)%400+((i*7)%11),d=(i*0.37)%6;s+=`<g transform="translate(${x} -10)"><g class="snow" style="animation-delay:-${d.toFixed(2)}s;animation-duration:${5+(i%4)}s"><circle r="${1.6+(i%3)}" fill="#fff" opacity=".9"/></g></g>`}return s}
+const snowGround=(y=222,c='#f4f8fb')=>`<path d="M-10 ${y} Q100 ${y-8} 200 ${y} T410 ${y-4} V270 H-10 Z" fill="${c}" ${OL}/>`;
+function tree(x,y,s,o={}){const tiers=[[-56,0,56,0,0,-50],[-46,-36,46,-36,0,-84],[-36,-68,36,-68,0,-112]];
+  let t=`<rect x="-8" y="-14" width="16" height="16" fill="#7a4f2a" ${OL2}/>`;
+  tiers.forEach(([a,b,c,d,e,f])=>t+=`<path d="M${a} ${b-12} L${c} ${d-12} L${e} ${f-12} Z" fill="#2f8a4a" ${OL}/>`);
+  t+=`<path d="M-44 -26 Q0 -14 44 -30 M-34 -60 Q0 -48 34 -62 M-24 -92 Q0 -82 24 -92" fill="none" stroke="#f2c230" stroke-width="3"/>`;
+  [[-30,-20,'#d62f3a'],[22,-24,'#2f6fd0'],[-12,-52,'#f2c230'],[18,-56,'#d62f3a'],[-4,-84,'#2f6fd0'],[30,-12,'#f29bb0'],[-20,-70,'#9dff7a']].forEach(([a,b,c],i)=>t+=`<circle cx="${a}" cy="${b}" r="5" fill="${c}" ${OL2} class="twinkle" style="animation-delay:-${i*.3}s"/>`);
+  if(o.star!==false)t+=`<g transform="translate(0 -128)">${star(0,0,14,'#ffd84a','pulse',0)}</g>`;
+  return `<g transform="translate(${x} ${y}) scale(${s})">${t}</g>`}
+function cog(x,y,r,c,o={}){let teeth='';const n=Math.max(8,Math.round(r/3));for(let i=0;i<n;i++){const a=i*360/n;teeth+=`<rect x="-4" y="${-r-7}" width="8" height="10" rx="1.5" fill="${c}" ${OL2} transform="rotate(${a})"/>`}
+  const crack=o.crack?`<path d="M${r*.2} ${-r*.9} l-6 ${r*.3} l8 ${r*.2} l-7 ${r*.35}" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`:'';
+  const studs=o.lego?[[-r*.4,-r*.4],[r*.4,-r*.4],[-r*.4,r*.4],[r*.4,r*.4]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="${r*.13}" fill="${c}" stroke="${K}" stroke-width="1.5"/>`).join(''):'';
+  return `<g transform="translate(${x} ${y})"><g class="${o.spin||''}" style="${o.rev?'animation-direction:reverse;':''}">${teeth}<circle r="${r}" fill="${c}" ${OL}/><circle r="${r*.25}" fill="#5a3b28" ${OL2}/>${o.lego?'':`<path d="M0 ${-r*.8} V${r*.8} M${-r*.8} 0 H${r*.8}" stroke="${K}" stroke-width="2.5" opacity=".5"/>`}${studs}${crack}</g></g>`}
+function towerInside(){return `<rect width="400" height="260" fill="#4a3a30"/><path d="M0 50 H400 M0 110 H400 M0 170 H400 M70 0 V50 M210 0 V50 M330 0 V50 M140 50 V110 M280 50 V110 M60 110 V170 M200 110 V170 M340 110 V170" stroke="#3d2f27" stroke-width="3"/><rect x="-10" y="232" width="420" height="40" fill="#6a5040" ${OL}/>`}
+function bell(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-30 0 Q-28 -46 0 -50 Q28 -46 30 0 L36 8 H-36 Z" fill="#d9a520" ${OL}/><circle cy="12" r="7" fill="#a8781a" ${OL2}/><rect x="-6" y="-60" width="12" height="12" fill="#8a5a34" ${OL2}/></g>`}
+function pendulum(x,y,len,cls){return `<g transform="translate(${x} ${y})"><g class="${cls||''}"><line x1="0" y1="0" x2="0" y2="${len}" stroke="${K}" stroke-width="7"/><line x1="0" y1="0" x2="0" y2="${len}" stroke="#a8781a" stroke-width="4"/><circle cy="${len}" r="18" fill="#d9a520" ${OL}/></g></g>`}
+function sleigh(x,y,s){const deer=i=>`<g transform="translate(${-70-i*34} ${-6-i*4})"><ellipse rx="13" ry="6" fill="#1b1720"/><path d="M8 -4 l8 -10 M10 -10 l4 -4 M12 -8 l6 -2 M-8 4 v8 M8 4 v8" stroke="#1b1720" stroke-width="2.5" stroke-linecap="round"/><circle cx="12" cy="-6" r="4" fill="#1b1720"/>${i===2?'<circle cx="17" cy="-6" r="2.4" fill="#ff4a4a"/>':''}</g>`;
+  return `<g transform="translate(${x} ${y}) scale(${s})"><g class="drift">${[0,1,2].map(deer).join('')}<path d="M-56 -6 L-20 0" stroke="#1b1720" stroke-width="1.5"/><path d="M-22 -10 H20 Q28 -10 26 4 H-18 Q-26 4 -22 -10 Z" fill="#1b1720"/><path d="M-26 8 H28 Q34 8 34 2" fill="none" stroke="#1b1720" stroke-width="2.5"/><circle cx="2" cy="-18" r="7" fill="#1b1720"/><path d="M14 -14 l10 -6 l4 8 Z" fill="#1b1720"/></g></g>`}
+const holly=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0 q-10 -6 -18 0 q4 -6 0 -12 q8 2 18 12 Z" fill="#2f8a4a" ${OL2}/><path d="M0 0 q10 -6 18 0 q-4 -6 0 -12 q-8 2 -18 12 Z" fill="#2f8a4a" ${OL2}/><circle cx="-3" cy="-2" r="3.5" fill="#d62f3a" ${OL2}/><circle cx="3" cy="-4" r="3.5" fill="#d62f3a" ${OL2}/></g>`;
+function mitre(x,y,s,c='#7d5aa6'){return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-10 0 L-10 -14 Q-4 -22 0 -28 Q4 -22 10 -14 L10 0 Z" fill="${c}" ${OL2}/><path d="M0 -24 V-4 M-5 -14 H5" stroke="#f2c230" stroke-width="2.5"/></g>`}
+function jumper(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="-30" rx="27" ry="15" fill="#d62f3a" ${OL}/><path d="M-22 -24 l6 -6 l6 6 l6 -6 l6 6 l6 -6 l6 6 l6 -6" fill="none" stroke="#fff" stroke-width="2.5"/>${star(-6,-36,4,'#fff','',0)}${star(10,-38,3,'#fff','',0)}</g>`}
+function paperCrown(x,y,s,c='#f2c230'){return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-14 0 V-10 L-8 -4 L-3 -12 L2 -4 L7 -12 L12 -4 L14 -10 V0 Z" fill="${c}" ${OL2}/></g>`}
+function cracker(x,y,s,c='#d62f3a',rot=0){return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"><path d="M-34 -8 L-22 -4 L-22 4 L-34 8 Z M34 -8 L22 -4 L22 4 L34 8 Z" fill="${c}" ${OL2}/><rect x="-22" y="-6" width="44" height="12" rx="3" fill="${c}" ${OL2}/><path d="M-12 -6 V6 M12 -6 V6" stroke="#f2c230" stroke-width="3"/></g>`}
+function mincepies(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s})">${plate(0,0,40)}${[-18,0,18,-9,9].map((a,i)=>`<g transform="translate(${a} ${i<3?-6:-14})"><ellipse rx="9" ry="5" fill="#d9a35c" ${OL2}/>${star(0,-2,3.5,'#f6dcb0','',0)}</g>`).join('')}</g>`}
+const lanternGlow=(x,y)=>`<g transform="translate(${x} ${y})"><circle r="22" fill="#ffd84a" opacity=".25" class="pulse"/><rect x="-6" y="-8" width="12" height="16" fill="#ffe27a" ${OL2}/><path d="M-7 -8 h14 l-3 -4 h-8 Z" fill="#3b2a20"/></g>`;
+const notes=(x,y)=>[0,1,2].map(i=>`<g transform="translate(${x+i*16} ${y-i*12})"><g class="zzz" style="animation-delay:-${i}s"><path d="M0 0 V-12 l7 -3" fill="none" stroke="${K}" stroke-width="2"/><ellipse cx="-2" cy="0" rx="3.5" ry="2.6" fill="${K}"/></g></g>`).join('');
+const cathedralNight=(x,y,s)=>salisbury(x,y,s)+`<g transform="translate(${x} ${y}) scale(${s})">${[-92,-72,-52,34,54,74,94].map(w=>`<path d="M${w-4} -10 v-16 a4 4 0 0 1 8 0 v16 Z" fill="#ffd84a" opacity=".8"/>`).join('')}</g>`;
+const ben=(x,y,s,o={})=>person(x,y,s,{kind:'roman',tall:true,...o});
+const pudding=(x,y,s,o={})=>bishop(x,y,s,{wide:true,robe:'#7d5aa6',trim:'#f2c230',...o});
+const roger=(x,y,s,o={})=>bishop(x,y,s,{glasses:true,...o});
+
+/* ---------- scenes ---------- */
+const S={
+cover:()=>nightSky()+snow()+cathedralNight(200,214,.8)+snowGround(214)+tree(330,236,.75)+
+  bridgey(80,254,.85,{sandwich:true,say:'Merry Christmas, everybody!'})+dog(190,256,.8,{say:'Woof! Look at my jumper!'})+jumper(190,256,.8)+
+  keith(262,256,.8,{say:'Kok-kok! Merry Christmas!'})+mitre(262+19*.8,256-56*.8,.8)+sfx(200,46,'MERRY CHRISTMAS!',26,-4,'#ffd84a'),
+snowfall:()=>sky('storm')+snow(34)+salisbury(255,226,.72)+snowGround(222)+bridgey(100,254,1.15,{say:'The biggest Christmas feast EVER!'})+
+  bubble(14,24,'Biggest feast EVER!',100,100)+holly(360,236,1.4),
+court:()=>sky('day')+snow(12)+salisbury(330,208,.45)+snowGround(222)+
+  bubble(10,14,'Good morning, Salisbury!',48,150)+
+  bridgey(48,254,.78,{say:'Good morning, Salisbury!'})+
+  roger(122,254,.78,{say:'Just one more brick…'})+brick(78,254,20,9,'#d62f3a')+brick(150,254,20,9,'#2f6fd0')+brick(112,253,18,9,'#f2c230')+
+  pudding(196,254,.78,{sleepy:true,say:'Zzzzz… amen… zzzzz…'})+sfx(204,120,'Zzz…',18,-4,'#5a6fa0','zzz')+
+  keith(292,254,.78,{say:'Kok-kok! I’m Keith!',cls:'bob'})+
+  `<path d="M338 226 h-14 M342 214 h-20 M340 238 h-12" stroke="#8a97ab" stroke-width="3" stroke-linecap="round" opacity=".6"/>`+
+  dog(366,254,.55,{say:'Woof! Zoom! Any prawns?'})+jumper(366,254,.55),
+
+town:()=>sky('day')+snow(14)+snowGround(222)+
+  `<rect x="128" y="124" width="76" height="98" fill="#e3dccb" ${OL}/><path d="M118 126 L166 94 L214 126 Z" fill="#8f8a80" ${OL}/><rect x="150" y="150" width="30" height="34" rx="3" fill="#4a6fa5" ${OL2}/><rect x="188" y="84" width="12" height="26" fill="#b9b3a8" ${OL2}/>`+
+  `<g transform="translate(96 0)"><line x1="0" y1="140" x2="0" y2="226" stroke="${K}" stroke-width="4"/><rect x="-12" y="136" width="24" height="9" fill="#ffe27a" ${OL2}/></g>`+
+  ben(80,254,.82,{bonk:true,say:'Ouch! Who put that there?'})+
+  gull(166,86,1.4,{cls:'bob',say:'Squawk! Fourteen chimneys. All present!'})+
+  bard(250,254,.9,{say:'What rhymes with prawn? Yawn? Dawn? Cornflakes?'})+
+  witch(332,254,.82,{smile:true,wave:true,say:'Hello, Salisbury! Sparkly wave!'}),
+
+party:()=>nightSky()+snow(10)+cathedralNight(200,210,.6)+snowGround(212)+
+  `<path d="M-10 78 Q60 112 130 82 T270 82 T410 78" fill="none" stroke="${K}" stroke-width="2.5"/>`+
+  [20,80,140,200,260,320,380].map((x,i)=>lanternGlow(x,[96,104,92,88,98,96,86][i])).join('')+
+  sfx(200,40,'PARTY!',30,-3,'#ffd84a','pulse')+
+  bridgey(40,256,.72,{mode:'wide',cls:'bob',say:'Everybody dance!'})+
+  dog(100,256,.62,{cls:'bob',say:'Woof! Victory lap!'})+jumper(100,256,.62)+
+  keith(188,256,.7,{say:'Kok-kok! One, two, three!',cls:'bob'})+mitre(188+19*.7,256-56*.7,.7)+
+  pudding(258,256,.72,{sleepy:true,say:'Zzz… lovely waltz… zzz…'})+
+  ben(318,256,.74,{bonk:true,say:'Ouch! Who put that there?'})+
+  witch(372,256,.66,{smile:true,wave:true,say:'More sparkles!'})+
+  gull(300,60,1,{cls:'bob',say:'Squawk! Loop-the-loop!'}),
+
+sandwich:()=>`<rect width="400" height="260" fill="#f6e3ae"/><rect x="-10" y="168" width="420" height="100" fill="url(#check)" ${OL}/>`+plate(210,214,118)+
+  sandwich(210,206,2.2,{say:'Twelve prawns, holly and extra sauce!'})+holly(210,128,2)+bridgey(60,254,.85,{say:'Nobody stuffs a turkey like me!'})+
+  bubble(220,20,'We’re having prawns!',280,60),
+clock:()=>towerInside()+cog(110,120,46,'#a87a4a',{spin:'spin'})+cog(186,92,28,'#8a6a40',{spin:'spin',rev:true})+cog(240,150,36,'#a87a4a',{spin:'spin'})+bell(330,110,1.2)+pendulum(160,150,70,'swing')+
+  bard(330,254,1.05,{say:'One of the oldest clocks in the world!'})+sfx(120,40,'TICK… TOCK…',22,-4,'#ffd84a'),
+tree:()=>sky('day')+snow(14)+snowGround(226)+tree(200,236,1.5,{star:false})+
+  ben(300,254,1.05,{bonk:true,say:'The star is on! Ouch!'})+`<g transform="translate(200 48)">${star(0,0,14,'#ffd84a','pulse',0)}</g>`+
+  roger(80,254,1.05,{say:'The biggest tree in Salisbury!'}),
+choir:()=>`<rect width="400" height="260" fill="#ddd3c1"/><path d="M290 200 V80 Q330 30 370 80 V200 Z" fill="#4a6fa5" ${OL}/><path d="M330 46 V200 M290 120 H370" stroke="${K}" stroke-width="3"/><rect x="-10" y="215" width="420" height="50" fill="#9a8a72" ${OL}/>`+
+  person(60,252,.95,{kind:'priest',hood:true})+person(112,252,.95,{kind:'priest',hood:true})+person(164,252,.95,{kind:'priest',hood:true})+
+  keith(250,250,1.25,{say:'Kok-kok! (That means: everybody sing!)',cls:'bob'})+notes(110,150)+notes(260,150),
+verses:()=>sky('dusk')+stars(5)+snowGround(222,'#d9e2ee')+bard(150,252,1.3,{say:'Only seven verses!'})+
+  `<g transform="translate(240 200) rotate(-8)"><rect x="-20" y="-60" width="40" height="88" fill="#fbf1d0" ${OL2}/>${[0,1,2,3,4,5,6].map(i=>`<path d="M-14 ${-50+i*11} h28" stroke="#8a7a5a" stroke-width="2"/>`).join('')}</g>`+
+  bridgey(340,254,.8,{say:'Is that the time?'})+sfx(320,60,'SEVEN VERSES?!',22,-6,'#ffd84a'),
+louise:()=>nightSky()+snow(16)+cloud(110,80,.6,3)+cathedralNight(140,240,.55)+snowGround(236,'#dfe8f2')+gull(250,110,1.8,{cls:'bob',say:'Squawk! Chief Sleigh Spotter on duty!'})+
+  bubble(150,20,'No sleigh yet!',240,90),
+cook:()=>`<rect width="400" height="260" fill="#f6e3ae"/><rect x="40" y="30" width="80" height="64" rx="6" fill="#c9dcec" ${OL}/>${snow(6)}<rect x="-10" y="176" width="420" height="90" fill="#a7754e" ${OL}/>`+
+  mincepies(130,196,1.1)+cracker(250,186,1,'#d62f3a',-10)+cracker(300,200,1,'#2f6fd0',8)+cracker(340,176,.9,'#3fa65a',-4)+
+  person(60,256,1,{kind:'priest',say:'Mince pies and crackers for everyone!'})+cat(370,256,.9,{say:'Mrrow! Is that sauce?'}),
+birdbishop:()=>`<rect width="400" height="260" fill="#ddd3c1"/><rect x="-10" y="215" width="420" height="50" fill="#9a8a72" ${OL}/>`+
+  pudding(110,252,1.35,{sleepy:true,say:'Your mitre, Bishop Keith!'})+keith(270,252,1.5,{say:'Kok-kok! Rule one: everyone shares!'})+mitre(270+19*1.5,252-56*1.5,1.5)+
+  sfx(270,40,'BIRD BISHOP!',28,-4,'#ffd84a'),
+grizelda:()=>sky('dusk')+stars(6)+snowGround(222,'#d9e2ee')+
+  `<g transform="translate(200 236)"><path d="M-36 0 Q-40 -34 -30 -40 H30 Q40 -34 36 0 Z" fill="#2b2233" ${OL}/>${[0,1,2].map(i=>`<g transform="translate(${-12+i*12} -46)"><g class="zzz" style="animation-delay:-${i}s"><path d="M0 0 q-4 -6 0 -12 q4 -6 0 -12" fill="none" stroke="#fff" stroke-width="2"/></g></g>`).join('')}</g>`+
+  witch(90,252,1.15,{smile:true,say:'Mulled apple juice! And a jumper!'})+pudding(330,254,.95,{say:'This tastes suspiciously of sherry again.'})+
+  bubble(214,24,'Suspiciously sherry-ish…',330,110),
+eve:()=>nightSky()+snow(20)+cathedralNight(200,214,.85)+snowGround(214)+
+  [60,110,290,340].map((x,i)=>person(x,252,.75,{kind:i%2?'soldier':'priest'})+lanternGlow(x+18,212)).join('')+
+  bridgey(200,256,.8,{say:'Nearly midnight!'}),
+stop:()=>towerInside()+cog(110,120,46,'#a87a4a')+cog(186,92,28,'#8a6a40')+cog(240,150,36,'#a87a4a',{crack:true})+bell(330,110,1.2)+pendulum(160,150,70,'')+
+  sfx(200,40,'BONG… BONG… CLUNK.',26,-3,'#ffd84a')+sfx(300,220,'11:55',30,0,'#fff'),
+panic:()=>nightSky()+snow(12)+snowGround(222)+roger(100,252,1.15,{say:'If it never strikes midnight, Christmas can’t come!'})+
+  mincepies(290,232,1.2)+pudding(290,226,.8,{sleepy:true,cls:'shake',say:'Oof! Mince pies!'})+bubble(10,22,'Christmas can’t come!',100,100)+sfx(300,80,'SPLAT!',30,8,'#ffd84a'),
+crack:()=>towerInside()+cog(150,140,70,'#a87a4a',{crack:true})+lanternGlow(60,100)+
+  gull(300,120,1.7,{cls:'bob',say:'Squawk! The cog is cracked!'})+bubble(214,24,'It’s cracked!',300,90),
+legocog:()=>towerInside()+lanternGlow(200,60)+cog(200,170,38,'#d62f3a',{lego:true})+brick(250,220,20,10,'#d62f3a')+brick(276,224,14,8,'#d62f3a')+
+  bridgey(80,254,1.05,{mode:'wide',say:'Clickety-clack! One Lego cog!'})+roger(330,254,1,{say:'It fits exactly!'}),
+dogrun:()=>nightSky()+snow(24)+cathedralNight(290,226,.6)+snowGround(226)+dog(150,240,1.1,{say:'Woof! Special delivery!'})+jumper(150,240,1.1)+
+  `<g transform="translate(212 186)">${cog(0,0,12,'#d62f3a',{lego:true})}</g>`+sfx(80,80,'ZOOM!',30,-8,'#fff'),
+noreach:()=>towerInside()+cog(110,90,40,'#a87a4a')+cog(200,80,36,'#d62f3a',{lego:true})+pendulum(300,40,130,'')+
+  bridgey(90,254,1,{say:'We can’t reach the pendulum!'})+gull(220,214,1,{stand:true,say:'It needs a push!'})+bubble(150,112,'Too high!',112,150),
+ladder:()=>towerInside()+`<g transform="translate(250 0)"><path d="M-20 260 L-6 20 M20 260 L34 20" stroke="#8a5a34" stroke-width="6"/>${[0,1,2,3,4,5,6,7,8].map(i=>`<path d="M${-18+i*1.6} ${240-i*26} H${22+i*1.6}" stroke="#8a5a34" stroke-width="5"/>`).join('')}</g>`+
+  ben(262,196,.95,{say:'Up I go!'})+person(90,254,1.05,{kind:'priest',say:'I’ll hold the ladder!'})+bubble(10,24,'I’ll hold the ladder!',90,120),
+bonk:()=>towerInside()+cog(80,70,34,'#a87a4a')+cog(150,60,30,'#d62f3a',{lego:true})+pendulum(270,30,120,'swing')+
+  ben(220,254,1.25,{bonk:true,say:'Ouch!'})+sfx(320,110,'BONK!',44,10,'#ffd84a','pulse'),
+midnight:()=>nightSky()+burstStars()+cathedralNight(200,214,.85)+snowGround(214)+
+  ben(110,254,.85,{bonk:true,say:'Ouch! Who put that there? Brilliant!'})+bridgey(290,254,.9,{mode:'wide',say:'It’s CHRISTMAS!'})+
+  sfx(200,44,'BONG! BONG! BONG!',26,-3,'#ffd84a','pulse'),
+sleigh:()=>nightSky()+snow(10)+`<circle cx="230" cy="80" r="48" fill="#fff3b0" ${OL}/>`+sleigh(300,92,1.1)+cathedralNight(110,236,.45)+snowGround(232,'#dfe8f2')+
+  gull(110,120,1.3,{cls:'bob',say:'Squawk! He’s coming!'})+bubble(10,20,'He’s coming!',100,96),
+feast:()=>`<rect width="400" height="260" fill="#f6e3ae"/>${holly(40,30,1.6)}${holly(360,30,1.6)}<rect x="-10" y="176" width="420" height="90" fill="url(#check)" ${OL}/>`+
+  plate(200,210,90)+sandwich(200,202,1.7)+holly(200,140,1.4)+bridgey(60,254,.8,{sandwich:true,say:'Everyone shares!'})+
+  dog(330,256,.85,{say:'Woof! The thirteenth prawn!'})+jumper(330,256,.85)+prawn(372,214,1,0),
+crackers:()=>`<rect width="400" height="260" fill="#f6e3ae"/><rect x="-10" y="200" width="420" height="70" fill="#a7754e" ${OL}/>`+
+  bridgey(90,254,1.05,{say:'BANG! Ooh, a paper hat!'})+cracker(160,150,1.1,'#d62f3a',-6)+ben(240,254,.9,{say:'A crown for my helmet!'})+paperCrown(240,254-126*.9,.9,'#9dff7a')+
+  cat(350,256,1,{sauce:true,say:'Mrrow! Pink sauce AGAIN!'})+sfx(160,110,'BANG!',32,-8,'#ffd84a','pulse'),
+carol:()=>nightSky()+snow(16)+tree(330,234,.8)+snowGround(222)+bard(160,252,1.25,{say:'Snow on the spire and frost on the hill!'})+
+  keith(250,252,.9,{say:'Kok-kok! Kok-kok!',cls:'bob'})+notes(190,120)+witch(60,254,.8,{smile:true,say:'Lovely!'}),
+night:()=>`<rect width="400" height="260" fill="#2b2f57"/><rect x="40" y="30" width="90" height="80" rx="4" fill="url(#night)" ${OL}/>${snow(5)}<path d="M85 30 V110 M40 70 H130" stroke="${K}" stroke-width="3"/>`+
+  `<rect x="110" y="112" width="180" height="80" rx="10" fill="#8a5a34" ${OL}/><ellipse cx="200" cy="150" rx="46" ry="16" fill="#fff" ${OL}/>`+
+  bridgey(200,232,1.15,{mode:'asleep',nightcap:true,say:'honk… shoo…'})+`<path d="M86 166 Q200 150 314 166 L326 262 L74 262 Z" fill="#d62f3a" ${OL}/>`+holly(200,200,1.2)+
+  cat(345,252,.9,{whisk:true,asleep:true,say:'(my whiskers are wobbling!)'})+`<g class="alt1">${sfx(300,96,'honk…',18,-6,'#bfe6f6')}</g><g class="alt2">${sfx(300,96,'shoo…',18,4,'#bfe6f6')}</g>`,
+end:()=>nightSky()+snow(20)+cathedralNight(200,214,.85)+snowGround(214)+tree(60,240,.6)+tree(340,240,.6)+sfx(200,48,'THE END',38,-4,'#ffd84a')+sfx(200,90,'Merry Christmas!',20,0,'#fff'),
+facts:()=>`<rect width="400" height="260" fill="#f3e6c4"/><path d="M0 0 H400 V260 H0 Z" fill="none" stroke="#d9c595" stroke-width="20"/>`+
+  cog(90,160,40,'#a87a4a')+bell(90,110,.6)+keith(210,206,1,{say:'The Boy Bishop is real! The Bird Bishop is not!'})+mitre(229,150,1)+
+  `<g data-say="Lego came 600 years after the clock!"><g>`+cog(320,170,30,'#d62f3a',{lego:true})+`</g></g>`+
+  sfx(200,46,'REAL OR MADE UP?',26,0,'#f29bb0')+sfx(90,232,'REAL',18,0,'#7ac74f')+sfx(210,232,'BOTH',18,0,'#f2c230')+sfx(320,232,'MADE UP',18,0,'#f29bb0')
+};
+function burstStars(){let s='';[[70,70,'#ff7ab0'],[330,64,'#ffd84a'],[200,110,'#9dff7a']].forEach(([x,y,c],k)=>s+=star(x,y,16,c,'pulse',k*.4));return s}
+
+const P=[
+{s:'cover',t:`<p class="lead">A Christmas story from Salisbury, with Lord Bridgey, Super Dog, Keith, Louise, Ben, Joanna, Grizelda and the bishops.</p><p class="note">About sixteen minutes. Press <b>Next</b> to begin, and tap anyone in the pictures to hear them talk.</p>`},
+{s:'snowfall',t:`<p>All was well in the kingdom of Old Sarum. It was the week before Christmas, and snow was falling softly on Salisbury. It settled on the roofs, on the river banks, and right on the very tip of the cathedral's tall, pointy spire.</p><p>Lord Bridgey strolled through the snow, his crown slipping over one eye, twirling his moustache and nodding to everybody he met.</p><p>"Good morning, Salisbury!" he said. "This Christmas, we shall have the biggest feast this kingdom has ever seen!"</p>`},
+{s:'court',t:`<p>At the castle, everybody was doing exactly what they always did.</p><p>Bishop Roger was building something out of Lego, and it was very nearly finished. Bishop Pudding was fast asleep in his chair. <i>Zzzzz.</i></p><p>Keith the pheasant strutted up and down, puffing out his chest. "Kok-kok!" he said, which meant "Good morning, everybody. I'm Keith." And Super Dog zoomed round the castle forty times before breakfast, cape flapping, stopping only to ask if there were any prawns.</p>`},
+{s:'town',t:`<p>Out in the snowy streets, Ben the Roman strode along, ducking under every doorway, and banged his head on a lantern anyway. "Ouch! Who put that there?"</p><p>On a roof above, Louise the seagull pushed her round glasses up her beak and counted the chimneys. "Squawk! Fourteen. All present!"</p><p>Joanna the bard wandered by, scribbling and muttering. "What rhymes with prawn? Yawn? Dawn? Cornflakes?" And Grizelda the witch gave a sparkly wave from her doorway. Ever since the business with the prawn sandwich, she and Salisbury had been the best of friends.</p>`},
+{s:'sandwich',t:`<p>"And at the middle of the feast," said Lord Bridgey, "a giant Christmas prawn sandwich. Twelve prawns, crunchy lettuce, extra pink sauce, and a sprig of holly on top."</p><p>"No turkey?" asked the cook.</p><p>"Turkey?" said Lord Bridgey, puffing out his chest. "Nobody stuffs a turkey like me."</p><p>"We're having prawns," said everybody.</p>`},
+{s:'tree',t:`<p>Everybody had a Christmas job.</p><p>Bishop Roger, who loved building things, built the biggest Christmas tree in Salisbury, with gold ribbons and shiny baubles. But nobody could reach the top to put on the star.</p><p>Except Ben the Roman, who was far too tall. He popped the star on top, stepped back to admire it, and <i>BONK</i>, banged his head on a lamp. "Ouch! Who put that there?"</p><p>He hung the high baubles too, and bonked his head on three of them.</p>`},
+{s:'choir',t:`<p>Keith the pheasant was put in charge of the carol choir. He stood at the front, puffed out his chest and began every carol the same way: "Kok-kok!"</p><p>Sometimes "kok-kok" meant "Ready, everyone?" Sometimes it meant "A bit louder, please." And once it meant "Bishop Pudding, you're asleep again."</p><p>The priests sang. The soldiers hummed. Ben sang very loudly and very wrongly, and nobody minded one bit.</p>`},
+{s:'verses',t:`<p>Joanna the bard was writing a brand-new carol, just for Christmas Eve. She scribbled and strummed and scribbled some more.</p><p>"How's it going, Joanna?" asked Lord Bridgey.</p><p>"Wonderfully!" said Joanna. "I've written a carol with seven verses."</p><p>Everyone looked at the clock.</p>`},
+{s:'louise',t:`<p>"I'll be Chief Sleigh Spotter," said Louise, pushing her little round glasses up her beak. "I've got the best eyes in Salisbury. Well, with these on."</p><p>Every night, Louise flew high over the snowy roofs, watching the stars for a sleigh and reindeer. "Squawk! No sleigh yet!" she'd call down. "But I'm watching!"</p><p>Sometimes she spotted a shooting star. Once she spotted an owl in a woolly hat. But no sleigh. Not yet.</p>`},
+{s:'grizelda',t:`<p>Grizelda the witch stirred a big pot of warm mulled apple juice with cinnamon and oranges. She also knitted Super Dog a red Christmas jumper with snowflakes on it, to wear under his cape.</p><p>Bishop Pudding took a sip of the apple juice. "Hmm," he said. "This tastes suspiciously of sherry again."</p>`},
+{s:'cook',t:`<p>The cook baked a mountain of mince pies, each one with a little pastry star on top. Then she made Christmas crackers in red, blue and green, with a paper hat and a joke inside every one.</p><p>The royal cat sniffed every mince pie, one by one, just to make sure they were safe.</p>`},
+{s:'clock',t:`<p>"And at midnight on Christmas Eve," said Joanna the bard, "we'll all listen to the great clock."</p><p>High up in the cathedral, there was a very old clock. It had no face and no hands. Instead it had big wooden wheels with teeth called cogs, a swinging pendulum, and a bell that went <i>BONG</i>. It had been ticking for hundreds of years.</p><p>"When it strikes twelve on Christmas Eve," said Joanna, "Christmas begins." Everyone agreed it was the one thing in Salisbury that never went wrong.</p>`},
+{s:'birdbishop',t:`<p>Long ago in Salisbury, at Christmas time, a child would be chosen to be bishop for the day. They called it the Boy Bishop.</p><p>"This year," said Bishop Pudding with a big yawn, "we'll have a Bird Bishop." And he put his purple mitre on Keith's head.</p><p>Keith made his very first rule at once. "Kok-kok!" he said, which this time meant: "Everyone shares."</p>`},
+{s:'eve',t:`<p>At last it was Christmas Eve. Everyone wrapped up warm in scarves and mittens and gathered outside the cathedral in the crunchy snow, holding lanterns. The windows glowed gold. The stars twinkled.</p><p>Super Dog wore his new jumper. Keith wore his mitre. Louise wiped the snow off her glasses.</p><p>"Nearly midnight," whispered Lord Bridgey, checking his pocket watch. "Listen for the clock!"</p>`},
+{s:'stop',t:`<p>High in the tower, the great clock ticked. And tocked. And ticked. Then the big wooden wheels creaked, and groaned, and went…</p><p class="loud">CLUNK.</p><p>Then nothing. No tick. No tock. Lord Bridgey looked at his watch. It was five minutes to midnight, and the great clock had stopped.</p>`},
+{s:'panic',t:`<p>"Oh no!" cried Bishop Roger. "If the clock never strikes midnight, Christmas can't come!"</p><p>Everyone gasped. Ben dropped his lantern. Keith dropped his mitre. And Bishop Pudding was so shocked that he fainted, backwards, right into the mince pies. <i>SPLAT!</i></p>`},
+{s:'crack',t:`<p>"Leave it to me!" said Louise. She flew up, up, up through the snowflakes, in through the little window at the top of the tower, and peered at the great wooden wheels through her glasses.</p><p>"Squawk! I can see the problem!" she called. "One of the cogs has cracked in the cold!"</p><p><i>Four minutes to midnight.</i></p>`},
+{s:'legocog',t:`<p>Lord Bridgey reached into his royal pocket and pulled out a bag that went <i>clickety-clack</i>. His Lego!</p><p>By the light of a lantern, Lord Bridgey and Bishop Roger clicked bricks together, round and round, counting every tooth, until they had built a bright red Lego cog exactly the same size as the cracked one.</p><p>"It's perfect," said Bishop Roger. "But who's fast enough to get it up the tower before midnight?"</p><p><i>Three minutes to midnight.</i></p>`},
+{s:'dogrun',t:`<p>There was a bark. A flash of red cape. A blur of fluffy ears, and a Christmas jumper.</p><p>It was <b>SUPER DOG!</b> He took the Lego cog in his mouth and zoomed through the snow, faster than a horse, faster than an arrow, faster than a sleigh, and bounded up all 332 steps of the tower without stopping once.</p><p><i>Two minutes to midnight!</i></p>`},
+{s:'noreach',t:`<p>Up in the tower, everyone helped Super Dog slide the Lego cog into place. It fitted perfectly.</p><p>But the clock still didn't move. "The pendulum needs a push to start it," said Bishop Roger. "And it's right up there."</p><p>Lord Bridgey stretched. Bishop Roger jumped. Louise pushed with her beak, but she wasn't heavy enough. It was much too high.</p><p><i>One minute to midnight!</i></p>`},
+{s:'ladder',t:`<p>Then everybody turned and looked at Ben.</p><p>"Me?" said Ben. "I'm the tallest person in Wiltshire!" He grabbed a ladder and started to climb.</p><p>"Careful, Ben!" called the cook, hurrying over. "Somebody hold the ladder." She looked up at Ben's very long legs. "I'll hold the ladder."</p>`},
+{s:'bonk',t:`<p>Ben climbed higher and higher. He reached the very top step, stretched out his arm, and tripped on his own sandal.</p><p>He wobbled. He tottered. And his head swung forwards and hit the great golden pendulum with an enormous…</p><p class="loud">BONK!</p>`},
+{s:'midnight',t:`<p>The pendulum swung. The cogs turned. The red Lego cog went round and round. And the great bell began to ring.</p><p class="loud">BONG! BONG! BONG!</p><p>It rang twelve times. It was midnight, with three seconds to spare. It was Christmas!</p><p>"Ouch! Who put that there?" said Ben, rubbing his head and grinning from ear to ear. For once, banging his head was the best thing he had ever done.</p>`},
+{s:'sleigh',t:`<p>Just then, Louise gave a great squawk from the top of the spire.</p><p>"Squawk! Look! He's coming!"</p><p>Everyone looked up. And there, flying across the big round moon, was a sleigh pulled by reindeer, with one little red nose glowing at the front.</p><p>"Hooray!" cried everybody. Lord Bridgey twirled his moustache. "A clock fixed and Christmas saved," he said. "That deserves a party!"</p>`},
+{s:'party',t:`<p>And what a party it was! Grizelda waved her wand and hung glowing lanterns all across the square. Keith conducted the choir in his Bird Bishop mitre. Super Dog did a victory lap, so fast his jumper nearly came off. Bishop Roger built a Lego snowman.</p><p>Bishop Pudding woke up just long enough to waltz, and fell asleep halfway through, still waltzing. Ben danced his very best and bonked his head on a lantern. "Ouch! Who put that there?" everybody shouted with him. And Louise did loop-the-loops over the cathedral until her glasses nearly fell off.</p>`},
+{s:'feast',t:`<p>On Christmas morning, everyone sat down to the biggest feast Salisbury had ever seen. In the middle was the giant Christmas prawn sandwich, holly and all.</p><p>And Lord Bridgey remembered the Bird Bishop's rule. He shared it with everyone: Bishop Roger, Bishop Pudding, Grizelda, Joanna, Ben, Louise, the cook and the cat. And the thirteenth prawn, the extra-special juicy one, went to Super Dog in his Christmas jumper.</p>`},
+{s:'crackers',t:`<p>Then they pulled the crackers. <i>BANG!</i></p><p>Out fell paper hats and terrible jokes. "Why did the prawn go red?" read Lord Bridgey. "Because it saw the sandwich dressing!" Everybody groaned. Super Dog howled. Ben put his paper crown on top of his Roman helmet. Lord Bridgey put his on top of his real crown, and both slipped over one eye. And the royal cat ended up covered in pink sauce, again.</p>`},
+{s:'carol',t:`<p>Then Joanna stood by the Christmas tree and sang her new carol. Keith did the "kok-koks" in between. (She only sang one verse of the seven. Everyone was very grateful.)</p><p class="rhyme">Snow on the spire and frost on the hill,<br>The great clock is ticking, the town is all still,<br>So share all your prawns and sing out with cheer,<br>Merry Christmas, Salisbury, and a happy new year!</p>`},
+{s:'night',t:`<p>That night, Lord Bridgey climbed into his big royal bed with a full tummy and a happy heart. And soon, all through the castle, you could hear a teeny, tiny snore:</p><p><i>"honk… shoo… honk… shoo…"</i></p><p>It didn't blow anything away. Except, a little bit, the royal cat's whiskers.</p>`},
+{s:'end',t:`<p>And high above Salisbury, the great clock ticked on, with one bright red Lego cog going round inside it.</p><p>Merry Christmas, everybody.</p><p class="end">The End.</p>`},
+{s:'facts',t:`<p><b>Real or made up?</b> Salisbury Cathedral really has one of the oldest working clocks in the world, made around 1386. It has no face, just iron wheels, a pendulum-like swinging part and a bell. The cathedral spire really is the tallest in England, and climbing the tower really does take hundreds of steps.</p><p>Boy Bishops really happened at Salisbury: a choirboy was made bishop for a few days around Christmas. The Bird Bishop, the cracked cog, the Lego fix and Ben's bonk are made up. And Lego wasn't invented until about 600 years after the clock was built!</p>`}
+];
+
+/* ---------- reader ---------- */
+const stage=document.getElementById('stage'),cap=document.getElementById('cap'),count=document.getElementById('count'),
+  prev=document.getElementById('prev'),next=document.getElementById('next'),bar=document.getElementById('bar'),panel=document.getElementById('panel'),hint=document.getElementById('hint');
+let i=0;
+try{const v=parseInt(localStorage.getItem('bridgey-xmas-page'),10);if(v>=0&&v<P.length)i=v}catch(e){}
+function render(){
+  const p=P[i];
+  stage.innerHTML=`<svg viewBox="0 0 400 260" role="img" aria-label="Story picture ${i+1}">${defs()}${S[p.s]()}</svg>`;
+  cap.innerHTML=p.t;fitText();
+  count.textContent=`Page ${i+1} of ${P.length}`;
+  bar.style.width=((i+1)/P.length*100)+'%';
+  prev.disabled=i===0;
+  next.textContent=i===P.length-1?'Read again':'Next';
+  hint.hidden=i>1;
+  try{localStorage.setItem('bridgey-xmas-page',i)}catch(e){}
+}
+function go(d){const n=i+d;if(n<0)return;i=n>=P.length?0:n;render();if(cap.getBoundingClientRect().top<0)panel.scrollIntoView({behavior:'smooth',block:'start'})}
+prev.addEventListener('click',()=>go(-1));
+next.addEventListener('click',()=>go(1));
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
+let sx=null,sy=null;
+panel.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+panel.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1)});
+let sayEl=null,sayT=null;
+stage.addEventListener('click',e=>{
+  const t=e.target.closest('[data-say]');if(!t)return;
+  const tap=t.firstElementChild;
+  if(tap&&tap.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)tap.animate([{transform:'translateY(0)'},{transform:'translateY(-12px)'},{transform:'translateY(0)'}],{duration:360,easing:'ease-out'});
+  const r=panel.getBoundingClientRect();
+  if(sayEl)sayEl.remove();clearTimeout(sayT);
+  speak(t.dataset.say,+t.dataset.pitch||1,+t.dataset.rate||.95,t.dataset.char);
+  sayEl=document.createElement('div');sayEl.className='say';sayEl.textContent=t.dataset.say;
+  panel.appendChild(sayEl);
+  const w=sayEl.offsetWidth;
+  let x=e.clientX-r.left;x=Math.max(w/2+8,Math.min(r.width-w/2-8,x));
+  const y=Math.max(sayEl.offsetHeight+10,e.clientY-r.top);
+  sayEl.style.left=x+'px';sayEl.style.top=y+'px';
+  sayT=setTimeout(()=>{if(sayEl){sayEl.remove();sayEl=null}},2200);
+});
+/* ---------- character voices ---------- */
+const synth=window.speechSynthesis;
+const PREF={bridgey:/ryan|thomas|daniel|arthur|george|uk english male/i,roger:/elliot|oliver|ethan|rishi|guy/i,pudding:/noah|aaron|thomas|fred|ralph/i,
+  witch:/libby|serena|martha|kate|hollie|abbi/i,keith:/maisie|alfie|bella|fiona|moira|karen/i,dog:/ethan|alfie|maisie|samantha|aria|guy/i,
+  cat:/bella|olivia|sonia|tessa|stephanie/i,gull:/hollie|abbi|olivia|sonia|jenny/i,person:/thomas|ryan|daniel|oliver/i,ben:/guy|ryan|elliot|alfie|tom|rishi/i,joanna:/hollie|libby|sonia|serena|kate|olivia|female/i};
+const NOVELTY=/zarvox|trinoids|bad news|good news|bells|boing|bubbles|cellos|whisper|wobble|albert|jester|organ|superstar|ralph|fred|junior|grandpa|grandma|rocko|eddy|flo|reed|sandy|shelley/i;
+const QUALITY=/natural|neural|online|premium|enhanced|google/i;
+let vmap={};
+const NAMES={bridgey:'Lord Bridgey',roger:'Bishop Roger',pudding:'Bishop Pudding',witch:'Grizelda',keith:'Keith',dog:'Super Dog',cat:'Royal cat',gull:'Louise the seagull',person:'Soldiers & priests',ben:'Ben the Roman',joanna:'Joanna the bard'};
+const SAMPLE={bridgey:'Hello! I am Lord Bridgey!',roger:'I love building things!',pudding:'Zzz… is that a prawn sandwich?',witch:'Prawns and bread and sauce so pink!',keith:'Kok-kok! I am Keith the pheasant!',dog:'Woof! Super Dog to the rescue!',cat:'Mrrow! Pink sauce!',gull:'Squawk! I am Louise! Free prawns!',person:'Your trumpets are too loud!',ben:'Ouch! Who put that there?',joanna:'Twelve prawns, a dog, a pheasant too!'};
+const PV={bridgey:[.85,.9],roger:[1,.95],pudding:[.8,.85],witch:[1.15,.9],keith:[1.3,1.05],dog:[1.2,1.05],cat:[1.35,1],gull:[1.3,1.1],person:[.95,.95],ben:[.9,1.05],joanna:[1.1,.95]};
+const WIDE={bridgey:.65,roger:1,pudding:.5,witch:1.45,keith:1.8,dog:1.35,cat:1.95,gull:1.65,person:.85,ben:.75,joanna:1.25};
+let chosen={};try{chosen=JSON.parse(localStorage.getItem('bridgey-voices')||'{}')||{}}catch(e){}
+function pickVoices(){if(!synth)return;const raw=synth.getVoices();const all=raw.filter(v=>!NOVELTY.test(v.name));const en=all.filter(v=>/^en/i.test(v.lang));const pool=en.length?en:(all.length?all:raw);vmap={};const used=new Set();
+  const score=(v,c)=>(QUALITY.test(v.name)?4:0)+(PREF[c].test(v.name)?3:0)+(/en[-_]GB/i.test(v.lang)?1:0)-(used.has(v.name)?10:0);
+  Object.keys(PREF).forEach(c=>{const pick=chosen[c]&&raw.find(v=>v.name===chosen[c]);const v=pick||[...pool].sort((a,b)=>score(b,c)-score(a,c))[0];if(v){vmap[c]=v;used.add(v.name)}})}
+function speak(t,p,r,ch){
+  if(!synth||!window.SpeechSynthesisUtterance)return;
+  synth.cancel();if(!Object.keys(vmap).length)pickVoices();
+  const u=new SpeechSynthesisUtterance(t.replace(/[()]/g,'').replace(/([A-Za-z])\1{3,}/g,'$1$1$1'));
+  const v=vmap[ch];if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';
+  const shared=!v||Object.values(vmap).filter(x=>x.name===v.name).length>1;
+  const [bp,br]=PV[ch]||[p||1,r||.95];
+  u.pitch=Math.min(2,shared?(WIDE[ch]||bp):bp);u.rate=br;synth.speak(u)}
+const vlist=document.getElementById('vlist'),vnote=document.getElementById('vnote'),vbox=document.getElementById('voices');
+function esc(t){return t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function buildVoiceUI(){
+  const vs=synth?synth.getVoices():[];
+  if(!vs.length){vlist.innerHTML='';vnote.textContent="This browser doesn't offer any voices here. Try opening the page in Microsoft Edge or Chrome.";return}
+  pickVoices();
+  const en=vs.filter(v=>/^en/i.test(v.lang)),list=en.length?en:vs;
+  vlist.innerHTML=Object.keys(NAMES).map(c=>`<label for="v-${c}">${NAMES[c]}</label><select id="v-${c}" data-c="${c}"><option value="">Automatic${vmap[c]?' ('+esc(vmap[c].name)+')':''}</option>${list.map(v=>`<option value="${esc(v.name)}"${chosen[c]===v.name?' selected':''}>${esc(v.name)} · ${v.lang}</option>`).join('')}</select><button type="button" data-test="${c}">Hear</button>`).join('');
+  vnote.textContent=list.length<4?`Your browser only has ${list.length} English voice${list.length===1?'':'s'}, so characters share voices and get higher or lower pitches instead. Microsoft Edge has many more natural voices.`:`Your browser has ${list.length} English voices. Your choices are remembered on this device.`}
+vlist.addEventListener('change',e=>{const c=e.target.dataset.c;if(!c)return;if(e.target.value)chosen[c]=e.target.value;else delete chosen[c];try{localStorage.setItem('bridgey-voices',JSON.stringify(chosen))}catch(err){}pickVoices();speak(SAMPLE[c],1,1,c)});
+vlist.addEventListener('click',e=>{const c=e.target.dataset&&e.target.dataset.test;if(c)speak(SAMPLE[c],1,1,c)});
+vbox.addEventListener('toggle',()=>{if(vbox.open)buildVoiceUI();fitText()});
+/* ---------- shrink text to fit its box ---------- */
+function fitText(){
+  cap.style.fontSize='';
+  if(getComputedStyle(cap).position!=='absolute')return;
+  let size=1.35;cap.style.fontSize=size+'rem';
+  while(cap.scrollHeight>cap.clientHeight+1&&size>.72){size-=.03;cap.style.fontSize=size.toFixed(2)+'rem'}
+}
+window.addEventListener('resize',fitText);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitText);
+render();
+/* ---------- 3D adventure: three sets (Square, Hall, Tower) in one scene ---------- */
+const W3={on:false};
+function init3D(){
+  if(!window.THREE||!THREE.OrbitControls)return false;
+  const panel=document.getElementById('panel');
+  const canvas=document.createElement('canvas');canvas.id='c3d';canvas.setAttribute('aria-label','3D picture. Drag to look around, tap a character to hear them.');
+  let renderer;
+  try{renderer=new THREE.WebGLRenderer({canvas,antialias:true});}catch(e){return false}
+  if(!renderer.getContext())return false;
+  panel.appendChild(canvas);
+  renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const scene=new THREE.Scene();scene.background=new THREE.Color('#2c2350');scene.fog=new THREE.Fog('#2c2350',30,80);
+  const camera=new THREE.PerspectiveCamera(50,400/260,.1,160);camera.position.set(0,3.6,9.5);
+  const controls=new THREE.OrbitControls(camera,canvas);
+  controls.target.set(0,3.4,-3);controls.enablePan=false;controls.enableDamping=true;controls.dampingFactor=.08;
+  ['touchstart','touchend'].forEach(ev=>canvas.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));
+  const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+  const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+
+  /* lights (their strength and colour change with each page's "env") */
+  const hemi=new THREE.HemisphereLight('#fff2d8','#6a4a5a',.42);scene.add(hemi);
+  const key=new THREE.DirectionalLight('#fff0d0',.42);key.position.set(4,9,7);scene.add(key);
+  const moonL=new THREE.DirectionalLight('#a9bdff',.3);moonL.position.set(-5,8,3);scene.add(moonL);
+  const lamp=new THREE.PointLight('#ffc163',.9,10,1.6);lamp.position.set(-1.2,1.4,-.6);scene.add(lamp);
+  const warm=new THREE.PointLight('#ffd890',.35,16,1.4);warm.position.set(2,6,-1);scene.add(warm);
+
+  /* textures and materials */
+  function ctex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1])}return t}
+  function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+  const gm=new THREE.DataTexture(new Uint8Array([110,110,110,255,190,190,190,255,255,255,255,255]),3,1,THREE.RGBAFormat);gm.minFilter=gm.magFilter=THREE.NearestFilter;gm.needsUpdate=true;
+  const lam=c=>new THREE.MeshToonMaterial({color:c,gradientMap:gm});
+  const lamCache={};const L=c=>lamCache[c]||(lamCache[c]=lam(c));
+  const inkM=new THREE.MeshBasicMaterial({color:'#2b2233',side:THREE.BackSide});
+  /* old outline (scale about origin) used by the tower; inkAll gives an even outline on every face */
+  function ink(root,t=.05){const list=[];root.traverse(o=>{if(o.isMesh&&!o.userData.ink)list.push(o)});
+    list.forEach(m=>{m.geometry.computeBoundingSphere();const r=m.geometry.boundingSphere.radius||1;const o=new THREE.Mesh(m.geometry,inkM);o.userData.ink=true;
+      o.position.copy(m.position);o.rotation.copy(m.rotation);o.scale.copy(m.scale).multiplyScalar(1+t/r);m.parent.add(o)})}
+  function inkAll(root,t=.05){const list=[];root.traverse(o=>{if(o.isMesh&&!o.userData.ink&&o.material!==inkM&&!o.userData.noInk)list.push(o)});
+    list.forEach(m=>{const g=m.geometry;if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox;
+      const f=(a,c)=>1+t/Math.max((c-a)/2,t*4);
+      const o=new THREE.Mesh(g,inkM);o.userData.ink=true;o.position.copy(m.position);o.quaternion.copy(m.quaternion);
+      o.scale.set(m.scale.x*f(b.min.x,b.max.x),m.scale.y*f(b.min.y,b.max.y),m.scale.z*f(b.min.z,b.max.z));m.parent.add(o)})}
+  const G=()=>new THREE.Group();
+  const put=(parent,mesh,x=0,y=0,z=0)=>{mesh.position.set(x,y,z);parent.add(mesh);return mesh};
+  const boxG=(w,h,d,m)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+  const cylG=(rt,rb,h,m,s=16)=>new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,s),m);
+  const sphG=(r,m,ws=16,hs=12)=>new THREE.Mesh(new THREE.SphereGeometry(r,ws,hs),m);
+  const coneG=(r,h,m,s=16)=>new THREE.Mesh(new THREE.ConeGeometry(r,h,s),m);
+  function prismG(w,h,len,m){const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(0,h);s.closePath();const g=new THREE.ExtrudeGeometry(s,{depth:len,bevelEnabled:false});g.center();return new THREE.Mesh(g,m)}
+  function starG(r,m,depth=.25){const s=new THREE.Shape();for(let k=0;k<10;k++){const a=k/10*Math.PI*2+Math.PI/2,rad=k%2?r*.45:r;k?s.lineTo(Math.cos(a)*rad,Math.sin(a)*rad):s.moveTo(Math.cos(a)*rad,Math.sin(a)*rad)}s.closePath();
+    const g=new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:false});g.center();return new THREE.Mesh(g,m)}
+  const glowTex=ctex(64,64,(g,w,h)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.35,'rgba(255,255,255,.45)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64)});
+  const dotTex=ctex(32,32,(g)=>{g.fillStyle='#fff';g.beginPath();g.arc(16,16,14,0,7);g.fill()});
+  const haloM=new THREE.SpriteMaterial({map:glowTex,color:'#ffd35a',transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
+  const halos=[];function halo(parent,x,y,z,s=1.8){const h=new THREE.Sprite(haloM);h.scale.set(s,s,1);h.position.set(x,y,z);parent.add(h);halos.push(h);return h}
+  const winM=new THREE.MeshBasicMaterial({color:'#a9cdea'});
+
+  /* the three sets, and optional props that pages switch on */
+  const TOWER=G(),SQ=G(),HALL=G();scene.add(TOWER,SQ,HALL);
+  const SETS={tower:TOWER,square:SQ,hall:HALL};
+  const OPT={};function opt(name,g,parent){OPT[name]=g;g.visible=false;parent.add(g);return g}
+
+  /* ================= TOWER (inside the clock tower) ================= */
+  const towerStart=scene.children.length;
+  const stone=ctex(512,512,(g,w,h)=>{g.fillStyle='#2b2233';g.fillRect(0,0,w,h);const cols=['#c9a98a','#bf9c7c','#d4b596','#c4a283'];
+    for(let r=0;r<8;r++)for(let c=-1;c<5;c++){const x=c*128+(r%2?64:0),y=r*64;g.fillStyle=cols[(r*3+c+8)%4];rr(g,x+6,y+6,116,52,10);g.fill();
+      g.fillStyle='rgba(255,255,255,.25)';rr(g,x+14,y+12,60,10,5);g.fill()}},[3,2]);
+  const wood=ctex(512,512,(g,w,h)=>{for(let k=0;k<8;k++){g.fillStyle=k%2?'#e0a868':'#d49a5c';g.fillRect(0,k*64,w,64);g.fillStyle='#2b2233';g.fillRect(0,k*64,w,6);g.fillRect((k*137)%w,k*64,6,64);
+    g.strokeStyle='rgba(120,70,30,.45)';g.lineWidth=3;g.beginPath();g.moveTo(40+(k*90)%300,k*64+22);g.quadraticCurveTo(140+(k*90)%300,k*64+14,240+(k*90)%300,k*64+26);g.stroke()}},[3,3]);
+  const skyTex=ctex(256,320,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#121a3c');gr.addColorStop(1,'#3a3f78');g.fillStyle=gr;
+    g.beginPath();g.moveTo(0,h);g.lineTo(0,110);g.arc(w/2,110,w/2,Math.PI,0);g.lineTo(w,h);g.closePath();g.fill();
+    g.fillStyle='#fff3b0';g.beginPath();g.arc(170,100,30,0,7);g.fill();g.fillStyle='#fff';for(let k=0;k<30;k++){g.globalAlpha=.6+((k*7)%4)/10;g.fillRect((k*67)%w,(k*41)%h,2,2)}g.globalAlpha=1;
+    g.fillStyle='#e8edf5';g.fillRect(0,h-40,w,40);g.beginPath();g.moveTo(60,h-40);g.lineTo(76,h-140);g.lineTo(92,h-40);g.fill();
+    g.strokeStyle='#2b2233';g.lineWidth=14;g.beginPath();g.moveTo(7,h);g.lineTo(7,110);g.arc(w/2,110,w/2-7,Math.PI,0);g.lineTo(w-7,h);g.stroke();g.lineWidth=8;g.beginPath();g.moveTo(w/2,4);g.lineTo(w/2,h);g.moveTo(0,190);g.lineTo(w,190);g.stroke()});
+  skyTex.minFilter=THREE.LinearFilter;
+  const floorT=new THREE.Mesh(new THREE.PlaneGeometry(14,12),new THREE.MeshToonMaterial({map:wood,gradientMap:gm}));floorT.rotation.x=-Math.PI/2;scene.add(floorT);
+  const wallM=new THREE.MeshToonMaterial({map:stone,gradientMap:gm});
+  const back=new THREE.Mesh(new THREE.PlaneGeometry(14,9),wallM);back.position.set(0,4.5,-5);scene.add(back);
+  const left=new THREE.Mesh(new THREE.PlaneGeometry(12,9),wallM);left.rotation.y=Math.PI/2;left.position.set(-7,4.5,1);scene.add(left);
+  const right=left.clone();right.rotation.y=-Math.PI/2;right.position.x=7;scene.add(right);
+  const towerWin=new THREE.Mesh(new THREE.PlaneGeometry(1.7,2.1),new THREE.MeshBasicMaterial({map:skyTex,transparent:true}));towerWin.position.set(-4.4,5.4,-4.97);scene.add(towerWin);
+  const flakes=[];for(let k=0;k<14;k++){const f=new THREE.Mesh(new THREE.CircleGeometry(.035,6),new THREE.MeshBasicMaterial({color:'#fff'}));f.position.set(-4.4+(Math.random()-.5)*1.4,4.6+Math.random()*1.4,-4.95);f.userData.v=.2+Math.random()*.3;scene.add(f);flakes.push(f)}
+  const door=new THREE.Mesh(new THREE.PlaneGeometry(1.6,2.6),lam('#1a1210'));door.rotation.y=Math.PI/2;door.position.set(-6.97,1.3,2.4);scene.add(door);
+  const beamM=lam('#9a5a2e');
+  [[0,7.9,-4.2,14,.4,.5],[0,7.9,-1,14,.4,.5],[-5.6,4,-4.6,.5,8,.4],[5.6,4,-4.6,.5,8,.4]].forEach(([x,y,z,a,b,c])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(a,b,c),beamM);m.position.set(x,y,z);scene.add(m)});
+  [[-7,4.5,-5,.08,9,.08],[7,4.5,-5,.08,9,.08],[0,.02,-5,14,.08,.08]].forEach(([x,y,z,a,b,c])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(a,b,c),inkM.clone());m.material.side=THREE.FrontSide;m.position.set(x,y,z);scene.add(m)});
+  const board=new THREE.Mesh(new THREE.BoxGeometry(6.4,4.6,.2),lam('#7a4a2a'));board.position.set(-.7,4.6,-4.85);scene.add(board);
+  function cog(r,color,o={}){const g=new THREE.Group(),m=lam(color),dark=lam('#3a2416');
+    const d=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.26,40),m);d.rotation.x=Math.PI/2;g.add(d);
+    const n=Math.round(r*11);for(let k=0;k<n;k++){const a=k/n*Math.PI*2,t=new THREE.Mesh(new THREE.BoxGeometry(.2,.28,.26),m);t.position.set(Math.cos(a)*(r+.1),Math.sin(a)*(r+.1),0);t.rotation.z=a-Math.PI/2;g.add(t)}
+    const hub=new THREE.Mesh(new THREE.CylinderGeometry(r*.2,r*.2,.4,20),dark);hub.rotation.x=Math.PI/2;g.add(hub);
+    if(o.lego){[[-.4,-.4],[.4,-.4],[-.4,.4],[.4,.4],[0,.62],[0,-.62],[.62,0],[-.62,0]].forEach(([a,b])=>{const s=new THREE.Mesh(new THREE.CylinderGeometry(r*.11,r*.11,.14,16),m);s.rotation.x=Math.PI/2;s.position.set(a*r,b*r,.18);g.add(s)})}
+    else{for(let k=0;k<4;k++){const s=new THREE.Mesh(new THREE.BoxGeometry(r*1.7,.1,.06),dark);s.rotation.z=k*Math.PI/4;s.position.z=.14;g.add(s)}}
+    if(o.crack){const cm=lam('#120a06');[[.15,.55,.6],[.05,.2,-.5],[.12,-.2,.5]].forEach(([x,y,rz])=>{const c=new THREE.Mesh(new THREE.BoxGeometry(.07,r*.45,.05),cm);c.position.set(x*r,y*r,.17);c.rotation.z=rz;g.add(c)})}
+    return g}
+  const cogA=cog(1.4,'#f0a24a'),cogB=cog(.75,'#4aa3df'),cogC=cog(1.05,'#f0c24a',{crack:true}),lego=cog(1.05,'#e8323f',{lego:true});
+  cogA.position.set(-2.5,4.3,-4.6);cogB.position.set(-.55,5.75,-4.6);cogC.position.set(.95,4.0,-4.6);[cogA,cogB,cogC,lego].forEach(c=>scene.add(c));
+  const gold=lam('#ffc93a');
+  const pend=new THREE.Group();pend.position.set(2.5,7.6,-4.1);
+  const rod=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,3,8),gold);rod.position.y=-1.5;pend.add(rod);
+  const bob=new THREE.Mesh(new THREE.SphereGeometry(.4,24,16),gold);bob.position.y=-3.15;pend.add(bob);scene.add(pend);
+  const bell=new THREE.Group();bell.position.set(4.6,7.6,-3.2);
+  const pts=[[0,0],[.25,-.05],[.45,-.3],[.55,-.8],[.75,-1.25],[.85,-1.4],[0,-1.4]].map(([x,y])=>new THREE.Vector2(x,y));
+  const bm=new THREE.Mesh(new THREE.LatheGeometry(pts,28),new THREE.MeshToonMaterial({color:'#ffc93a',gradientMap:gm,side:THREE.DoubleSide}));bm.position.y=-.2;bell.add(bm);
+  const clap=new THREE.Mesh(new THREE.SphereGeometry(.14,12,8),lam('#8a6a20'));clap.position.y=-1.5;bell.add(clap);scene.add(bell);
+  const ladder=new THREE.Group();const lm=lam('#c97a3a');
+  [-.45,.45].forEach(x=>{const r=new THREE.Mesh(new THREE.BoxGeometry(.12,5.2,.12),lm);r.position.set(x,2.6,0);ladder.add(r)});
+  for(let k=0;k<10;k++){const r=new THREE.Mesh(new THREE.BoxGeometry(.9,.08,.08),lm);r.position.set(0,.35+k*.5,0);ladder.add(r)}
+  ladder.position.set(3.1,0,-2.6);ladder.rotation.x=-.22;scene.add(ladder);
+  const lant=new THREE.Group();const lb=new THREE.Mesh(new THREE.BoxGeometry(.3,.4,.3),new THREE.MeshBasicMaterial({color:'#ffe27a'}));lb.position.y=.2;lant.add(lb);
+  const lt=new THREE.Mesh(new THREE.ConeGeometry(.24,.18,4),lam('#3b2a20'));lt.position.y=.5;lt.rotation.y=Math.PI/4;lant.add(lt);lant.position.set(-1.2,0,-.6);scene.add(lant);
+  [cogA,cogB,cogC,lego].forEach(c=>ink(c,.05));ink(pend,.04);ink(clap,.03);{const rim=new THREE.Mesh(new THREE.TorusGeometry(.86,.06,8,32),inkM.clone());rim.material.side=THREE.FrontSide;rim.rotation.x=Math.PI/2;rim.position.y=-1.6;bell.add(rim)}ink(ladder,.035);ink(lant,.03);
+  scene.children.filter(o=>o.isMesh&&o.geometry.type==='BoxGeometry'&&o.material===beamM).forEach(b=>ink(b,.06));ink(board,.06);
+  scene.children.slice(towerStart).forEach(o=>TOWER.add(o));
+
+  /* ================= SQUARE (cathedral, snowy town, tree) ================= */
+  const snowM=L('#e6eef7');
+  const ground=new THREE.Mesh(new THREE.CircleGeometry(95,48),snowM);ground.rotation.x=-Math.PI/2;SQ.add(ground);
+  const plaza=new THREE.Mesh(new THREE.CircleGeometry(10,40),L('#cfdcec'));plaza.rotation.x=-Math.PI/2;plaza.position.y=.02;SQ.add(plaza);
+  [[-17,-6,3.4],[16,-7,3.8],[-26,-20,5],[24,-22,6],[0,-34,7],[-12,-26,4],[13,-28,4.5]].forEach(([x,z,r])=>{const m=sphG(r,snowM,20,10);m.scale.y=.38;put(SQ,m,x,0,z);m.userData.mound=true});
+  const wallC=L('#d6c8aa'),roofC=L('#9fb0c6'),snowRoof=L('#e3edf8');
+  /* cathedral: long nave, transept, tower, tall spire */
+  const cath=G();cath.position.set(0,0,-15);SQ.add(cath);
+  put(cath,boxG(15,4.4,4.2,wallC),0,2.2,0);
+  put(cath,prismG(4.9,2.1,15.4,snowRoof),0,4.4+1.05,0).rotation.y=Math.PI/2;
+  put(cath,boxG(4.4,5.4,11,wallC),0,2.7,0);
+  put(cath,prismG(5.0,2.2,11.4,snowRoof),0,5.4+1.1,0);
+  put(cath,boxG(3.3,9.4,3.3,wallC),0,4.7,0);
+  [[-1.5,-1.5],[1.5,-1.5],[-1.5,1.5],[1.5,1.5]].forEach(([x,z])=>put(cath,coneG(.32,1.5,roofC,6),x,10.1,z));
+  const spire=put(cath,coneG(1.75,9.5,snowRoof,4),0,9.4+4.75,0);spire.rotation.y=Math.PI/4;
+  put(cath,boxG(.12,1.3,.12,L('#2b2233')),0,9.4+9.5+.55,0);put(cath,boxG(.7,.12,.12,L('#2b2233')),0,9.4+9.5+.85,0);
+  put(cath,boxG(2.2,2.8,1.8,wallC),4.6,1.4,3.0);put(cath,prismG(2.6,1.2,2.2,snowRoof),4.6,2.8+.6,3.0);
+  const doorGlow=new THREE.Mesh(new THREE.PlaneGeometry(1.0,1.7),new THREE.MeshBasicMaterial({color:'#ffd27a'}));doorGlow.position.set(4.6,.95,3.92);cath.add(doorGlow);
+  for(let k=0;k<5;k++){const x=-6.4+k*1.9;if(Math.abs(x)<2.4)continue;const w=new THREE.Mesh(new THREE.PlaneGeometry(.75,1.9),winM);w.position.set(x,2.3,2.12);cath.add(w)}
+  for(let k=0;k<3;k++){const w=new THREE.Mesh(new THREE.PlaneGeometry(.7,1.7),winM);w.position.set(-1.1+k*1.1,6.2,1.66);cath.add(w)}
+  [-1.6,1.6].forEach(z=>{const w=new THREE.Mesh(new THREE.PlaneGeometry(.8,2.1),winM);w.position.set(2.24,2.6,z*1.3);w.rotation.y=Math.PI/2;cath.add(w)});
+  inkAll(cath,.1);
+  /* houses (some square, some round) */
+  const HC=['#f0b4a0','#f6d58e','#a8d4c0','#b4c4ec','#f2a8c0','#d6c0ec'];
+  function mkHouse(x,z,round,ci){const g=G();g.position.set(x,0,z);g.rotation.y=Math.atan2(-x*.35,-z+12)*.6;SQ.add(g);
+    if(round){put(g,cylG(1.3,1.3,2.4,L(HC[ci%6]),16),0,1.2,0);put(g,coneG(1.75,1.7,snowRoof,16),0,2.4+.85,0)}
+    else{put(g,boxG(2.7,2.4,2.5,L(HC[ci%6])),0,1.2,0);put(g,prismG(3.2,1.5,2.9,snowRoof),0,2.4+.75,0);put(g,boxG(.4,1,.4,L('#b0765a')),.8,3.5,-.4)}
+    put(g,boxG(.55,1.1,.1,L('#7a4a2a')),0,.55,round?1.3:1.27);
+    [[-.78],[.78]].forEach(([wx])=>{const w=new THREE.Mesh(new THREE.PlaneGeometry(.5,.55),winM);w.position.set(wx,1.45,round?1.31:1.27);if(round){w.position.x=wx*.9;w.position.z=1.0;w.rotation.y=wx>0?.55:-.55}g.add(w)});
+    inkAll(g,.05);return g}
+  [[-9,-3.5,0],[-11.8,-8.5,1],[-6.2,-10,0],[9.8,-4.5,1],[12.5,-9,0],[7.5,-10.6,1],[-15.5,-14,1],[15.5,-14.5,0],[3.4,-6.3,0],[-3.6,-7.6,1]].forEach(([x,z,r],i)=>mkHouse(x,z,r,i));
+  /* lamp posts with glowing lanterns */
+  [[-6,-1.5],[-1.6,.8],[4.2,-.2],[-4,-6],[1.2,-7.4],[9.5,2],[-9.5,2]].forEach(([x,z])=>{const g=G();g.position.set(x,0,z);SQ.add(g);
+    put(g,cylG(.07,.09,2.0,L('#2b2233'),8),0,1,0);put(g,boxG(.34,.44,.34,new THREE.MeshBasicMaterial({color:'#ffe27a'})),0,2.12,0);put(g,coneG(.3,.22,L('#2b2233'),4),0,2.45,0).rotation.y=Math.PI/4;
+    halo(g,0,2.12,0,2.0);inkAll(g,.03)});
+  /* the big Christmas tree */
+  const TREE=G();TREE.position.set(6.2,0,-1.5);SQ.add(TREE);
+  put(TREE,cylG(.3,.35,1.2,L('#7a4f2a'),10),0,.6,0);
+  [[2.5,2.6,1.2],[2.0,2.5,2.9],[1.5,2.4,4.6]].forEach(([r,h,y],i)=>put(TREE,coneG(r,h,L(i%2?'#2f8a4a':'#38975a'),18),0,y+h/2,0));
+  const BC=['#d62f3a','#2f6fd0','#f2c230','#f29bb0','#9dff7a'];
+  const baubles=[];for(let k=0;k<20;k++){const tier=k%3,r=[2.0,1.55,1.05][tier]*(.96-(k%2)*.12),y=[1.5,3.2,4.9][tier]+((k*7)%10)/10*.9,a=k*2.4;
+    const b=sphG(.17,new THREE.MeshToonMaterial({color:BC[k%5],gradientMap:gm,emissive:BC[k%5],emissiveIntensity:.25}),10,8);put(TREE,b,Math.cos(a)*r*(1-(y-[1.5,3.2,4.9][tier])/[2.6,2.5,2.4][tier]*.9),y,Math.sin(a)*r*(1-(y-[1.5,3.2,4.9][tier])/[2.6,2.5,2.4][tier]*.9));baubles.push(b)}
+  inkAll(TREE,.06);
+  const STARG=G();STARG.position.set(6.2,7.5,-1.5);SQ.add(STARG);put(STARG,starG(.55,new THREE.MeshBasicMaterial({color:'#ffd84a'}),.3),0,0,0);inkAll(STARG,.05);
+  halo(STARG,0,0,0,3.2);
+  /* sky objects */
+  const discTex=(c)=>ctex(128,128,(g)=>{g.fillStyle=c;g.strokeStyle='#2b2233';g.lineWidth=7;g.beginPath();g.arc(64,64,56,0,7);g.fill();g.stroke()});
+  const moonT=ctex(128,128,(g)=>{g.fillStyle='#fff3b0';g.strokeStyle='#2b2233';g.lineWidth=7;g.beginPath();g.arc(64,64,56,0,7);g.fill();g.stroke();g.fillStyle='#efdf8f';g.beginPath();g.arc(48,52,10,0,7);g.arc(78,76,7,0,7);g.arc(80,46,5,0,7);g.fill()});
+  const sunSp=new THREE.Sprite(new THREE.SpriteMaterial({map:discTex('#ffd84a'),transparent:true,fog:false,depthWrite:false}));sunSp.scale.set(8,8,1);sunSp.position.set(-22,24,-60);SQ.add(sunSp);
+  const moonSp=new THREE.Sprite(new THREE.SpriteMaterial({map:moonT,transparent:true,fog:false,depthWrite:false}));moonSp.scale.set(9,9,1);moonSp.position.set(9,16,-52);SQ.add(moonSp);
+  const starPts=(()=>{const n=260,p=new Float32Array(n*3);for(let k=0;k<n;k++){const a=k*2.399,y=.1+((k*37)%100)/100*.9,r=Math.sqrt(1-y*y)*70;p[k*3]=Math.cos(a)*r;p[k*3+1]=y*60+4;p[k*3+2]=-Math.abs(Math.sin(a))*r-5}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));return new THREE.Points(g,new THREE.PointsMaterial({color:'#fff6c8',size:1.1,map:dotTex,transparent:true,fog:false,depthWrite:false,alphaTest:.1}))})();SQ.add(starPts);
+  /* falling snow (a few hundred flat dots) */
+  const SN=340;const snowPos=new Float32Array(SN*3),snowSeed=[];for(let k=0;k<SN;k++){snowPos[k*3]=(Math.random()-.5)*34;snowPos[k*3+1]=Math.random()*14;snowPos[k*3+2]=-20+Math.random()*38;snowSeed.push(Math.random()*6)}
+  const snowGeo=new THREE.BufferGeometry();snowGeo.setAttribute('position',new THREE.BufferAttribute(snowPos,3));
+  const snowPts=new THREE.Points(snowGeo,new THREE.PointsMaterial({color:'#fff',size:.2,map:dotTex,transparent:true,opacity:.95,depthWrite:false,alphaTest:.1}));snowPts.frustumCulled=false;SQ.add(snowPts);
+  /* lantern strings for the party */
+  const STR=opt('strings',G(),SQ);
+  const bulbMs=['#ff6a6a','#ffd84a','#7dff8a','#6ab8ff','#ff9be0'].map(c=>new THREE.MeshBasicMaterial({color:c}));const bulbs=[];
+  function mkString(a,b,sag,n){const crv=new THREE.QuadraticBezierCurve3(a,V((a.x+b.x)/2,(a.y+b.y)/2-sag,(a.z+b.z)/2),b);
+    const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(crv.getPoints(30)),new THREE.LineBasicMaterial({color:'#2b2233'}));STR.add(line);
+    for(let k=1;k<n;k++){const p=crv.getPoint(k/n);const m=sphG(.17,bulbMs[(k+bulbs.length)%5],8,6);m.position.copy(p);STR.add(m);bulbs.push(m);halo(STR,p.x,p.y,p.z,.9)}}
+  mkString(V(-9.5,4.5,2),V(9.5,4.5,2),1.0,18);mkString(V(-9,4.9,-4.5),V(9,4.9,-4.5),1.2,16);mkString(V(-9.5,4.5,2),V(-9,4.9,-4.5),.4,6);mkString(V(9.5,4.5,2),V(9,4.9,-4.5),.4,6);
+  [[-9.5,2],[9.5,2],[-9,-4.5],[9,-4.5]].forEach(([x,z])=>{put(STR,cylG(.08,.1,4.6,L('#2b2233'),8),x,2.3,z)});
+  /* a pile of Lego bricks Roger is building (court) */
+  const LEGO=opt('legoTower',G(),SQ);LEGO.position.set(-1.7,0,1.2);const legoBricks=[];
+  ['#d62f3a','#2f6fd0','#f2c230','#3fa65a','#d62f3a','#2f6fd0','#f2c230'].forEach((c,k)=>{const b=G();b.position.set((k%2?.06:-.06),.14+k*.28,0);LEGO.add(b);legoBricks.push(b);
+    put(b,boxG(.8,.26,.5,L(c)),0,0,0);[-.22,.22].forEach(sx=>put(b,cylG(.09,.09,.08,L(c),8),sx,.16,0));inkAll(b,.02)});
+  /* Grizelda's cauldron with steam (grizelda) */
+  const CAULD=opt('cauldron',G(),SQ);CAULD.position.set(0,0,.9);
+  put(CAULD,sphG(.85,L('#2b2233'),18,12),0,.75,0).scale.y=.8;put(CAULD,new THREE.Mesh(new THREE.TorusGeometry(.62,.08,8,20),L('#4a4258')),0,1.2,0).rotation.x=Math.PI/2;
+  put(CAULD,new THREE.Mesh(new THREE.CircleGeometry(.6,18),L('#d9644a')),0,1.22,0).rotation.x=-Math.PI/2;
+  [-.5,.5].forEach(x=>put(CAULD,cylG(.08,.08,.35,L('#2b2233'),6),x,.16,0));inkAll(CAULD,.03);
+  const steam=[];for(let k=0;k<6;k++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:'#ffffff',transparent:true,depthWrite:false,opacity:.5}));s.userData.ph=k/6;CAULD.add(s);steam.push(s)}
+  /* a pie table (panic) */
+  const PIET=opt('pieTable',G(),SQ);PIET.position.set(0,0,-1.8);
+  put(PIET,cylG(1.7,1.7,.12,L('#f4f0e6'),24),0,1.15,0);put(PIET,cylG(.12,.2,1.1,L('#8a5a34'),8),0,.55,0);put(PIET,cylG(.8,.8,.1,L('#8a5a34'),12),0,.05,0);
+  put(PIET,cylG(1.74,1.74,.5,new THREE.MeshToonMaterial({map:null,color:'#e8667e',gradientMap:gm}),24),0,.95,0);
+  const pies=[];[[-.9,.2],[-.3,.7],[.4,.3],[.9,-.2],[-.4,-.5],[.3,-.7],[0,0]].forEach(([x,z],k)=>{const p=G();p.position.set(x,1.27,z);PIET.add(p);pies.push(p);put(p,cylG(.28,.32,.2,L('#d9a35c'),12),0,0,0);put(p,starG(.12,L('#f6dcb0'),.04),0,.12,0).rotation.x=-Math.PI/2;inkAll(p,.02)});
+  inkAll(PIET,.04);
+  /* a long scroll with seven verses (verses) */
+  const scrollTex=ctex(128,320,(g,w,h)=>{g.fillStyle='#fbf1d0';g.fillRect(0,0,w,h);g.strokeStyle='#8a7a5a';g.lineWidth=5;for(let k=0;k<7;k++){g.beginPath();g.moveTo(16,28+k*42);g.lineTo(112,28+k*42);g.stroke();g.beginPath();g.moveTo(16,44+k*42);g.lineTo(80,44+k*42);g.stroke()}g.strokeStyle='#2b2233';g.lineWidth=8;g.strokeRect(0,0,w,h)});
+  const SCROLL=opt('scroll',G(),SQ);SCROLL.position.set(-.1,3.4,2.9);
+  const scrollMesh=new THREE.Mesh(new THREE.PlaneGeometry(1.3,3.3),new THREE.MeshBasicMaterial({map:scrollTex,side:THREE.DoubleSide}));scrollMesh.position.y=-1.65;SCROLL.add(scrollMesh);
+  put(SCROLL,cylG(.1,.1,1.5,L('#8a5a34'),8),0,0,0).rotation.z=Math.PI/2;
+  /* a lantern Ben drops (panic) */
+  const DROPL=opt('dropLantern',G(),SQ);put(DROPL,boxG(.34,.44,.34,new THREE.MeshBasicMaterial({color:'#ffe27a'})),0,0,0);put(DROPL,coneG(.3,.22,L('#2b2233'),4),0,.32,0).rotation.y=Math.PI/4;halo(DROPL,0,0,0,1.6);inkAll(DROPL,.03);
+
+  /* ================= HALL (warm room with a long table) ================= */
+  const plaster=L('#ecd49c');
+  const hallFloor=new THREE.Mesh(new THREE.PlaneGeometry(22,15),new THREE.MeshToonMaterial({map:wood,gradientMap:gm}));hallFloor.rotation.x=-Math.PI/2;HALL.add(hallFloor);
+  put(HALL,new THREE.Mesh(new THREE.PlaneGeometry(22,9),plaster),0,4.5,-6.5);
+  [-11,11].forEach((x,i)=>{const w=new THREE.Mesh(new THREE.PlaneGeometry(15,9),plaster);w.rotation.y=i?-Math.PI/2:Math.PI/2;put(HALL,w,x,4.5,1)});
+  put(HALL,boxG(22,1.3,.2,L('#b6824f')),0,.65,-6.4);put(HALL,boxG(22,.18,.3,L('#8a5a34')),0,1.35,-6.35);
+  put(HALL,boxG(22,.5,.6,L('#9a5a2e')),0,8.6,-6.2);put(HALL,boxG(.6,9,.5,L('#9a5a2e')),-10.7,4.5,-6.2);put(HALL,boxG(.6,9,.5,L('#9a5a2e')),10.7,4.5,-6.2);
+  const hwinTex=ctex(128,192,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.strokeStyle='#2b2233';g.lineWidth=10;g.strokeRect(5,5,w-10,h-10);g.lineWidth=7;g.beginPath();g.moveTo(w/2,0);g.lineTo(w/2,h);g.moveTo(0,h*.42);g.lineTo(w,h*.42);g.stroke()});
+  const hwinM=new THREE.MeshBasicMaterial({map:hwinTex,color:'#cfe8f5'});
+  [-6.5,6.5].forEach(x=>put(HALL,new THREE.Mesh(new THREE.PlaneGeometry(2.4,3.6),hwinM),x,4.3,-6.28));
+  /* fireplace */
+  put(HALL,boxG(.9,4.2,4.6,L('#b4604a')),-10.5,2.1,-2.5);put(HALL,boxG(.5,.3,5,L('#8a5a34')),-10.3,4.3,-2.5);
+  const fire=put(HALL,new THREE.Mesh(new THREE.PlaneGeometry(2.2,2.0),new THREE.MeshBasicMaterial({color:'#ff9a3a'})),-10.02,1.2,-2.5);fire.rotation.y=Math.PI/2;
+  [-4.1,-1.4].forEach(z=>{const st=put(HALL,new THREE.Mesh(new THREE.PlaneGeometry(.7,1.1),new THREE.MeshBasicMaterial({color:'#d62f3a'})),-9.99,3.7,z);st.rotation.y=Math.PI/2});
+  /* holly garland along the back */
+  for(let k=0;k<26;k++){const x=-10+k*.8,y=7.2-Math.sin(k/25*Math.PI)*.9;put(HALL,sphG(.22,L('#2f8a4a'),8,6),x,y,-6.1);if(k%3===0)put(HALL,sphG(.1,L('#d62f3a'),6,5),x+.12,y-.12,-5.9)}
+  inkAll(HALL,.05);
+  /* long table with checked cloth */
+  const clothTex=ctex(256,256,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#e8667e';for(let a=0;a<8;a++)for(let b=0;b<8;b++)if((a+b)%2===0)g.fillRect(a*32,b*32,32,32)},[5,2]);
+  const clothM=new THREE.MeshToonMaterial({map:clothTex,gradientMap:gm});
+  const TABLE=opt('table',G(),HALL);
+  put(TABLE,boxG(10.4,.2,3.4,clothM),0,1.5,-2.5);put(TABLE,boxG(10.6,.9,3.6,clothM),0,1.05,-2.5);[[-4.8,-3.9],[4.8,-3.9],[-4.8,-1.1],[4.8,-1.1]].forEach(([x,z])=>put(TABLE,boxG(.3,1,.3,L('#8a5a34')),x,.5,z));inkAll(TABLE,.05);
+  /* the giant prawn sandwich */
+  const SAND=opt('sandwich',G(),HALL);SAND.position.set(0,1.62,-2.5);
+  const breadM=L('#f5deb0');
+  put(SAND,cylG(2.0,2.0,.08,L('#dfe4ea'),32),0,0,0);
+  put(SAND,sphG(1,breadM,24,12),0,.28,0).scale.set(1.9,.26,1.15);
+  put(SAND,cylG(1.7,1.7,.12,L('#7ac74f'),20),0,.66,0).scale.set(1,1,.62);
+  put(SAND,cylG(1.4,1.4,.06,L('#f29bb0'),18),0,.74,0).scale.set(1,1,.5);
+  for(let k=0;k<12;k++){const a=k/12*Math.PI*2,p=new THREE.Mesh(new THREE.TorusGeometry(.26,.1,8,14,Math.PI*1.25),L('#f08a74'));p.position.set(Math.cos(a)*1.1,.98,Math.sin(a)*.62);p.rotation.set(Math.PI/2*.4,a,0);SAND.add(p)}
+  const topBread=put(SAND,sphG(1,breadM,24,12),0,1.55,0);topBread.scale.set(1.9,.26,1.15);topBread.rotation.z=-.08;
+  put(SAND,coneG(.2,.45,L('#2f8a4a'),6),-.3,2.0,0);put(SAND,coneG(.2,.45,L('#2f8a4a'),6),.3,2.0,0).rotation.z=.9;[[-.1,2.0],[.12,2.04],[0,2.14]].forEach(([x,y])=>put(SAND,sphG(.11,L('#d62f3a'),8,6),x,y,.1));
+  inkAll(SAND,.05);
+  const PRAWN13=opt('prawn13',G(),HALL);{const p=new THREE.Mesh(new THREE.TorusGeometry(.3,.12,8,14,Math.PI*1.25),L('#f08a74'));PRAWN13.add(p);inkAll(PRAWN13,.03);PRAWN13.position.set(3.7,.7,-.2)}
+  /* mince pies and crackers on the table */
+  const PIES=opt('pies',G(),HALL);PIES.position.set(-2.2,1.62,-2.4);
+  put(PIES,cylG(1.2,1.2,.07,L('#dfe4ea'),24),0,0,0);[[-.5,0],[.1,.5],[.6,-.1],[-.1,-.5],[.2,0]].forEach(([x,z],k)=>{put(PIES,cylG(.3,.34,.22,L('#d9a35c'),12),x,.15+(k===4?.18:0),z);put(PIES,starG(.12,L('#f6dcb0'),.04),x,.3+(k===4?.18:0),z).rotation.x=-Math.PI/2});inkAll(PIES,.03);
+  const CRK=opt('crackers',G(),HALL);
+  function mkCracker(c,x,y,z,rz){const g=G();g.position.set(x,y,z);g.rotation.z=rz;CRK.add(g);put(g,cylG(.2,.2,1.0,L(c),12),0,0,0).rotation.z=Math.PI/2;[-1,1].forEach(s=>put(g,coneG(.2,.4,L(c),12),s*.7,0,0).rotation.z=-s*Math.PI/2);put(g,cylG(.21,.21,.1,L('#f2c230'),12),-.25,0,0).rotation.z=Math.PI/2;put(g,cylG(.21,.21,.1,L('#f2c230'),12),.25,0,0).rotation.z=Math.PI/2;inkAll(g,.03)}
+  mkCracker('#d62f3a',.6,1.78,-2.0,.1);mkCracker('#2f6fd0',2.2,1.78,-2.7,-.08);mkCracker('#3fa65a',3.6,1.78,-1.9,.12);
+  /* the cracker Bridgey and Ben pull (crackers page) */
+  const PULL=opt('pull',G(),HALL);PULL.position.set(0,2.2,.5);
+  const pullL=G(),pullR=G();PULL.add(pullL,pullR);[[pullL,-1,'#d62f3a'],[pullR,1,'#2f6fd0']].forEach(([g,s,c])=>{put(g,cylG(.24,.24,.8,L(c),12),s*.4,0,0).rotation.z=Math.PI/2;put(g,coneG(.24,.45,L(c),12),s*.95,0,0).rotation.z=-s*Math.PI/2;put(g,cylG(.25,.25,.1,L('#f2c230'),12),s*.55,0,0).rotation.z=Math.PI/2});inkAll(PULL,.03);
+  /* Bridgey's bed (night) */
+  const BED=opt('bed',G(),HALL);BED.position.set(0,0,-3.4);
+  put(BED,boxG(5.4,.7,3.6,L('#8a5a34')),0,.35,0);put(BED,boxG(5.5,3.0,.3,L('#9a5a2e')),0,1.5,-1.85);put(BED,boxG(5.5,1.2,.3,L('#9a5a2e')),0,.8,1.85);
+  put(BED,boxG(5.0,.45,3.2,L('#fff')),0,.9,0);put(BED,boxG(5.1,.55,2.0,L('#d62f3a')),0,1.2,.7);put(BED,boxG(5.12,.12,.4,L('#fff')),0,1.5,-.25);
+  put(BED,sphG(.75,L('#fff'),14,10),-1.1,1.25,-1.1).scale.set(1.2,.4,.9);put(BED,sphG(.75,L('#fff'),14,10),1.1,1.25,-1.1).scale.set(1.2,.4,.9);
+  inkAll(BED,.05);
+  const sideTable=put(BED,boxG(1.1,1.4,1.1,L('#9a5a2e')),3.7,.7,-1.2);put(BED,cylG(.18,.2,.35,L('#ffe27a'),8),3.7,1.55,-1.2).material=new THREE.MeshBasicMaterial({color:'#ffe27a'});
+  /* confetti and bursts */
+  const CF=90;const cfPos=new Float32Array(CF*3),cfCol=new Float32Array(CF*3),cfV=[];const CFC=['#ff6a6a','#ffd84a','#7dff8a','#6ab8ff','#ff9be0'].map(c=>new THREE.Color(c));
+  for(let k=0;k<CF;k++){cfPos[k*3]=(Math.random()-.5)*16;cfPos[k*3+1]=Math.random()*9;cfPos[k*3+2]=-5+Math.random()*10;const c=CFC[k%5];cfCol.set([c.r,c.g,c.b],k*3);cfV.push(.5+Math.random()*.7)}
+  const cfGeo=new THREE.BufferGeometry();cfGeo.setAttribute('position',new THREE.BufferAttribute(cfPos,3));cfGeo.setAttribute('color',new THREE.BufferAttribute(cfCol,3));
+  const confetti=new THREE.Points(cfGeo,new THREE.PointsMaterial({size:.26,vertexColors:true,depthWrite:false}));confetti.frustumCulled=false;confetti.visible=false;scene.add(confetti);
+  const BN=140,bPos=new Float32Array(BN*3).fill(-100),bCol=new Float32Array(BN*3),bVel=new Float32Array(BN*3),bLife=new Float32Array(BN);let bNext=0;
+  const bGeo=new THREE.BufferGeometry();bGeo.setAttribute('position',new THREE.BufferAttribute(bPos,3));bGeo.setAttribute('color',new THREE.BufferAttribute(bCol,3));
+  const bursts=new THREE.Points(bGeo,new THREE.PointsMaterial({size:.3,vertexColors:true,depthWrite:false,transparent:true}));bursts.frustumCulled=false;scene.add(bursts);
+  function burst(x,y,z,n=36,cols=CFC,sp=3.4){for(let k=0;k<n;k++){const i=bNext++%BN,a=Math.random()*6.283,b=Math.random()*2-.4,c=cols[k%cols.length];
+    bPos.set([x,y,z],i*3);bVel.set([Math.cos(a)*sp*(.4+Math.random()),b*sp+1.5,Math.sin(a)*sp*(.4+Math.random())*.6],i*3);bCol.set([c.r,c.g,c.b],i*3);bLife[i]=1.4+Math.random()*.6}}
+  const GOLDS=[new THREE.Color('#ffd84a'),new THREE.Color('#fff6c8'),new THREE.Color('#ffb02a')];
+
+  /* ================= characters: sprites drawn from the book's own SVG art ================= */
+  const actors={};const texCache={};
+  function svgTex(inner,vb,w,h){vb=vb||'-100 -200 200 210';w=w||320;h=h||336;const ck=vb+'|'+w+'|'+inner;
+    return texCache[ck]||(texCache[ck]=new Promise(res=>{const img=new Image();const c=document.createElement('canvas');c.width=w;c.height=h;
+      img.onload=()=>{const g=c.getContext('2d');g.drawImage(img,0,0,w,h);const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;t.anisotropy=2;res(t)};
+      img.onerror=()=>res(null);
+      img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h}">${defs()}${inner}</svg>`)}))}
+  function actor(key,inner,size,ch,lines,alt,o={}){
+    const mat=new THREE.SpriteMaterial({transparent:true,depthWrite:false});const sp=new THREE.Sprite(mat);
+    const bw=o.w||2*1.4*size,bh=o.h||2.1*1.4*size;sp.scale.set(bw,bh,1);sp.center.set(.5,o.cy!=null?o.cy:10/210);sp.visible=false;
+    const sh=new THREE.Mesh(new THREE.CircleGeometry(.55*size,16),new THREE.MeshBasicMaterial({color:'#1a1030',transparent:true,opacity:.2,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.visible=false;scene.add(sh);
+    sp.userData={key,ch,lines:lines||[],def:lines||[],n:0,bs:[bw,bh],ph:Math.random()*6,k:1,show:false,sh,gy:0};scene.add(sp);actors[key]=sp;
+    svgTex(inner,o.vb,o.tw,o.th).then(t=>{if(t){mat.map=t;mat.needsUpdate=true;sp.userData.tex=t}});
+    if(alt)svgTex(alt,o.vb,o.tw,o.th).then(t=>{sp.userData.alt=t});
+    return sp}
+  const BRI=['Good morning, Salisbury!','The biggest feast EVER!','Nobody stuffs a turkey like me!','Merry Christmas, everybody!'];
+  actor('bridgey',bridgey(0,0,1),1,'bridgey',BRI);
+  actor('bridgeyW',bridgey(0,0,1,{mode:'wide'}),1,'bridgey',['Clickety-clack! One Lego cog!','We can’t reach the pendulum!','It’s CHRISTMAS!']);
+  actor('bridgeyS',bridgey(0,0,1,{sandwich:true}),1,'bridgey',['Twelve prawns, holly and extra sauce!','Everyone shares!','Nobody stuffs a turkey like me!']);
+  actor('bridgeyZ',bridgey(0,0,1,{mode:'asleep',nightcap:true}),1.15,'bridgey',['honk… shoo…','Zzz…']);
+  actor('bridgeyC',bridgey(0,0,1)+`<g transform="rotate(-16 -10 -104)">${paperCrown(-4,-124,1.3,'#ff7ab0')}</g>`,1,'bridgey',['BANG! Ooh, a paper hat!','Two crowns are better than one!']);
+  actor('roger',bishop(0,0,1,{glasses:true}),1,'roger',['Just one more brick…','It fits exactly!','Christmas can’t come!','Merry Christmas!']);
+  actor('puddingZ',bishop(0,0,1,{wide:true,robe:'#7d5aa6',trim:'#f2c230',sleepy:true}),1.1,'pudding',['Zzzzz… amen… zzzzz…','Zzz… lovely waltz… zzz…','Oof! Mince pies!']);
+  actor('puddingA',bishop(0,0,1,{wide:true,robe:'#7d5aa6',trim:'#f2c230'}),1.1,'pudding',['This tastes suspiciously of sherry again.','Hmm. Is that sherry?']);
+  actor('keith',keith(0,0,1),.95,'keith',['Kok-kok! I’m Keith!','Kok-kok! Good morning, everybody!']);
+  actor('keithM',keith(0,0,1)+mitre(19,-56,1),.95,'keith',['Kok-kok! Rule one: everyone shares!','Kok-kok! (That means: everybody sing!)','Kok-kok! Merry Christmas!']);
+  actor('dog',dog(-20,0,1.3)+jumper(-20,0,1.3),.9,'dog',['Woof! Zoom! Any prawns?','Woof! Special delivery!','Woof! Victory lap!','Woof! The thirteenth prawn!']);
+  actor('louise',gull(0,-60,1.5),.8,'gull',['Squawk! The cog is cracked!','Squawk! It needs a push!','Squawk! He’s coming!','Squawk! No sleigh yet!']);
+  actor('louiseS',gull(0,-60,1.5,{stand:true}),.8,'gull',['Squawk! Fourteen chimneys. All present!','Squawk! Look! He’s coming!','Squawk! Chief Sleigh Spotter on duty!']);
+  actor('ben',person(0,0,1,{kind:'roman',tall:true}),1.35,'ben',['Ouch! Who put that there?','Up I go!','Brilliant!'],person(0,0,1,{kind:'roman',tall:true,bonk:true}));
+  actor('benC',person(0,0,1,{kind:'roman',tall:true})+paperCrown(0,-126,1,'#9dff7a'),1.35,'ben',['A crown for my helmet!','Ouch! Who put that there?']);
+  actor('cook',person(0,0,1,{kind:'priest'}),1,'person',['Mince pies and crackers for everyone!','I’ll hold the ladder!','We’re having prawns!']);
+  ['pr1','pr2','pr3'].forEach(k=>actor(k,person(0,0,1,{kind:'priest',hood:true}),1,'person',['La la laaa!','Kok-kok means everybody sing!']));
+  actor('pr4',person(0,0,1,{kind:'priest'}),1,'person',['Merry Christmas!','Nearly midnight!']);
+  ['sol1','sol2'].forEach(k=>actor(k,person(0,0,1,{kind:'soldier'}),1,'person',['Nearly midnight!','Hum hum hum…']));
+  actor('joanna',bard(0,0,1),1.1,'joanna',['What rhymes with prawn? Yawn? Dawn? Cornflakes?','Only seven verses!','Snow on the spire and frost on the hill!']);
+  actor('witch',witch(0,0,1,{smile:true,wave:true}),1.05,'witch',['Hello, Salisbury! Sparkly wave!','Mulled apple juice! And a jumper!','More sparkles!','Lovely!']);
+  actor('cat',cat(0,0,1),.9,'cat',['Mrrow! Is that sauce?','Sniff… sniff… Mrrow!']);
+  actor('catS',cat(0,0,1,{sauce:true}),.9,'cat',['Mrrow! Pink sauce AGAIN!']);
+  actor('catZ',cat(0,0,1,{asleep:true,whisk:true}),.9,'cat',['(my whiskers are wobbling!)']);
+  actor('mitre',mitre(0,0,1,'#7d5aa6'),1,null,[],null,{vb:'-14 -32 28 36',tw:112,th:144,w:.62,h:.8,cy:.02});
+  actor('sleigh',sleigh(0,0,1),1,null,[],null,{vb:'-150 -45 195 70',tw:468,th:168,w:9.75,h:3.5,cy:.5});
+
+  /* sound-effect words */
+  function word(txt,col){return ctex(512,160,(g,w,h)=>{let fs=96;g.font='800 '+fs+'px Grandstander, "Comic Sans MS", sans-serif';while(g.measureText(txt).width>470&&fs>30){fs-=4;g.font='800 '+fs+'px Grandstander, "Comic Sans MS", sans-serif'}g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=18;g.strokeStyle='#2b2233';g.strokeText(txt,w/2,h/2);g.fillStyle=col;g.fillText(txt,w/2,h/2)})}
+  const fx=[];
+  function pop(txt,col,pos,life=1.6,size=1.6){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:word(txt,col),transparent:true,depthTest:false,fog:false}));sp.position.set(...pos);sp.userData={t:0,life,size};sp.renderOrder=10;scene.add(sp);fx.push(sp)}
+
+  /* ================= pages ================= */
+  const at=(key,x,y,z,k,o)=>{const a=actors[key],u=a.userData;u.show=true;u.k=k||1;u.noSh=!!(o&&o.noSh);u.gy=y;a.position.set(x,y,z);a.material.rotation=0;return a};
+  const look=(key,alt)=>{const a=actors[key],u=a.userData,t=alt?u.alt:u.tex;if(t&&a.material.map!==t){a.material.map=t;a.material.needsUpdate=true}};
+  const hp=(a,t,f=3,m=.08,ph=0)=>{a.position.y+=Math.abs(Math.sin(t*f+ph))*m;return a};
+  const orb=(cx,cz,r,y,amp,sp,ty)=>t=>{const a=Math.sin(t*sp)*amp;return{cam:V(cx+Math.sin(a)*r,y+Math.sin(t*sp*.7)*.35,cz+Math.cos(a)*r),tgt:V(cx,ty,cz)}};
+  const lap=(t,s=1.6,rx=5.6,rz=3,cz=-.5)=>[Math.cos(t*s)*rx,cz+Math.sin(t*s)*rz];
+  const ENV={
+    day:{bg:'#8fd0ee',hs:'#ffffff',hg:'#a9bbd2',hi:.62,kc:'#fff4dc',ki:.5,mi:0,li:.25,wi:0,tint:'#ffffff',win:'#a9cdea',glow:0,stars:0,sun:1,moon:0,fn:34,ff:90},
+    snowy:{bg:'#b9c8d8',hs:'#f4f8ff',hg:'#a8b6c8',hi:.62,kc:'#f2f4ff',ki:.35,mi:0,li:.25,wi:0,tint:'#f4f6fb',win:'#d8e4f0',glow:.2,stars:0,sun:0,moon:0,fn:20,ff:62},
+    dusk:{bg:'#7b66a8',hs:'#d8c8f0',hg:'#7a7098',hi:.6,kc:'#ffd9b0',ki:.4,mi:.15,li:.55,wi:.4,tint:'#f3e8f4',win:'#ffd890',glow:.7,stars:.4,sun:0,moon:.6,fn:26,ff:80},
+    night:{bg:'#161d48',hs:'#9fb0e8',hg:'#4a4f7a',hi:.55,kc:'#c6d0ff',ki:.3,mi:.45,li:.65,wi:.5,tint:'#e8e9fb',win:'#ffd84a',glow:1,stars:1,sun:0,moon:1,fn:30,ff:90},
+    tower:{bg:'#2c2350',hs:'#fff2d8',hg:'#6a4a5a',hi:.42,kc:'#fff0d0',ki:.42,mi:.3,li:.9,wi:.35,tint:'#ffffff',win:'#4a6fa5',glow:0,stars:0,sun:0,moon:0,fn:60,ff:200},
+    hall:{bg:'#f1dca8',hs:'#fff6e0',hg:'#a98e6a',hi:.58,kc:'#fff0d0',ki:.38,mi:0,li:.5,wi:.4,tint:'#ffffff',win:'#cfe8f5',glow:0,stars:0,sun:0,moon:0,fn:60,ff:200},
+    hallNight:{bg:'#2b2f57',hs:'#aab4ee',hg:'#5a4a5e',hi:.45,kc:'#ffd9a0',ki:.2,mi:.3,li:.9,wi:.5,tint:'#f1ecf6',win:'#2a3470',glow:0,stars:0,sun:0,moon:0,fn:60,ff:200}
+  };
+  const SETLIGHT={tower:{lamp:[-1.2,1.4,-.6,10],warm:[2,6,-1,16]},square:{lamp:[0,3.4,3.5,18],warm:[0,9,-4,26]},hall:{lamp:[0,6,1,18],warm:[0,3,-4,16]}};
+  const CHIPS={stop:'11:55 · five minutes to midnight',panic:'11:55 · five minutes to midnight',crack:'Four minutes to midnight',legocog:'Three minutes to midnight',dogrun:'Two minutes to midnight!',noreach:'One minute to midnight!',ladder:'Seconds to go!',bonk:'Hurry, Ben!',midnight:'Midnight, with three seconds to spare!'};
+  const T=(o)=>({set:'tower',env:'tower',...o});
+  const PG={
+    /* ---- the Square ---- */
+    cover:{set:'square',env:'night',snow:1,path:orb(0,-12,23.5,1.9,.5,.22,6.9),
+      act:t=>{hp(at('bridgeyS',-1.9,0,3.2),t,2,.06);hp(at('dog',.3,0,4.2),t,4,.12);hp(at('keithM',2.3,0,3.2),t,3,.05,1)},
+      once:[[1.2,()=>pop('MERRY CHRISTMAS!','#ffd84a',[0,7.6,-4],4,2.4)]]},
+    snowfall:{set:'square',env:'snowy',snow:1,cam:V(2.2,2.5,9.4),tgt:V(0,3,-5),
+      act:t=>{const k=ease(t/12);hp(at('bridgey',-4.5+6.2*k,0,3.4),t,k<1?5:2,.07)},
+      say:{bridgey:['Good morning, Salisbury!','The biggest Christmas feast EVER!']}},
+    court:{set:'square',env:'day',snow:.3,show:['legoTower'],cam:V(0,1.9,8.6),tgt:V(0,1.9,0),
+      act:t=>{hp(at('roger',-3.6,0,.8),t,3,.07);legoBricks.forEach((b,k)=>b.visible=k<4+Math.floor(t*.6)%4);
+        at('puddingZ',.2,0,-.4);hp(at('keith',2.4+Math.sin(t*1.1)*.9,0,.6),t,5,.05);
+        const[x,z]=lap(t);hp(at('dog',x,0,z,1,{}),t,10,.16)},
+      every:[[2.4,()=>pop('Zzz…','#9db2ff',[.4,2.6,-.4],1.8,1.2)]]},
+    town:{set:'square',env:'day',snow:.5,
+      path:t=>{const k=ease(t/9);return{cam:V(-2+k*4.5,1.7,7.6),tgt:V(-1.2+k*4.5,2.1,0)}},
+      act:t=>{const k=ease(t/3),x=-4.8+3.3*k+(t>3?Math.min((t-3)*.5,1.6):0);hp(at('ben',x,0,.8),t,t<3?4:2,.07);look('ben',t>3.1);
+        hp(at('louiseS',3.2,3.8-.7,-6.2),t,2,.04);at('joanna',1.4+Math.sin(t*.5)*.8,0,1.8);at('witch',6.2,0,1.2)},
+      once:[[3.05,()=>pop('BONK!','#ffd84a',[-1.6,2.8,.8],1.8,1.4)]]},
+    tree:{set:'square',env:'day',snow:.5,cam:V(5,1.6,8.4),tgt:V(6,4.2,-1.5),
+      act:t=>{hp(at('ben',8.8,0,1.6),t,t<2?3:2,.06);look('ben',t>3.4);hp(at('roger',2.4,0,2.2),t,3,.05);
+        const k=ease((t-1.4)/1.4);STARG.position.set(8.2+(6.2-8.2)*k,2.6+(7.5-2.6)*k+Math.sin(k*Math.PI)*1.2,1.6+(-1.5-1.6)*k)},
+      once:[[2.8,()=>burst(6.2,7.5,-1.5,26,GOLDS,2.6)],[3.4,()=>pop('BONK!','#ffd84a',[8.4,3.6,1.6],1.8,1.4)]]},
+    verses:{set:'square',env:'dusk',snow:.4,show:['scroll'],cam:V(-3.4,1.9,7.6),tgt:V(.4,1.7,-1.2),
+      act:t=>{hp(at('joanna',-2.0,0,4.3),t,3,.05);hp(at('bridgey',1.8,0,-1.4),t,2,.04);SCROLL.scale.y=.05+.95*ease(t/2)},
+      once:[[2.2,()=>pop('SEVEN VERSES?!','#ffd84a',[.6,4.4,1],2.4,1.6)]]},
+    louise:{set:'square',env:'night',snow:1,
+      path:t=>{const e=ease(t/6);return{cam:V(3-2*e,2.2+5.5*e,8.5-1*e),tgt:V(0,3.2+4.6*e,-6)}},
+      act:t=>{const e=ease(t/6);const a=at('louise',1+Math.sin(t*.8)*2.2,3.4+5.2*e,-3.5,1.1,{noSh:true});a.material.rotation=Math.sin(t*5)*.08},
+      once:[[3.4,()=>pop('No sleigh yet!','#fff',[0,8.6,-3],2.4,1.4)]]},
+    grizelda:{set:'square',env:'dusk',snow:.4,show:['cauldron'],cam:V(0,1.9,6.6),tgt:V(0,1.5,.6),
+      act:t=>{hp(at('witch',-2.8,0,.8),t,3,.05);at('puddingA',3.0,0,.6)},
+      once:[[2.4,()=>pop('Suspiciously sherry-ish…','#ffd84a',[1.6,3.6,.4],2.8,1.2)]]},
+    eve:{set:'square',env:'night',snow:1,
+      path:t=>{const e=ease(t/8);return{cam:V(0,2.4+6.5*e,9.5-1.5*e),tgt:V(0,3+5.5*e,-4-8*e)}},
+      act:t=>{const L=[['sol1',-7,1.6],['pr1',-5.2,.8],['sol2',-3.4,1.6],['pr4',3.4,1.6],['pr2',5.2,.8],['pr3',7,1.6]];
+        L.forEach(([k,x,z],i)=>{hp(at(k,x,0,z,.9),t,2,.03,i);lanterns[i].position.set(x+.55,1.15,z+.2);lanterns[i].visible=true});
+        hp(at('bridgey',0,0,2.8),t,2,.04);hp(at('dog',-2,0,3.3),t,4,.08);hp(at('keithM',2.4,0,3.1),t,3,.05)}},
+    panic:{set:'square',env:'night',snow:.8,show:['pieTable','dropLantern'],
+      path:t=>{const e=ease(t/4);return{cam:V(0,2.4+1.2*e,6+5*e),tgt:V(0,1.8,-.8)}},
+      act:t=>{hp(at('roger',-2.8,0,.8),t,t<2?10:2,t<2?.1:.02);const b=at('ben',3.8,0,.4);look('ben',false);
+        const fall=ease((t-1)/.8);const p=at('puddingZ',.2,0,-1.8);p.material.rotation=fall*1.35;p.position.y=fall*.5;
+        const kh=at('keith',1.7,0,1.2);DROPL.position.set(4.5,Math.max(.25,2.2-(t>.4?(t-.4)*(t-.4)*5:0)),.9);
+        mitreFall(t);pies.forEach((q,k)=>{q.position.y=1.27+(t>1.7?Math.abs(Math.sin((t-1.7)*5-k))*Math.max(0,1-(t-1.7)*.4)*.5:0)})},
+      once:[[.4,()=>pop('Oh no!','#fff',[-2.8,3.4,.8],1.8,1.2)],[1.8,()=>{pop('SPLAT!','#ffd84a',[.2,3.2,-1.6],2.2,1.8);burst(.2,1.6,-1.8,28,[new THREE.Color('#d9a35c'),new THREE.Color('#f6dcb0')],2.6)}]]},
+    sleigh:{set:'square',env:'night',snow:.6,cam:V(0,2.8,13),tgt:V(1.5,9,-24),
+      act:t=>{at('louiseS',.3,17.4,-15,2,{noSh:true});const x=-24+((t*3.4)%48);const s=at('sleigh',x,14+Math.sin(t*.7)*1.2,-34,1.7,{noSh:true});
+        hp(at('bridgey',-1.8,0,4),t,3,.1);hp(at('ben',2.6,0,3.6),t,3,.1,1);hp(at('dog',-4.4,0,4.4),t,4,.14)},
+      once:[[2.8,()=>pop('He’s coming!','#fff',[0,8.4,-6],2.4,1.6)],[5,()=>pop('Hooray!','#ffd84a',[-.4,4.4,6],2.2,1.5)]]},
+    party:{set:'square',env:'night',snow:.7,show:['strings'],confetti:true,path:orb(0,-1,10.5,3.4,.55,.3,2.6),
+      act:t=>{hp(at('bridgey',-1.6,0,2.2),t,4,.18);const[x,z]=lap(t,1.8,5,2.4,.5);hp(at('dog',x,0,z),t,10,.15);hp(at('keithM',2.4,0,1.6),t,3,.1,1);
+        const pu=at('puddingZ',-3.4+Math.sin(t*.8)*.8,0,.4);pu.material.rotation=Math.sin(t*1.6)*.14;
+        hp(at('ben',5.4,0,1.4),t,2.5,.06);look('ben',(t%4)>3);hp(at('witch',-6,0,1),t,3,.1,2);
+        const a=t*2.2;const lo=at('louise',-1+Math.sin(t*.5)*4+Math.cos(a)*1.1,6.4+Math.sin(a)*1.1,-3,1,{noSh:true});lo.material.rotation=a},
+      every:[[4,()=>pop('BONK!','#ffd84a',[5.4,2.8,1.4],1.4,1.3)]]},
+    carol:{set:'square',env:'night',snow:.8,show:['strings'],cam:V(3.4,2.6,9),tgt:V(3,2.4,-2),
+      act:t=>{hp(at('joanna',4.4,0,.8,1.15),t,2,.04);hp(at('keith',2.4,0,1.3),t,5,.08);hp(at('witch',.4,0,.8),t,2,.04)},
+      every:[[1.3,n=>pop('♪',n%2?'#ffd84a':'#fff',[3.6+(n%3)*.8,3.9+(n%2)*.5,.8],1.8,1.6)]]},
+    end:{set:'square',env:'night',snow:.8,
+      path:t=>{const e=ease(t/9);return{cam:V(0,3+3*e,5+22*e),tgt:V(0,4+3.5*e,-14)}},
+      act:t=>{},once:[[4.5,()=>pop('THE END','#ffd84a',[0,7.5,-8],5,3)],[6.5,()=>pop('Merry Christmas!','#fff',[0,5.2,-8],4,2)]]},
+    facts:{set:'square',env:'night',snow:.5,path:orb(0,-15,27,6,.35,.1,7),act:t=>{},once:[[.8,()=>pop('REAL OR MADE UP?','#f29bb0',[0,9.5,-4],5,2.6)]]},
+    /* ---- the Hall ---- */
+    sandwich:{set:'hall',env:'hall',show:['table','sandwich'],
+      path:t=>{const k=ease(t/3);return{cam:V(0,3.3-.7*k,9-3.4*k),tgt:V(0,2.0-.1*k,-2.5)}},
+      act:t=>{hp(at('bridgey',-3.4,0,-.4),t,2,.05);hp(at('cook',3.4,0,-.4),t,2,.04,1)},
+      once:[[3.2,()=>pop('PRAWNS!','#f29bb0',[0,4.6,-2.4],2.4,1.8)]]},
+    choir:{set:'hall',env:'hall',cam:V(0,2.7,7.2),tgt:V(0,2.1,-2.5),
+      act:t=>{[['pr1',-4.4,-.6],['pr2',-2.8,-.6],['pr3',-1.2,-.6]].forEach(([k,x,z],i)=>hp(at(k,x,0,z),t,3.5,.06,i));
+        const kk=at('keithM',1.8,0,.2,1.25/.95);kk.position.y+=Math.abs(Math.sin(t*3))*.06;hp(at('ben',4.4,0,-.6),t,2.5,.08)},
+      every:[[.9,n=>pop('♪',['#ffd84a','#fff','#ff9be0'][n%3],[-5+(n*1.7)%9,3.9+(n%2)*.5,-1.6],1.8,1.6)]]},
+    cook:{set:'hall',env:'hall',show:['table','pies','crackers'],
+      path:t=>{const k=ease(t/7);return{cam:V(-4+8*k,2.5,5.2),tgt:V(-4.2+8.4*k,1.9,-2.6)}},
+      act:t=>{hp(at('cook',-5.2,0,-.6),t,2,.04);const c=at('cat',-.6,1.62,-2.3,.9);c.material.rotation=Math.sin(t*2)*.05},
+      once:[[1.4,()=>pop('Mince pies!','#ffd84a',[-3.2,3.8,-2.4],2.2,1.4)],[4.6,()=>pop('Crackers!','#ff7ab0',[2.2,3.8,-2.4],2.2,1.4)]]},
+    birdbishop:{set:'hall',env:'hall',cam:V(.4,2.4,5.8),tgt:V(.3,1.7,-1.6),
+      act:t=>{at('puddingZ',-2.2,0,-1.4,1.1);const m=t>2.3;at(m?'keithM':'keith',1.2,0,-1.2,1.35/.95);
+        if(t>1.2&&t<2.3){const k=ease((t-1.2)/1.1);at('mitre',-1.2+2.6*k,2.6-.3*k+Math.sin(k*Math.PI)*.8,-1.3,1.3,{noSh:true})}},
+      once:[[2.4,()=>{pop('BIRD BISHOP!','#ffd84a',[.4,4.4,-1.4],2.6,1.6);burst(1.5,2.4,-1.2,24,GOLDS,2.4)}]]},
+    feast:{set:'hall',env:'hall',show:['table','sandwich','prawn13'],cam:V(0,2.4,7.6),tgt:V(0,1.9,-2.6),
+      act:t=>{[['roger',-4.4],['witch',-2.8],['ben',2.1],['joanna',3.9],['puddingZ',5.3]].forEach(([k,x],i)=>{hp(at(k,x,.45,-4.6,k==='ben'?1:1),t,2.2,.03,i);if(k==='ben')look('ben',false)});
+        hp(at('bridgeyS',-3.4,0,.8),t,2.4,.05);hp(at('dog',3.6,0,.8),t,4,.1);hp(at('louiseS',3.0,1.62-.7,-2.0,.9),t,2.4,.03);at('cook',-6.2,0,-1.2);at('cat',6.0,0,-.8)},
+      once:[[2.2,()=>pop('Everyone shares!','#ffd84a',[0,4.9,-2.6],2.6,1.5)],[4,()=>pop('The 13th prawn!','#f29bb0',[3.8,3.4,.5],2.6,1.3)]]},
+    crackers:{set:'hall',env:'hall',show:['table','pull'],cam:V(0,2.6,7),tgt:V(0,1.9,-1.4),
+      act:t=>{hp(at('bridgeyC',-2.6,0,.7),t,2,.05);hp(at('benC',2.6,0,.5),t,2,.05);at('catS',4.9,0,.9);
+        const k=ease((t-1.3)/.9);pullL.position.set(-k*.9,-k*.5,k*.4);pullR.position.set(k*.9,-k*.5,k*.4);pullL.rotation.z=k*.6;pullR.rotation.z=-k*.6;
+        pullL.visible=pullR.visible=t<3.2},
+      once:[[1.3,()=>{pop('BANG!','#ffd84a',[0,3.9,.4],1.8,1.5);burst(0,2.2,.5,44)}]]},
+    night:{set:'hall',env:'hallNight',show:['bed'],cam:V(0,2.7,5.6),tgt:V(0,1.7,-3.4),
+      act:t=>{const b=at('bridgeyZ',0,1.15,-4.0,1);const c=at('catZ',3.6,0,-.9,1);c.scale.x*=1;},
+      every:[[1.3,n=>pop(n%2?'shoo…':'honk…','#bfe6f6',[-.6+(n%2)*.8,4.3,-3.6],1.4,1.2)]]},
+    /* ---- the Tower (as built) ---- */
+    clock:T({cam:V(0,3.6,8.2),tgt:V(-.2,3.8,-3),spin:1,swing:1,mount:'crack',
+      act:t=>{hp(at('bridgey',-1.6,0,.6),t,2,.08);at('roger',1.4,0,.2);hp(at('joanna',3.2,0,.8),t,2,.04)}}),
+    stop:T({cam:V(.4,4.4,6.4),tgt:V(-.6,4.6,-4),spin:'stop',swing:'stop',mount:'crack',act:t=>{},
+      once:[[1.3,()=>pop('CLUNK.','#ffd84a',[.95,5.6,-3.6],2.2)]]}),
+    crack:T({cam:V(2.4,4.5,1.4),tgt:V(.4,4.4,-4.4),mount:'crack',
+      act:t=>{const k=ease(t/2.2),a=at('louise',-4.4+4.4*k,5.4-.1*k+Math.sin(t*6)*.08,-4.4+.9*k,1,{noSh:true});a.material.rotation=Math.sin(t*5)*.08},
+      once:[[2.4,()=>pop('CRACK!','#fff',[1.6,3.2,-3.6],2.2,1.2)]]}),
+    legocog:T({cam:V(-.5,2.3,4),tgt:V(-.5,1,-1),mount:'crack',floorLego:true,
+      act:t=>{hp(at('bridgeyW',-2.3,0,-.7),t,3,.06);at('roger',1.3,0,-.7)}}),
+    dogrun:T({cam:V(-1.2,2.6,6.2),tgt:V(-1.8,1.2,-1),mount:'crack',carryLego:true,
+      act:t=>{const k=ease(t/2.6);const a=at('dog',-6.4+6.8*k,0,2.4-5.4*k);a.position.y+=Math.abs(Math.sin(t*9))*.25*(k<1?1:0);a.material.rotation=k<1?Math.sin(t*9)*.06:0},
+      once:[[.2,()=>pop('ZOOM!','#fff',[-4.5,2.6,1.6],1.6)]]}),
+    noreach:T({cam:V(.6,3.1,5.6),tgt:V(1.4,3.4,-4),mount:'lego',
+      act:t=>{hp(at('bridgeyW',2.1,0,-2.6),t,3.2,.5);at('roger',.5,0,-2.3);at('dog',-.8,0,-2.6);at('louiseS',2.9,3.4,-3.6,1,{noSh:true}).position.y+=Math.sin(t*5)*.12}}),
+    ladder:T({cam:V(5.6,3.4,4.2),tgt:V(2.6,2.8,-3.2),mount:'lego',ladder:true,
+      act:t=>{const k=ease(t/3);at('ben',3.1,2.3*k,-2.15-.5*k).material.rotation=Math.sin(t*4)*.05*(1-k);at('cook',3.9,0,-1.9)}}),
+    bonk:T({cam:V(4.6,4.5,1.6),tgt:V(2.6,4.3,-3.8),mount:'lego',ladder:true,swingAt:.7,spinAt:.9,
+      act:t=>{const b=at('ben',3.1,2.3,-2.65);const hit=t>.55&&t<1.2;b.material.rotation=t<.55?-ease(t/.55)*.35:hit?-.35+Math.sin((t-.55)*30)*.08:-.1;look('ben',t>.6);at('cook',3.9,0,-1.9)},
+      once:[[.6,()=>pop('BONK!','#ffd84a',[2.3,5.6,-3.4],2.4,2)]]}),
+    midnight:T({cam:V(0,3.8,9.5),tgt:V(0,4.2,-3),mount:'lego',ladder:true,spin:1,swing:1,bell:true,bongs:true,confetti:true,
+      act:t=>{hp(at('bridgeyW',-1.8,0,.4),t,3,.3);hp(at('roger',.2,0,-.4),t,3,.25,1);hp(at('dog',-3.4,0,.6),t,4,.3);hp(at('cook',3.9,0,-1.6),t,3,.2,2);look('ben',true);hp(at('ben',2.2,0,-.6),t,3,.2,.5);
+        at('louise',Math.cos(t*.8)*3,6.4+Math.sin(t*2)*.2,-1.5+Math.sin(t*.8)*1.5,1,{noSh:true}).material.rotation=Math.sin(t*6)*.1}})
+  };
+  /* the book pages the tower hall etc. use the same name as the 2D scene */
+  Object.values(PG).forEach(p=>{if(p.path){const g=p.path(0);p.cam=g.cam;p.tgt=g.tgt}});
+  /* people holding lanterns on Christmas Eve, and a mitre that tumbles in the panic */
+  const lanterns=[];for(let k=0;k<6;k++){const g=G();put(g,boxG(.3,.4,.3,new THREE.MeshBasicMaterial({color:'#ffe27a'})),0,0,0);put(g,coneG(.24,.18,L('#2b2233'),4),0,.3,0).rotation.y=Math.PI/4;halo(g,0,0,0,1.6);inkAll(g,.03);g.visible=false;SQ.add(g);lanterns.push(g)}
+  function mitreFall(t){if(t>.5){const k=Math.min(1,(t-.5)/.8);at('mitre',2.6-.5*k,2.4*(1-k*k)+.1,1.2,1.3,{noSh:true})}}
+
+  /* ================= running a page ================= */
+  let SC=1,page=null,pt=0,camFrom=null,tgtFrom=null,camT=1,spin=0,swingAmp=0,bellAmp=0,bongN=0,fired=new Set(),everyN=[],userCam=false,first=true;
+  const EN=['hi','ki','mi','li','wi','glow','stars','sun','moon','fn','ff'],EC=['bg','hs','hg','kc','tint','win'];
+  const E={};EN.forEach(k=>E[k]=0);EC.forEach(k=>E[k]=new THREE.Color());
+  let envFrom=null,envTo=ENV.tower,envT=1;const cB=new THREE.Color();
+  function envApply(k){EN.forEach(n=>E[n]=envFrom[n]+(envTo[n]-envFrom[n])*k);EC.forEach(n=>{cB.set(envTo[n]);E[n].copy(envFrom[n]).lerp(cB,k)})}
+  function envSet(name,jump){envFrom={};EN.forEach(k=>envFrom[k]=E[k]);EC.forEach(k=>envFrom[k]=E[k].clone());envTo=ENV[name]||ENV.tower;envT=jump||reduce?1:0;if(envT===1)envApply(1)}
+  function showSet(name){Object.entries(SETS).forEach(([k,g])=>g.visible=k===name);const s=SETLIGHT[name];lamp.position.set(s.lamp[0],s.lamp[1],s.lamp[2]);lamp.distance=s.lamp[3];warm.position.set(s.warm[0],s.warm[1],s.warm[2]);warm.distance=s.warm[3];
+    key.position.set(name==='hall'?2:4,9,7);SC={square:1.45,hall:1.3,tower:1.12}[name]||1}
+  function applyLimits(){const o0=[];for(let k=0;k<=20;k++){const g=page.path&&!reduce?page.path(k*.9):{cam:page.cam,tgt:page.tgt};const d=g.cam.clone().sub(g.tgt),r=d.length();o0.push([Math.atan2(d.x,d.z),Math.acos(Math.max(-1,Math.min(1,d.y/r))),r])}
+    const mn=i=>Math.min(...o0.map(a=>a[i])),mx=i=>Math.max(...o0.map(a=>a[i]));
+    controls.minAzimuthAngle=mn(0)-.75;controls.maxAzimuthAngle=mx(0)+.75;controls.minPolarAngle=Math.max(.1*Math.PI,mn(1)-.4);controls.maxPolarAngle=Math.min(.8*Math.PI,mx(1)+.4);
+    controls.minDistance=Math.max(1.6,mn(2)*.45);controls.maxDistance=mx(2)*1.5}
+  function freeLimits(){controls.minAzimuthAngle=-Infinity;controls.maxAzimuthAngle=Infinity;controls.minPolarAngle=0;controls.maxPolarAngle=Math.PI;controls.minDistance=0;controls.maxDistance=Infinity}
+  const chip=document.createElement('div');chip.className='chip';chip.hidden=true;panel.appendChild(chip);
+  function setPage(k){
+    const nx=PG[k]||PG.cover;const sw=first||nx.set!==page.set;first=false;page=nx;pt=reduce?9:0;fired=new Set();everyN=[];bongN=0;userCam=false;
+    Object.values(actors).forEach(a=>{const u=a.userData;a.visible=false;u.show=false;u.k=1;u.n=0;a.material.rotation=0;if(u.tex){a.material.map=u.tex;a.material.needsUpdate=true}u.lines=(page.say&&page.say[u.key])||u.def});
+    fx.splice(0).forEach(s=>scene.remove(s));
+    showSet(page.set);envSet(page.env,sw);
+    Object.entries(OPT).forEach(([n,g])=>g.visible=!!(page.show&&page.show.includes(n)));
+    legoBricks.forEach(b=>b.visible=true);SCROLL.scale.y=1;pullL.position.set(0,0,0);pullR.position.set(0,0,0);pullL.rotation.z=pullR.rotation.z=0;pullL.visible=pullR.visible=true;STARG.position.set(6.2,7.5,-1.5);
+    snowPts.visible=!!page.snow&&page.set==='square';snowGeo.setDrawRange(0,Math.floor(SN*Math.min(1,page.snow||0)));confetti.visible=!!page.confetti;
+    chip.hidden=!CHIPS[k];chip.textContent=CHIPS[k]||'';
+    camFrom=camera.position.clone();tgtFrom=controls.target.clone();
+    spin=page.spin===1||page.spin==='stop'?.5:0;swingAmp=page.swing===1||page.swing==='stop'?.22:0;bellAmp=0;
+    cogC.visible=page.mount==='crack';lego.visible=!!(page.mount==='lego'||page.floorLego||page.carryLego);
+    if(page.mount==='lego'){lego.position.set(.95,4,-4.6);lego.rotation.set(0,0,0);lego.scale.setScalar(1)}
+    ladder.visible=!!page.ladder;
+    if(sw||reduce){camT=1;camera.position.copy(page.cam);controls.target.copy(page.tgt);applyLimits();controls.update();if(sw&&!reduce&&canvas.animate)canvas.animate([{opacity:0},{opacity:1}],{duration:380,easing:'ease-out'})}
+    else{camT=0;freeLimits()}
+  }
+  W3.setPage=setPage;
+  /* tap a character */
+  const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null;
+  canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+  canvas.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=canvas.getBoundingClientRect();
+    ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,camera);
+    const hits=ray.intersectObjects(Object.values(actors).filter(a=>a.visible&&a.userData.lines.length));if(!hits.length)return;
+    const a=hits[0].object,u=a.userData,line=u.lines[u.n++%u.lines.length];
+    u.hop=0;if(window.sayAt)sayAt(line,e.clientX,e.clientY);try{speak(line,1,1,u.ch)}catch(err){}});
+  function size(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+  new ResizeObserver(size).observe(canvas);size();
+  /* loop */
+  const clock=new THREE.Clock();let tsec=0;
+  function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta());if(!W3.on||!page)return;if(!reduce)pt+=dt;tsec+=dt;
+    if(envT<1){envT=Math.min(1,envT+dt/1.2);envApply(ease(envT))}
+    scene.background.copy(E.bg);scene.fog.color.copy(E.bg);scene.fog.near=E.fn;scene.fog.far=E.ff;
+    hemi.color.copy(E.hs);hemi.groundColor.copy(E.hg);hemi.intensity=E.hi;key.color.copy(E.kc);key.intensity=E.ki;moonL.intensity=E.mi;lamp.intensity=E.li+(page.set==='tower'?Math.sin(pt*7)*.06:0);warm.intensity=E.wi;
+    haloM.opacity=E.glow*.85;starPts.material.opacity=E.stars;starPts.visible=E.stars>.02;sunSp.material.opacity=E.sun;sunSp.visible=E.sun>.02;moonSp.material.opacity=E.moon;moonSp.visible=E.moon>.02;winM.color.copy(E.win);hwinM.color.copy(E.win);
+    /* camera */
+    if(!userCam){const g=page.path&&!reduce?page.path(pt):{cam:page.cam,tgt:page.tgt};
+      if(camT<1){camT=Math.min(1,camT+dt/1.4);const k=ease(camT);camera.position.lerpVectors(camFrom,g.cam,k);controls.target.lerpVectors(tgtFrom,g.tgt,k);if(camT>=1)applyLimits()}
+      else if(page.path&&!reduce){camera.position.copy(g.cam);controls.target.copy(g.tgt)}}
+    /* tower machinery */
+    if(page.set==='tower'){
+      if(page.spin==='stop')spin=Math.max(0,.5*(1-pt/1.3));if(page.swing==='stop')swingAmp=Math.max(0,.22*(1-pt/1.3));
+      if(page.spinAt&&pt>page.spinAt)spin=Math.min(.5,spin+dt*.4);if(page.swingAt&&pt>page.swingAt)swingAmp=Math.min(.26,swingAmp+dt*.6);
+      if(!reduce){cogA.rotation.z+=spin*dt;cogB.rotation.z-=spin*dt*1.87;cogC.rotation.z-=spin*dt*1.33;if(page.mount==='lego')lego.rotation.z-=spin*dt*1.33;pend.rotation.z=Math.sin(pt*2.4)*swingAmp}
+      if(page.floorLego){const k=ease(pt/1.2);lego.position.set(-.5,.9+Math.sin(pt*2)*.05,-.8);lego.scale.setScalar(.2+.6*k);lego.rotation.set(0,Math.sin(pt)*.3,0)}
+      if(page.carryLego&&actors.dog.visible){const d=actors.dog.position;lego.scale.setScalar(.35);lego.position.set(d.x+.55,d.y+.75,d.z+.05);lego.rotation.set(0,0,0)}
+      if(page.bongs){bellAmp=.35;if(!reduce&&pt>.6+bongN*.75&&bongN<12){bongN++;pop(bongN===12?'MIDNIGHT!':'BONG!',bongN===12?'#ff7ab0':'#ffd84a',[4.6+(Math.random()-.5)*1.5,5.4+Math.random()*1.4,-2.4],1.4,bongN===12?2.2:1.3)}}
+      bell.rotation.z=reduce?0:Math.sin(pt*3.2)*bellAmp;
+      flakes.forEach(f=>{if(!reduce)f.position.y-=f.userData.v*dt;if(f.position.y<4.5)f.position.y=6.3});
+    }
+    if(!reduce){
+      if(page.once)page.once.forEach(([at0,f],k)=>{if(pt>=at0&&!fired.has(k)){fired.add(k);f()}});
+      if(page.every)page.every.forEach(([per,f],k)=>{const n=Math.floor(pt/per);if(n>(everyN[k]||0)){everyN[k]=n;f(n)}})}
+    /* actors */
+    Object.values(actors).forEach(a=>a.userData.show=false);lanterns.forEach(l=>l.visible=false);
+    if(page.act)page.act(pt);
+    Object.values(actors).forEach(a=>{const u=a.userData;a.visible=u.show&&!!u.tex;a.material.color.copy(E.tint);
+      const sq=reduce?0:Math.sin(pt*3.2+u.ph)*.03+(u.hop!=null?Math.sin(u.hop/.35*Math.PI)*.12:0);a.scale.set(u.bs[0]*u.k*SC*(1-sq*.6),u.bs[1]*u.k*SC*(1+sq),1);
+      if(u.hop!=null){u.hop+=dt;if(u.hop<.35)a.position.y+=Math.sin(u.hop/.35*Math.PI)*.35;else u.hop=null}
+      u.sh.visible=a.visible&&!u.noSh&&page.set!=='none';u.sh.position.set(a.position.x,u.gy+.03,a.position.z);u.sh.scale.setScalar(u.k*SC)});
+    /* particles and words */
+    for(let k=fx.length-1;k>=0;k--){const s=fx[k],u=s.userData;u.t+=dt;const p=Math.min(1,u.t/.25),sc=u.size*(p<1?.3+.7*p:1);s.scale.set(sc*3.2,sc,1);s.position.y+=dt*.25;s.material.opacity=u.t>u.life-.4?Math.max(0,(u.life-u.t)/.4):1;if(u.t>u.life){scene.remove(s);fx.splice(k,1)}}
+    if(snowPts.visible&&!reduce){for(let k=0;k<SN;k++){snowPos[k*3+1]-=dt*(1.1+(k%5)*.18);snowPos[k*3]+=Math.sin(tsec*.7+snowSeed[k])*dt*.35;if(snowPos[k*3+1]<0)snowPos[k*3+1]=14}snowGeo.attributes.position.needsUpdate=true}
+    if(confetti.visible&&!reduce){for(let k=0;k<CF;k++){cfPos[k*3+1]-=dt*cfV[k];cfPos[k*3]+=Math.sin(tsec*1.3+k)*dt*.3;if(cfPos[k*3+1]<0)cfPos[k*3+1]=9}cfGeo.attributes.position.needsUpdate=true}
+    for(let k=0;k<BN;k++){if(bLife[k]>0){bLife[k]-=dt;bVel[k*3+1]-=6*dt;bPos[k*3]+=bVel[k*3]*dt;bPos[k*3+1]+=bVel[k*3+1]*dt;bPos[k*3+2]+=bVel[k*3+2]*dt;if(bLife[k]<=0)bPos[k*3+1]=-100}}bGeo.attributes.position.needsUpdate=true;bGeo.attributes.color.needsUpdate=true;
+    if(page.set==='square'){bulbs.forEach((b,k)=>{const s=OPT.strings.visible?Math.min(1,Math.max(0,pt*5-k*.12)):1;b.scale.setScalar(reduce?1:s)})}
+    if(OPT.cauldron.visible)steam.forEach(s=>{const p=((reduce?.5:pt*.35)+s.userData.ph)%1;s.position.set(Math.sin(p*6+s.userData.ph*9)*.25,1.4+p*2.2,0);s.scale.setScalar(.5+p*1.4);s.material.opacity=.55*(1-p)});
+    if(OPT.dropLantern.visible&&page.set==='square'&&false){}
+    controls.update();renderer.render(scene,camera)}
+  controls.addEventListener('start',()=>{W3.dragging=true;userCam=true;camT=1});controls.addEventListener('end',()=>{W3.dragging=false});
+  W3.on=true;loop();return true}
+
+function sayAt(text,cx,cy){const r=panel.getBoundingClientRect();const old=panel.querySelector('.say');if(old)old.remove();
+  const el=document.createElement('div');el.className='say';el.textContent=text;panel.appendChild(el);const w=el.offsetWidth;
+  el.style.left=Math.max(w/2+8,Math.min(r.width-w/2-8,cx-r.left))+'px';el.style.top=Math.max(el.offsetHeight+10,cy-r.top)+'px';
+  setTimeout(()=>el.remove(),2200)}
+const modeBtn=document.getElementById('mode');
+const _render=render;render=function(){_render();if(W3.on&&W3.setPage)W3.setPage(P[i].s)};
+let ok=false;try{ok=init3D()}catch(e){console.error(e);ok=false}
+if(ok){panel.classList.add('is3d');modeBtn.hidden=false;W3.setPage(P[i].s);
+  modeBtn.addEventListener('click',()=>{W3.on=!W3.on;panel.classList.toggle('is3d',W3.on);modeBtn.textContent=W3.on?'Just read':'Back to 3D';
+    document.getElementById('hint').textContent=W3.on?'Drag to look around. Tap a character to hear them.':'Tap the characters to hear them talk.';if(W3.on)W3.setPage(P[i].s)})}
+else{document.getElementById('hint').textContent='3D isn’t available on this device, so here is the picture book.'}
+</script>
