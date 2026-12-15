@@ -45,11 +45,27 @@ cnt=collections.Counter(frozenset((a,b)) for a,b in zip(path,path[1:]))
 lat0=51.604;kx=111320*math.cos(math.radians(lat0));ky=110574
 pr=lambda p:((p[0]+0.64)*kx,-(p[1]-lat0)*ky)
 pts=[];rep=[];names=[]
+# lane slots: every pass over a stretch of road gets its own strip, spread evenly across the road;
+# strips running the same way as the first pass sit on its right, the others on the left (right-hand traffic)
+import os
+_ORDER=os.environ.get('LANE_ORDER','fwd')
+_passes=collections.defaultdict(list)
+for si,(a,b) in enumerate(zip(path,path[1:])):_passes[frozenset((a,b))].append(si)
+lane={}
+for key,sis in _passes.items():
+    k=len(sis)
+    if k<2:lane[sis[0]]=0.0;continue
+    a0,b0=path[sis[0]],path[sis[0]+1]
+    dr={si:(1 if (path[si],path[si+1])==(a0,b0) else -1) for si in sis}
+    backs=[si for si in sis if dr[si]<0];fwds=[si for si in sis if dr[si]>0]
+    if _ORDER=='rev':backs=backs[::-1]
+    posn=[j-(k-1)/2 for j in range(k)]
+    for si,pz in zip(backs+fwds,posn):lane[si]=pz*dr[si]
 for si,(a,b) in enumerate(zip(path,path[1:])):
     A=pr(a);B=pr(b);n=max(1,int(d(a,b)//6))
     nm=segnames[si]
     for i in range(n):
-        pts.append((A[0]+(B[0]-A[0])*i/n,A[1]+(B[1]-A[1])*i/n));rep.append(cnt[frozenset((a,b))]>1);names.append(nm)
+        pts.append((A[0]+(B[0]-A[0])*i/n,A[1]+(B[1]-A[1])*i/n));rep.append(lane[si]);names.append(nm)
 pts.append(pr(path[-1]));rep.append(rep[-1]);names.append(names[-1])
 N=len(pts)
 # keep every direction of an out-and-back on its own side of the road (right of travel, which keeps the strips from crossing at the junctions),
@@ -57,7 +73,7 @@ N=len(pts)
 _mw,_mh=((1000,690) if len(sys.argv)>1 else (610,520))
 _xs=[p[0] for p in pts];_ys=[p[1] for p in pts]
 _sc=min(_mw/(max(_xs)-min(_xs)),_mh/(max(_ys)-min(_ys)))
-OFF=(33.0 if len(sys.argv)>1 else 17.0)/_sc
+OFF=(66.0 if len(sys.argv)>1 else 34.0)/_sc   # distance between neighbouring strips
 off=[]
 for i in range(N):
     a=pts[max(0,i-2)];b=pts[min(N-1,i+2)];dx,dy=b[0]-a[0],b[1]-a[1];h=math.hypot(dx,dy) or 1

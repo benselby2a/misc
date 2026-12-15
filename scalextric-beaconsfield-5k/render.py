@@ -78,13 +78,15 @@ def clear(cx,cy,th,w):
         if min((x-tx)**2+(y-ty)**2 for tx,ty in trk)<34**2:return False
         if sx-170<x<sx+60 and sy+20<y<sy+100:return False          # start/finish sign
         if any((x-mx)**2+(y-my)**2<38**2 for _,mx,my,_ in L['marks']):return False
-        if any((x-fx)**2+(y-fy)**2<(26+0)**2 for fx,fy in FL):return False
+        if any((x-fx)**2+(y-fy)**2<62**2 for fx,fy in FL):return False
         for (qx,qy) in placed_pts:
             if (x-qx)**2+(y-qy)**2<26**2:return False
     return True
 FL=[tuple(p['Roundabout']),tuple(p['Holtspur'])]
-placed_pts=[];placed_names=set()
+placed_pts=[];placed_names=set();placed_at={}
 def place(nm,i0,i1,final):
+    _m=SP[(i0+i1)//2]
+    if any(math.hypot(_m[0]-qx,_m[1]-qy)<260 for qx,qy in placed_at.get(nm,[])):return True   # this stretch is already covered by a nearby plate
     txt=SHOW.get(nm,nm);w=len(txt)*9.2+18
     best=None
     for dist in (56,74,96,124,160,200,250):
@@ -101,7 +103,7 @@ def place(nm,i0,i1,final):
         if not final:return False
         if nm in placed_names:return True
         i=int((i0+i1)/2);th=tang_at(i);best=(SP[i][0]-math.sin(th)*56,SP[i][1]+math.cos(th)*56,th,i,56);print('no clear spot for',nm)
-    placed_names.add(nm);cx,cy,th,i,dist=best;placed_pts.extend(axis_pts(cx,cy,th,w))
+    placed_names.add(nm);cx,cy,th,i,dist=best;placed_at.setdefault(nm,[]).append((SP[i][0],SP[i][1]));placed_pts.extend(axis_pts(cx,cy,th,w))
     if dist>80:a(f'<line x1="{SP[i][0]:.0f}" y1="{SP[i][1]:.0f}" x2="{cx:.0f}" y2="{cy:.0f}" stroke="#111" stroke-width="2" stroke-dasharray="4 3"/><circle cx="{SP[i][0]:.0f}" cy="{SP[i][1]:.0f}" r="3.5" fill="#111"/>')
     rot=math.degrees(th)
     a(f'<g transform="translate({cx:.0f},{cy:.0f}) rotate({rot:.0f})" filter="url(#sh)"><rect x="{-w/2:.0f}" y="-11" width="{w:.0f}" height="22" rx="4" fill="#fff" stroke="#111" stroke-width="2"/><text y="4.5" text-anchor="middle" class="lab" fill="#111">{txt}</text></g>')
