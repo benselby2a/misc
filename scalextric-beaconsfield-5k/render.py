@@ -121,7 +121,7 @@ def trackdist(x,y,lim):
                 d_=(x-tx)**2+(y-ty)**2
                 if d_<best:best=d_
     return best**.5
-OBST=[poly(x,y+8,48,58,0) for _,x,y,_ in L['marks']]
+OBST=[poly(x,y-4,80,44,0) for _,x,y,_ in L['marks']]
 OBST.append(poly(sx-50,sy+60,206,54,0));OBST.append(poly(sx,sy,40,64,0))
 for _n,(fx_,fy_,fdx,fdy) in {'Roundabout':(*p['Roundabout'],95,28),'Holtspur':(*p['Holtspur'],-20,-60)}.items():
     OBST.append(poly(fx_+fdx,fy_+fdy,len(_n)*8.4+20,26,0));OBST.append(poly(fx_,fy_,10,10,0))
@@ -251,9 +251,13 @@ for t in FAINT:a(t)
 a(HOUSE)
 for t in CHIPS:a(t)
 for t in LAB:a(t)
-# km markers
+# km markers: a roadside kilometre post -- yellow plate with a big number and "KM", a bar across the track at the exact point
 for km,x,y,t in L['marks']:
-    a(f'<g filter="url(#sh)"><circle cx="{x:.0f}" cy="{y:.0f}" r="22" fill="#ffd400" stroke="#111" stroke-width="4"/><text x="{x:.0f}" y="{y+9:.0f}" text-anchor="middle" font-size="24" font-weight="900" fill="#111" font-family="Arial Black,Arial">{km}</text><text x="{x:.0f}" y="{y+40:.0f}" text-anchor="middle" font-size="11" font-weight="900" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke" font-family="Arial Black,Arial">KM</text></g>')
+    a(f'<g filter="url(#sh)"><rect x="{x-20:.1f}" y="{y-3:.1f}" width="40" height="6" fill="#fff" stroke="#111" stroke-width="1.4"/>'
+      f'<rect x="{x-35:.0f}" y="{y-21:.0f}" width="70" height="34" rx="6" fill="#ffd400" stroke="#111" stroke-width="3"/>'
+      f'<rect x="{x-31:.0f}" y="{y-17:.0f}" width="62" height="26" rx="3" fill="none" stroke="#111" stroke-width="1.2"/>'
+      f'<text x="{x-8:.0f}" y="{y+4:.0f}" text-anchor="end" font-size="23" font-weight="900" fill="#111" font-family="Arial Black,Arial">{km}</text>'
+      f'<text x="{x-3:.0f}" y="{y+3.5:.0f}" font-size="15" font-weight="900" fill="#111" font-family="Arial Black,Arial" letter-spacing=".5">KM</text></g>')
 # landmarks
 def flag(name,x,y,dx,dy):
     w=len(name)*8.4+16
