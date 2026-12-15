@@ -49,14 +49,9 @@ while n<170:
 # TRACK: shadow, barrier, kerbs, tarmac, edge lines, slot line
 for st,w,extra in [('#000',54,' opacity=".3" transform="translate(4,6)"'),('#9aa3ab',50,''),('#5d656d',50,' stroke-dasharray="2 14"'),('#fff',40,''),('#d3171b',40,' stroke-dasharray="14 14"'),('#25252a',31,''),('#f2f2f2',27,' stroke-width="1" '),]:
     pass
-a(f'<g fill="none" stroke-linecap="round" stroke-linejoin="round">'
-  f'<path d="{track}" stroke="#000" stroke-width="54" opacity=".3" transform="translate(4,6)"/>'
-  f'<path d="{track}" stroke="#aab2ba" stroke-width="50"/><path d="{track}" stroke="#5d656d" stroke-width="50" stroke-dasharray="2 16" stroke-linecap="butt"/>'
-  f'<path d="{track}" stroke="#7b848c" stroke-width="43"/>'
-  f'<path d="{track}" stroke="#fff" stroke-width="38"/><path d="{track}" stroke="#d3171b" stroke-width="38" stroke-dasharray="16 16" stroke-linecap="butt"/>'
-  f'<path d="{track}" stroke="#26262b" stroke-width="29"/>'
-  f'<path d="{track}" stroke="#e9e9e9" stroke-width="1.8" stroke-dasharray="9 8" stroke-linecap="butt" opacity=".85"/>'
-  f'<path d="{track}" stroke="#fff" stroke-width="26" stroke-opacity=".0"/></g>')
+import sys;sys.path.insert(0,H)
+from trackart import track_svg
+_svg,_nk,_nx=track_svg(track,1.0);a(_svg);print('kerb runs',_nk,'crossovers',_nx)
 # street plates
 for nm,x,y,t,n in L['labels']:
     if n<12:continue

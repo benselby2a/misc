@@ -31,11 +31,9 @@ for _ in range(90):
     a(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{r:.1f}" fill="#2e7d2a" opacity=".55"/>')
 a('</g>')
 # track: shadow, kerb, tarmac, lane lines
-a(f'<path d="{track}" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" transform="translate(3,5)"/>')
-a(f'<path d="{track}" fill="none" stroke="#fff" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/>')
-a(f'<path d="{track}" fill="none" stroke="#d3171b" stroke-width="19" stroke-dasharray="7 7" stroke-linejoin="round"/>')
-a(f'<path d="{track}" fill="none" stroke="#2a2a2e" stroke-width="14.5" stroke-linecap="round" stroke-linejoin="round"/>')
-a(f'<path d="{track}" fill="none" stroke="#e9e9e9" stroke-width="1.6" stroke-dasharray="5 5" stroke-linejoin="round" opacity=".8"/>')
+import sys;sys.path.insert(0,__file__.rsplit('/',1)[0])
+from trackart import track_svg
+_svg,_nk,_nx=track_svg(track,0.5);a(_svg)
 a(f'<path d="{track}" fill="none" stroke="#9aa" stroke-width="1" stroke-dasharray="1 7" transform="translate(0,0)" opacity=".0"/>')
 # street name plates
 for nm,x,y,t,n in L['labels']:
