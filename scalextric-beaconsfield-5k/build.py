@@ -63,7 +63,7 @@ for key,sis in _passes.items():
     for si,pz in zip(backs+fwds,posn):lane[si]=pz*dr[si]
 # Walkwood Rise is driven 3 times: up (east strip), back down (middle), home (west strip) - keeps the three strips in a fixed order
 if len(path)>121:
-    lane[4]=1.0;lane[21]=0.0;lane[120]=1.0
+    lane[4]=1.0;lane[21]=0.0;lane[len(path)-6]=1.0
 for si,(a,b) in enumerate(zip(path,path[1:])):
     A=pr(a);B=pr(b);n=max(1,int(d(a,b)//6))
     nm=segnames[si]
@@ -145,7 +145,7 @@ if len(path)>121:
     hp=[loc(OFF,y0),loc(OFF,Yc)]+[loc(OFF/2+OFF/2*math.cos(t*math.pi/24),Yc+OFF/2*math.sin(t*math.pi/24)) for t in range(25)]+[loc(0,Yc),loc(0,y1)]
     blend(i0,resample(hp,i1-i0+1))
     # pass 3: down from Walkwood End, west across the north side of the U-turn, then down the west strip
-    j0=ix[113];j1=ix[121]-12
+    j0=ix[len(path)-13];j1=ix[len(path)-5]-12
     Xs,Ys=toloc(tr[j0]);Yh=min(1.35*OFF,Ys-.12*OFF);yE=-(ix[121]-j1)*sp_
     print('pass3 start local',round(Xs),round(Ys),'Yh',round(Yh),'OFF',round(OFF),file=sys.stderr)
     vs=[loc(Xs,Ys),loc(Xs,Yh),loc(-OFF,Yh),loc(-OFF,yE)]
