@@ -73,8 +73,8 @@ a('''<defs><linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1"><stop offset=
 <text x="600" y="88" text-anchor="middle" font-size="76" font-weight="900" font-style="italic" font-family="Arial Black,Arial" fill="#000" transform="translate(4,4)" textLength="1060" lengthAdjust="spacingAndGlyphs">BEACONSFIELD SPEEDWAY</text>
 <text x="600" y="88" text-anchor="middle" font-size="76" font-weight="900" font-style="italic" font-family="Arial Black,Arial" fill="url(#chrome)" stroke="#222" stroke-width="1.5" textLength="1060" lengthAdjust="spacingAndGlyphs">BEACONSFIELD SPEEDWAY</text>
 <rect x="14" y="102" width="1172" height="50" fill="#1b3f9a"/><rect x="14" y="102" width="1172" height="4" fill="#d3171b"/>
-<text x="600" y="140" text-anchor="middle" font-size="36" font-weight="900" font-style="italic" font-family="Arial Black,Arial" fill="#000" transform="translate(2,2)" textLength="560" lengthAdjust="spacingAndGlyphs">WATTLETON ROAD 4.7K</text>
-<text x="600" y="140" text-anchor="middle" font-size="36" font-weight="900" font-style="italic" font-family="Arial Black,Arial" fill="#ffd400" textLength="560" lengthAdjust="spacingAndGlyphs">WATTLETON ROAD 4.7K</text>''')
+<text x="600" y="140" text-anchor="middle" font-size="36" font-weight="900" font-style="italic" font-family="Arial Black,Arial" fill="#000" transform="translate(2,2)" textLength="560" lengthAdjust="spacingAndGlyphs">WATTLETON ROAD 5K</text>
+<text x="600" y="140" text-anchor="middle" font-size="36" font-weight="900" font-style="italic" font-family="Arial Black,Arial" fill="#ffd400" textLength="560" lengthAdjust="spacingAndGlyphs">WATTLETON ROAD 5K</text>''')
 def spark(x,y,s):
     a(f'<path transform="translate({x},{y}) scale({s})" d="M0,-20 L3,-3 L20,0 L3,3 L0,20 L-3,3 L-20,0 L-3,-3Z" fill="#fff" opacity=".95"/>')
 for x,y,s in [(330,44,1.2),(905,30,1),(610,60,.8),(95,38,.8)]:spark(x,y,s)
@@ -106,15 +106,15 @@ rally(150,168,1.12,'url(#wht)','5','BEACONSFIELD')
 for x,y,s in [(120,150,1),(300,140,.8),(190,195,.7)]:spark(x,y,s)
 a('</g></g>')
 # round badge like the "anniversary" sticker
-a('''<g transform="translate(838,205)" filter="url(#sh)"><circle r="38" fill="#ffd400" stroke="#d3171b" stroke-width="5"/><text y="-6" text-anchor="middle" font-size="26" font-weight="900" font-style="italic" fill="#d3171b" font-family="Arial Black,Arial,sans-serif">4.7K</text><text y="12" text-anchor="middle" font-size="11" font-weight="900" fill="#111" font-family="Arial Black,Arial,sans-serif">FLAT RUN</text><text y="26" text-anchor="middle" font-size="9" font-weight="900" fill="#111" font-family="Arial Black,Arial,sans-serif">1 LAP</text></g>''')
+a('''<g transform="translate(838,205)" filter="url(#sh)"><circle r="38" fill="#ffd400" stroke="#d3171b" stroke-width="5"/><text y="-6" text-anchor="middle" font-size="26" font-weight="900" font-style="italic" fill="#d3171b" font-family="Arial Black,Arial,sans-serif">5K</text><text y="12" text-anchor="middle" font-size="11" font-weight="900" fill="#111" font-family="Arial Black,Arial,sans-serif">FLAT RUN</text><text y="26" text-anchor="middle" font-size="9" font-weight="900" fill="#111" font-family="Arial Black,Arial,sans-serif">1 LAP</text></g>''')
 # ---- contents card (bottom right) + inset thumbnails like the box
 a('''<g transform="translate(806,582)" font-family="Arial,sans-serif">
 <rect width="364" height="190" rx="6" fill="#0b0b0e" stroke="#f4f4f4" stroke-width="3"/>
 <text x="16" y="30" font-size="17" font-weight="900" fill="#ffd400" font-style="italic" font-family="Arial Black,Arial,sans-serif">SET CONTENTS</text>
-<g font-size="13" font-weight="700" fill="#fff"><text x="16" y="56">● 4,690 m of road circuit  ● 4 km markers</text><text x="16" y="78">● Start / Finish gantry  ● 1 roundabout to double back</text><text x="16" y="100">● 1 hairpin (Walkwood Rise)  ● 2 rally cars</text></g>
+<g font-size="13" font-weight="700" fill="#fff"><text x="16" y="56">● 5,040 m of road circuit  ● 4 km markers</text><text x="16" y="78">● Start / Finish gantry  ● 1 roundabout to double back</text><text x="16" y="100">● 1 hairpin (Walkwood Rise)  ● 2 rally cars</text></g>
 <line x1="16" y1="112" x2="348" y2="112" stroke="#d3171b" stroke-width="2"/>
 <text x="16" y="138" font-size="12" fill="#ddd" font-weight="700">Wattleton Rd · Walkwood Rise · Burkes Rd</text>
-<text x="16" y="156" font-size="12" fill="#ddd" font-weight="700">Penington Rd · Cherry Tree Rd · Ellwood Rd</text>
+<text x="16" y="156" font-size="12" fill="#ddd" font-weight="700">Penington Rd · Cherry Tree Rd · Westfield Rd</text>
 <text x="16" y="178" font-size="10" fill="#999">Map © OpenStreetMap contributors · flatness not checked · hobby artwork</text>
 </g>''')
 a('</svg></body></html>')

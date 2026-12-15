@@ -6,7 +6,7 @@ cover=open(H+'/cover.html').read()
 svg=re.search(r'<svg.*?</svg>',cover,re.S).group(0)
 for i in set(re.findall(r'id="([^"]+)"',svg)):
     svg=svg.replace(f'id="{i}"',f'id="lid-{i}"').replace(f'url(#{i})',f'url(#lid-{i})')
-svg=svg.replace('<svg ','<svg role="img" aria-label="Box lid: Beaconsfield Speedway, a 4.7K from Wattleton Road. Click to open." ',1)
+svg=svg.replace('<svg ','<svg role="img" aria-label="Box lid: Beaconsfield Speedway, a 5K from Wattleton Road. Click to open." ',1)
 page=open(H+'/index.html').read()
 css='''<style>
 #lid{position:fixed;inset:0;z-index:10;background:#2b2118;display:grid;place-items:center;cursor:pointer;transition:transform .8s cubic-bezier(.7,0,.3,1),opacity .6s;border:0;padding:0;width:100%}
