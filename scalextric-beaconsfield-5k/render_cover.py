@@ -5,7 +5,7 @@ o=[]
 a=o.append
 a('''<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Beaconsfield 5K – Wattleton Road Grand Prix</title>
-<meta name="claude:search" content="A retro slot-car style box cover showing a 5 km running route as a toy race track on green grass, with kilometre markers, a start/finish gantry, street-name plates and a red toy car. Also known as a route map poster or racing-set box art.">
+<meta name="claude:search" content="A retro slot-car style box cover showing a 4.7 km running route as a toy race track on green grass, with kilometre markers, a start/finish gantry, street-name plates and a red toy car. Also known as a route map poster or racing-set box art.">
 <style>
 html,body{margin:0;background:#2b2118;display:grid;place-items:center;min-height:100vh;font-family:"Arial Black","Helvetica Neue",Arial,sans-serif}
 svg{width:min(98vw,calc(98vh*1.5));height:auto;display:block;box-shadow:0 20px 60px #000a}
@@ -31,11 +31,9 @@ for _ in range(90):
     a(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{r:.1f}" fill="#2e7d2a" opacity=".55"/>')
 a('</g>')
 # track: shadow, kerb, tarmac, lane lines
-a(f'<path d="{track}" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" transform="translate(3,5)"/>')
-a(f'<path d="{track}" fill="none" stroke="#fff" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/>')
-a(f'<path d="{track}" fill="none" stroke="#d3171b" stroke-width="19" stroke-dasharray="7 7" stroke-linejoin="round"/>')
-a(f'<path d="{track}" fill="none" stroke="#2a2a2e" stroke-width="14.5" stroke-linecap="round" stroke-linejoin="round"/>')
-a(f'<path d="{track}" fill="none" stroke="#e9e9e9" stroke-width="1.6" stroke-dasharray="5 5" stroke-linejoin="round" opacity=".8"/>')
+import sys;sys.path.insert(0,__file__.rsplit('/',1)[0])
+from trackart import track_svg
+_svg,_nk,_nx=track_svg(track,0.5);a(_svg)
 a(f'<path d="{track}" fill="none" stroke="#9aa" stroke-width="1" stroke-dasharray="1 7" transform="translate(0,0)" opacity=".0"/>')
 # street name plates
 for nm,x,y,t,n in L['labels']:
@@ -50,15 +48,14 @@ for km,x,y,t in L['marks']:
 def flag(name,x,y,dx=0,dy=-30):
     a(f'<g filter="url(#sh)"><line x1="{x}" y1="{y}" x2="{x+dx}" y2="{y+dy}" stroke="#111" stroke-width="2"/><rect x="{x+dx-5}" y="{y+dy-15}" width="{len(name)*7.4+14}" height="16" rx="3" fill="#2457c5" stroke="#111" stroke-width="1.5"/><text x="{x+dx+1}" y="{y+dy-4}" class="lab" font-size="9.5" fill="#fff">{name}</text></g>')
 p=L['poi']
-flag('Beaconsfield School',*p['Beaconsfield School'],dx=-40,dy=44)
-flag('Beaconsfield High',*p['High School'],dx=-6,dy=-40)
-flag('Old Town · A40',*p['Old Town'],dx=-40,dy=24)
+flag('Roundabout',*p['Roundabout'],dx=-30,dy=-40)
+flag('Holtspur',*p['Holtspur'],dx=-20,dy=-40)
 # grandstand + start gantry
 a(f'<g transform="translate({sx:.0f},{sy:.0f}) rotate({ang:.0f})"><rect x="-4" y="-23" width="8" height="46" fill="url(#chk)" stroke="#111" stroke-width="1.5"/>'
   f'<rect x="-14" y="-24" width="4" height="12" fill="#111"/><rect x="-14" y="12" width="4" height="12" fill="#111"/></g>')
 a(f'<g filter="url(#sh)"><rect x="{sx-74:.0f}" y="{sy+22:.0f}" width="148" height="34" rx="5" fill="#ffd400" stroke="#111" stroke-width="2.5"/>'
   f'<text x="{sx:.0f}" y="{sy+37:.0f}" text-anchor="middle" font-size="11" font-weight="900" fill="#111" font-family="Arial Black,Arial">START / FINISH</text>'
-  f'<text x="{sx:.0f}" y="{sy+50:.0f}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111" font-family="Arial,sans-serif">Start: HP9 1TS</text></g>')
+  f'<text x="{sx:.0f}" y="{sy+50:.0f}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111" font-family="Arial,sans-serif">Wattleton Rd / Walkwood Rise</text></g>')
 # cars on track near start (top-down)
 def topcar(x,y,r,col,num):
     a(f'<g transform="translate({x:.0f},{y:.0f}) rotate({r:.0f})" filter="url(#sh)"><rect x="-11" y="-5" width="22" height="10" rx="4" fill="{col}" stroke="#111" stroke-width="1.2"/><rect x="-2" y="-3.5" width="7" height="7" rx="2" fill="#bfe6ff" stroke="#111" stroke-width=".8"/><rect x="-10" y="-6.5" width="4" height="2.5" fill="#111"/><rect x="-10" y="4" width="4" height="2.5" fill="#111"/><rect x="5" y="-6.5" width="4" height="2.5" fill="#111"/><rect x="5" y="4" width="4" height="2.5" fill="#111"/><text x="-7" y="3" font-size="6" font-weight="900" fill="#fff" font-family="Arial Black,Arial,sans-serif">{num}</text></g>')
@@ -73,11 +70,11 @@ a('''<defs><linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1"><stop offset=
 <linearGradient id="yel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe45a"/><stop offset="1" stop-color="#e9a800"/></linearGradient>
 <linearGradient id="wht" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b9c2cf"/></linearGradient></defs>
 <rect x="14" y="14" width="1172" height="88" fill="#0b0b0e"/>
-<text x="600" y="88" text-anchor="middle" font-size="76" font-weight="900" font-style="italic" font-family="Arial Black,Arial" fill="#000" transform="translate(4,4)" textLength="1060" lengthAdjust="spacingAndGlyphs">WATTLETON ROAD RALLY</text>
-<text x="600" y="88" text-anchor="middle" font-size="76" font-weight="900" font-style="italic" font-family="Arial Black,Arial" fill="url(#chrome)" stroke="#222" stroke-width="1.5" textLength="1060" lengthAdjust="spacingAndGlyphs">WATTLETON ROAD RALLY</text>
+<text x="600" y="88" text-anchor="middle" font-size="76" font-weight="900" font-style="italic" font-family="Arial Black,Arial" fill="#000" transform="translate(4,4)" textLength="1060" lengthAdjust="spacingAndGlyphs">BEACONSFIELD SPEEDWAY</text>
+<text x="600" y="88" text-anchor="middle" font-size="76" font-weight="900" font-style="italic" font-family="Arial Black,Arial" fill="url(#chrome)" stroke="#222" stroke-width="1.5" textLength="1060" lengthAdjust="spacingAndGlyphs">BEACONSFIELD SPEEDWAY</text>
 <rect x="14" y="102" width="1172" height="50" fill="#1b3f9a"/><rect x="14" y="102" width="1172" height="4" fill="#d3171b"/>
-<text x="600" y="140" text-anchor="middle" font-size="36" font-weight="900" font-style="italic" font-family="Arial Black,Arial" fill="#000" transform="translate(2,2)" textLength="560" lengthAdjust="spacingAndGlyphs">BEACONSFIELD 5K</text>
-<text x="600" y="140" text-anchor="middle" font-size="36" font-weight="900" font-style="italic" font-family="Arial Black,Arial" fill="#ffd400" textLength="560" lengthAdjust="spacingAndGlyphs">BEACONSFIELD 5K</text>''')
+<text x="600" y="140" text-anchor="middle" font-size="36" font-weight="900" font-style="italic" font-family="Arial Black,Arial" fill="#000" transform="translate(2,2)" textLength="560" lengthAdjust="spacingAndGlyphs">WATTLETON ROAD 5K</text>
+<text x="600" y="140" text-anchor="middle" font-size="36" font-weight="900" font-style="italic" font-family="Arial Black,Arial" fill="#ffd400" textLength="560" lengthAdjust="spacingAndGlyphs">WATTLETON ROAD 5K</text>''')
 def spark(x,y,s):
     a(f'<path transform="translate({x},{y}) scale({s})" d="M0,-20 L3,-3 L20,0 L3,3 L0,20 L-3,3 L-20,0 L-3,-3Z" fill="#fff" opacity=".95"/>')
 for x,y,s in [(330,44,1.2),(905,30,1),(610,60,.8),(95,38,.8)]:spark(x,y,s)
@@ -104,7 +101,7 @@ def rally(x,y,s,fill,num,logo):
       f'<text x="100" y="31" text-anchor="middle" font-size="10" font-weight="900" fill="#fff" stroke="#111" stroke-width=".6" font-family="Arial Black,Arial,sans-serif">{logo}</text></g>')
     lamp(x+34*s,y+112*s,13*s);lamp(x+166*s,y+112*s,13*s)
     a(f'<circle cx="{x+10*s}" cy="{y+120*s}" r="0"/>')
-rally(-22,196,1.12,'url(#yel)','9','WATTLETON')
+rally(-22,196,1.12,'url(#yel)','9','SPEEDWAY')
 rally(150,168,1.12,'url(#wht)','5','BEACONSFIELD')
 for x,y,s in [(120,150,1),(300,140,.8),(190,195,.7)]:spark(x,y,s)
 a('</g></g>')
@@ -114,10 +111,10 @@ a('''<g transform="translate(838,205)" filter="url(#sh)"><circle r="38" fill="#f
 a('''<g transform="translate(806,582)" font-family="Arial,sans-serif">
 <rect width="364" height="190" rx="6" fill="#0b0b0e" stroke="#f4f4f4" stroke-width="3"/>
 <text x="16" y="30" font-size="17" font-weight="900" fill="#ffd400" font-style="italic" font-family="Arial Black,Arial,sans-serif">SET CONTENTS</text>
-<g font-size="13" font-weight="700" fill="#fff"><text x="16" y="56">● 5,000 m of road circuit  ● 4 km markers</text><text x="16" y="78">● Start / Finish gantry  ● 2 schools on the grid</text><text x="16" y="100">● 1 hairpin (Station Rd)  ● 2 rally cars</text></g>
+<g font-size="13" font-weight="700" fill="#fff"><text x="16" y="56">● 4,953 m of road circuit  ● 4 km markers</text><text x="16" y="78">● Start / Finish gantry  ● 1 roundabout</text><text x="16" y="100">● Penington Rd return  ● 2 rally cars</text></g>
 <line x1="16" y1="112" x2="348" y2="112" stroke="#d3171b" stroke-width="2"/>
-<text x="16" y="138" font-size="12" fill="#ddd" font-weight="700">Wattleton Rd · Station Rd · Candlemas Lane</text>
-<text x="16" y="156" font-size="12" fill="#ddd" font-weight="700">Park Lane · London End · A40 Wycombe End</text>
+<text x="16" y="138" font-size="12" fill="#ddd" font-weight="700">Walkwood Rise · Burkes Rd · Westfield Rd</text>
+<text x="16" y="156" font-size="12" fill="#ddd" font-weight="700">Holtspur Top Lane · Mayflower Way · Penington Rd</text>
 <text x="16" y="178" font-size="10" fill="#999">Map © OpenStreetMap contributors · flatness not checked · hobby artwork</text>
 </g>''')
 a('</svg></body></html>')
