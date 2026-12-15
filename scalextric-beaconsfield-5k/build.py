@@ -88,6 +88,21 @@ def smooth(v,w):
     return out
 off=smooth(off,10)
 tr=[(p[0]+o[0],p[1]+o[1]) for p,o in zip(pts,off)]
+# cut inside-of-corner swallowtail loops: where the offset curve crosses itself within a short run, snap that run to the crossing point
+def _x(p,q,r,s):
+    d1=(q[0]-p[0],q[1]-p[1]);d2=(s[0]-r[0],s[1]-r[1]);den=d1[0]*d2[1]-d1[1]*d2[0]
+    if abs(den)<1e-12:return None
+    t=((r[0]-p[0])*d2[1]-(r[1]-p[1])*d2[0])/den;u=((r[0]-p[0])*d1[1]-(r[1]-p[1])*d1[0])/den
+    return (p[0]+t*d1[0],p[1]+t*d1[1]) if 0<=t<=1 and 0<=u<=1 else None
+_i=0;_cut=0
+while _i<len(tr)-3:
+    for _j in range(min(len(tr)-2,_i+60),_i+1,-1):
+        _p=_x(tr[_i],tr[_i+1],tr[_j],tr[_j+1])
+        if _p:
+            for _k in range(_i+1,_j+1):tr[_k]=_p
+            _i=_j;_cut+=1;break
+    _i+=1
+print('loops cut',_cut,file=sys.stderr)
 tr=smooth(tr,3);tr[-1]=tr[0]
 # cumulative distance (along centreline)
 cum=[0]
