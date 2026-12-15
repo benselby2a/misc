@@ -705,7 +705,7 @@ function init3D(){
   try{renderer=new THREE.WebGLRenderer({canvas,antialias:true});}catch(e){return false}
   if(!renderer.getContext())return false;
   panel.appendChild(canvas);
-  renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+  renderer.setPixelRatio(3);
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const scene=new THREE.Scene();scene.background=new THREE.Color('#2c2350');scene.fog=new THREE.Fog('#2c2350',30,80);
   const camera=new THREE.PerspectiveCamera(50,400/260,.1,160);camera.position.set(0,3.6,9.5);
@@ -963,9 +963,10 @@ function init3D(){
 
   /* ================= characters: sprites drawn from the book's own SVG art ================= */
   const actors={};const texCache={};
-  function svgTex(inner,vb,w,h){vb=vb||'-100 -200 200 210';w=w||320;h=h||336;const ck=vb+'|'+w+'|'+inner;
+  const texKey=(inner,vb,w,h)=>(vb||'-100 -200 200 210')+'|'+(w||960)+'|'+inner;
+  function svgTex(inner,vb,w,h){const ck=texKey(inner,vb,w,h);vb=vb||'-100 -200 200 210';w=w||960;h=h||1008;
     return texCache[ck]||(texCache[ck]=new Promise(res=>{const img=new Image();const c=document.createElement('canvas');c.width=w;c.height=h;
-      img.onload=()=>{const g=c.getContext('2d');g.drawImage(img,0,0,w,h);const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;t.anisotropy=2;res(t)};
+      img.onload=()=>{const g=c.getContext('2d');g.drawImage(img,0,0,w,h);const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=8;res(t)};
       img.onerror=()=>res(null);
       img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h}">${defs()}${inner}</svg>`)}))}
   function actor(key,inner,size,ch,lines,alt,o={}){
@@ -973,8 +974,7 @@ function init3D(){
     const bw=o.w||2*1.4*size,bh=o.h||2.1*1.4*size;sp.scale.set(bw,bh,1);sp.center.set(.5,o.cy!=null?o.cy:10/210);sp.visible=false;
     const sh=new THREE.Mesh(new THREE.CircleGeometry(.55*size,16),new THREE.MeshBasicMaterial({color:'#1a1030',transparent:true,opacity:.2,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.visible=false;scene.add(sh);
     sp.userData={key,ch,lines:lines||[],def:lines||[],n:0,bs:[bw,bh],ph:Math.random()*6,k:1,show:false,sh,gy:0};scene.add(sp);actors[key]=sp;
-    svgTex(inner,o.vb,o.tw,o.th).then(t=>{if(t){mat.map=t;mat.needsUpdate=true;sp.userData.tex=t}});
-    if(alt)svgTex(alt,o.vb,o.tw,o.th).then(t=>{sp.userData.alt=t});
+    Object.assign(sp.userData,{src:{inner,alt,vb:o.vb,tw:o.tw,th:o.th},seen:-99});
     return sp}
   const BRI=['Good morning, Salisbury!','The biggest feast EVER!','Nobody stuffs a turkey like me!','Merry Christmas, everybody!'];
   actor('bridgey',bridgey(0,0,1),1,'bridgey',BRI);
@@ -1001,17 +1001,21 @@ function init3D(){
   actor('cat',cat(0,0,1),.9,'cat',['Mrrow! Is that sauce?','Sniff… sniff… Mrrow!']);
   actor('catS',cat(0,0,1,{sauce:true}),.9,'cat',['Mrrow! Pink sauce AGAIN!']);
   actor('catZ',cat(0,0,1,{asleep:true,whisk:true}),.9,'cat',['(my whiskers are wobbling!)']);
-  actor('mitre',mitre(0,0,1,'#7d5aa6'),1,null,[],null,{vb:'-14 -32 28 36',tw:112,th:144,w:.62,h:.8,cy:.02});
-  actor('sleigh',sleigh(0,0,1),1,null,[],null,{vb:'-150 -45 195 70',tw:468,th:168,w:9.75,h:3.5,cy:.5});
+  actor('mitre',mitre(0,0,1,'#7d5aa6'),1,null,[],null,{vb:'-14 -32 28 36',tw:336,th:432,w:.62,h:.8,cy:.02});
+  actor('sleigh',sleigh(0,0,1),1,null,[],null,{vb:'-150 -45 195 70',tw:1404,th:504,w:9.75,h:3.5,cy:.5});
 
   /* sound-effect words */
-  function word(txt,col){return ctex(512,160,(g,w,h)=>{let fs=96;g.font='800 '+fs+'px Grandstander, "Comic Sans MS", sans-serif';while(g.measureText(txt).width>470&&fs>30){fs-=4;g.font='800 '+fs+'px Grandstander, "Comic Sans MS", sans-serif'}g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=18;g.strokeStyle='#2b2233';g.strokeText(txt,w/2,h/2);g.fillStyle=col;g.fillText(txt,w/2,h/2)})}
+  function word(txt,col){return ctex(1536,480,(g,w,h)=>{let fs=288;g.font='800 '+fs+'px Grandstander, "Comic Sans MS", sans-serif';while(g.measureText(txt).width>1410&&fs>90){fs-=12;g.font='800 '+fs+'px Grandstander, "Comic Sans MS", sans-serif'}g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=54;g.strokeStyle='#2b2233';g.strokeText(txt,w/2,h/2);g.fillStyle=col;g.fillText(txt,w/2,h/2)})}
   const fx=[];
   function pop(txt,col,pos,life=1.6,size=1.6){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:word(txt,col),transparent:true,depthTest:false,fog:false}));sp.position.set(...pos);sp.userData={t:0,life,size};sp.renderOrder=10;scene.add(sp);fx.push(sp)}
 
   /* ================= pages ================= */
-  const at=(key,x,y,z,k,o)=>{const a=actors[key],u=a.userData;u.show=true;u.k=k||1;u.noSh=!!(o&&o.noSh);u.gy=y;a.position.set(x,y,z);a.material.rotation=0;return a};
-  const look=(key,alt)=>{const a=actors[key],u=a.userData,t=alt?u.alt:u.tex;if(t&&a.material.map!==t){a.material.map=t;a.material.needsUpdate=true}};
+  const at=(key,x,y,z,k,o)=>{const a=actors[key],u=a.userData;u.show=true;u.seen=tsec;if(!u.tex)ensureTex(a,false);u.k=k||1;u.noSh=!!(o&&o.noSh);u.gy=y;a.position.set(x,y,z);a.material.rotation=0;return a};
+  const look=(key,alt)=>{const a=actors[key],u=a.userData;if(alt&&!u.alt&&u.src.alt)ensureTex(a,true);const t=alt?u.alt:u.tex;if(t&&a.material.map!==t){a.material.map=t;a.material.needsUpdate=true}};
+  /* sprite pictures are drawn at 3x size, only when a page needs them, and let go again when unused */
+  function ensureTex(a,isAlt){const u=a.userData,k=isAlt?'loadingAlt':'loading';if(u[k])return;u[k]=true;const s=u.src;
+    svgTex(isAlt?s.alt:s.inner,s.vb,s.tw,s.th).then(t=>{u[k]=false;if(!t)return;if(isAlt)u.alt=t;else{u.tex=t;a.material.map=t;a.material.needsUpdate=true}})}
+  function dropOld(){Object.values(actors).forEach(a=>{const u=a.userData;if(u.tex&&tsec-u.seen>10){const s=u.src;[u.tex,u.alt].forEach(t=>t&&t.dispose());delete texCache[texKey(s.inner,s.vb,s.tw,s.th)];if(s.alt)delete texCache[texKey(s.alt,s.vb,s.tw,s.th)];u.tex=u.alt=null;a.material.map=null}})}
   const hp=(a,t,f=3,m=.08,ph=0)=>{a.position.y+=Math.abs(Math.sin(t*f+ph))*m;return a};
   const orb=(cx,cz,r,y,amp,sp,ty)=>t=>{const a=Math.sin(t*sp)*amp;return{cam:V(cx+Math.sin(a)*r,y+Math.sin(t*sp*.7)*.35,cz+Math.cos(a)*r),tgt:V(cx,ty,cz)}};
   const lap=(t,s=1.6,rx=5.6,rz=3,cz=-.5)=>[Math.cos(t*s)*rx,cz+Math.sin(t*s)*rz];
@@ -1148,7 +1152,7 @@ function init3D(){
   function mitreFall(t){if(t>.5){const k=Math.min(1,(t-.5)/.8);at('mitre',2.6-.5*k,2.4*(1-k*k)+.1,1.2,1.3,{noSh:true})}}
 
   /* ================= running a page ================= */
-  let SC=1,page=null,pt=0,camFrom=null,tgtFrom=null,camT=1,spin=0,swingAmp=0,bellAmp=0,bongN=0,fired=new Set(),everyN=[],userCam=false,first=true;
+  let lastGc=0,SC=1,page=null,pt=0,camFrom=null,tgtFrom=null,camT=1,spin=0,swingAmp=0,bellAmp=0,bongN=0,fired=new Set(),everyN=[],userCam=false,first=true;
   const EN=['hi','ki','mi','li','wi','glow','stars','sun','moon','fn','ff'],EC=['bg','hs','hg','kc','tint','win'];
   const E={};EN.forEach(k=>E[k]=0);EC.forEach(k=>E[k]=new THREE.Color());
   let envFrom=null,envTo=ENV.tower,envT=1;const cB=new THREE.Color();
@@ -1197,6 +1201,7 @@ function init3D(){
     scene.background.copy(E.bg);scene.fog.color.copy(E.bg);scene.fog.near=E.fn;scene.fog.far=E.ff;
     hemi.color.copy(E.hs);hemi.groundColor.copy(E.hg);hemi.intensity=E.hi;key.color.copy(E.kc);key.intensity=E.ki;moonL.intensity=E.mi;lamp.intensity=E.li+(page.set==='tower'?Math.sin(pt*7)*.06:0);warm.intensity=E.wi;
     haloM.opacity=E.glow*.85;starPts.material.opacity=E.stars;starPts.visible=E.stars>.02;sunSp.material.opacity=E.sun;sunSp.visible=E.sun>.02;moonSp.material.opacity=E.moon;moonSp.visible=E.moon>.02;winM.color.copy(E.win);hwinM.color.copy(E.win);
+    if(tsec-lastGc>3){lastGc=tsec;dropOld()}
     /* camera */
     if(!userCam){const g=page.path&&!reduce?page.path(pt):{cam:page.cam,tgt:page.tgt};
       if(camT<1){camT=Math.min(1,camT+dt/1.4);const k=ease(camT);camera.position.lerpVectors(camFrom,g.cam,k);controls.target.lerpVectors(tgtFrom,g.tgt,k);if(camT>=1)applyLimits()}
