@@ -70,11 +70,11 @@ a('''<defs><linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1"><stop offset=
 <linearGradient id="yel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe45a"/><stop offset="1" stop-color="#e9a800"/></linearGradient>
 <linearGradient id="wht" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b9c2cf"/></linearGradient></defs>
 <rect x="14" y="14" width="1172" height="88" fill="#0b0b0e"/>
-<text x="600" y="88" text-anchor="middle" font-size="76" font-weight="900" font-style="italic" font-family="Arial Black,Arial" fill="#000" transform="translate(4,4)" textLength="1060" lengthAdjust="spacingAndGlyphs">WATTLETON ROAD RALLY</text>
-<text x="600" y="88" text-anchor="middle" font-size="76" font-weight="900" font-style="italic" font-family="Arial Black,Arial" fill="url(#chrome)" stroke="#222" stroke-width="1.5" textLength="1060" lengthAdjust="spacingAndGlyphs">WATTLETON ROAD RALLY</text>
+<text x="600" y="88" text-anchor="middle" font-size="76" font-weight="900" font-style="italic" font-family="Arial Black,Arial" fill="#000" transform="translate(4,4)" textLength="1060" lengthAdjust="spacingAndGlyphs">BEACONSFIELD SPEEDWAY</text>
+<text x="600" y="88" text-anchor="middle" font-size="76" font-weight="900" font-style="italic" font-family="Arial Black,Arial" fill="url(#chrome)" stroke="#222" stroke-width="1.5" textLength="1060" lengthAdjust="spacingAndGlyphs">BEACONSFIELD SPEEDWAY</text>
 <rect x="14" y="102" width="1172" height="50" fill="#1b3f9a"/><rect x="14" y="102" width="1172" height="4" fill="#d3171b"/>
-<text x="600" y="140" text-anchor="middle" font-size="36" font-weight="900" font-style="italic" font-family="Arial Black,Arial" fill="#000" transform="translate(2,2)" textLength="560" lengthAdjust="spacingAndGlyphs">BEACONSFIELD 5K</text>
-<text x="600" y="140" text-anchor="middle" font-size="36" font-weight="900" font-style="italic" font-family="Arial Black,Arial" fill="#ffd400" textLength="560" lengthAdjust="spacingAndGlyphs">BEACONSFIELD 5K</text>''')
+<text x="600" y="140" text-anchor="middle" font-size="36" font-weight="900" font-style="italic" font-family="Arial Black,Arial" fill="#000" transform="translate(2,2)" textLength="560" lengthAdjust="spacingAndGlyphs">WATTLETON ROAD 5K</text>
+<text x="600" y="140" text-anchor="middle" font-size="36" font-weight="900" font-style="italic" font-family="Arial Black,Arial" fill="#ffd400" textLength="560" lengthAdjust="spacingAndGlyphs">WATTLETON ROAD 5K</text>''')
 def spark(x,y,s):
     a(f'<path transform="translate({x},{y}) scale({s})" d="M0,-20 L3,-3 L20,0 L3,3 L0,20 L-3,3 L-20,0 L-3,-3Z" fill="#fff" opacity=".95"/>')
 for x,y,s in [(330,44,1.2),(905,30,1),(610,60,.8),(95,38,.8)]:spark(x,y,s)
@@ -101,7 +101,7 @@ def rally(x,y,s,fill,num,logo):
       f'<text x="100" y="31" text-anchor="middle" font-size="10" font-weight="900" fill="#fff" stroke="#111" stroke-width=".6" font-family="Arial Black,Arial,sans-serif">{logo}</text></g>')
     lamp(x+34*s,y+112*s,13*s);lamp(x+166*s,y+112*s,13*s)
     a(f'<circle cx="{x+10*s}" cy="{y+120*s}" r="0"/>')
-rally(-22,196,1.12,'url(#yel)','9','WATTLETON')
+rally(-22,196,1.12,'url(#yel)','9','SPEEDWAY')
 rally(150,168,1.12,'url(#wht)','5','BEACONSFIELD')
 for x,y,s in [(120,150,1),(300,140,.8),(190,195,.7)]:spark(x,y,s)
 a('</g></g>')
