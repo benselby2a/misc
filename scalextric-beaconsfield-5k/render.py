@@ -132,7 +132,7 @@ def _dd(a_,b_):
 _ix0=[0]
 for a_,b_ in zip(_P0,_P0[1:]):_ix0.append(_ix0[-1]+max(1,int(_dd(a_,b_)//6)))
 CHIPS=[]
-for num,(na,nb) in enumerate([(4,5),(21,22),(len(_P0)-6,len(_P0)-5)],1):
+for num,(na,nb) in enumerate([(4,5),(21,22),(len(_P0)-6,len(_P0)-5)] if len(_P0)>121 and _R0.get('rise3') else [],1):
     for fr_ in (.18,.8):
         k_=int(_ix0[na]+(_ix0[nb]-_ix0[na])*fr_);k_=min(k_*len(tp)//len(SP),len(tp)-1);x_,y_=tp[k_]
         CHIPS.append(f'<g><circle cx="{x_:.1f}" cy="{y_:.1f}" r="8" fill="#ffd400" stroke="#111" stroke-width="1.8"/><text x="{x_:.1f}" y="{y_+4.2:.1f}" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="11.5" fill="#111">{num}</text></g>')
@@ -198,12 +198,12 @@ def plate(nm,i0,i1):
 for nm,i0,i1 in sorted(runs,key=lambda r_:-(r_[2]-r_[1])):
     if i1-i0>=2:plate(nm,i0,i1)
 # key for the three passes
-_kw,_kh=178,62;_q=spiral(*SP[(_ix0[4]+_ix0[5])//2],_kw,_kh,0.0,24)
+_kw,_kh=178,62;_q=spiral(*SP[(_ix0[4]+_ix0[5])//2],_kw,_kh,0.0,24) if CHIPS else None
 if _q:
     commit(_q[0],_q[1],_kw,_kh,0);_kx,_ky=_q[0]-_kw/2,_q[1]-_kh/2
     LAB.append(f'<g filter="url(#sh)"><rect x="{_kx:.0f}" y="{_ky:.0f}" width="{_kw}" height="{_kh}" rx="6" fill="#fff" stroke="#111" stroke-width="2"/><text x="{_kx+9:.0f}" y="{_ky+16:.0f}" font-family="Arial,sans-serif" font-weight="900" font-size="11" fill="#111">WALKWOOD RISE – 3 PASSES</text>'
         +"".join(f'<circle cx="{_kx+16:.0f}" cy="{_ky+30+j*13:.0f}" r="5.2" fill="#ffd400" stroke="#111" stroke-width="1.4"/><text x="{_kx+16:.0f}" y="{_ky+33+j*13:.0f}" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="7.5" fill="#111">{j+1}</text><text x="{_kx+28:.0f}" y="{_ky+33+j*13:.0f}" font-family="Arial,sans-serif" font-weight="700" font-size="10" fill="#111">{t}</text>' for j,t in enumerate(["Out to the roundabout","Round it and back down","Final run home"]))+'</g>')
-else:print('NO SPOT for key')
+elif CHIPS:print('NO SPOT for key')
 # racing-circuit names for the corners and straights
 _R=json.load(open(H+'/data/route.json'));_P=[tuple(q) for q in _R['path']]
 def _d(a_,b_):
@@ -228,7 +228,7 @@ FEATSPEC=[('Wattleton Straight','Wattleton Road',0,.6),('Walkwood Corner','Walkw
 ('Burkes Climb','Burkes Road',-1,.5),('Walkwood End Sweep','Walkwood End',0,.5)]
 FEAT=[]
 for _l,_rd,_o,_f in FEATSPEC:
-    if _l=='Roundabout Hairpin':FEAT.append((_l,9,15));continue
+    if _l=='Roundabout Hairpin':continue
     _n=_at(_rd,_o,_f)
     if _n is not None:FEAT.append((_l,_n,_n))
 for nm,na,nb in FEAT:
@@ -285,7 +285,7 @@ flag('Roundabout',*p['Roundabout'],95,28)
 flag('Holtspur',*p['Holtspur'],-20,-60)
 # start gantry
 a(f'<g transform="translate({sx:.0f},{sy:.0f}) rotate({ang:.0f})"><rect x="-6" y="-26" width="12" height="52" fill="url(#chk)" stroke="#111" stroke-width="2"/><rect x="-22" y="-30" width="7" height="14" fill="#111"/><rect x="-22" y="16" width="7" height="14" fill="#111"/></g>')
-a(f'<g filter="url(#sh)"><rect x="{sx-150:.0f}" y="{sy+36:.0f}" width="200" height="48" rx="6" fill="#ffd400" stroke="#111" stroke-width="3"/><text x="{sx-50:.0f}" y="{sy+57:.0f}" text-anchor="middle" font-size="15" font-weight="900" fill="#111" font-family="Arial Black,Arial">START / FINISH</text><text x="{sx-50:.0f}" y="{sy+75:.0f}" text-anchor="middle" font-size="12" font-weight="700" fill="#111" font-family="Arial,sans-serif">Start: HP9 1TS</text></g>')
+a(f'<g filter="url(#sh)"><rect x="{sx-150:.0f}" y="{sy+36:.0f}" width="200" height="48" rx="6" fill="#ffd400" stroke="#111" stroke-width="3"/><text x="{sx-50:.0f}" y="{sy+57:.0f}" text-anchor="middle" font-size="15" font-weight="900" fill="#111" font-family="Arial Black,Arial">START / FINISH</text><text x="{sx-50:.0f}" y="{sy+75:.0f}" text-anchor="middle" font-size="12" font-weight="700" fill="#111" font-family="Arial,sans-serif">Wattleton Rd / Walkwood Rise</text></g>')
 # lapping cars (animated along the track)
 def car(col,num,dur,begin):
     return (f'<g><animateMotion dur="{dur}s" begin="{begin}s" repeatCount="indefinite" rotate="auto" path="{track}"/>'
@@ -298,8 +298,8 @@ a('<path fill-rule="evenodd" d="M-3000,-3000H5000V5000H-3000Z M50,38 Q50,28 60,2
 # right-hand title panel
 a('''</svg>
 <div id="bar"><div class="c1"><div class="ttl f"><span>BEACONSFIELD</span><span>SPEEDWAY</span></div><div class="sub f">WATTLETON ROAD 5K</div></div>
-<div class="c2"><b class="lap">1 LAP = 4.97 KM</b><ul><li>Flat run · start at HP9 1TS</li><li>4 kilometre markers</li><li>1 roundabout to double back</li><li>1 hairpin at Walkwood Rise</li><li>3 cars on track</li></ul></div>
-<div class="c3"><p class="rt">Wattleton Rd → Walkwood Rise roundabout → A40 → North Drive → Holtspur Top Lane → Mayflower Way → Cherry Tree Rd → Chestnut Rd → Burgess Wood Rd → Westfield Rd → Burkes Rd → home.</p><p class="a40">About 0.6 km on the A40.</p><p class="cr">Map © OpenStreetMap contributors · flatness not checked · hobby artwork · route approximates real roads – check before you run.</p></div>
+<div class="c2"><b class="lap">1 LAP = 4.95 KM</b><ul><li>Flat run · start at Wattleton Rd / Walkwood Rise</li><li>4 kilometre markers</li><li>1 roundabout, straight on</li><li>Penington Rd on the way back</li><li>3 cars on track</li></ul></div>
+<div class="c3"><p class="rt">Walkwood Rise → roundabout → Walkwood End → Burkes Rd → Westfield Rd → Burgess Wood Rd → Chestnut Rd → Cherry Tree Rd → Holtspur Top Lane → Mayflower Way → A40 → North Drive → Wycombe End → Penington Rd → Burkes Rd → home.</p><p class="a40">About 0.45 km on the A40 / Wycombe End.</p><p class="cr">Map © OpenStreetMap contributors · flatness not checked · hobby artwork · route approximates real roads – check before you run.</p></div>
 <div class="c4"><svg class="cmp" viewBox="-32 -38 64 70"><circle r="26" fill="#fff" stroke="#111" stroke-width="3"/><path d="M0,-20 L7,5 L0,0 L-7,5Z" fill="#d3171b" stroke="#111" stroke-width="1.4"/><text y="-30" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" font-family="Arial">N</text></svg><div class="bdg"><i>5K</i><small>FLAT RUN</small></div></div></div>
 
 ''')

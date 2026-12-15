@@ -35,6 +35,7 @@ def sp(a,b):
 def plen(p):return sum(d(a,b) for a,b in zip(p,p[1:]))
 # ---- route (chosen with the runner; see README): HP9 1TS -> Walkwood Rise roundabout and back -> A40 west ->
 # Burkes Rd -> left Ellwood Rd -> Burgess Wood Rd S -> North Drive -> Cherry Tree Rd -> Holtspur Top Lane -> A40 east -> home
+SPLICE=False   # only the old 3-pass Walkwood Rise roundabout route needs the hand-built hairpin
 R=json.load(open(HERE+'/data/route.json'))
 path=[tuple(p) for p in R['path']];segnames=R['names']
 plen=lambda p:sum(d(a,b) for a,b in zip(p,p[1:]))
@@ -62,7 +63,7 @@ for key,sis in _passes.items():
     posn=[j-(k-1)/2 for j in range(k)]
     for si,pz in zip(backs+fwds,posn):lane[si]=pz*dr[si]
 # Walkwood Rise is driven 3 times: up (east strip), back down (middle), home (west strip) - keeps the three strips in a fixed order
-if len(path)>121:
+if SPLICE:
     lane[4]=1.0;lane[21]=0.0;lane[len(path)-6]=1.0
 for si,(a,b) in enumerate(zip(path,path[1:])):
     A=pr(a);B=pr(b);n=max(1,int(d(a,b)//6))
@@ -109,7 +110,7 @@ print('loops cut',_cut,file=sys.stderr)
 tr=smooth(tr,3);tr[-1]=tr[0]
 # ---- Walkwood Rise roundabout drawn as a clean hairpin (up strip -> U-turn -> middle strip) with the road home passing round the north side,
 # so the three passes never cross
-if len(path)>121:
+if SPLICE:
     ix=[0]
     for a_,b_ in zip(path,path[1:]):ix.append(ix[-1]+max(1,int(d(a_,b_)//6)))
     P5=pr(path[5]);fx,fy=P5[0]-pr(path[4])[0],P5[1]-pr(path[4])[1];fl=math.hypot(fx,fy);fx/=fl;fy/=fl;rx,ry=-fy,fx
