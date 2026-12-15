@@ -88,7 +88,7 @@ cum=[0]
 for a,b in zip(pts,pts[1:]):cum.append(cum[-1]+math.hypot(a[0]-b[0],a[1]-b[1]))
 # ---- fit to canvas
 xs=[p[0] for p in tr];ys=[p[1] for p in tr]
-MAPX,MAPY,MAPW,MAPH=80,195,780,520
+MAPX,MAPY,MAPW,MAPH=60,200,700,520
 sc=min(MAPW/(max(xs)-min(xs)),MAPH/(max(ys)-min(ys)))
 ox=MAPX+(MAPW-(max(xs)-min(xs))*sc)/2-min(xs)*sc;oy=MAPY+(MAPH-(max(ys)-min(ys))*sc)/2-min(ys)*sc
 T=lambda p:(p[0]*sc+ox,p[1]*sc+oy)
