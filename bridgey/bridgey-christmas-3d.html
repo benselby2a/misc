@@ -1607,11 +1607,11 @@ const wideMQ=matchMedia('(min-width:820px)'),calmMQ=matchMedia('(prefers-reduced
 let turning=false;
 const canTurn=()=>wideMQ.matches&&!calmMQ.matches&&!!capwrap.animate;
 function turn(n,d){turning=true;capwrap.classList.add('turning');
-  const dur=900,mk=html=>{const c=cap.cloneNode(false);c.removeAttribute('id');c.removeAttribute('aria-live');c.innerHTML=html;c.style.fontSize=cap.style.fontSize;return c};
+  const dur=950,mk=html=>{const c=cap.cloneNode(false);c.removeAttribute('id');c.removeAttribute('aria-live');c.innerHTML=html;c.style.fontSize=cap.style.fontSize;return c};
   const fl=document.createElement('div');fl.className='flip';
   const oldHtml=cap.innerHTML,oldSize=cap.style.fontSize;
   let finish,front,back;
-  setDelay=330;i=n;render();setDelay=0;
+  setDelay=dur;i=n;render();setDelay=0;
   if(d>0){front=mk(oldHtml);front.style.fontSize=oldSize;back=document.createElement('div');back.className='caption back'}
   else{const nh=cap.innerHTML,ns=cap.style.fontSize;cap.innerHTML=oldHtml;cap.style.fontSize=oldSize;
     front=mk(nh);front.style.fontSize=ns;back=mk(nh);back.style.fontSize=ns;back.classList.add('back');
@@ -1622,9 +1622,9 @@ function turn(n,d){turning=true;capwrap.classList.add('turning');
     fl.style.transform=`rotateY(${ang}deg)`;front.style.visibility=past?'hidden':'visible';back.style.visibility=past?'visible':'hidden';
     const o=d>0?(p>.6?1-(p-.6)/.4:1):(p<.4?p/.4:1);front.style.opacity=back.style.opacity=o;
     if(p<1)requestAnimationFrame(step)})();
-  /* the picture leaps out of the page as the new one opens */
-  const s=d>0?1:-1,P3='perspective(1100px) ';
-  panel.animate([{transform:P3+'rotateY(0) scale(1)',offset:0},{transform:P3+`rotateY(${-12*s}deg) scale(.9)`,filter:'brightness(.8)',offset:.3},{transform:P3+`rotateY(${5*s}deg) translateZ(70px) scale(1.04)`,filter:'brightness(1.08)',boxShadow:'14px 22px 0 var(--frame), 0 34px 44px rgba(0,0,0,.4)',offset:.62},{transform:P3+'rotateY(0) scale(1)',filter:'brightness(1)',offset:1}],{duration:dur+150,easing:'ease-in-out'});
+  /* the left page dims while the page folds over, then the new scene comes up once the fold is done */
+  const dim=panel.animate([{filter:'brightness(1)'},{filter:'brightness(.35)'}],{duration:380,easing:'ease-in',fill:'forwards'});
+  setTimeout(()=>{const up=panel.animate([{filter:'brightness(.35)',transform:'scale(.965)'},{filter:'brightness(1)',transform:'scale(1)'}],{duration:700,easing:'ease-out'});dim.cancel()},dur);
   setTimeout(()=>{if(finish)finish();fl.remove();capwrap.classList.remove('turning');turning=false},dur+30)}
 const _go=go;
 go=function(d){if(turning)return;if(!canTurn())return _go(d);const n=i+d;if(n<0)return;turn(n>=P.length?0:n,d)};
