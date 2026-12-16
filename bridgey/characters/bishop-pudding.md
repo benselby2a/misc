@@ -10,7 +10,7 @@
 - Gentle, sleepy and very polite. Loves prawn sandwiches but is too polite to ask for one.
 - Easily startled: falls off his chair when Keith practises, gasps "Oh no!" and "Gracious!"
 - Goes pink at slightly cheeky remarks (for grown-ups only to notice).
-- Fond of a little sherry (only hinted at, for grown-ups).
+- Fond of puddings, and of dozing off in the middle of a sentence.
 
 ## Running gags
 - Napping at the worst moments.
