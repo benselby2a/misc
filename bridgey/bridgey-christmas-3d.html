@@ -188,7 +188,7 @@ body.bookmode{margin:0;padding:max(12px,env(safe-area-inset-top,0px)) max(12px,e
   <div class="spread">
   <div class="left">
   <div class="panel" id="panel"><div id="stage"></div></div>
-  <div class="viewbar"><p class="hint" id="hint">Drag to look around. Tap a character to hear them.</p><div class="vbtns"><button class="btn ghost" id="fsBtn" type="button" hidden>Full screen</button><button class="btn ghost voicesBtn" id="voicesBtn" type="button">Voices</button><button class="btn ghost" id="restart" type="button">Restart</button><button class="btn ghost" id="mode" type="button" hidden>Just read</button></div></div>
+  <div class="viewbar"><p class="hint" id="hint">Drag to look around. Tap a character to hear them.</p><div class="vbtns"><button class="btn ghost" id="fsBtn" type="button" hidden>Full screen</button><button class="btn ghost voicesBtn" id="voicesBtn" type="button">Voices</button><button class="btn ghost" id="restart" type="button">Restart</button></div></div>
   <dialog id="rdlg" aria-labelledby="rdq"><form method="dialog"><p id="rdq">Start the story again from the beginning?</p><div class="row"><button class="btn ghost" value="no">Keep reading</button><button class="btn" value="yes" autofocus>Yes, start again</button></div></form></dialog>
   </div>
   <div class="right">
@@ -1592,14 +1592,11 @@ function sayAt(text,cx,cy){const r=panel.getBoundingClientRect();const old=panel
   const el=document.createElement('div');el.className='say';el.textContent=text;panel.appendChild(el);const w=el.offsetWidth;
   el.style.left=Math.max(w/2+8,Math.min(r.width-w/2-8,cx-r.left))+'px';el.style.top=Math.max(el.offsetHeight+10,cy-r.top)+'px';
   setTimeout(()=>el.remove(),2200)}
-const modeBtn=document.getElementById('mode');
 let setDelay=0;
 function greet(){if(!W3.on||P[i].s!=='cover')return;const h=W3.headOf&&W3.headOf('bridgeyS');if(!h)return;const t='I am Lord Bridgey!';sayAt(t,h[0],h[1]);try{speak(t,1,1,'bridgey')}catch(e){}}
 const _render=render;render=function(){_render();cap.scrollTop=0;if(W3.on&&W3.setPage){const k=P[i].s;if(setDelay){setTimeout(()=>{if(P[i].s===k)W3.setPage(k)},setDelay)}else W3.setPage(k);if(k==='cover')setTimeout(greet,setDelay+1100)}};
 let ok=false;try{ok=init3D()}catch(e){console.error(e);ok=false}
-if(ok){panel.classList.add('is3d');modeBtn.hidden=false;W3.setPage(P[i].s);setTimeout(greet,1500);
-  modeBtn.addEventListener('click',()=>{W3.on=!W3.on;panel.classList.toggle('is3d',W3.on);modeBtn.textContent=W3.on?'Just read':'Back to 3D';
-    document.getElementById('hint').textContent=W3.on?'Drag to look around. Tap a character to hear them.':'Tap the characters to hear them talk.';if(W3.on)W3.setPage(P[i].s)})}
+if(ok){panel.classList.add('is3d');W3.setPage(P[i].s);setTimeout(greet,1500);}
 else{document.getElementById('hint').textContent='3D isn’t available on this device, so here is the picture book.'}
 
 /* ===== turning the page like a book: only in the side-by-side layout, and not with reduced motion ===== */
