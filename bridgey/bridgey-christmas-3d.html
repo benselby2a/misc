@@ -1611,7 +1611,7 @@ function turn(n,d){turning=true;capwrap.classList.add('turning');
   const fl=document.createElement('div');fl.className='flip';
   const oldHtml=cap.innerHTML,oldSize=cap.style.fontSize;
   let finish,front,back;
-  setDelay=dur;i=n;render();setDelay=0;
+  setDelay=dur+60;i=n;render();setDelay=0;
   if(d>0){front=mk(oldHtml);front.style.fontSize=oldSize;back=document.createElement('div');back.className='caption back'}
   else{const nh=cap.innerHTML,ns=cap.style.fontSize;cap.innerHTML=oldHtml;cap.style.fontSize=oldSize;
     front=mk(nh);front.style.fontSize=ns;back=mk(nh);back.style.fontSize=ns;back.classList.add('back');
@@ -1623,8 +1623,9 @@ function turn(n,d){turning=true;capwrap.classList.add('turning');
     const o=d>0?(p>.6?1-(p-.6)/.4:1):(p<.4?p/.4:1);front.style.opacity=back.style.opacity=o;
     if(p<1)requestAnimationFrame(step)})();
   /* the left page dims while the page folds over, then the new scene comes up once the fold is done */
-  const dim=panel.animate([{filter:'brightness(1)'},{filter:'brightness(.35)'}],{duration:380,easing:'ease-in',fill:'forwards'});
-  setTimeout(()=>{const up=panel.animate([{filter:'brightness(.35)',transform:'scale(.965)'},{filter:'brightness(1)',transform:'scale(1)'}],{duration:700,easing:'ease-out'});dim.cancel()},dur);
+  const veil=document.createElement('div');veil.style.cssText='position:absolute;inset:0;z-index:15;pointer-events:none;background:'+(document.body.classList.contains('bookmode')?'#f8f0dc':'var(--card)');panel.appendChild(veil);
+  veil.animate([{opacity:0},{opacity:1}],{duration:dur*.7,easing:'ease-in',fill:'forwards'});
+  setTimeout(()=>{const up=veil.animate([{opacity:1},{opacity:0}],{duration:900,easing:'ease-out',fill:'forwards'});up.onfinish=()=>veil.remove()},dur+80);
   setTimeout(()=>{if(finish)finish();fl.remove();capwrap.classList.remove('turning');turning=false},dur+30)}
 const _go=go;
 go=function(d){if(turning)return;if(!canTurn())return _go(d);const n=i+d;if(n<0)return;turn(n>=P.length?0:n,d)};
