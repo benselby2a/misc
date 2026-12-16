@@ -153,6 +153,33 @@ h1 span{color:var(--accent)}
 #rdlg::backdrop{background:rgba(20,16,40,.55)}
 #rdlg p{font-family:var(--f-display);font-weight:800;font-size:1.25rem;margin:0 0 16px}
 #rdlg .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* ===== landscape: the whole screen is an open book, picture on the left page, story on the right ===== */
+.voicesBtn{display:none}
+body.bookmode{margin:0;padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));height:100vh;height:100dvh;overflow:hidden;box-sizing:border-box;background:radial-gradient(ellipse at 50% 40%,#5a4030 0%,#2a1c14 80%);--fg:#2b2233;--card:#fffdf7;--muted:#5f586c;color:#2b2233}
+.bookmode .book{max-width:none;height:100%;margin:0;gap:0;display:block}
+.bookmode h1,.bookmode .bar,.bookmode .hint,.bookmode .book>p,.bookmode .voices{display:none}
+.bookmode .spread{position:relative;height:100%;width:100%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto;gap:0;align-items:stretch;border-radius:12px;
+  background:linear-gradient(90deg,#efe3c6 0%,#f8f0dc 7%,#f8f0dc 44%,#e6d7b3 48.6%,#c9b78c 50%,#e6d7b3 51.4%,#f8f0dc 56%,#f8f0dc 93%,#efe3c6 100%);
+  box-shadow:0 0 0 5px #8a2f3d,0 0 0 8px #5a1d28,0 22px 50px rgba(0,0,0,.6)}
+.bookmode .left,.bookmode .right{display:contents}
+.bookmode .panel{grid-column:1;grid-row:1;margin:3.4vh 2.2vw 0 3.2vw;height:auto;min-height:0;border-width:3px;border-radius:10px;box-shadow:3px 3px 0 rgba(43,34,51,.55)}
+.bookmode .panel.is3d #stage{display:none}
+.bookmode .panel:not(.is3d){align-self:center}
+.bookmode .capwrap{grid-column:2;grid-row:1;min-height:0;flex:none}
+.bookmode .capwrap .caption,.bookmode .flip>.caption{background:transparent;border:0;border-radius:0;padding:max(6.5vh,42px) 4.2vw 2vh 3.6vw;font-size:1.35rem;color:#2b2233}
+.bookmode .flip>.caption{background:linear-gradient(90deg,#d7c8a3 0,#f8f0dc 5%,#f8f0dc 100%);box-shadow:0 6px 26px rgba(0,0,0,.35)}
+.bookmode .flip>.caption.back{background:linear-gradient(270deg,#d7c8a3 0,#f3e9d1 6%,#f3e9d1 100%)}
+.bookmode .nav{grid-column:1/3;grid-row:2;padding:1.2vh 3.2vw 2vh;gap:12px}
+.bookmode .nav .count{color:#6b5a48;font-size:.9rem}
+.bookmode .nav .btn{font-size:1rem;padding:.4em 1.1em}
+.bookmode .viewbar{position:absolute;top:1.4vh;right:1.6vw;z-index:25;gap:6px}
+.bookmode .vbtns{gap:6px}
+.bookmode .viewbar .btn{font-size:.72rem;padding:.25em .8em;box-shadow:2px 2px 0 var(--frame);opacity:.9}
+.bookmode .voicesBtn{display:inline-block}
+.bookmode.showv .voices{display:block;position:absolute;z-index:40;right:2vw;bottom:9vh;width:min(440px,44vw);max-height:70vh;overflow:auto;background:#fffdf7;color:#2b2233}
+.bookmode.showv .voices .vlist select{background:#fff;color:#2b2233}
+@media (max-height:480px){.bookmode .capwrap .caption{font-size:1.05rem}.bookmode .nav .btn{font-size:.85rem}}
 </style>
 
 <div class="book">
@@ -161,7 +188,7 @@ h1 span{color:var(--accent)}
   <div class="spread">
   <div class="left">
   <div class="panel" id="panel"><div id="stage"></div></div>
-  <div class="viewbar"><p class="hint" id="hint">Drag to look around. Tap a character to hear them.</p><div class="vbtns"><button class="btn ghost" id="restart" type="button">Restart</button><button class="btn ghost" id="mode" type="button" hidden>Just read</button></div></div>
+  <div class="viewbar"><p class="hint" id="hint">Drag to look around. Tap a character to hear them.</p><div class="vbtns"><button class="btn ghost voicesBtn" id="voicesBtn" type="button">Voices</button><button class="btn ghost" id="restart" type="button">Restart</button><button class="btn ghost" id="mode" type="button" hidden>Just read</button></div></div>
   <dialog id="rdlg" aria-labelledby="rdq"><form method="dialog"><p id="rdq">Start the story again from the beginning?</p><div class="row"><button class="btn ghost" value="no">Keep reading</button><button class="btn" value="yes" autofocus>Yes, start again</button></div></form></dialog>
   </div>
   <div class="right">
@@ -1055,176 +1082,230 @@ function init3D(){
   }
 
 
-  /* ================= characters: real 3D models built from simple shapes, with a little rig each ================= */
+  /* ================= characters: 3D versions of the book's own drawings (same shapes, colours and bold outlines) ================= */
   const actors={};
-  const eyeM=new THREE.MeshBasicMaterial({color:'#2b2233'}),whiteM=new THREE.MeshBasicMaterial({color:'#ffffff'}),cheekM=new THREE.MeshBasicMaterial({color:'#ff8f8f',transparent:true,opacity:.45}),mouthM=new THREE.MeshBasicMaterial({color:'#7a2a33'});
-  const ni=m=>{m.userData.noInk=true;return m};
-  const SKIN='#f3c7a2',GOLD='#f2c230';
-  const sc3=(m,x,y,z)=>{m.scale.set(x,y,z);return m};
-  function eyes3(parent,r,y,z,sp,wide){const g=G();
-    [-1,1].forEach(s=>{if(wide){const w=ni(sphG(r*1.9,whiteM,14,10));sc3(w,1,1.1,.5);put(g,w,s*sp,0,0);const p=ni(sphG(r*.9,eyeM,10,8));put(g,p,s*sp,0,r*.9)}
-      else{const e=ni(sphG(r,eyeM,10,8));sc3(e,1,1.3,.6);put(g,e,s*sp,0,0)}});
-    g.position.set(0,y,z);parent.add(g);return g}
-  function head3(o){const r=o.r,h=G();const sk=L(o.skin||SKIN);h.add(sphG(r,sk,22,16));
-    h.eyes=eyes3(h,r*.12,r*.1,r*.86,r*.36,o.wide);
-    put(h,sphG(r*.14,sk,10,8),0,-r*.08,r*.98);
-    [-1,1].forEach(s=>{const c=ni(sphG(r*.16,cheekM,8,6));sc3(c,1,.7,.3);put(h,c,s*r*.58,-r*.2,r*.76)});
-    const mo=o.open?sc3(ni(sphG(r*.14,mouthM,8,6)),1,1.2,.5):ni(new THREE.Mesh(new THREE.TorusGeometry(r*.2,r*.04,6,12,Math.PI),mouthM));
-    if(!o.open)mo.rotation.z=Math.PI;put(h,mo,0,o.open?-r*.34:-r*.2,r*.9);h.mouth=mo;
-    if(o.brows){[-1,1].forEach(s=>{const b=ni(boxG(r*.3,r*.05,r*.05,eyeM));b.rotation.z=-s*.35;put(h,b,s*r*.36,r*.36,r*.88)})}
+  const U=.0135;                       /* one drawing unit in world units */
+  const gm2=new THREE.DataTexture(new Uint8Array([185,185,185,255,224,224,224,255,255,255,255,255]),3,1,THREE.RGBAFormat);gm2.minFilter=gm2.magFilter=THREE.NearestFilter;gm2.needsUpdate=true;
+  const _mc={},_mb={};const Mc=c=>_mc[c]||(_mc[c]=new THREE.MeshToonMaterial({color:c,gradientMap:gm2})),Mb=c=>_mb[c]||(_mb[c]=new THREE.MeshBasicMaterial({color:c}));
+  const SKN='#f6c9a4',SKN2='#f3c7a2',GLD='#f2c230',DK='#2b2233';
+  const rad=a=>a*Math.PI/180;
+  /* shapes are placed at drawing coordinates (x, y down, like the book); o.r = clockwise degrees */
+  function sp3(par,rx,ry,rz,col,x,y,z,o){o=o||{};const m=new THREE.Mesh(new THREE.SphereGeometry(1,20,14).scale(rx,ry,rz),o.b?Mb(col):Mc(col));m.position.set(x,-y,z||0);if(o.r)m.rotation.z=-rad(o.r);if(o.ni||o.b)m.userData.noInk=true;par.add(m);return m}
+  function cy3(par,rt,rb,h,col,x,y,z,o){o=o||{};const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,o.seg||20),Mc(col));m.position.set(x,-y,z||0);if(o.r)m.rotation.z=-rad(o.r);if(o.rx)m.rotation.x=o.rx;par.add(m);return m}
+  function co3(par,r,h,col,x,y,z,o){o=o||{};const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,o.seg||14),Mc(col));m.position.set(x,-y,z||0);if(o.r)m.rotation.z=-rad(o.r);if(o.rx)m.rotation.x=o.rx;par.add(m);return m}
+  function bx3(par,w,h,d,col,x,y,z,o){o=o||{};const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),o.b?Mb(col):Mc(col));m.position.set(x,-y,z||0);if(o.r)m.rotation.z=-rad(o.r);if(o.ni||o.b)m.userData.noInk=true;par.add(m);return m}
+  /* a flat drawn outline pushed out into a slab. segs: [x,y] lines or [cx,cy,x,y] curves, in drawing coords */
+  function ex3(par,segs,depth,col,x,y,z){const s=new THREE.Shape();segs.forEach((p,k)=>{if(k===0)s.moveTo(p[0],-p[1]);else if(p.length===4)s.quadraticCurveTo(p[0],-p[1],p[2],-p[3]);else s.lineTo(p[0],-p[1])});s.closePath();
+    const g=new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelThickness:1,bevelSize:1,bevelSegments:2,curveSegments:8});g.translate(0,0,-depth/2);const m=new THREE.Mesh(g,Mc(col));m.position.set(x||0,-(y||0),z||0);par.add(m);return m}
+  const fz=(R,dx,dy)=>Math.sqrt(Math.max(1,R*R-dx*dx-dy*dy))*.97;
+  /* a head: sphere + face. f={eye:[dx,dy,r],cheek:[dx,dy,r],nose:[dy,r,col],mouth:[type,dy,w],wide,closed,brows,glasses}; offsets are from the head centre */
+  function head3(R,skin,f){const h=new THREE.Group();h.add(new THREE.Mesh(new THREE.SphereGeometry(R,24,18),Mc(skin)));
+    const ex=f.eye[0],ey=f.eye[1],er=f.eye[2];const eg=new THREE.Group();eg.position.y=-ey;h.add(eg);h.eyes=eg;const z0=fz(R,ex,ey);
+    [-1,1].forEach(s=>{if(f.closed==='flat'){}else if(f.closed){const t=new THREE.Mesh(new THREE.TorusGeometry(er*1.5,er*.4,6,12,Math.PI),Mb(DK));t.scale.y=.6;if(f.closed==='down')t.rotation.z=Math.PI;t.position.set(s*ex,0,z0);eg.add(t)}
+      else if(f.wide){sp3(eg,er*1.9,er*1.9,er*.8,'#ffffff',s*ex,0,z0,{b:true});sp3(eg,er*.8,er*.8,er*.5,DK,s*ex+s*.6,0,z0+er*.8,{b:true})}
+      else sp3(eg,er,er*1.15,er*.5,DK,s*ex,0,z0,{b:true})});
+    if(f.cheek){const cx=f.cheek[0],cy=f.cheek[1],cr=f.cheek[2];[-1,1].forEach(s=>sp3(h,cr,cr*.8,cr*.3,'#f2a59f',s*cx,cy,fz(R,cx,cy),{b:true}))}
+    if(f.nose){const ny=f.nose[0],nr=f.nose[1];sp3(h,nr,nr,nr,f.nose[2]||'#eaa184',0,ny,fz(R,0,ny)+nr*.25)}
+    if(f.mouth){const mt=f.mouth[0],my=f.mouth[1],mw=f.mouth[2],mz=fz(R,0,my)+.5;
+      if(mt==='open')sp3(h,mw*.34,mw*.4,mw*.2,'#7a2a33',0,my,mz,{b:true});
+      else if(mt==='wide'){const t=new THREE.Mesh(new THREE.CircleGeometry(mw/2,14,Math.PI,Math.PI),Mb('#7a2a33'));t.position.set(0,-my+mw*.15,mz);h.add(t)}
+      else{const t=new THREE.Mesh(new THREE.TorusGeometry(mw/2,1.3,6,12,Math.PI),Mb(DK));t.scale.y=.5;if(mt!=='frown')t.rotation.z=Math.PI;t.position.set(0,-my+(mt==='frown'?-1.5:1.5),mz);h.add(t)}}
+    if(f.brows)[-1,1].forEach(s=>{const b=bx3(h,9,2.2,1.5,DK,s*ex,ey-5.5,fz(R,ex,ey-5)+.5,{b:true});b.rotation.z=-s*.3});
+    if(f.glasses)[-1,1].forEach(s=>{const t=new THREE.Mesh(new THREE.TorusGeometry(f.glasses,1.1,6,18),Mb(DK));t.position.set(s*ex,-ey,z0+1);h.add(t)});
     return h}
-  const crownG=(r,col,n=5,tilt=0)=>{const g=G();put(g,cylG(r,r*.95,r*.3,L(col),n*2),0,r*.15,0);for(let k=0;k<n;k++){const a=k/n*Math.PI*2,c=coneG(r*.2,r*.32,L(col),6);put(g,c,Math.cos(a)*r*.78,r*.46,Math.sin(a)*r*.78)}g.rotation.z=tilt;return g};
-  const mitreG=(col,trim,hh=.7,w=.28)=>{const g=G();const m=sc3(coneG(w,hh,L(col),4),1,1,.4);m.rotation.y=Math.PI/4;put(g,m,0,hh/2,0);
-    const band=sc3(cylG(w*.74,w*.74,.07,L(trim),4),1,1,.4);band.rotation.y=Math.PI/4;put(g,band,0,hh*.2,0);put(g,sc3(sphG(.05,L(trim),8,6),1,1,1),0,hh*.9,.06);return g};
-  function hat3(h,o){const r=o.r,t=o.hat;let m;
-    if(t==='crown'){m=crownG(r*.62,GOLD);m.position.y=r*.78;put(m,sphG(r*.08,L('#d62f3a'),8,6),0,r*.2,r*.62)}
-    else if(t==='crown2'){m=crownG(r*.62,GOLD);m.position.y=r*.78;const p=crownG(r*.7,o.hatC||'#ff7ab0',6,-.28);p.position.set(-r*.12,r*.34,0);m.add(p)}
-    else if(t==='paper'){m=crownG(r*.66,o.hatC||'#9dff7a',6,-.12);m.position.y=r*.82}
-    else if(t==='mitre'){m=mitreG(o.hatC||'#f3efe6',GOLD,r*2.2,r*.8);m.position.y=r*.7}
-    else if(t==='cap'){m=sphG(r*1.02,L(o.hatC||GOLD),16,10);m.geometry=new THREE.SphereGeometry(r*1.04,16,10,0,Math.PI*2,0,Math.PI*.32);m.position.y=0}
-    else if(t==='hood'){m=sphG(r*1.15,L(o.hatC||'#5b4636'),18,12);m.geometry=new THREE.SphereGeometry(r*1.16,18,12,0,Math.PI*2,0,Math.PI*.64);m.position.set(0,r*.02,-r*.3)}
-    else if(t==='nightcap'){m=G();const c=coneG(r*.95,r*1.5,L('#5b7bd5'),14);c.rotation.z=-.9;put(m,c,r*.55,r*1.0,0);put(m,sphG(r*.2,L('#fff'),8,6),r*1.35,r*1.45,0);put(m,cylG(r*1.02,r*1.02,r*.22,L('#fff'),16),0,r*.62,0);m.position.y=0}
-    else if(t==='helmet'){m=G();const d=sphG(r*1.1,L('#c9cfd6'),16,10);d.geometry=new THREE.SphereGeometry(r*1.1,16,10,0,Math.PI*2,0,Math.PI*.5);put(m,d,0,r*.14,0);
-      if(o.crest){const c=sc3(boxG(r*.18,r*.5,r*1.5,L('#d62f3a')),1,1,1);put(m,c,0,r*1.2,0)}m.position.y=r*.1}
-    else if(t==='chef'){m=G();put(m,cylG(r*.7,r*.62,r*.8,L('#fff'),14),0,r*.95,0);put(m,sphG(r*.8,L('#fff'),14,10),0,r*1.5,0)}
-    else if(t==='witch'){m=G();put(m,cylG(r*1.5,r*1.5,.04,L('#2e2540'),20),0,r*.7,0);const c=coneG(r*.9,r*2,L('#3b2f5a'),14);c.rotation.z=.12;put(m,c,-.04,r*1.78,0);put(m,cylG(r*.92,r*.92,r*.2,L(GOLD),14),0,r*.9,0)}
-    else if(t==='bard'){m=G();const d=sphG(r*1.02,L('#c0392b'),14,8);d.geometry=new THREE.SphereGeometry(r*1.04,14,8,0,Math.PI*2,0,Math.PI*.4);put(m,d,0,r*.1,0);const f=sc3(coneG(r*.12,r*1.3,L('#fff'),6),1,1,.3);f.rotation.z=-1.05;put(m,f,r*.7,r*.85,0)}
-    if(m)h.add(m);return m}
-  /* humanoid: o.h = height of the top of the head (hats add on top), o.rb/o.rt = robe radii */
-  function hum(o){o=Object.assign({r:.28,rb:.46,rt:.34,robe:'#5b4636',skin:SKIN,legH:.26,shoe:'#3b2a20'},o);
-    const g=G(),r=o.r,legH=o.legH,H=o.h-legH-r*1.7;const rig={};
-    put(g,cylG(o.rt,o.rb,H,L(o.robe),22),0,legH+H/2,0);
-    if(o.trim)put(g,cylG(o.rb*1.015,o.rb*1.015,.08,L(o.trim),22),0,legH+.05,0);
-    if(o.belt)put(g,cylG(o.rt*1.04+.04,o.rt*1.04+.04,.07,L(o.belt),22),0,legH+H*.5,0);
-    if(o.bib)put(g,sc3(boxG(o.rt*1.1,H*.62,.05,L(o.bib)),1,1,1),0,legH+H*.55,o.rt*.88);
-    const legs=[-1,1].map(s=>{const p=G();p.position.set(s*o.rb*.42,legH+.02,0);g.add(p);
-      if(o.legH>.4)put(p,cylG(.07,.06,legH,L(o.skin),8),0,-legH/2,0);
-      const sh=sc3(sphG(.11,L(o.shoe),10,8),1,.6,1.5);put(p,sh,0,-legH+.07,.08);return p});
-    const arms=[-1,1].map(s=>{const p=G();p.position.set(s*(o.rt*.98),legH+H-.1,0);g.add(p);const al=H*.55;
-      put(p,cylG(.075,.065,al,L(o.sleeve||o.robe),10),0,-al/2,0);put(p,sphG(.08,L(o.skin),10,8),0,-al-.02,0);p.userData.al=al;p.userData.s=s;p.rotation.z=s*.14;return p});
-    const hd=head3({r,skin:o.skin,wide:o.wideEyes,open:o.open,brows:o.brows});hd.position.set(0,legH+H+r*.85,0);hd.scale.setScalar(1.22);g.add(hd);
-    if(o.hair){const hr=sphG(r*1.03,L(o.hair),16,10);hr.geometry=new THREE.SphereGeometry(r*1.04,16,10,0,Math.PI*2,0,Math.PI*.42);hr.position.set(0,r*.06,-r*.06);hd.add(hr)}
-    if(o.stache){const s=sc3(sphG(r*.22,L(o.stache),10,8),2,.6,.8);put(hd,s,0,-r*.3,r*.9)}
-    if(o.beard){const b=sphG(r*.78,L(o.beard),14,10);b.geometry=new THREE.SphereGeometry(r*.8,14,10,0,Math.PI*2,Math.PI*.5,Math.PI*.5);put(hd,sc3(b,1,1.2,.9),0,-r*.05,r*.2)}
-    if(o.glasses){[-1,1].forEach(s=>{const t=ni(new THREE.Mesh(new THREE.TorusGeometry(r*.2,r*.025,6,16),eyeM));put(hd,t,s*r*.36,r*.1,r*.9)});put(hd,ni(boxG(r*.2,r*.025,r*.025,eyeM)),0,r*.1,r*.93)}
-    o.hat&&hat3(hd,Object.assign({r},o));
-    Object.assign(rig,{head:hd,legs,arms,body:g,H,legH,o});return {g,rig}}
+  function bell3(par,W,H,rz,col,yb){const pts=[new THREE.Vector2(0,0)];for(let k=0;k<=24;k++){const t=k/24;pts.push(new THREE.Vector2(W*Math.pow(1-Math.pow(t,2.4),1/2.4)+.01,H*t))}
+    const g=new THREE.LatheGeometry(pts,28);g.scale(1,1,rz/W);const m=new THREE.Mesh(g,Mc(col));m.position.set(0,-yb,0);par.add(m);return m}
+  function arm3(par,s,px,py,len,rx,sleeve,hand,hr){const p=new THREE.Group();p.position.set(s*px,-py,0);par.add(p);p.userData.s=s;
+    sp3(p,rx,len/2+2,rx*.9,sleeve,s*2,len/2-1,0);sp3(p,hr||6,hr||6,hr||6,hand,s*4,len+3,0);p.rotation.z=s*.2;return p}
+  function shoe3(par,s,x,y,rx,col){const p=new THREE.Group();p.position.set(s*x,-y,0);par.add(p);sp3(p,rx,5,rx*1.3,col||'#3b2a20',0,3,rx*.25);return p}
+  const crown3=(par,x,y,tilt,col,n)=>{const g=new THREE.Group();g.position.set(x,-y,0);g.rotation.z=-rad(tilt);par.add(g);cy3(g,20,19,12,col,0,-6,0,{seg:14});
+    for(let k=0;k<n;k++){const mid=n===3&&k===1;co3(g,6.5,mid?18:14,col,(k-(n-1)/2)*(26/(n-1)),mid?-21:-18,0,{seg:6})}return g};
+  const sandwich3=()=>{const g=new THREE.Group();const br=Mc('#e8c27a'),pr=Mc('#ff8a8a'),gr=Mc('#3f9a52');const add=(m,x,y,z)=>{m.position.set(x,y,z);g.add(m);return m};
+    add(new THREE.Mesh(new THREE.BoxGeometry(.62,.1,.4),br),0,0,0);add(new THREE.Mesh(new THREE.BoxGeometry(.58,.05,.36),gr),0,.07,0);
+    for(let k=0;k<5;k++){const p=add(new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),pr),-.2+k*.1,.14,0);p.scale.set(1.4,.8,1)}
+    add(new THREE.Mesh(new THREE.BoxGeometry(.62,.1,.4),br),0,.22,0);return g};
   function humAnim(rig,c){const o=rig.o,p=c.ph;rig.legs.forEach((l,k)=>l.rotation.x=(k?1:-1)*c.s*.9);
-    rig.arms.forEach((a,k)=>{const s=a.userData.s;let x=(k?-1:1)*c.s*.8,z=s*(.14+(o.armsUp?1.5+Math.sin(c.t*6+k)*.2:0)+Math.sin(c.t*1.7+p+k)*.03);
-      if(o.wave&&s>0){z=s*(2.5+Math.sin(c.t*6)*.28);x=0}
-      if(o.hold&&s>0){x=-1.25;z=s*.2}
-      a.rotation.x=x;a.rotation.z=z});
+    rig.arms.forEach((a,k)=>{const s=a.userData.s;let x=(k?-1:1)*c.s*.8,z=s*(.2+(o.armsUp?1.4+Math.sin(c.t*6+k)*.2:0)+Math.sin(c.t*1.7+p+k)*.03);
+      if(o.hold&&s>0){x=-1.25;z=s*.2}a.rotation.x=x;a.rotation.z=z});
     rig.head.rotation.y=Math.sin(c.t*.8+p)*.16*(o.sleep?.3:1);rig.head.rotation.z=o.sleep?Math.sin(c.t*.9+p)*.12+.14:Math.sin(c.t*1.1+p)*.04;
-    const blink=o.sleep||((c.t+p)%3.6)<.12;rig.head.eyes.scale.y=blink?.12:1;
-    rig.body.position.y=Math.abs(Math.sin(c.wk))*.06*c.w+(o.sleep?0:Math.sin(c.t*2+p)*.012)}
-  function mkHum(o){const {g,rig}=hum(o);rig.anim=c=>humAnim(rig,c);return {g,rig}}
-  /* hand-held bits */
-  const sandwich3=()=>{const g=G();const br=L('#e8c27a'),pr=L('#ff8a8a'),gr=L('#3f9a52');put(g,boxG(.62,.1,.4,br),0,0,0);put(g,boxG(.58,.05,.36,gr),0,.07,0);for(let k=0;k<5;k++){const p=sc3(sphG(.07,pr,8,6),1.4,.8,1);put(g,p,-.2+k*.1,.14,0)}put(g,boxG(.62,.1,.4,br),0,.22,0);return g};
-  const staff3=(c,tip)=>{const g=G();put(g,cylG(.025,.025,1.5,L(c),6),0,.75,0);if(tip)put(g,starG(.14,L(tip),.05),0,1.6,0);return g};
-
-  /* animals */
-  function mkDog(){const g=G(),fur='#d9a35c',rig={};const bod=G();g.add(bod);
-    put(bod,sc3(sphG(.3,L(fur),16,12),1,.95,1.7),0,.56,0);put(bod,sc3(cylG(.31,.31,.34,L('#2f8a4a'),16),1,.95,1),0,.56,.04).rotation.x=Math.PI/2;put(bod,sc3(cylG(.315,.315,.07,L('#d62f3a'),16),1,.95,1),0,.56,.04).rotation.x=Math.PI/2;
-    const hd=G();hd.position.set(0,.84,.5);bod.add(hd);put(hd,sphG(.24,L(fur),16,12));put(hd,sc3(sphG(.13,L('#f0cf9a'),10,8),1,.8,1.1),0,-.07,.2);put(hd,ni(sphG(.045,eyeM,8,6)),0,-.02,.33);
-    const ey=eyes3(hd,.032,.08,.2,.1);hd.eyes=ey;[-1,1].forEach(s=>{const e=sc3(sphG(.1,L('#8a5a34'),10,8),.5,1.3,.8);e.position.set(s*.2,.05,-.02);e.rotation.z=s*.3;hd.add(e);hd.userData['e'+s]=e});
-    const legs=[[-.17,.34],[.17,.34],[-.17,-.34],[.17,-.34]].map(([x,z])=>{const p=G();p.position.set(x,.36,z);bod.add(p);put(p,cylG(.07,.06,.36,L(fur),8),0,-.18,0);put(p,sc3(sphG(.09,L('#f0cf9a'),8,6),1,.6,1.4),0,-.34,.03);return p});
-    const tail=G();tail.position.set(0,.66,-.5);bod.add(tail);const tl=cylG(.04,.025,.38,L(fur),6);tl.rotation.x=-.9;put(tail,tl,0,.16,-.12);
-    const cape=G();cape.position.set(0,.8,-.05);bod.add(cape);const cp=sc3(boxG(.62,.03,.7,L('#d62f3a')),1,1,1);cp.position.set(0,0,-.3);cape.add(cp);put(cape,ni(sphG(.05,L(GOLD),8,6)),0,.02,.08);
-    Object.assign(rig,{body:bod,head:hd,legs,tail,cape});
-    rig.anim=c=>{const sw=Math.sin(c.wk*1.3)*c.w*.9;legs.forEach((l,k)=>l.rotation.x=(k%2?-1:1)*sw*(k<2?1:-1));bod.position.y=Math.abs(Math.sin(c.wk*1.3))*.08*c.w;
-      tail.rotation.z=Math.sin(c.t*(c.w>.3?14:7)+c.ph)*.6;tail.rotation.x=c.w*.5;cape.rotation.x=-.25-c.w*.4+Math.sin(c.t*9+c.ph)*.1*(.4+c.w);hd.rotation.y=Math.sin(c.t*.9+c.ph)*.2;
-      hd.eyes.scale.y=((c.t+c.ph)%3.2)<.12?.12:1;[-1,1].forEach(s=>hd.userData['e'+s].rotation.z=s*(.3+c.w*.5))};
+    rig.head.eyes.scale.y=(o.sleep||((c.t+p)%3.6)<.12)&&!o.noBlink?.12:1;
+    rig.body.position.y=Math.abs(Math.sin(c.wk))*4.5*c.w+(o.sleep?0:Math.sin(c.t*2+p)*.9)}
+  const mkNoSleep=r=>r;
+  /* ---------- Lord Bridgey ---------- */
+  function mkBridgey(v){v=v||{};const g=new THREE.Group(),rig={};
+    const sh=[-1,1].map(s=>shoe3(g,s,12,4,12));
+    bell3(g,33,61,25,'#b8324a',-5);sp3(g,33.4,7,26,'#fbf6ea',0,-9,.6);
+    [-50,-38,-26].forEach(y=>sp3(g,3,3,2,GLD,0,y,23.5));
+    const arms=[-1,1].map(s=>arm3(g,s,27,-52,30,8,'#b8324a',SKN));
+    const hd=head3(22,SKN,{eye:[8,-3,3.2],cheek:[14,9,4],nose:[6,4.5],mouth:[v.sleep?'open':v.wide?'wide':'smile',20,v.wide?16:14],wide:v.wide,closed:v.sleep?'down':false});hd.position.set(0,88,0);g.add(hd);
+    [-1,1].forEach(s=>sp3(hd,5,5,3,SKN,s*22,2,-2));
+    [-1,1].forEach(s=>{sp3(hd,10.5,4.5,5,'#5b3a22',s*9,12,fz(22,s*9,12)-2,{r:s*-8});sp3(hd,3.4,3.4,3.4,'#5b3a22',s*18.5,16,fz(22,s*18.5,16)-3)});
+    if(v.sleep){const nc=new THREE.Group();nc.position.set(0,12,0);hd.add(nc);co3(nc,22,34,'#5b7bd5',8,-14,0,{seg:16,r:-52});cy3(nc,23,23,8,'#ffffff',0,-4,0,{seg:16});sp3(nc,5.5,5.5,5.5,'#ffffff',34,-30,0)}
+    else{const c=crown3(hd,-1,-14,-16,GLD,3);sp3(c,3,3,2,'#d62f3a',0,-7,19,{b:true});
+      if(v.paper){const p=crown3(hd,-4,-26,-26,'#ff7ab0',5);p.scale.setScalar(1.1)}}
+    if(v.sandwich){const s=sandwich3();s.scale.setScalar(70);s.position.set(34,62,26);s.rotation.z=.25;g.add(s)}
+    Object.assign(rig,{head:hd,legs:sh,arms,body:g,o:{sleep:v.sleep,armsUp:v.wide,hold:v.sandwich}});rig.anim=c=>humAnim(rig,c);if(v.sleep)g.rotation.x=-.25;
     return {g,rig}}
-  function mkKeith(mit){const g=G(),rig={};const bod=G();g.add(bod);
-    put(bod,sc3(sphG(.34,L('#b5651d'),16,12),1,1.05,1.2),0,.62,0);put(bod,sc3(sphG(.3,L('#e8b46a'),14,10),.9,.85,.9),0,.55,.1);
-    const hd=G();hd.position.set(0,1.0,.22);bod.add(hd);put(hd,sphG(.17,L('#2f6f4a'),14,10));put(hd,sc3(sphG(.17,L('#d62f3a'),10,8),.55,.7,.55),0,-.01,.1);
-    put(hd,sc3(coneG(.07,.2,L(GOLD),8),1,1,1),0,-.02,.24).rotation.x=Math.PI/2;
-    const ey=eyes3(hd,.028,.07,.14,.09);hd.eyes=ey;put(bod,sc3(new THREE.Mesh(new THREE.TorusGeometry(.14,.025,6,14),L('#fff')),1,1,1),0,.9,.2).rotation.x=Math.PI/2.6;
-    if(mit){const m=mitreG('#7d5aa6',GOLD,.36,.14);m.position.set(0,.14,-.02);m.rotation.x=-.2;hd.add(m)}
-    const tails=[-.35,0,.35].map(a=>{const t=sc3(coneG(.07,.9,L(a?'#9a5a1a':'#7a4510'),6),1,1,.35);t.rotation.x=Math.PI/2+.25;t.rotation.z=a;const p=G();p.position.set(0,.7,-.35);p.add(t);t.position.set(Math.sin(a)*.1,.05,-.4);bod.add(p);return p});
-    const legs=[-1,1].map(s=>{const p=G();p.position.set(s*.12,.32,0);bod.add(p);put(p,cylG(.025,.022,.3,L('#e8a51f'),6),0,-.15,0);put(p,sc3(sphG(.06,L('#e8a51f'),6,6),1.2,.4,2),0,-.3,.05);return p});
-    const wings=[-1,1].map(s=>{const w=G();w.position.set(s*.3,.7,0);bod.add(w);put(w,sc3(sphG(.22,L('#9a5a1a'),10,8),.35,1,1.1),s*.04,-.05,-.04);return w});
-    Object.assign(rig,{body:bod,head:hd,legs});
-    rig.anim=c=>{const sw=Math.sin(c.wk*1.3)*c.w*.7;legs.forEach((l,k)=>l.rotation.x=(k?1:-1)*sw);bod.position.y=Math.abs(Math.sin(c.wk*1.3))*.05*c.w;
-      hd.position.z=.22+Math.max(0,Math.sin(c.t*3.1+c.ph))*.06;hd.position.y=1.0+Math.sin(c.t*2.2+c.ph)*.02;hd.rotation.y=Math.sin(c.t*1.3+c.ph)*.3;hd.eyes.scale.y=((c.t+c.ph)%3.3)<.12?.12:1;
-      tails.forEach((t,k)=>t.rotation.y=Math.sin(c.t*2+c.ph+k)*.1);wings.forEach((w,k)=>w.rotation.z=(k?-1:1)*(.05+(c.w>.3?Math.abs(Math.sin(c.t*14))*.6:0)));rig.body.rotation.x=0};
+  /* ---------- the bishops ---------- */
+  function mkBishop(v){const g=new THREE.Group(),rig={};const W2=v.wide?41:31,T='#d9a520',rb=v.robe||'#f3efe6',rz=v.wide?28:23;
+    const sh=[-1,1].map(s=>shoe3(g,s,11,3,10));
+    bell3(g,W2,60,rz,rb,-6);sp3(g,6,31,rz+1.2,v.trim||T,0,-36,0);
+    const arms=[-1,1].map(s=>arm3(g,s,W2*.76,-52,28,8,rb,SKN2,6));
+    const hd=head3(20,SKN2,{eye:[7,-2,3],cheek:[12,8,4],mouth:['smile',10,12],closed:v.sleepy?'flat':false,glasses:v.glasses?7:0});hd.position.set(0,86,0);g.add(hd);
+    if(v.sleepy)[-1,1].forEach(s=>bx3(hd,10,2,1,DK,s*7,2,fz(20,7,2)+.5,{b:true}));
+    ex3(hd,[[-17,-14],[-17,-30],[-8,-42,0,-52],[8,-42,17,-30],[17,-14]],13,rb,0,0,0);
+    const cr=v.trim||T;bx3(hd,3.6,28,15,cr,0,-32,0);bx3(hd,14,3.6,15,cr,0,-30,0);
+    Object.assign(rig,{head:hd,legs:sh,arms,body:g,o:{sleep:v.sleepy}});rig.anim=c=>humAnim(rig,c);
     return {g,rig}}
-  function mkGull(stand){const g=G(),rig={};const bod=G();bod.position.y=1.05;g.add(bod);
-    put(bod,sc3(sphG(.3,L('#fff'),16,12),.9,.8,1.5),0,0,0);const hd=G();hd.position.set(0,.2,.42);bod.add(hd);put(hd,sphG(.2,L('#fff'),14,10));
-    put(hd,sc3(coneG(.07,.24,L('#f2a51f'),8),1,1,1),0,-.02,.28).rotation.x=Math.PI/2;
-    const ey=eyes3(hd,.03,.05,.17,.1);hd.eyes=ey;[-1,1].forEach(s=>{const t=ni(new THREE.Mesh(new THREE.TorusGeometry(.07,.014,6,14),eyeM));put(hd,t,s*.1,.05,.18);const l=ni(sphG(.065,new THREE.MeshBasicMaterial({color:'#dff3ff',transparent:true,opacity:.4}),10,8));sc3(l,1,1,.2);put(hd,l,s*.1,.05,.185)});
-    put(hd,ni(boxG(.12,.014,.014,eyeM)),0,.05,.19);
-    const tl=sc3(coneG(.14,.4,L('#c9cfd6'),4),1,1,.3);tl.rotation.x=-Math.PI/2;put(bod,tl,0,0,-.55);
-    const wings=[-1,1].map(s=>{const w=G();w.position.set(s*.22,.12,0);bod.add(w);const f=sc3(sphG(.5,L('#c9cfd6'),12,8),1,.08,.42);put(w,f,s*.5,0,-.05);put(w,sc3(sphG(.18,L('#555e6b'),8,6),1,.1,.8),s*.95,0,-.08);return w});
-    const legs=stand?[-1,1].map(s=>{const p=G();p.position.set(s*.1,-.2,0);bod.add(p);put(p,cylG(.022,.02,.34,L('#f2a51f'),6),0,-.17,0);put(p,sc3(sphG(.06,L('#f2a51f'),6,6),1.4,.4,2),0,-.34,.05);return p}):[];
-    Object.assign(rig,{body:bod,head:hd});
-    rig.anim=c=>{const fl=stand?.12:(c.fly?1:.5);wings.forEach((w,k)=>w.rotation.z=(k?-1:1)*(Math.sin(c.t*(stand?2:11)+c.ph)*.55*fl+(stand?-.6:.1)));bod.position.y=1.05+(stand?0:Math.sin(c.t*11+c.ph)*.05);
-      hd.rotation.y=Math.sin(c.t*1.2+c.ph)*.35;hd.eyes.scale.y=((c.t+c.ph)%3.4)<.12?.12:1;bod.rotation.x=stand?0:-.12;legs.forEach((l,k)=>l.rotation.x=(k?1:-1)*Math.sin(c.wk)*c.w*.6)};
+  /* ---------- Ben, soldiers, priests, the cook ---------- */
+  function mkPerson(v){const g=new THREE.Group(),rig={};const k=v.kind||'priest';const robe=k==='soldier'?'#8d939e':k==='roman'?'#b8324a':(v.robe||'#5b4636');
+    let sh,hd,arms,top=0;
+    if(k==='roman'){[-1,1].forEach(s=>{cy3(g,4,4,40,SKN2,s*8,-22,0,{seg:10});[-14,-24].forEach(y=>bx3(g,8.4,1.6,8.4,'#8a5a34',s*8,y,0))});
+      sh=[-1,1].map(s=>shoe3(g,s,9,2,8,'#8a5a34'));bell3(g,19,46,15,robe,-40);bx3(g,28,18,2,'#d9a520',0,-69,13.5);
+      arms=[-1,1].map(s=>arm3(g,s,18,-80,24,6,robe,SKN2,5));
+      hd=head3(14,SKN2,{eye:[5,-2,2],mouth:['smile',6,10],brows:false});hd.position.set(0,100,0);g.add(hd);
+      const dome=new THREE.Mesh(new THREE.SphereGeometry(1,18,10,0,Math.PI*2,0,Math.PI/2).scale(15.6,22,15.6),Mc('#d9a520'));dome.position.set(0,4,0);hd.add(dome);
+      sp3(hd,12,7,3,'#d62f3a',1,-26,0);
+      if(v.crown){const c=crown3(hd,0,-24,-12,'#9dff7a',5);c.scale.setScalar(.6)}
+      const stars=new THREE.Group();stars.visible=false;for(let n=0;n<3;n++){const s=new THREE.Mesh(new THREE.OctahedronGeometry(4),Mb('#ffd84a'));s.position.set(Math.cos(n*2.09)*18,0,Math.sin(n*2.09)*18);stars.add(s)}stars.position.y=24;hd.add(stars);
+      const bump=sp3(hd,5,5,5,'#f08a8a',4,-26+4,fz(14,4,-10)-1,{});bump.visible=false;
+      rig.setAlt=on=>{stars.visible=on;bump.visible=on;rig.dizzy=on};
+      Object.assign(rig,{head:hd,legs:sh,arms,body:g,o:{}});const an=c=>humAnim(rig,c);rig.anim=c=>{an(c);if(rig.dizzy){hd.eyes.scale.y=.3;stars.rotation.y=c.t*5;hd.rotation.z=.25}};return {g,rig}}
+    sh=[-1,1].map(s=>shoe3(g,s,8,3,8));bell3(g,19,46,16,robe,-4);
+    arms=[-1,1].map(s=>arm3(g,s,17,-42,22,6,robe,SKN2,5));
+    if(v.hood){sp3(g,24,29,21,robe,0,-66,-5);hd=head3(13,SKN2,{eye:[5,-2,2],mouth:['smile',7,10]});hd.position.set(0,66,3)}
+    else{hd=head3(14,SKN2,{eye:[5,-2,2],mouth:['smile',6,10]});hd.position.set(0,64,0);
+      if(k==='soldier'){const h=new THREE.Mesh(new THREE.SphereGeometry(1,16,10,0,Math.PI*2,0,Math.PI/2).scale(15.6,21,15.6),Mc('#9aa3ad'));h.position.y=4;hd.add(h);bx3(hd,4,11,2,'#9aa3ad',0,-6,14)}
+      else if(v.hair!==false)sp3(hd,16,17,14,robe,0,3,-4)}
+    g.add(hd);
+    if(k==='soldier'){const sp=new THREE.Group();sp.position.set(26,0,6);g.add(sp);cy3(sp,1.6,1.6,82,'#8a5a34',0,-41,0,{seg:8});co3(sp,5,10,'#c9cfd6',0,-87,0,{seg:8})}
+    Object.assign(rig,{head:hd,legs:sh,arms,body:g,o:{}});rig.anim=c=>humAnim(rig,c);return {g,rig}}
+  /* ---------- Joanna ---------- */
+  function mkBard(){const g=new THREE.Group(),rig={};const sh=[-1,1].map(s=>shoe3(g,s,9,3,8));
+    bell3(g,26,56,20,'#2f8a6a',-4);ex3(g,[[-10,-58],[0,-40],[10,-58],[7,-58],[0,-47],[-7,-58]],3,GLD,0,0,20);
+    [-1,1].forEach(s=>sp3(g,7,16,6,'#8a4a24',s*16,-67,-6));
+    const arms=[-1,1].map(s=>arm3(g,s,22,-50,22,6,'#2f8a6a',SKN,6));
+    const hd=head3(17,SKN,{eye:[6,-4,2.2],closed:'up',cheek:[10,5,3.5],mouth:['open',9,9]});hd.position.set(0,78,0);g.add(hd);
+    sp3(hd,22,8,19,'#7d2a3a',1,-17,0,{r:-6});
+    const f=ex3(hd,[[10,-22],[20,-42,40,-46],[28,-32,14,-20]],3,GLD,0,0,0);f.position.y=-0;f.position.set(0,0,0);
+    const lu=new THREE.Group();lu.position.set(6,26,22);lu.rotation.z=rad(30);g.add(lu);sp3(lu,15,12,7,'#b07a3e',0,2,0);sp3(lu,4,4,2,'#5a3b28',0,2,7,{b:true});bx3(lu,7,26,4,'#8a5a34',0,-22,0);
+    Object.assign(rig,{head:hd,legs:sh,arms,body:g,o:{hold:true,noBlink:true}});rig.anim=c=>{humAnim(rig,c);hd.rotation.z=Math.sin(c.t*2+c.ph)*.08};return {g,rig}}
+  /* ---------- Grizelda ---------- */
+  function mkWitch(){const g=new THREE.Group(),rig={};const sk='#cfe0b0';
+    cy3(g,14,28,66,'#5b3f7a',0,-33,0,{seg:22});cy3(g,24.2,25.6,4,'#8a6aae',0,-14,0,{seg:22});
+    const arms=[];const hl=sp3(g,6,6,6,sk,-22,-30,6);
+    const wa=new THREE.Group();wa.position.set(20,52,2);g.add(wa);sp3(wa,5,2,2,'#5b3f7a',0,0,0);
+    cy3(wa,2.6,2.6,66,'#6b4a2a',15,-26,0,{r:-26,seg:8});    const star=new THREE.Mesh(new THREE.OctahedronGeometry(9),Mc('#9dff7a'));star.scale.set(1,1,.45);star.position.set(30,52,0);wa.add(star);sp3(wa,6,6,6,sk,0,0,0);
+    [-1,1].forEach(s=>sp3(g,5,14,5,'#b6b2bd',s*19,-76,-4));
+    const hd=head3(18,sk,{eye:[6.5,-4,2.6],cheek:[11,6,3.5],mouth:['smile',10,14]});hd.position.set(0,84,0);g.add(hd);
+    const np=new THREE.Group();np.position.set(4,-1,15);np.rotation.y=.6;hd.add(np);co3(np,4.5,28,'#f4a6b4',0,0,14,{seg:8,rx:Math.PI/2});
+    const hat=new THREE.Group();hat.position.set(0,12,0);hd.add(hat);cy3(hat,30,30,7,'#f07a2a',0,0,0,{seg:24});co3(hat,22,54,'#f07a2a',0,-27,0,{seg:24});
+    [[18,'#ffffff',6],[35,'#ffffff',4.5]].forEach(([h,c,t])=>{const rr=22*(1-h/54)+.5;cy3(hat,rr-.2,rr+1.2,t,c,0,-h,0,{seg:24})});
+    Object.assign(rig,{head:hd,body:g,legs:[],arms:[]});
+    rig.anim=c=>{wa.rotation.z=-Math.sin(c.t*6)*.22;hd.rotation.y=Math.sin(c.t*.8+c.ph)*.15;hd.rotation.z=Math.sin(c.t*1.1+c.ph)*.04;hd.eyes.scale.y=((c.t+c.ph)%3.6)<.12?.12:1;g.position.y=Math.abs(Math.sin(c.wk))*4*c.w};
     return {g,rig}}
-  function mkCat(o){o=o||{};const g=G(),rig={},fur='#e8a05a';const bod=G();g.add(bod);
-    const sleep=o.asleep;put(bod,sc3(sphG(.28,L(fur),14,10),1,sleep?.7:1.05,sleep?1.25:.95),0,sleep?.2:.3,0);
-    const hd=G();hd.position.set(0,sleep?.26:.62,sleep?.3:.1);bod.add(hd);put(hd,sphG(.2,L(fur),16,12));
-    [-1,1].forEach(s=>{const e=sc3(coneG(.08,.16,L(fur),4),1,1,.5);e.position.set(s*.12,.17,0);e.rotation.z=-s*.25;hd.add(e);put(hd,ni(sc3(coneG(.04,.09,L('#ffb3b3'),4),1,1,.4)),s*.12,.16,.04).rotation.z=-s*.25});
-    if(sleep){[-1,1].forEach(s=>{const e=ni(sc3(boxG(.07,.012,.01,eyeM),1,1,1));put(hd,e,s*.07,.03,.19)});hd.eyes=G();hd.add(hd.eyes)}else{hd.eyes=eyes3(hd,.03,.04,.17,.08)}
-    put(hd,ni(sc3(sphG(.03,L('#ff8f8f'),6,6),1,.8,.8)),0,-.03,.2);
-    if(o.sauce){const s=ni(sc3(sphG(.08,new THREE.MeshBasicMaterial({color:'#ff6f9f'}),8,6),1.4,.7,.5));put(hd,s,0,-.1,.17)}
-    const wh=[];[-1,1].forEach(s=>[-.04,.02,.08].forEach((y,k)=>{const w=ni(cylG(.006,.006,.2,eyeM,4));w.rotation.z=Math.PI/2+s*(k-1)*.18;w.position.set(s*.2,-.05+y*-.6,.17);hd.add(w);wh.push(w)}));
-    const tail=G();tail.position.set(0,.2,-.26);bod.add(tail);const tc=cylG(.04,.03,.5,L(fur),6);tc.rotation.x=-1;put(tail,tc,0,.18,-.12);
-    if(!sleep){[-1,1].forEach(s=>put(bod,sc3(sphG(.08,L(fur),8,6),1,.7,1.3),s*.12,.04,.2))}
-    Object.assign(rig,{body:bod,head:hd,tail});
-    rig.anim=c=>{tail.rotation.z=Math.sin(c.t*(sleep?1:2.4)+c.ph)*.5;tail.rotation.x=sleep?0:.2;hd.rotation.y=sleep?0:Math.sin(c.t*.8+c.ph)*.3;hd.eyes.scale.y=((c.t+c.ph)%3.8)<.12?.12:1;
-      wh.forEach((w,k)=>w.rotation.y=(o.whisk||sleep)?Math.sin(c.t*18+k)*.25:0);bod.scale.y=1+Math.sin(c.t*(sleep?1.6:2.4)+c.ph)*.025};
+  /* ---------- the creatures (drawn side-on in the book, facing right) ---------- */
+  function mkDog(){const g=new THREE.Group(),rig={};const fur='#e8b46a',dk='#d9a35c';
+    const body=new THREE.Group();g.add(body);
+    const legs=[[-16,-9],[-16,9],[16,-9],[16,9]].map(([x,z])=>{const p=new THREE.Group();p.position.set(x,22,z);g.add(p);cy3(p,4.5,4.5,22,dk,0,11,0,{seg:10});return p});
+    sp3(body,28,16,15,fur,0,-30,0);sp3(body,14,6,12,'#f6dcb0',4,-22,0,{ni:true});
+    sp3(body,25,17.5,17.2,'#d62f3a',-2,-31,0);
+    [-1,1].forEach(s=>{for(let k=-2;k<=2;k++)bx3(body,9,2.6,1.4,'#ffffff',k*7,-26+(k%2?-2:2),s*17.6*0+ s*17.4,{r:k%2?-35:35,b:true});
+      [[-9,-38],[11,-38]].forEach(([x,y])=>{const o=new THREE.Mesh(new THREE.OctahedronGeometry(3.4),Mb('#ffffff'));o.position.set(x,-y,s*15.5);body.add(o)})});
+    const hd=new THREE.Group();hd.position.set(28,52,0);body.add(hd);hd.add(new THREE.Mesh(new THREE.SphereGeometry(17,22,16),Mc(fur)));
+    [-1,1].forEach(s=>{sp3(hd,7,14,4,'#8a5a34',-11,-2+0,s*13,{r:-18});
+      sp3(hd,3.2,3.6,2,DK,4,-5,s*12.5*1.1,{b:true});sp3(hd,1,1,1,'#fff',5,-6,s*14.5,{b:true})});
+    sp3(hd,12,8,10,'#f6dcb0',14,6,0);sp3(hd,4,4,4,DK,24,3,0,{ni:true});
+    ex3(hd,[[0,0],[2,6,6,2],[0,8]],2,'#e8506e',0,0,0).position.set(16,-9,0);
+    const col=new THREE.Mesh(new THREE.TorusGeometry(13,2.4,8,18),Mc('#2f6fd0'));col.rotation.y=Math.PI/2;col.position.set(24,-39,0);col.scale.set(1,1.15,.9);body.add(col);sp3(body,4,4,2,GLD,27,-35,14);
+    const tail=new THREE.Group();tail.position.set(-24,32,0);body.add(tail);cy3(tail,2.6,3.4,28,fur,-4,-13,0,{r:-22,seg:8});
+    const cape=new THREE.Group();cape.position.set(-6,42,0);body.add(cape);ex3(cape,[[0,-2],[-44,-18,-70,10],[-52,8,-46,20],[-30,8,-2,10]],16,'#d62f3a',0,0,0);
+    Object.assign(rig,{});
+    rig.anim=c=>{const sw=Math.sin(c.wk*1.3)*c.w*.8;legs.forEach((l,k)=>l.rotation.z=(k%2?-1:1)*sw*(k<2?1:-1));body.position.y=Math.abs(Math.sin(c.wk*1.3))*3*c.w;
+      tail.rotation.y=Math.sin(c.t*(c.w>.3?14:7)+c.ph)*.7;tail.rotation.z=c.w*.4;cape.rotation.z=(.12+c.w*.35+Math.sin(c.t*9+c.ph)*.07*(.4+c.w));cape.rotation.y=Math.sin(c.t*5+c.ph)*.08;hd.rotation.z=Math.sin(c.t*.9+c.ph)*.06};
+    rig.eyes=null;return {g,rig,prof:1}}
+  function mkKeith(mit){const g=new THREE.Group(),rig={};const teal='#1f5a5a';const body=new THREE.Group();g.add(body);
+    const legs=[-1,1].map(s=>{const p=new THREE.Group();p.position.set(s*5,10,s*5);body.add(p);cy3(p,2.2,2.2,10,'#a0662e',0,5,0,{seg:6});bx3(p,10,2.4,3,'#a0662e',3,10,0);return p});
+    const tail=new THREE.Group();tail.position.set(-12,20,0);body.add(tail);ex3(tail,[[0,-4],[-70,-20],[-66,-12],[0,4]],5,'#c98a4a',0,0,0);
+    sp3(body,22,14,15,'#b5562a',0,-22,0);sp3(body,14,8,10,'#8a3f1e',-3,-25,0);sp3(body,8,3,8,'#ffffff',16,-33,0);
+    sp3(body,7,13,7,teal,14,-38,0,{r:-20});
+    const hd=new THREE.Group();hd.position.set(19,47,0);body.add(hd);hd.add(new THREE.Mesh(new THREE.SphereGeometry(10,18,14),Mc(teal)));
+    [-1,1].forEach(s=>{sp3(hd,5,6,2,'#d8323a',3,0,s*8.3);sp3(hd,2.5,2.5,1.6,'#ffffff',3,1,s*9.8,{b:true});sp3(hd,1.3,1.3,1,DK,3.6,1,s*10.9,{b:true})});
+    co3(hd,3.4,10,GLD,14,3,0,{r:90,seg:8});co3(hd,2.4,9,teal,-7,-9,3,{r:20,seg:5});co3(hd,2.4,9,teal,3,-10,-3,{r:-5,seg:5});
+    if(mit){const m=new THREE.Group();m.position.set(1,-9,0);m.rotation.z=rad(-8);hd.add(m);ex3(m,[[-8,0],[-8,10],[-4,16,0,24],[4,16,8,10],[8,0]],8,'#7d5aa6',0,0,0);bx3(m,2.4,14,9,GLD,0,-12,0);bx3(m,8,2.4,9,GLD,0,-10,0)}
+    Object.assign(rig,{});
+    rig.anim=c=>{const sw=Math.sin(c.wk*1.3)*c.w*.7;legs.forEach((l,k)=>l.rotation.z=(k?1:-1)*sw);body.position.y=Math.abs(Math.sin(c.wk*1.3))*2.5*c.w;
+      hd.position.x=19+Math.max(0,Math.sin(c.t*3.1+c.ph))*3;hd.position.y=47+Math.sin(c.t*2.2+c.ph)*1;tail.rotation.z=Math.sin(c.t*2+c.ph)*.06+c.w*.1;tail.rotation.y=Math.sin(c.t*1.3+c.ph)*.12};
+    return {g,rig,prof:1}}
+  function mkGull(stand){const g=new THREE.Group(),rig={};const gy0=(stand?.7+19*U*1.5:1.1)/U;const inner=new THREE.Group();g.add(inner);inner.position.y=gy0;
+    const b=new THREE.Group();inner.add(b);b.scale.setScalar(1.5);
+    sp3(b,18,9,9,'#ffffff',0,0,0);const hd=new THREE.Group();hd.position.set(16,6,0);b.add(hd);hd.add(new THREE.Mesh(new THREE.SphereGeometry(7,16,12),Mc('#ffffff')));
+    co3(hd,2.6,10,GLD,12,0,0,{r:90,seg:8});[-1,1].forEach(s=>{sp3(hd,1.7,1.7,1,DK,3,0,s*6.2,{b:true});const t=new THREE.Mesh(new THREE.TorusGeometry(4.6,1.1,6,16),Mb(DK));t.position.set(3,0,s*6.6);t.rotation.y=Math.PI/2;hd.add(t)});
+    ex3(b,[[-17,2],[-26,7],[-24,-2]],3,'#c9cfd6',0,0,0);
+    const wings=[-1,1].map(s=>{const w=new THREE.Group();w.position.set(-1,4,s*5);b.add(w);sp3(w,9,2.2,24,'#c9cfd6',0,0,s*18);return w});
+    const legs=stand?[-1,1].map(s=>{const p=new THREE.Group();p.position.set(s*3.5,-8,s*3);b.add(p);cy3(p,1.4,1.4,12,'#f2a51f',0,6,0,{seg:6});bx3(p,9,1.8,3,'#f2a51f',2,12,0);return p}):[];
+    rig.anim=c=>{const a=stand?.12:(c.fly?1:.5);wings.forEach((w,k)=>w.rotation.x=(k?-1:1)*(Math.sin(c.t*(stand?2:11)+c.ph)*.6*a+(stand?.7:.15)));inner.position.y=gy0+(stand?0:Math.sin(c.t*11+c.ph)*4);
+      hd.rotation.z=Math.sin(c.t*1.4+c.ph)*.08;legs.forEach((l,k)=>l.rotation.z=(k?1:-1)*Math.sin(c.wk)*c.w*.6)};
+    return {g,rig,prof:1}}
+  function mkCat(v){v=v||{};const g=new THREE.Group(),rig={};const f='#8e8aa0';
+    sp3(g,16,14,13,f,0,-14,0);
+    const tail=new THREE.Group();tail.position.set(12,6,0);g.add(tail);const crv=new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,0),new THREE.Vector3(18,-2,0),new THREE.Vector3(24,12,0),new THREE.Vector3(22,28,0)]);tail.add(new THREE.Mesh(new THREE.TubeGeometry(crv,14,3.6,8),Mc(f)));
+    const hd=head3(11,f,{eye:[4.5,-2,2.2],closed:v.asleep?'down':false});hd.position.set(-4,34,0);g.add(hd);
+    if(!v.asleep)hd.eyes.children.forEach(e=>{e.material=Mb('#3aa65a')});
+    [[-6,-13],[3,-13]].forEach(([x,y],k)=>co3(hd,5.5,11,f,x,y,0,{seg:3,r:k?-8:8}));
+    sp3(hd,2.4,2,2,'#f29bb0',1,4,fz(11,1,4),{b:true});
+    const wh=[];[-1,1].forEach(s=>[0,1].forEach(k=>{const w=cy3(hd,.6,.6,14,DK,s*10,5+k*3,fz(11,s*8,4)-1,{r:90+s*(k?-14:14),seg:4});wh.push(w)}));
+    if(v.sauce){sp3(hd,5,5,3,'#f29bb0',-2,-9,fz(11,-2,-9)-1);sp3(g,6,6,6,'#f29bb0',7,-14,10);sp3(hd,3,3,3,'#f29bb0',6,10,fz(11,6,10)-1)}
+    rig.anim=c=>{tail.rotation.z=Math.sin(c.t*(v.asleep?1:2.4)+c.ph)*.18;tail.rotation.y=Math.sin(c.t*2+c.ph)*.2;hd.rotation.y=v.asleep?0:Math.sin(c.t*.8+c.ph)*.25;hd.eyes.scale.y=((c.t+c.ph)%3.8)<.12&&!v.asleep?.12:1;
+      wh.forEach((w,k)=>w.rotation.x=(v.whisk||v.asleep)?Math.sin(c.t*18+k)*.25:0);g.scale.y=1+Math.sin(c.t*(v.asleep?1.6:2.4)+c.ph)*.02};
     return {g,rig}}
-  function mkSleigh(){const g=G();const d=L('#2a2230'),red=L('#c0392b');
-    g.rotation.y=Math.PI;const car=G();car.position.x=2.6;g.add(car);put(car,boxG(2.4,.5,1.2,red),0,.3,0);put(car,boxG(2.0,.7,1.0,red),-.5,.6,0).scale.set(1,.7,1);put(car,boxG(3,.08,.12,L(GOLD)),0,-.1,.5);put(car,boxG(3,.08,.12,L(GOLD)),0,-.1,-.5);
-    const sa=sphG(.3,d,10,8);put(car,sa,-.3,1.15,0);put(car,sphG(.2,d,8,6),-.1,1.55,0);put(car,coneG(.2,.4,L('#c0392b'),8),-.1,1.85,0);
-    const sack=sphG(.55,L('#8a5a34'),10,8);put(car,sack,-1.1,1.0,0);
-    for(let i=0;i<3;i++){const dr=G();dr.position.set(-.8-i*1.6,.55,0);g.add(dr);const bd=sc3(sphG(.4,d,10,8),1.5,.8,.7);put(dr,bd,0,.3,0);const nk=cylG(.1,.15,.5,d,6);nk.rotation.z=-.8;put(dr,nk,.5,.65,0);put(dr,sphG(.17,d,8,6),.75,.95,0);[0,1,2,3].forEach(k=>{const l=cylG(.05,.04,.5,d,5);put(dr,l,(k%2?.35:-.35)+(k>1?0:.0),-.05,(k<2?.15:-.15))});
-      [-1,1].forEach(s=>{const a=cylG(.02,.02,.5,d,4);a.rotation.z=-.3;a.rotation.x=s*.4;put(dr,a,.75,1.3,s*.15)});if(i===2)put(dr,ni(sphG(.07,new THREE.MeshBasicMaterial({color:'#ff4a4a'}),8,6)),.95,.95,0);dr.userData.i=i}
-    const rig={anim:c=>{g.children.forEach(ch=>{if(ch.userData.i!=null)ch.position.y=.55+Math.sin(c.t*4+ch.userData.i*1.2)*.12})}};return {g,rig,noFace:true}}
-  function mkMitre(){const g=G();g.add(mitreG('#7d5aa6',GOLD,.8,.3));return {g,rig:{anim(){}},noFace:true}}
-  function bridgeyM(v){v=v||{};return mkHum({h:1.55,r:.31,rb:.52,rt:.4,robe:'#c8323c',trim:'#fff',belt:GOLD,hat:v.hat||'crown',hatC:v.hatC,stache:'#8a5a34',sleep:v.sleep,wideEyes:v.wide,open:v.sleep||v.wide,armsUp:v.wide,hold:v.sandwich,shoe:'#5a3a22'})}
-  /* actor: a group with the model inside, plus the same fields the old pictures had */
-  function actor(key,mk,ch,lines,o={}){const m=mk();const a=G(),yawG=G();a.add(yawG);yawG.add(m.g);
-    if(o.s)m.g.scale.setScalar(o.s);if(m.extra)m.extra(yawG);inkAll(m.g,.022);
+  const mitreG=(col,trim,hh,w)=>{const g=new THREE.Group();ex3(g,[[-w,0],[-w,hh*.3],[-w*.5,hh*.75,0,hh],[w*.5,hh*.75,w,hh*.3],[w,0]],w*.6,col,0,0,0);bx3(g,w*.14,hh*.55,w*.65,trim,0,-hh*.55,0);bx3(g,w*.6,w*.14,w*.65,trim,0,-hh*.5,0);return g};
+  function mkMitre(){const g=new THREE.Group();const m=mitreG('#7d5aa6',GLD,36,15);const i=new THREE.Group();i.add(m);m.position.y=0;g.add(i);i.scale.setScalar(1);return {g,rig:{anim(){}},noFace:true}}
+  function mkSleigh(){const g=new THREE.Group();g.rotation.y=Math.PI;const d=Mc('#2a2230'),red=Mc('#c0392b');
+    const car=new THREE.Group();car.position.x=2.6;g.add(car);const add=(p,m,x,y,z)=>{m.position.set(x,y,z);p.add(m);return m};
+    add(car,new THREE.Mesh(new THREE.BoxGeometry(2.4,.5,1.2),red),0,.3,0);add(car,new THREE.Mesh(new THREE.BoxGeometry(2,.5,1),red),-.5,.7,0);
+    add(car,new THREE.Mesh(new THREE.BoxGeometry(3,.08,.12),Mc(GLD)),0,-.1,.5);add(car,new THREE.Mesh(new THREE.BoxGeometry(3,.08,.12),Mc(GLD)),0,-.1,-.5);
+    add(car,new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),d),-.3,1.15,0);add(car,new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),d),-.1,1.55,0);add(car,new THREE.Mesh(new THREE.ConeGeometry(.2,.4,8),red),-.1,1.85,0);add(car,new THREE.Mesh(new THREE.SphereGeometry(.55,10,8),Mc('#8a5a34')),-1.1,1.0,0);
+    for(let i=0;i<3;i++){const dr=new THREE.Group();dr.position.set(-.8-i*1.6,.55,0);g.add(dr);const bd=add(dr,new THREE.Mesh(new THREE.SphereGeometry(.4,10,8),d),0,.3,0);bd.scale.set(1.5,.8,.7);
+      const nk=add(dr,new THREE.Mesh(new THREE.CylinderGeometry(.1,.15,.5,6),d),.5,.65,0);nk.rotation.z=-.8;add(dr,new THREE.Mesh(new THREE.SphereGeometry(.17,8,6),d),.75,.95,0);
+      [0,1,2,3].forEach(k=>add(dr,new THREE.Mesh(new THREE.CylinderGeometry(.05,.04,.5,5),d),(k%2?.35:-.35),-.05,(k<2?.15:-.15)));
+      [-1,1].forEach(s=>{const a=add(dr,new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.5,4),d),.75,1.3,s*.15);a.rotation.z=-.3;a.rotation.x=s*.4});
+      if(i===2){const nose=add(dr,new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),Mb('#ff4a4a')),.95,.95,0);nose.userData.noInk=true}dr.userData.i=i}
+    return {g,rig:{anim:c=>{g.children.forEach(ch=>{if(ch.userData.i!=null)ch.position.y=.55+Math.sin(c.t*4+ch.userData.i*1.2)*.12})}},noFace:true,raw:true}}
+  /* an actor: a group holding the model; models are built in drawing units so are shrunk by U unless raw */
+  function actor(key,mk,ch,lines,o={}){const m=mk();const a=new THREE.Group(),yawG=new THREE.Group();a.add(yawG);
+    const wrap=new THREE.Group();wrap.add(m.g);if(!m.raw)wrap.scale.setScalar(U*(o.s||1));else if(o.s)wrap.scale.setScalar(o.s);yawG.add(wrap);inkAll(m.g,m.raw?.035:2.3);
     const sh=new THREE.Mesh(new THREE.CircleGeometry(o.shr||.5,16),new THREE.MeshBasicMaterial({color:'#1a1030',transparent:true,opacity:.2,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.visible=false;scene.add(sh);
-    a.visible=false;a.userData={key,ch,lines:lines||[],def:lines||[],n:0,ph:Math.random()*6,k:1,show:false,sh,gy:0,rig:m.rig,yawG,yaw:0,roll:0,spd:0,wk:0,was:false,born:0,px:0,pz:0,noFace:!!m.noFace,setAlt:m.rig.setAlt||null};
+    a.visible=false;a.userData={key,ch,lines:lines||[],def:lines||[],n:0,ph:Math.random()*6,k:1,show:false,sh,gy:0,rig:m.rig,yawG,yaw:0,roll:0,spd:0,wk:0,was:false,born:0,px:0,pz:0,noFace:!!m.noFace,prof:!!m.prof,dir:o.dir||1,shr:o.shr,setAlt:m.rig.setAlt||null};
     const u=a.userData;Object.defineProperty(a,'material',{value:{get rotation(){return u.roll},set rotation(v){u.roll=v}}});
     scene.add(a);actors[key]=a;return a}
   const BRI=['Good morning, Salisbury!','The biggest feast EVER!','Nobody stuffs a turkey like me!','I am Lord Bridgey!'];
-  actor('bridgey',()=>bridgeyM(),'bridgey',BRI);
-  actor('bridgeyW',()=>bridgeyM({wide:true}),'bridgey',['Clickety-clack! One Lego cog!','We can’t reach the pendulum!','It’s CHRISTMAS!']);
-  actor('bridgeyS',()=>{const m=bridgeyM({sandwich:true});const s=sandwich3();s.position.set(0,.95,.55);s.rotation.x=.2;m.g.add(s);return m},'bridgey',['Twelve prawns, holly and extra sauce!','Have a slice!','Nobody stuffs a turkey like me!']);
-  actor('bridgeyZ',()=>{const m=bridgeyM({sleep:true,hat:'nightcap'});m.g.rotation.x=-.3;return m},'bridgey',['honk… shoo…','Zzz…']);
-  actor('bridgeyC',()=>bridgeyM({hat:'crown2',hatC:'#ff7ab0'}),'bridgey',['BANG! Ooh, a paper hat!','Two crowns are better than one!']);
-  actor('roger',()=>mkHum({h:1.62,r:.29,rb:.5,rt:.36,robe:'#f3efe6',trim:GOLD,belt:'#d9a520',hat:'mitre',hatC:'#f3efe6',glasses:true,hair:'#6b5a4a'}),'roger',['Just one more brick…','It fits exactly!','Christmas can’t come!','Merry Christmas!']);
-  actor('puddingZ',()=>mkHum({h:1.8,r:.32,rb:.66,rt:.48,robe:'#7d5aa6',trim:GOLD,belt:GOLD,hat:'cap',hatC:GOLD,sleep:true,shoe:'#3b2a20'}),'pudding',['Zzzzz… amen… zzzzz…','Zzz… lovely waltz… zzz…','Oof! Mince pies!'],{shr:.7});
-  actor('puddingA',()=>mkHum({h:1.8,r:.32,rb:.66,rt:.48,robe:'#7d5aa6',trim:GOLD,belt:GOLD,hat:'cap',hatC:GOLD}),'pudding',['This tastes suspiciously of sherry again.','Hmm. Is that sherry?'],{shr:.7});
-  actor('keith',()=>mkKeith(false),'keith',['Kok-kok! I’m Keith!','Kok-kok! Good morning, everybody!'],{shr:.4});
-  actor('keithM',()=>mkKeith(true),'keith',['Kok-kok! I’m the Bird Bishop!','Kok-kok! (That means: everybody sing!)','Kok-kok! Merry Christmas!'],{shr:.4});
-  actor('dog',mkDog,'dog',['Woof! Zoom! Any prawns?','Woof! Special delivery!','Woof! Victory lap!','Woof! The thirteenth prawn!'],{shr:.5});
+  actor('bridgey',()=>mkBridgey(),'bridgey',BRI);
+  actor('bridgeyW',()=>mkBridgey({wide:true}),'bridgey',['Clickety-clack! One Lego cog!','We can’t reach the pendulum!','It’s CHRISTMAS!']);
+  actor('bridgeyS',()=>mkBridgey({sandwich:true}),'bridgey',['Twelve prawns, holly and extra sauce!','Have a slice!','Nobody stuffs a turkey like me!']);
+  actor('bridgeyZ',()=>mkBridgey({sleep:true}),'bridgey',['honk… shoo…','Zzz…']);
+  actor('bridgeyC',()=>mkBridgey({paper:true}),'bridgey',['BANG! Ooh, a paper hat!','Two crowns are better than one!']);
+  actor('roger',()=>mkBishop({glasses:true}),'roger',['Just one more brick…','It fits exactly!','Christmas can’t come!','Merry Christmas!']);
+  actor('puddingZ',()=>mkBishop({wide:true,robe:'#7d5aa6',trim:'#f2c230',sleepy:true}),'pudding',['Zzzzz… amen… zzzzz…','Zzz… lovely waltz… zzz…','Oof! Mince pies!'],{shr:.7});
+  actor('puddingA',()=>mkBishop({wide:true,robe:'#7d5aa6',trim:'#f2c230'}),'pudding',['This tastes suspiciously of sherry again.','Hmm. Is that sherry?'],{shr:.7});
+  actor('keith',()=>mkKeith(false),'keith',['Kok-kok! I’m Keith!','Kok-kok! Good morning, everybody!'],{shr:.4,s:1.2});
+  actor('keithM',()=>mkKeith(true),'keith',['Kok-kok! I’m the Bird Bishop!','Kok-kok! (That means: everybody sing!)','Kok-kok! Merry Christmas!'],{shr:.4,s:1.2});
+  actor('dog',mkDog,'dog',['Woof! Zoom! Any prawns?','Woof! Special delivery!','Woof! Victory lap!','Woof! The thirteenth prawn!'],{shr:.5,s:1.15});
   actor('louise',()=>mkGull(false),'gull',['Squawk! The cog is cracked!','Squawk! It needs a push!','Squawk! He’s coming!','Squawk! No sleigh yet!'],{shr:.4});
   actor('louiseS',()=>mkGull(true),'gull',['Squawk! Fourteen chimneys. All present!','Squawk! Look! He’s coming!','Squawk! Chief Sleigh Spotter on duty!'],{shr:.4});
-  const benM=(v)=>{v=v||{};const m=mkHum({h:1.9,r:.27,rb:.4,rt:.34,legH:.62,robe:'#b8324a',trim:GOLD,belt:'#d9a520',bib:GOLD,hat:'helmet',crest:true,sleeve:'#b8324a',shoe:'#6b4a2a',brows:false});
-    if(v.crown){const c=crownG(.2,'#9dff7a',6,-.2);c.position.set(0,.5,0);m.rig.head.add(c)}
-    const stars=G();stars.visible=false;for(let k=0;k<3;k++)put(stars,ni(starG(.07,new THREE.MeshBasicMaterial({color:'#ffe14a'}),.03)),Math.cos(k*2.1)*.35,0,Math.sin(k*2.1)*.35);stars.position.y=.5;m.rig.head.add(stars);
-    const bump=ni(sphG(.09,L('#e88d8d'),8,6));bump.visible=false;put(m.rig.head,bump,.12,.3,.2);
-    m.rig.setAlt=on=>{stars.visible=on;bump.visible=on;m.rig.head.eyes.userData.dizzy=on};
-    const an=m.rig.anim;m.rig.anim=c=>{an(c);const d=m.rig.head.eyes.userData.dizzy;if(d){m.rig.head.eyes.scale.y=.3;stars.rotation.y=c.t*5;m.rig.head.rotation.z=.25}};return m};
-  actor('ben',()=>benM(),'ben',['Ouch! Who put that there?','Up I go!','Brilliant!'],{shr:.45});
-  actor('benC',()=>benM({crown:true}),'ben',['A crown for my helmet!','Ouch! Who put that there?'],{shr:.45});
-  actor('cook',()=>mkHum({h:1.2,r:.26,rb:.46,rt:.36,robe:'#f7f3ec',trim:'#c9cfd6',belt:'#d62f3a',hat:'chef',legH:.22}),'person',['Mince pies and crackers for everyone!','I’ll hold the ladder!','We’re having prawns!']);
-  ['pr1','pr2','pr3'].forEach((k,n)=>actor(k,()=>mkHum({h:1.4,r:.27,rb:.45,rt:.34,robe:['#5b4636','#6b3f4a','#46506b'][n],hat:'hood',hatC:['#5b4636','#6b3f4a','#46506b'][n],belt:'#d9a520'}),'person',['La la laaa!','Kok-kok means everybody sing!']));
-  actor('pr4',()=>mkHum({h:1.4,r:.27,rb:.45,rt:.34,robe:'#5b4636',belt:'#d9a520',hair:'#4a3a2a'}),'person',['Merry Christmas!','Nearly midnight!']);
-  ['sol1','sol2'].forEach(k=>actor(k,()=>{const m=mkHum({h:1.45,r:.27,rb:.42,rt:.36,robe:'#8d939e',trim:'#6f7580',hat:'helmet',shoe:'#3b2a20',legH:.3});const sp=staff3('#8a5a34');const t=coneG(.05,.2,L('#c9cfd6'),6);put(sp,t,0,1.58,0);sp.position.set(.55,0,.08);m.g.add(sp);return m},'person',['Nearly midnight!','Hum hum hum…']));
-  actor('joanna',()=>{const m=mkHum({h:1.5,r:.27,rb:.5,rt:.34,robe:'#3e8e7e',trim:GOLD,belt:GOLD,hat:'bard',hair:'#6b3f22',hold:true});const lu=G();put(lu,sc3(sphG(.2,L('#a8672a'),12,8),1,1.2,.5),0,0,0);put(lu,ni(sphG(.05,eyeM,6,6)),0,0,.1);put(lu,cylG(.03,.03,.5,L('#6b3f22'),6),0,.4,0);lu.position.set(.2,.85,.4);lu.rotation.z=-.7;m.g.add(lu);return m},'joanna',['What rhymes with prawn? Yawn? Dawn? Cornflakes?','Only seven verses!','Snow on the spire and frost on the hill!']);
-  actor('witch',()=>{const m=mkHum({h:1.7,r:.27,rb:.5,rt:.35,robe:'#5b3f7a',skin:'#cfe0b0',trim:'#9dff7a',hat:'witch',wave:true,belt:'#2e2540'});const w=staff3('#6b4a2a','#9dff7a');w.scale.setScalar(.55);w.rotation.z=Math.PI;w.position.set(0,-.5,0);m.rig.arms[1].add(w);return m},'witch',['Hello, Salisbury! Sparkly wave!','Mulled apple juice! And a jumper!','More sparkles!','Lovely!']);
-  actor('cat',()=>mkCat(),'cat',['Mrrow! Is that sauce?','Sniff… sniff… Mrrow!'],{shr:.35});
-  actor('catS',()=>mkCat({sauce:true}),'cat',['Mrrow! Pink sauce AGAIN!'],{shr:.35});
-  actor('catZ',()=>mkCat({asleep:true,whisk:true}),'cat',['(my whiskers are wobbling!)'],{shr:.4});
-  actor('mitre',mkMitre,null,[]);
-  actor('sleigh',mkSleigh,null,[]);
-  const sleighA=actors.sleigh;sleighA.userData.shr=0;
+  actor('ben',()=>mkPerson({kind:'roman'}),'ben',['Ouch! Who put that there?','Up I go!','Brilliant!'],{shr:.45});
+  actor('benC',()=>mkPerson({kind:'roman',crown:true}),'ben',['A crown for my helmet!','Ouch! Who put that there?'],{shr:.45});
+  actor('cook',()=>mkPerson({kind:'priest'}),'person',['Mince pies and crackers for everyone!','I’ll hold the ladder!','We’re having prawns!'],{s:1.15});
+  ['pr1','pr2','pr3'].forEach(k=>actor(k,()=>mkPerson({kind:'priest',hood:true}),'person',['La la laaa!','Kok-kok means everybody sing!'],{s:1.15}));
+  actor('pr4',()=>mkPerson({kind:'priest'}),'person',['Merry Christmas!','Nearly midnight!'],{s:1.15});
+  ['sol1','sol2'].forEach(k=>actor(k,()=>mkPerson({kind:'soldier'}),'person',['Nearly midnight!','Hum hum hum…'],{s:1.15}));
+  actor('joanna',mkBard,'joanna',['What rhymes with prawn? Yawn? Dawn? Cornflakes?','Only seven verses!','Snow on the spire and frost on the hill!']);
+  actor('witch',mkWitch,'witch',['Hello, Salisbury! Sparkly wave!','Mulled apple juice! And a jumper!','More sparkles!','Lovely!']);
+  actor('cat',()=>mkCat(),'cat',['Mrrow! Is that sauce?','Sniff… sniff… Mrrow!'],{shr:.35,s:.95});
+  actor('catS',()=>mkCat({sauce:true}),'cat',['Mrrow! Pink sauce AGAIN!'],{shr:.35,s:.95});
+  actor('catZ',()=>mkCat({asleep:true,whisk:true}),'cat',['(my whiskers are wobbling!)'],{shr:.4,s:.95});
+  actor('mitre',mkMitre,null,[],{s:1.5});
+  actor('sleigh',mkSleigh,null,[],{shr:0});
 
   /* what each character says when tapped, written for each page so nothing from another scene leaks in */
   const GRP={bridgey:'bridgey',bridgeyW:'bridgey',bridgeyS:'bridgey',bridgeyZ:'bridgey',bridgeyC:'bridgey',puddingZ:'pudding',puddingA:'pudding',keith:'keith',keithM:'keith',louise:'gull',louiseS:'gull',joanna:'bard',cook:'person',pr1:'person',pr2:'person',pr3:'person',pr4:'person',sol1:'person',sol2:'person',benC:'ben',catS:'cat',catZ:'cat'};
@@ -1449,7 +1530,7 @@ function init3D(){
     const hits=ray.intersectObjects(Object.values(actors).filter(a=>a.visible&&a.userData.lines.length),true);if(!hits.length)return;
     let a=hits[0].object;while(a&&!a.userData.key)a=a.parent;if(!a)return;const u=a.userData,line=u.lines[u.n++%u.lines.length];
     u.hop=0;if(window.sayAt)sayAt(line,e.clientX,e.clientY);try{speak(line,1,1,u.ch)}catch(err){}});
-  function size(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+  function size(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;{const f0=50*Math.PI/180,asp=w/h;camera.fov=asp<1.54?Math.min(85,2*Math.atan(Math.tan(f0/2)*1.54/asp)*180/Math.PI):50}camera.updateProjectionMatrix()}
   new ResizeObserver(size).observe(canvas);size();
   /* loop */
   const clock=new THREE.Clock();let tsec=0,bornN=0;
@@ -1487,8 +1568,9 @@ function init3D(){
       const mv=Math.hypot(a.position.x-u.px,a.position.z-u.pz)/Math.max(dt,.001),vx=(a.position.x-u.px)/Math.max(dt,.001);u.px=a.position.x;u.pz=a.position.z;
       const kk=Math.min(1,dt*8);u.spd+=(Math.min(mv,7)-u.spd)*kk;u.vx+=(Math.max(-7,Math.min(7,vx))-u.vx)*kk;
       const w=reduce?0:Math.min(1,u.spd/2.2);u.wk+=dt*(5+u.spd*1.8);
-      let tgt=0;if(!u.noFace){tgt=Math.max(-.9,Math.min(.9,Math.atan2(camera.position.x-a.position.x,camera.position.z-a.position.z)));if(u.spd>.7)tgt+=Math.sign(u.vx)*.6*Math.min(1,u.spd/2.5)}
-      u.yaw+=(tgt-u.yaw)*kk;u.yawG.rotation.y=u.yaw;a.rotation.z=u.roll;
+      let tgt=0;if(u.prof){if(u.spd>.7&&Math.abs(u.vx)>.3)u.dir=u.vx>0?1:-1;tgt=u.dir>0?-.6:Math.PI+.6}
+      else if(!u.noFace){tgt=Math.max(-.9,Math.min(.9,Math.atan2(camera.position.x-a.position.x,camera.position.z-a.position.z)));if(u.spd>.7)tgt+=Math.sign(u.vx)*.6*Math.min(1,u.spd/2.5)}
+      const dy_=((tgt-u.yaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;u.yaw+=dy_*kk;u.yawG.rotation.y=u.yaw;a.rotation.z=u.roll;
       const p=Math.min(1,age/.5),pp=p<1?1+2.7*Math.pow(p-1,3)+1.7*Math.pow(p-1,2):1;
       const sq=reduce?0:Math.sin(pt*3.2+u.ph)*.012+(u.hop!=null?Math.sin(u.hop/.35*Math.PI)*.1:0);const f=u.k*SC*Math.max(.001,pp);a.scale.set(f*(1-sq*.6),f*(1+sq),f*(1-sq*.6));
       if(u.hop!=null){u.hop+=dt;if(u.hop<.35)a.position.y+=Math.sin(u.hop/.35*Math.PI)*.35;else u.hop=null}
@@ -1546,6 +1628,11 @@ function turn(n,d){turning=true;capwrap.classList.add('turning');
   setTimeout(()=>{if(finish)finish();fl.remove();capwrap.classList.remove('turning');turning=false},dur+30)}
 const _go=go;
 go=function(d){if(turning)return;if(!canTurn())return _go(d);const n=i+d;if(n<0)return;turn(n>=P.length?0:n,d)};
+/* landscape = open book */
+const bookMQ=matchMedia('(min-width:820px) and (orientation:landscape)');
+const setBook=()=>{document.body.classList.toggle('bookmode',bookMQ.matches);if(!bookMQ.matches)document.body.classList.remove('showv');window.dispatchEvent(new Event('resize'));try{fitText()}catch(e){}};
+(bookMQ.addEventListener?bookMQ.addEventListener('change',setBook):bookMQ.addListener(setBook));setBook();
+document.getElementById('voicesBtn').addEventListener('click',()=>document.body.classList.toggle('showv'));
 /* start again, after asking */
 const rdlg=document.getElementById('rdlg');
 function restartStory(){if(turning)return;if(i===0){greet();return}if(canTurn())turn(0,-1);else{i=0;render()}}
