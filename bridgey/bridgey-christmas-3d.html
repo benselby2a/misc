@@ -833,6 +833,16 @@ function init3D(){
   for(let k=0;k<3;k++){const w=new THREE.Mesh(new THREE.PlaneGeometry(.7,1.7),winM);w.position.set(-1.1+k*1.1,6.2,1.66);cath.add(w)}
   [-1.6,1.6].forEach(z=>{const w=new THREE.Mesh(new THREE.PlaneGeometry(.8,2.1),winM);w.position.set(2.24,2.6,z*1.3);w.rotation.y=Math.PI/2;cath.add(w)});
   inkAll(cath,.1);
+  /* clock face on the front of the cathedral tower */
+  const faceTex=ctex(256,256,(g)=>{g.fillStyle='#fffdf0';g.beginPath();g.arc(128,128,124,0,7);g.fill();g.strokeStyle='#2b2233';g.fillStyle='#2b2233';g.lineCap='round';
+    for(let k=0;k<12;k++){const a=k/12*Math.PI*2;g.lineWidth=k%3===0?12:6;g.beginPath();g.moveTo(128+Math.sin(a)*(k%3===0?84:96),128-Math.cos(a)*(k%3===0?84:96));g.lineTo(128+Math.sin(a)*112,128-Math.cos(a)*112);g.stroke()}});
+  const CLOCKG=G();CLOCKG.position.set(0,8.0,1.72);CLOCKG.scale.setScalar(1.25);cath.add(CLOCKG);
+  CLOCKG.add(new THREE.Mesh(new THREE.CircleGeometry(1.05,40),new THREE.MeshBasicMaterial({map:faceTex})));
+  {const rim=new THREE.Mesh(new THREE.TorusGeometry(1.05,.09,8,40),inkM.clone());rim.material.side=THREE.FrontSide;rim.position.z=.02;CLOCKG.add(rim)}
+  const handM=new THREE.MeshBasicMaterial({color:'#2b2233'});
+  const hourH=G(),minH=G();[[hourH,.58,.2,.03],[minH,.92,.14,.04]].forEach(([g,len,w,z])=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,len,.03),handM);b.position.set(0,len/2-.08,z);g.add(b);g.position.z=z;CLOCKG.add(g)});
+  const pin=new THREE.Mesh(new THREE.CircleGeometry(.09,12),new THREE.MeshBasicMaterial({color:'#d62f3a'}));pin.position.z=.08;CLOCKG.add(pin);
+  function setClock(h,m){minH.rotation.z=-m/60*Math.PI*2;hourH.rotation.z=-((h%12)+m/60)/12*Math.PI*2}
   /* houses (some square, some round) */
   const HC=['#f0b4a0','#f6d58e','#a8d4c0','#b4c4ec','#f2a8c0','#d6c0ec'];
   function mkHouse(x,z,round,ci){const g=G();g.position.set(x,0,z);g.rotation.y=Math.atan2(-x*.35,-z+12)*.6;SQ.add(g);
@@ -1068,6 +1078,8 @@ function init3D(){
   };
   const SETLIGHT={tower:{lamp:[-1.2,1.4,-.6,10],warm:[2,6,-1,16]},square:{lamp:[0,3.4,3.5,18],warm:[0,9,-4,26]},hall:{lamp:[0,6,1,18],warm:[0,3,-4,16]}};
   const CHIPS={stop:'11:55 · five minutes to midnight',panic:'11:55 · five minutes to midnight',crack:'Four minutes to midnight',legocog:'Three minutes to midnight',dogrun:'Two minutes to midnight!',noreach:'One minute to midnight!',ladder:'Seconds to go!',bonk:'Hurry, Ben!',midnight:'Midnight, with three seconds to spare!'};
+  const CLK={eve:t=>[11,50+Math.min(t,10)*.5],panic:[11,55],louise:[9,30],sleigh:[12,0],party:[12,0],carol:[12,0],end:[12,0],facts:[12,0]};
+  let curKey='cover';
   const T=(o)=>({set:'tower',env:'tower',...o});
   const PG={
     /* ---- the Square ---- */
@@ -1107,7 +1119,7 @@ function init3D(){
         L.forEach(([k,x,z],i)=>{hp(at(k,x,0,z,.9),t,2,.03,i);lanterns[i].position.set(x+.55,1.15,z+.2);lanterns[i].visible=true});
         hp(at('bridgey',0,0,2.8),t,2,.04);hp(at('dog',-2,0,3.3),t,4,.08);hp(at('keithM',2.4,0,3.1),t,3,.05)}},
     panic:{set:'square',env:'night',snow:.8,show:['pieTable','dropLantern'],
-      path:t=>{const e=ease(t/4);return{cam:V(0,2.4+1.2*e,6+5*e),tgt:V(0,1.8,-.8)}},
+      path:t=>{const e=ease(t/4);return{cam:V(0,2.6+1.4*e,6+6*e),tgt:V(0,1.8+2.4*e,-.8)}},
       act:t=>{hp(at('roger',-2.8,0,.8),t,t<2?10:2,t<2?.1:.02);const b=at('ben',3.8,0,.4);look('ben',false);
         const fall=ease((t-1)/.8);const p=at('puddingZ',.2,0,-1.8);p.material.rotation=fall*1.35;p.position.y=fall*.5;
         const kh=at('keith',1.7,0,1.2);DROPL.position.set(4.5,Math.max(.25,2.2-(t>.4?(t-.4)*(t-.4)*5:0)),.9);
@@ -1205,7 +1217,7 @@ function init3D(){
   function freeLimits(){controls.minAzimuthAngle=-Infinity;controls.maxAzimuthAngle=Infinity;controls.minPolarAngle=0;controls.maxPolarAngle=Math.PI;controls.minDistance=0;controls.maxDistance=Infinity}
   const chip=document.createElement('div');chip.className='chip';chip.hidden=true;panel.appendChild(chip);
   function setPage(k){
-    const nx=PG[k]||PG.cover;const sw=first||nx.set!==page.set;first=false;page=nx;pt=reduce?9:0;fired=new Set();everyN=[];bongN=0;userCam=false;
+    curKey=k;const nx=PG[k]||PG.cover;const sw=first||nx.set!==page.set;first=false;page=nx;pt=reduce?9:0;fired=new Set();everyN=[];bongN=0;userCam=false;
     Object.values(actors).forEach(a=>{const u=a.userData;a.visible=false;u.show=false;u.k=1;u.n=0;a.material.rotation=0;if(u.tex){a.material.map=u.tex;a.material.needsUpdate=true}u.lines=((SAY[k]||{})[GRP[u.key]||u.key])||u.def});
     fx.splice(0).forEach(s=>scene.remove(s));
     showSet(page.set);envSet(page.env,sw);
@@ -1244,6 +1256,7 @@ function init3D(){
     if(!userCam){const g=page.path&&!reduce?page.path(pt):{cam:page.cam,tgt:page.tgt};
       if(camT<1){camT=Math.min(1,camT+dt/1.4);const k=ease(camT);camera.position.lerpVectors(camFrom,g.cam,k);controls.target.lerpVectors(tgtFrom,g.tgt,k);if(camT>=1)applyLimits()}
       else if(page.path&&!reduce){camera.position.copy(g.cam);controls.target.copy(g.tgt)}}
+    if(page.set==='square'){const c=CLK[curKey]||[10,10],v=typeof c==='function'?c(pt):c;setClock(v[0],v[1])}
     /* tower machinery */
     if(page.set==='tower'){
       if(page.spin==='stop')spin=Math.max(0,.5*(1-pt/1.3));if(page.swing==='stop')swingAmp=Math.max(0,.22*(1-pt/1.3));
