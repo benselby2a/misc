@@ -1004,6 +1004,44 @@ function init3D(){
   actor('mitre',mitre(0,0,1,'#7d5aa6'),1,null,[],null,{vb:'-14 -32 28 36',tw:336,th:432,w:.62,h:.8,cy:.02});
   actor('sleigh',sleigh(0,0,1),1,null,[],null,{vb:'-150 -45 195 70',tw:1404,th:504,w:9.75,h:3.5,cy:.5});
 
+  /* what each character says when tapped, written for each page so nothing from another scene leaks in */
+  const GRP={bridgey:'bridgey',bridgeyW:'bridgey',bridgeyS:'bridgey',bridgeyZ:'bridgey',bridgeyC:'bridgey',puddingZ:'pudding',puddingA:'pudding',keith:'keith',keithM:'keith',louise:'gull',louiseS:'gull',joanna:'bard',cook:'person',pr1:'person',pr2:'person',pr3:'person',pr4:'person',sol1:'person',sol2:'person',benC:'ben',catS:'cat',catZ:'cat'};
+  const NEUTRAL={bridgey:['Merry Christmas, everybody!'],roger:['Merry Christmas!'],pudding:['Zzz…'],keith:['Kok-kok!'],dog:['Woof! Woof!'],gull:['Squawk!'],ben:['Ouch! Who put that there?'],bard:['La la la!'],witch:['Sparkly wave!'],cat:['Mrrow!'],person:['Merry Christmas!']};
+  Object.values(actors).forEach(a=>{const u=a.userData,g=GRP[u.key]||u.key;if(NEUTRAL[g])u.def=NEUTRAL[g];if(u.ch&&NEUTRAL[u.ch])u.def=NEUTRAL[u.ch];u.lines=u.def});
+  const SAY={
+    cover:{bridgey:['Merry Christmas, everybody!'],dog:['Woof! Look at my jumper!'],keith:['Kok-kok! Merry Christmas!']},
+    snowfall:{bridgey:['Good morning, Salisbury!','The biggest Christmas feast EVER!']},
+    court:{bridgey:['Good morning, Salisbury!'],roger:['Just one more brick…'],pudding:['Zzzzz… amen… zzzzz…'],keith:['Kok-kok! I’m Keith!'],dog:['Woof! Zoom! Any prawns?']},
+    town:{ben:['Ouch! Who put that there?'],gull:['Squawk! Fourteen chimneys. All present!'],bard:['What rhymes with prawn? Yawn? Dawn? Cornflakes?'],witch:['Hello, Salisbury! Sparkly wave!']},
+    sandwich:{bridgey:['Nobody stuffs a turkey like me!','Twelve prawns, holly and extra sauce!'],person:['We’re having prawns!']},
+    tree:{ben:['The star is on! Ouch!'],roger:['The biggest tree in Salisbury!']},
+    choir:{keith:['Kok-kok! (That means: everybody sing!)'],person:['La la laaa!'],ben:['LA LA LAAA! (very wrong, very loud)']},
+    verses:{bard:['Only seven verses!'],bridgey:['Is that the time?']},
+    louise:{gull:['Squawk! Chief Sleigh Spotter on duty!','Squawk! No sleigh yet!']},
+    grizelda:{witch:['Mulled apple juice! And a jumper!'],pudding:['This tastes suspiciously of sherry again.']},
+    cook:{person:['Mince pies and crackers for everyone!'],cat:['Mrrow! Is that sauce?']},
+    clock:{bard:['One of the oldest clocks in the world!'],bridgey:['The great clock never goes wrong!'],roger:['It has no face and no hands!']},
+    birdbishop:{pudding:['Your mitre, Bishop Keith!'],keith:['Kok-kok! Rule one: everyone shares!']},
+    eve:{bridgey:['Nearly midnight!'],dog:['Woof! Look at my new jumper!'],keith:['Kok-kok! Listen for the clock!'],person:['Nearly midnight!']},
+    stop:{},
+    panic:{roger:['If it never strikes midnight, Christmas can’t come!'],pudding:['Oof! Mince pies!'],ben:['Oh no! My lantern!'],keith:['Kok-kok! My mitre!']},
+    crack:{gull:['Squawk! The cog is cracked!']},
+    legocog:{bridgey:['Clickety-clack! One Lego cog!'],roger:['It fits exactly!']},
+    dogrun:{dog:['Woof! Special delivery!']},
+    noreach:{bridgey:['We can’t reach the pendulum!'],gull:['It needs a push!'],roger:['The pendulum needs a push!'],dog:['Woof! It’s too high!']},
+    ladder:{ben:['Up I go!'],person:['I’ll hold the ladder!']},
+    bonk:{ben:['Ouch!'],person:['Mind your head, Ben!']},
+    midnight:{ben:['Ouch! Who put that there? Brilliant!'],bridgey:['It’s CHRISTMAS!'],roger:['Merry Christmas!'],dog:['Woof! Merry Christmas!'],person:['Hooray!'],gull:['Squawk! Merry Christmas!']},
+    sleigh:{gull:['Squawk! Look! He’s coming!'],bridgey:['Hooray! He’s here!'],ben:['Hooray!'],dog:['Woof! Woof! Hooray!']},
+    party:{bridgey:['Everybody dance!'],dog:['Woof! Victory lap!'],keith:['Kok-kok! One, two, three!'],pudding:['Zzz… lovely waltz… zzz…'],ben:['Ouch! Who put that there?'],witch:['More sparkles!'],gull:['Squawk! Loop-the-loop!']},
+    feast:{bridgey:['Everyone shares!'],dog:['Woof! The thirteenth prawn!'],gull:['Squawk! Pass the prawns!'],person:['What a feast!'],ben:['Delicious!'],bard:['What rhymes with feast? Yeast?'],roger:['Pass the sauce, please!'],witch:['Delicious!'],pudding:['Zzz… is that sherry?'],cat:['Mrrow! Pink sauce!']},
+    crackers:{bridgey:['BANG! Ooh, a paper hat!'],ben:['A crown for my helmet!'],cat:['Mrrow! Pink sauce AGAIN!']},
+    carol:{bard:['Snow on the spire and frost on the hill!'],keith:['Kok-kok! Kok-kok!'],witch:['Lovely!']},
+    night:{bridgey:['honk… shoo…'],cat:['(my whiskers are wobbling!)']},
+    end:{},
+    facts:{}
+  };
+
   /* sound-effect words */
   function word(txt,col){return ctex(1536,480,(g,w,h)=>{let fs=288;g.font='800 '+fs+'px Grandstander, "Comic Sans MS", sans-serif';while(g.measureText(txt).width>1410&&fs>90){fs-=12;g.font='800 '+fs+'px Grandstander, "Comic Sans MS", sans-serif'}g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=54;g.strokeStyle='#2b2233';g.strokeText(txt,w/2,h/2);g.fillStyle=col;g.fillText(txt,w/2,h/2)})}
   const fx=[];
@@ -1038,7 +1076,7 @@ function init3D(){
       once:[[1.2,()=>pop('MERRY CHRISTMAS!','#ffd84a',[0,7.6,-4],4,2.4)]]},
     snowfall:{set:'square',env:'snowy',snow:1,cam:V(2.2,2.5,9.4),tgt:V(0,3,-5),
       act:t=>{const k=ease(t/12);hp(at('bridgey',-4.5+6.2*k,0,3.4),t,k<1?5:2,.07)},
-      say:{bridgey:['Good morning, Salisbury!','The biggest Christmas feast EVER!']}},
+      },
     court:{set:'square',env:'day',snow:.3,show:['legoTower'],cam:V(0,1.9,8.6),tgt:V(0,1.9,0),
       act:t=>{hp(at('roger',-3.6,0,.8),t,3,.07);legoBricks.forEach((b,k)=>b.visible=k<4+Math.floor(t*.6)%4);
         at('puddingZ',.2,0,-.4);hp(at('keith',2.4+Math.sin(t*1.1)*.9,0,.6),t,5,.05);
@@ -1168,7 +1206,7 @@ function init3D(){
   const chip=document.createElement('div');chip.className='chip';chip.hidden=true;panel.appendChild(chip);
   function setPage(k){
     const nx=PG[k]||PG.cover;const sw=first||nx.set!==page.set;first=false;page=nx;pt=reduce?9:0;fired=new Set();everyN=[];bongN=0;userCam=false;
-    Object.values(actors).forEach(a=>{const u=a.userData;a.visible=false;u.show=false;u.k=1;u.n=0;a.material.rotation=0;if(u.tex){a.material.map=u.tex;a.material.needsUpdate=true}u.lines=(page.say&&page.say[u.key])||u.def});
+    Object.values(actors).forEach(a=>{const u=a.userData;a.visible=false;u.show=false;u.k=1;u.n=0;a.material.rotation=0;if(u.tex){a.material.map=u.tex;a.material.needsUpdate=true}u.lines=((SAY[k]||{})[GRP[u.key]||u.key])||u.def});
     fx.splice(0).forEach(s=>scene.remove(s));
     showSet(page.set);envSet(page.env,sw);
     Object.entries(OPT).forEach(([n,g])=>g.visible=!!(page.show&&page.show.includes(n)));
