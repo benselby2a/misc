@@ -145,6 +145,14 @@ h1 span{color:var(--accent)}
 .viewbar .hint{margin:0;text-align:left}
 .viewbar .btn{font-size:.95rem;padding:.45em 1em}
 @media (prefers-reduced-motion:reduce){.panel svg *{animation:none!important}.say{animation:none}}
+.vbtns{display:flex;gap:8px;flex-wrap:wrap}
+.flip{position:absolute;inset:0;transform-origin:left center;z-index:30;pointer-events:none;will-change:transform}
+.flip>.back{transform:rotateY(180deg)}
+.capwrap.turning{perspective:1700px;perspective-origin:0% 50%}
+#rdlg{border:4px solid var(--frame);border-radius:18px;background:var(--card);color:var(--fg);padding:22px 24px;max-width:min(92vw,380px);box-shadow:6px 6px 0 var(--frame);text-align:center}
+#rdlg::backdrop{background:rgba(20,16,40,.55)}
+#rdlg p{font-family:var(--f-display);font-weight:800;font-size:1.25rem;margin:0 0 16px}
+#rdlg .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 </style>
 
 <div class="book">
@@ -153,7 +161,8 @@ h1 span{color:var(--accent)}
   <div class="spread">
   <div class="left">
   <div class="panel" id="panel"><div id="stage"></div></div>
-  <div class="viewbar"><p class="hint" id="hint">Drag to look around. Tap a character to hear them.</p><button class="btn ghost" id="mode" type="button" hidden>Just read</button></div>
+  <div class="viewbar"><p class="hint" id="hint">Drag to look around. Tap a character to hear them.</p><div class="vbtns"><button class="btn ghost" id="restart" type="button">Restart</button><button class="btn ghost" id="mode" type="button" hidden>Just read</button></div></div>
+  <dialog id="rdlg" aria-labelledby="rdq"><form method="dialog"><p id="rdq">Start the story again from the beginning?</p><div class="row"><button class="btn ghost" value="no">Keep reading</button><button class="btn" value="yes" autofocus>Yes, start again</button></div></form></dialog>
   </div>
   <div class="right">
   <div class="capwrap"><div class="caption" id="cap" aria-live="polite"></div></div>
@@ -474,7 +483,7 @@ const roger=(x,y,s,o={})=>bishop(x,y,s,{glasses:true,...o});
 /* ---------- scenes ---------- */
 const S={
 cover:()=>nightSky()+snow()+cathedralNight(200,214,.8)+snowGround(214)+tree(330,236,.75)+
-  bridgey(80,254,.85,{sandwich:true,say:'Merry Christmas, everybody!'})+dog(190,256,.8,{say:'Woof! Look at my jumper!'})+jumper(190,256,.8)+
+  bridgey(80,254,.85,{sandwich:true,say:'I am Lord Bridgey!'})+dog(190,256,.8,{say:'Woof! Look at my jumper!'})+jumper(190,256,.8)+
   keith(262,256,.8,{say:'Kok-kok! Merry Christmas!'})+mitre(262+19*.8,256-56*.8,.8)+sfx(200,46,'MERRY CHRISTMAS!',26,-4,'#ffd84a'),
 snowfall:()=>sky('storm')+snow(34)+salisbury(255,226,.72)+snowGround(222)+bridgey(100,254,1.15,{say:'The biggest Christmas feast EVER!'})+
   bubble(14,24,'Biggest feast EVER!',100,100)+holly(360,236,1.4),
@@ -1046,55 +1055,183 @@ function init3D(){
   }
 
 
-  /* ================= characters: sprites drawn from the book's own SVG art ================= */
-  const actors={};const texCache={};
-  const texKey=(inner,vb,w,h)=>(vb||'-100 -200 200 210')+'|'+(w||960)+'|'+inner;
-  function svgTex(inner,vb,w,h){const ck=texKey(inner,vb,w,h);vb=vb||'-100 -200 200 210';w=w||960;h=h||1008;
-    return texCache[ck]||(texCache[ck]=new Promise(res=>{const img=new Image();const c=document.createElement('canvas');c.width=w;c.height=h;
-      img.onload=()=>{const g=c.getContext('2d');g.drawImage(img,0,0,w,h);const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=8;res(t)};
-      img.onerror=()=>res(null);
-      img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h}">${defs()}${inner}</svg>`)}))}
-  function actor(key,inner,size,ch,lines,alt,o={}){
-    const mat=new THREE.SpriteMaterial({transparent:true,depthWrite:false});const sp=new THREE.Sprite(mat);
-    const bw=o.w||2*1.4*size,bh=o.h||2.1*1.4*size;sp.scale.set(bw,bh,1);sp.center.set(.5,o.cy!=null?o.cy:10/210);sp.visible=false;
-    const sh=new THREE.Mesh(new THREE.CircleGeometry(.55*size,16),new THREE.MeshBasicMaterial({color:'#1a1030',transparent:true,opacity:.2,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.visible=false;scene.add(sh);
-    sp.userData={key,ch,lines:lines||[],def:lines||[],n:0,bs:[bw,bh],ph:Math.random()*6,k:1,show:false,sh,gy:0};scene.add(sp);actors[key]=sp;
-    Object.assign(sp.userData,{src:{inner,alt,vb:o.vb,tw:o.tw,th:o.th},seen:-99});
-    return sp}
-  const BRI=['Good morning, Salisbury!','The biggest feast EVER!','Nobody stuffs a turkey like me!','Merry Christmas, everybody!'];
-  actor('bridgey',bridgey(0,0,1),1,'bridgey',BRI);
-  actor('bridgeyW',bridgey(0,0,1,{mode:'wide'}),1,'bridgey',['Clickety-clack! One Lego cog!','We can’t reach the pendulum!','It’s CHRISTMAS!']);
-  actor('bridgeyS',bridgey(0,0,1,{sandwich:true}),1,'bridgey',['Twelve prawns, holly and extra sauce!','Have a slice!','Nobody stuffs a turkey like me!']);
-  actor('bridgeyZ',bridgey(0,0,1,{mode:'asleep',nightcap:true}),1.15,'bridgey',['honk… shoo…','Zzz…']);
-  actor('bridgeyC',bridgey(0,0,1)+`<g transform="rotate(-16 -10 -104)">${paperCrown(-4,-124,1.3,'#ff7ab0')}</g>`,1,'bridgey',['BANG! Ooh, a paper hat!','Two crowns are better than one!']);
-  actor('roger',bishop(0,0,1,{glasses:true}),1,'roger',['Just one more brick…','It fits exactly!','Christmas can’t come!','Merry Christmas!']);
-  actor('puddingZ',bishop(0,0,1,{wide:true,robe:'#7d5aa6',trim:'#f2c230',sleepy:true}),1.1,'pudding',['Zzzzz… amen… zzzzz…','Zzz… lovely waltz… zzz…','Oof! Mince pies!']);
-  actor('puddingA',bishop(0,0,1,{wide:true,robe:'#7d5aa6',trim:'#f2c230'}),1.1,'pudding',['This tastes suspiciously of sherry again.','Hmm. Is that sherry?']);
-  actor('keith',keith(0,0,1),.95,'keith',['Kok-kok! I’m Keith!','Kok-kok! Good morning, everybody!']);
-  actor('keithM',keith(0,0,1)+mitre(19,-56,1),.95,'keith',['Kok-kok! I’m the Bird Bishop!','Kok-kok! (That means: everybody sing!)','Kok-kok! Merry Christmas!']);
-  actor('dog',dog(-20,0,1.3)+jumper(-20,0,1.3),.9,'dog',['Woof! Zoom! Any prawns?','Woof! Special delivery!','Woof! Victory lap!','Woof! The thirteenth prawn!']);
-  actor('louise',gull(0,-60,1.5),.8,'gull',['Squawk! The cog is cracked!','Squawk! It needs a push!','Squawk! He’s coming!','Squawk! No sleigh yet!']);
-  actor('louiseS',gull(0,-60,1.5,{stand:true}),.8,'gull',['Squawk! Fourteen chimneys. All present!','Squawk! Look! He’s coming!','Squawk! Chief Sleigh Spotter on duty!']);
-  actor('ben',person(0,0,1,{kind:'roman',tall:true}),1.35,'ben',['Ouch! Who put that there?','Up I go!','Brilliant!'],person(0,0,1,{kind:'roman',tall:true,bonk:true}));
-  actor('benC',person(0,0,1,{kind:'roman',tall:true})+paperCrown(0,-126,1,'#9dff7a'),1.35,'ben',['A crown for my helmet!','Ouch! Who put that there?']);
-  actor('cook',person(0,0,1,{kind:'priest'}),1,'person',['Mince pies and crackers for everyone!','I’ll hold the ladder!','We’re having prawns!']);
-  ['pr1','pr2','pr3'].forEach(k=>actor(k,person(0,0,1,{kind:'priest',hood:true}),1,'person',['La la laaa!','Kok-kok means everybody sing!']));
-  actor('pr4',person(0,0,1,{kind:'priest'}),1,'person',['Merry Christmas!','Nearly midnight!']);
-  ['sol1','sol2'].forEach(k=>actor(k,person(0,0,1,{kind:'soldier'}),1,'person',['Nearly midnight!','Hum hum hum…']));
-  actor('joanna',bard(0,0,1),1.1,'joanna',['What rhymes with prawn? Yawn? Dawn? Cornflakes?','Only seven verses!','Snow on the spire and frost on the hill!']);
-  actor('witch',witch(0,0,1,{smile:true,wave:true}),1.05,'witch',['Hello, Salisbury! Sparkly wave!','Mulled apple juice! And a jumper!','More sparkles!','Lovely!']);
-  actor('cat',cat(0,0,1),.9,'cat',['Mrrow! Is that sauce?','Sniff… sniff… Mrrow!']);
-  actor('catS',cat(0,0,1,{sauce:true}),.9,'cat',['Mrrow! Pink sauce AGAIN!']);
-  actor('catZ',cat(0,0,1,{asleep:true,whisk:true}),.9,'cat',['(my whiskers are wobbling!)']);
-  actor('mitre',mitre(0,0,1,'#7d5aa6'),1,null,[],null,{vb:'-14 -32 28 36',tw:336,th:432,w:.62,h:.8,cy:.02});
-  actor('sleigh',sleigh(0,0,1),1,null,[],null,{vb:'-150 -45 195 70',tw:1404,th:504,w:9.75,h:3.5,cy:.5});
+  /* ================= characters: real 3D models built from simple shapes, with a little rig each ================= */
+  const actors={};
+  const eyeM=new THREE.MeshBasicMaterial({color:'#2b2233'}),whiteM=new THREE.MeshBasicMaterial({color:'#ffffff'}),cheekM=new THREE.MeshBasicMaterial({color:'#ff8f8f',transparent:true,opacity:.45}),mouthM=new THREE.MeshBasicMaterial({color:'#7a2a33'});
+  const ni=m=>{m.userData.noInk=true;return m};
+  const SKIN='#f3c7a2',GOLD='#f2c230';
+  const sc3=(m,x,y,z)=>{m.scale.set(x,y,z);return m};
+  function eyes3(parent,r,y,z,sp,wide){const g=G();
+    [-1,1].forEach(s=>{if(wide){const w=ni(sphG(r*1.9,whiteM,14,10));sc3(w,1,1.1,.5);put(g,w,s*sp,0,0);const p=ni(sphG(r*.9,eyeM,10,8));put(g,p,s*sp,0,r*.9)}
+      else{const e=ni(sphG(r,eyeM,10,8));sc3(e,1,1.3,.6);put(g,e,s*sp,0,0)}});
+    g.position.set(0,y,z);parent.add(g);return g}
+  function head3(o){const r=o.r,h=G();const sk=L(o.skin||SKIN);h.add(sphG(r,sk,22,16));
+    h.eyes=eyes3(h,r*.12,r*.1,r*.86,r*.36,o.wide);
+    put(h,sphG(r*.14,sk,10,8),0,-r*.08,r*.98);
+    [-1,1].forEach(s=>{const c=ni(sphG(r*.16,cheekM,8,6));sc3(c,1,.7,.3);put(h,c,s*r*.58,-r*.2,r*.76)});
+    const mo=o.open?sc3(ni(sphG(r*.14,mouthM,8,6)),1,1.2,.5):ni(new THREE.Mesh(new THREE.TorusGeometry(r*.2,r*.04,6,12,Math.PI),mouthM));
+    if(!o.open)mo.rotation.z=Math.PI;put(h,mo,0,o.open?-r*.34:-r*.2,r*.9);h.mouth=mo;
+    if(o.brows){[-1,1].forEach(s=>{const b=ni(boxG(r*.3,r*.05,r*.05,eyeM));b.rotation.z=-s*.35;put(h,b,s*r*.36,r*.36,r*.88)})}
+    return h}
+  const crownG=(r,col,n=5,tilt=0)=>{const g=G();put(g,cylG(r,r*.95,r*.3,L(col),n*2),0,r*.15,0);for(let k=0;k<n;k++){const a=k/n*Math.PI*2,c=coneG(r*.2,r*.32,L(col),6);put(g,c,Math.cos(a)*r*.78,r*.46,Math.sin(a)*r*.78)}g.rotation.z=tilt;return g};
+  const mitreG=(col,trim,hh=.7,w=.28)=>{const g=G();const m=sc3(coneG(w,hh,L(col),4),1,1,.4);m.rotation.y=Math.PI/4;put(g,m,0,hh/2,0);
+    const band=sc3(cylG(w*.74,w*.74,.07,L(trim),4),1,1,.4);band.rotation.y=Math.PI/4;put(g,band,0,hh*.2,0);put(g,sc3(sphG(.05,L(trim),8,6),1,1,1),0,hh*.9,.06);return g};
+  function hat3(h,o){const r=o.r,t=o.hat;let m;
+    if(t==='crown'){m=crownG(r*.62,GOLD);m.position.y=r*.78;put(m,sphG(r*.08,L('#d62f3a'),8,6),0,r*.2,r*.62)}
+    else if(t==='crown2'){m=crownG(r*.62,GOLD);m.position.y=r*.78;const p=crownG(r*.7,o.hatC||'#ff7ab0',6,-.28);p.position.set(-r*.12,r*.34,0);m.add(p)}
+    else if(t==='paper'){m=crownG(r*.66,o.hatC||'#9dff7a',6,-.12);m.position.y=r*.82}
+    else if(t==='mitre'){m=mitreG(o.hatC||'#f3efe6',GOLD,r*2.2,r*.8);m.position.y=r*.7}
+    else if(t==='cap'){m=sphG(r*1.02,L(o.hatC||GOLD),16,10);m.geometry=new THREE.SphereGeometry(r*1.04,16,10,0,Math.PI*2,0,Math.PI*.32);m.position.y=0}
+    else if(t==='hood'){m=sphG(r*1.15,L(o.hatC||'#5b4636'),18,12);m.geometry=new THREE.SphereGeometry(r*1.16,18,12,0,Math.PI*2,0,Math.PI*.64);m.position.set(0,r*.02,-r*.3)}
+    else if(t==='nightcap'){m=G();const c=coneG(r*.95,r*1.5,L('#5b7bd5'),14);c.rotation.z=-.9;put(m,c,r*.55,r*1.0,0);put(m,sphG(r*.2,L('#fff'),8,6),r*1.35,r*1.45,0);put(m,cylG(r*1.02,r*1.02,r*.22,L('#fff'),16),0,r*.62,0);m.position.y=0}
+    else if(t==='helmet'){m=G();const d=sphG(r*1.1,L('#c9cfd6'),16,10);d.geometry=new THREE.SphereGeometry(r*1.1,16,10,0,Math.PI*2,0,Math.PI*.5);put(m,d,0,r*.14,0);
+      if(o.crest){const c=sc3(boxG(r*.18,r*.5,r*1.5,L('#d62f3a')),1,1,1);put(m,c,0,r*1.2,0)}m.position.y=r*.1}
+    else if(t==='chef'){m=G();put(m,cylG(r*.7,r*.62,r*.8,L('#fff'),14),0,r*.95,0);put(m,sphG(r*.8,L('#fff'),14,10),0,r*1.5,0)}
+    else if(t==='witch'){m=G();put(m,cylG(r*1.5,r*1.5,.04,L('#2e2540'),20),0,r*.7,0);const c=coneG(r*.9,r*2,L('#3b2f5a'),14);c.rotation.z=.12;put(m,c,-.04,r*1.78,0);put(m,cylG(r*.92,r*.92,r*.2,L(GOLD),14),0,r*.9,0)}
+    else if(t==='bard'){m=G();const d=sphG(r*1.02,L('#c0392b'),14,8);d.geometry=new THREE.SphereGeometry(r*1.04,14,8,0,Math.PI*2,0,Math.PI*.4);put(m,d,0,r*.1,0);const f=sc3(coneG(r*.12,r*1.3,L('#fff'),6),1,1,.3);f.rotation.z=-1.05;put(m,f,r*.7,r*.85,0)}
+    if(m)h.add(m);return m}
+  /* humanoid: o.h = height of the top of the head (hats add on top), o.rb/o.rt = robe radii */
+  function hum(o){o=Object.assign({r:.28,rb:.46,rt:.34,robe:'#5b4636',skin:SKIN,legH:.26,shoe:'#3b2a20'},o);
+    const g=G(),r=o.r,legH=o.legH,H=o.h-legH-r*1.7;const rig={};
+    put(g,cylG(o.rt,o.rb,H,L(o.robe),22),0,legH+H/2,0);
+    if(o.trim)put(g,cylG(o.rb*1.015,o.rb*1.015,.08,L(o.trim),22),0,legH+.05,0);
+    if(o.belt)put(g,cylG(o.rt*1.04+.04,o.rt*1.04+.04,.07,L(o.belt),22),0,legH+H*.5,0);
+    if(o.bib)put(g,sc3(boxG(o.rt*1.1,H*.62,.05,L(o.bib)),1,1,1),0,legH+H*.55,o.rt*.88);
+    const legs=[-1,1].map(s=>{const p=G();p.position.set(s*o.rb*.42,legH+.02,0);g.add(p);
+      if(o.legH>.4)put(p,cylG(.07,.06,legH,L(o.skin),8),0,-legH/2,0);
+      const sh=sc3(sphG(.11,L(o.shoe),10,8),1,.6,1.5);put(p,sh,0,-legH+.07,.08);return p});
+    const arms=[-1,1].map(s=>{const p=G();p.position.set(s*(o.rt*.98),legH+H-.1,0);g.add(p);const al=H*.55;
+      put(p,cylG(.075,.065,al,L(o.sleeve||o.robe),10),0,-al/2,0);put(p,sphG(.08,L(o.skin),10,8),0,-al-.02,0);p.userData.al=al;p.userData.s=s;p.rotation.z=s*.14;return p});
+    const hd=head3({r,skin:o.skin,wide:o.wideEyes,open:o.open,brows:o.brows});hd.position.set(0,legH+H+r*.85,0);hd.scale.setScalar(1.22);g.add(hd);
+    if(o.hair){const hr=sphG(r*1.03,L(o.hair),16,10);hr.geometry=new THREE.SphereGeometry(r*1.04,16,10,0,Math.PI*2,0,Math.PI*.42);hr.position.set(0,r*.06,-r*.06);hd.add(hr)}
+    if(o.stache){const s=sc3(sphG(r*.22,L(o.stache),10,8),2,.6,.8);put(hd,s,0,-r*.3,r*.9)}
+    if(o.beard){const b=sphG(r*.78,L(o.beard),14,10);b.geometry=new THREE.SphereGeometry(r*.8,14,10,0,Math.PI*2,Math.PI*.5,Math.PI*.5);put(hd,sc3(b,1,1.2,.9),0,-r*.05,r*.2)}
+    if(o.glasses){[-1,1].forEach(s=>{const t=ni(new THREE.Mesh(new THREE.TorusGeometry(r*.2,r*.025,6,16),eyeM));put(hd,t,s*r*.36,r*.1,r*.9)});put(hd,ni(boxG(r*.2,r*.025,r*.025,eyeM)),0,r*.1,r*.93)}
+    o.hat&&hat3(hd,Object.assign({r},o));
+    Object.assign(rig,{head:hd,legs,arms,body:g,H,legH,o});return {g,rig}}
+  function humAnim(rig,c){const o=rig.o,p=c.ph;rig.legs.forEach((l,k)=>l.rotation.x=(k?1:-1)*c.s*.9);
+    rig.arms.forEach((a,k)=>{const s=a.userData.s;let x=(k?-1:1)*c.s*.8,z=s*(.14+(o.armsUp?1.5+Math.sin(c.t*6+k)*.2:0)+Math.sin(c.t*1.7+p+k)*.03);
+      if(o.wave&&s>0){z=s*(2.5+Math.sin(c.t*6)*.28);x=0}
+      if(o.hold&&s>0){x=-1.25;z=s*.2}
+      a.rotation.x=x;a.rotation.z=z});
+    rig.head.rotation.y=Math.sin(c.t*.8+p)*.16*(o.sleep?.3:1);rig.head.rotation.z=o.sleep?Math.sin(c.t*.9+p)*.12+.14:Math.sin(c.t*1.1+p)*.04;
+    const blink=o.sleep||((c.t+p)%3.6)<.12;rig.head.eyes.scale.y=blink?.12:1;
+    rig.body.position.y=Math.abs(Math.sin(c.wk))*.06*c.w+(o.sleep?0:Math.sin(c.t*2+p)*.012)}
+  function mkHum(o){const {g,rig}=hum(o);rig.anim=c=>humAnim(rig,c);return {g,rig}}
+  /* hand-held bits */
+  const sandwich3=()=>{const g=G();const br=L('#e8c27a'),pr=L('#ff8a8a'),gr=L('#3f9a52');put(g,boxG(.62,.1,.4,br),0,0,0);put(g,boxG(.58,.05,.36,gr),0,.07,0);for(let k=0;k<5;k++){const p=sc3(sphG(.07,pr,8,6),1.4,.8,1);put(g,p,-.2+k*.1,.14,0)}put(g,boxG(.62,.1,.4,br),0,.22,0);return g};
+  const staff3=(c,tip)=>{const g=G();put(g,cylG(.025,.025,1.5,L(c),6),0,.75,0);if(tip)put(g,starG(.14,L(tip),.05),0,1.6,0);return g};
+
+  /* animals */
+  function mkDog(){const g=G(),fur='#d9a35c',rig={};const bod=G();g.add(bod);
+    put(bod,sc3(sphG(.3,L(fur),16,12),1,.95,1.7),0,.56,0);put(bod,sc3(cylG(.31,.31,.34,L('#2f8a4a'),16),1,.95,1),0,.56,.04).rotation.x=Math.PI/2;put(bod,sc3(cylG(.315,.315,.07,L('#d62f3a'),16),1,.95,1),0,.56,.04).rotation.x=Math.PI/2;
+    const hd=G();hd.position.set(0,.84,.5);bod.add(hd);put(hd,sphG(.24,L(fur),16,12));put(hd,sc3(sphG(.13,L('#f0cf9a'),10,8),1,.8,1.1),0,-.07,.2);put(hd,ni(sphG(.045,eyeM,8,6)),0,-.02,.33);
+    const ey=eyes3(hd,.032,.08,.2,.1);hd.eyes=ey;[-1,1].forEach(s=>{const e=sc3(sphG(.1,L('#8a5a34'),10,8),.5,1.3,.8);e.position.set(s*.2,.05,-.02);e.rotation.z=s*.3;hd.add(e);hd.userData['e'+s]=e});
+    const legs=[[-.17,.34],[.17,.34],[-.17,-.34],[.17,-.34]].map(([x,z])=>{const p=G();p.position.set(x,.36,z);bod.add(p);put(p,cylG(.07,.06,.36,L(fur),8),0,-.18,0);put(p,sc3(sphG(.09,L('#f0cf9a'),8,6),1,.6,1.4),0,-.34,.03);return p});
+    const tail=G();tail.position.set(0,.66,-.5);bod.add(tail);const tl=cylG(.04,.025,.38,L(fur),6);tl.rotation.x=-.9;put(tail,tl,0,.16,-.12);
+    const cape=G();cape.position.set(0,.8,-.05);bod.add(cape);const cp=sc3(boxG(.62,.03,.7,L('#d62f3a')),1,1,1);cp.position.set(0,0,-.3);cape.add(cp);put(cape,ni(sphG(.05,L(GOLD),8,6)),0,.02,.08);
+    Object.assign(rig,{body:bod,head:hd,legs,tail,cape});
+    rig.anim=c=>{const sw=Math.sin(c.wk*1.3)*c.w*.9;legs.forEach((l,k)=>l.rotation.x=(k%2?-1:1)*sw*(k<2?1:-1));bod.position.y=Math.abs(Math.sin(c.wk*1.3))*.08*c.w;
+      tail.rotation.z=Math.sin(c.t*(c.w>.3?14:7)+c.ph)*.6;tail.rotation.x=c.w*.5;cape.rotation.x=-.25-c.w*.4+Math.sin(c.t*9+c.ph)*.1*(.4+c.w);hd.rotation.y=Math.sin(c.t*.9+c.ph)*.2;
+      hd.eyes.scale.y=((c.t+c.ph)%3.2)<.12?.12:1;[-1,1].forEach(s=>hd.userData['e'+s].rotation.z=s*(.3+c.w*.5))};
+    return {g,rig}}
+  function mkKeith(mit){const g=G(),rig={};const bod=G();g.add(bod);
+    put(bod,sc3(sphG(.34,L('#b5651d'),16,12),1,1.05,1.2),0,.62,0);put(bod,sc3(sphG(.3,L('#e8b46a'),14,10),.9,.85,.9),0,.55,.1);
+    const hd=G();hd.position.set(0,1.0,.22);bod.add(hd);put(hd,sphG(.17,L('#2f6f4a'),14,10));put(hd,sc3(sphG(.17,L('#d62f3a'),10,8),.55,.7,.55),0,-.01,.1);
+    put(hd,sc3(coneG(.07,.2,L(GOLD),8),1,1,1),0,-.02,.24).rotation.x=Math.PI/2;
+    const ey=eyes3(hd,.028,.07,.14,.09);hd.eyes=ey;put(bod,sc3(new THREE.Mesh(new THREE.TorusGeometry(.14,.025,6,14),L('#fff')),1,1,1),0,.9,.2).rotation.x=Math.PI/2.6;
+    if(mit){const m=mitreG('#7d5aa6',GOLD,.36,.14);m.position.set(0,.14,-.02);m.rotation.x=-.2;hd.add(m)}
+    const tails=[-.35,0,.35].map(a=>{const t=sc3(coneG(.07,.9,L(a?'#9a5a1a':'#7a4510'),6),1,1,.35);t.rotation.x=Math.PI/2+.25;t.rotation.z=a;const p=G();p.position.set(0,.7,-.35);p.add(t);t.position.set(Math.sin(a)*.1,.05,-.4);bod.add(p);return p});
+    const legs=[-1,1].map(s=>{const p=G();p.position.set(s*.12,.32,0);bod.add(p);put(p,cylG(.025,.022,.3,L('#e8a51f'),6),0,-.15,0);put(p,sc3(sphG(.06,L('#e8a51f'),6,6),1.2,.4,2),0,-.3,.05);return p});
+    const wings=[-1,1].map(s=>{const w=G();w.position.set(s*.3,.7,0);bod.add(w);put(w,sc3(sphG(.22,L('#9a5a1a'),10,8),.35,1,1.1),s*.04,-.05,-.04);return w});
+    Object.assign(rig,{body:bod,head:hd,legs});
+    rig.anim=c=>{const sw=Math.sin(c.wk*1.3)*c.w*.7;legs.forEach((l,k)=>l.rotation.x=(k?1:-1)*sw);bod.position.y=Math.abs(Math.sin(c.wk*1.3))*.05*c.w;
+      hd.position.z=.22+Math.max(0,Math.sin(c.t*3.1+c.ph))*.06;hd.position.y=1.0+Math.sin(c.t*2.2+c.ph)*.02;hd.rotation.y=Math.sin(c.t*1.3+c.ph)*.3;hd.eyes.scale.y=((c.t+c.ph)%3.3)<.12?.12:1;
+      tails.forEach((t,k)=>t.rotation.y=Math.sin(c.t*2+c.ph+k)*.1);wings.forEach((w,k)=>w.rotation.z=(k?-1:1)*(.05+(c.w>.3?Math.abs(Math.sin(c.t*14))*.6:0)));rig.body.rotation.x=0};
+    return {g,rig}}
+  function mkGull(stand){const g=G(),rig={};const bod=G();bod.position.y=1.05;g.add(bod);
+    put(bod,sc3(sphG(.3,L('#fff'),16,12),.9,.8,1.5),0,0,0);const hd=G();hd.position.set(0,.2,.42);bod.add(hd);put(hd,sphG(.2,L('#fff'),14,10));
+    put(hd,sc3(coneG(.07,.24,L('#f2a51f'),8),1,1,1),0,-.02,.28).rotation.x=Math.PI/2;
+    const ey=eyes3(hd,.03,.05,.17,.1);hd.eyes=ey;[-1,1].forEach(s=>{const t=ni(new THREE.Mesh(new THREE.TorusGeometry(.07,.014,6,14),eyeM));put(hd,t,s*.1,.05,.18);const l=ni(sphG(.065,new THREE.MeshBasicMaterial({color:'#dff3ff',transparent:true,opacity:.4}),10,8));sc3(l,1,1,.2);put(hd,l,s*.1,.05,.185)});
+    put(hd,ni(boxG(.12,.014,.014,eyeM)),0,.05,.19);
+    const tl=sc3(coneG(.14,.4,L('#c9cfd6'),4),1,1,.3);tl.rotation.x=-Math.PI/2;put(bod,tl,0,0,-.55);
+    const wings=[-1,1].map(s=>{const w=G();w.position.set(s*.22,.12,0);bod.add(w);const f=sc3(sphG(.5,L('#c9cfd6'),12,8),1,.08,.42);put(w,f,s*.5,0,-.05);put(w,sc3(sphG(.18,L('#555e6b'),8,6),1,.1,.8),s*.95,0,-.08);return w});
+    const legs=stand?[-1,1].map(s=>{const p=G();p.position.set(s*.1,-.2,0);bod.add(p);put(p,cylG(.022,.02,.34,L('#f2a51f'),6),0,-.17,0);put(p,sc3(sphG(.06,L('#f2a51f'),6,6),1.4,.4,2),0,-.34,.05);return p}):[];
+    Object.assign(rig,{body:bod,head:hd});
+    rig.anim=c=>{const fl=stand?.12:(c.fly?1:.5);wings.forEach((w,k)=>w.rotation.z=(k?-1:1)*(Math.sin(c.t*(stand?2:11)+c.ph)*.55*fl+(stand?-.6:.1)));bod.position.y=1.05+(stand?0:Math.sin(c.t*11+c.ph)*.05);
+      hd.rotation.y=Math.sin(c.t*1.2+c.ph)*.35;hd.eyes.scale.y=((c.t+c.ph)%3.4)<.12?.12:1;bod.rotation.x=stand?0:-.12;legs.forEach((l,k)=>l.rotation.x=(k?1:-1)*Math.sin(c.wk)*c.w*.6)};
+    return {g,rig}}
+  function mkCat(o){o=o||{};const g=G(),rig={},fur='#e8a05a';const bod=G();g.add(bod);
+    const sleep=o.asleep;put(bod,sc3(sphG(.28,L(fur),14,10),1,sleep?.7:1.05,sleep?1.25:.95),0,sleep?.2:.3,0);
+    const hd=G();hd.position.set(0,sleep?.26:.62,sleep?.3:.1);bod.add(hd);put(hd,sphG(.2,L(fur),16,12));
+    [-1,1].forEach(s=>{const e=sc3(coneG(.08,.16,L(fur),4),1,1,.5);e.position.set(s*.12,.17,0);e.rotation.z=-s*.25;hd.add(e);put(hd,ni(sc3(coneG(.04,.09,L('#ffb3b3'),4),1,1,.4)),s*.12,.16,.04).rotation.z=-s*.25});
+    if(sleep){[-1,1].forEach(s=>{const e=ni(sc3(boxG(.07,.012,.01,eyeM),1,1,1));put(hd,e,s*.07,.03,.19)});hd.eyes=G();hd.add(hd.eyes)}else{hd.eyes=eyes3(hd,.03,.04,.17,.08)}
+    put(hd,ni(sc3(sphG(.03,L('#ff8f8f'),6,6),1,.8,.8)),0,-.03,.2);
+    if(o.sauce){const s=ni(sc3(sphG(.08,new THREE.MeshBasicMaterial({color:'#ff6f9f'}),8,6),1.4,.7,.5));put(hd,s,0,-.1,.17)}
+    const wh=[];[-1,1].forEach(s=>[-.04,.02,.08].forEach((y,k)=>{const w=ni(cylG(.006,.006,.2,eyeM,4));w.rotation.z=Math.PI/2+s*(k-1)*.18;w.position.set(s*.2,-.05+y*-.6,.17);hd.add(w);wh.push(w)}));
+    const tail=G();tail.position.set(0,.2,-.26);bod.add(tail);const tc=cylG(.04,.03,.5,L(fur),6);tc.rotation.x=-1;put(tail,tc,0,.18,-.12);
+    if(!sleep){[-1,1].forEach(s=>put(bod,sc3(sphG(.08,L(fur),8,6),1,.7,1.3),s*.12,.04,.2))}
+    Object.assign(rig,{body:bod,head:hd,tail});
+    rig.anim=c=>{tail.rotation.z=Math.sin(c.t*(sleep?1:2.4)+c.ph)*.5;tail.rotation.x=sleep?0:.2;hd.rotation.y=sleep?0:Math.sin(c.t*.8+c.ph)*.3;hd.eyes.scale.y=((c.t+c.ph)%3.8)<.12?.12:1;
+      wh.forEach((w,k)=>w.rotation.y=(o.whisk||sleep)?Math.sin(c.t*18+k)*.25:0);bod.scale.y=1+Math.sin(c.t*(sleep?1.6:2.4)+c.ph)*.025};
+    return {g,rig}}
+  function mkSleigh(){const g=G();const d=L('#2a2230'),red=L('#c0392b');
+    g.rotation.y=Math.PI;const car=G();car.position.x=2.6;g.add(car);put(car,boxG(2.4,.5,1.2,red),0,.3,0);put(car,boxG(2.0,.7,1.0,red),-.5,.6,0).scale.set(1,.7,1);put(car,boxG(3,.08,.12,L(GOLD)),0,-.1,.5);put(car,boxG(3,.08,.12,L(GOLD)),0,-.1,-.5);
+    const sa=sphG(.3,d,10,8);put(car,sa,-.3,1.15,0);put(car,sphG(.2,d,8,6),-.1,1.55,0);put(car,coneG(.2,.4,L('#c0392b'),8),-.1,1.85,0);
+    const sack=sphG(.55,L('#8a5a34'),10,8);put(car,sack,-1.1,1.0,0);
+    for(let i=0;i<3;i++){const dr=G();dr.position.set(-.8-i*1.6,.55,0);g.add(dr);const bd=sc3(sphG(.4,d,10,8),1.5,.8,.7);put(dr,bd,0,.3,0);const nk=cylG(.1,.15,.5,d,6);nk.rotation.z=-.8;put(dr,nk,.5,.65,0);put(dr,sphG(.17,d,8,6),.75,.95,0);[0,1,2,3].forEach(k=>{const l=cylG(.05,.04,.5,d,5);put(dr,l,(k%2?.35:-.35)+(k>1?0:.0),-.05,(k<2?.15:-.15))});
+      [-1,1].forEach(s=>{const a=cylG(.02,.02,.5,d,4);a.rotation.z=-.3;a.rotation.x=s*.4;put(dr,a,.75,1.3,s*.15)});if(i===2)put(dr,ni(sphG(.07,new THREE.MeshBasicMaterial({color:'#ff4a4a'}),8,6)),.95,.95,0);dr.userData.i=i}
+    const rig={anim:c=>{g.children.forEach(ch=>{if(ch.userData.i!=null)ch.position.y=.55+Math.sin(c.t*4+ch.userData.i*1.2)*.12})}};return {g,rig,noFace:true}}
+  function mkMitre(){const g=G();g.add(mitreG('#7d5aa6',GOLD,.8,.3));return {g,rig:{anim(){}},noFace:true}}
+  function bridgeyM(v){v=v||{};return mkHum({h:1.55,r:.31,rb:.52,rt:.4,robe:'#c8323c',trim:'#fff',belt:GOLD,hat:v.hat||'crown',hatC:v.hatC,stache:'#8a5a34',sleep:v.sleep,wideEyes:v.wide,open:v.sleep||v.wide,armsUp:v.wide,hold:v.sandwich,shoe:'#5a3a22'})}
+  /* actor: a group with the model inside, plus the same fields the old pictures had */
+  function actor(key,mk,ch,lines,o={}){const m=mk();const a=G(),yawG=G();a.add(yawG);yawG.add(m.g);
+    if(o.s)m.g.scale.setScalar(o.s);if(m.extra)m.extra(yawG);inkAll(m.g,.022);
+    const sh=new THREE.Mesh(new THREE.CircleGeometry(o.shr||.5,16),new THREE.MeshBasicMaterial({color:'#1a1030',transparent:true,opacity:.2,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.visible=false;scene.add(sh);
+    a.visible=false;a.userData={key,ch,lines:lines||[],def:lines||[],n:0,ph:Math.random()*6,k:1,show:false,sh,gy:0,rig:m.rig,yawG,yaw:0,roll:0,spd:0,wk:0,was:false,born:0,px:0,pz:0,noFace:!!m.noFace,setAlt:m.rig.setAlt||null};
+    const u=a.userData;Object.defineProperty(a,'material',{value:{get rotation(){return u.roll},set rotation(v){u.roll=v}}});
+    scene.add(a);actors[key]=a;return a}
+  const BRI=['Good morning, Salisbury!','The biggest feast EVER!','Nobody stuffs a turkey like me!','I am Lord Bridgey!'];
+  actor('bridgey',()=>bridgeyM(),'bridgey',BRI);
+  actor('bridgeyW',()=>bridgeyM({wide:true}),'bridgey',['Clickety-clack! One Lego cog!','We can’t reach the pendulum!','It’s CHRISTMAS!']);
+  actor('bridgeyS',()=>{const m=bridgeyM({sandwich:true});const s=sandwich3();s.position.set(0,.95,.55);s.rotation.x=.2;m.g.add(s);return m},'bridgey',['Twelve prawns, holly and extra sauce!','Have a slice!','Nobody stuffs a turkey like me!']);
+  actor('bridgeyZ',()=>{const m=bridgeyM({sleep:true,hat:'nightcap'});m.g.rotation.x=-.3;return m},'bridgey',['honk… shoo…','Zzz…']);
+  actor('bridgeyC',()=>bridgeyM({hat:'crown2',hatC:'#ff7ab0'}),'bridgey',['BANG! Ooh, a paper hat!','Two crowns are better than one!']);
+  actor('roger',()=>mkHum({h:1.62,r:.29,rb:.5,rt:.36,robe:'#f3efe6',trim:GOLD,belt:'#d9a520',hat:'mitre',hatC:'#f3efe6',glasses:true,hair:'#6b5a4a'}),'roger',['Just one more brick…','It fits exactly!','Christmas can’t come!','Merry Christmas!']);
+  actor('puddingZ',()=>mkHum({h:1.8,r:.32,rb:.66,rt:.48,robe:'#7d5aa6',trim:GOLD,belt:GOLD,hat:'cap',hatC:GOLD,sleep:true,shoe:'#3b2a20'}),'pudding',['Zzzzz… amen… zzzzz…','Zzz… lovely waltz… zzz…','Oof! Mince pies!'],{shr:.7});
+  actor('puddingA',()=>mkHum({h:1.8,r:.32,rb:.66,rt:.48,robe:'#7d5aa6',trim:GOLD,belt:GOLD,hat:'cap',hatC:GOLD}),'pudding',['This tastes suspiciously of sherry again.','Hmm. Is that sherry?'],{shr:.7});
+  actor('keith',()=>mkKeith(false),'keith',['Kok-kok! I’m Keith!','Kok-kok! Good morning, everybody!'],{shr:.4});
+  actor('keithM',()=>mkKeith(true),'keith',['Kok-kok! I’m the Bird Bishop!','Kok-kok! (That means: everybody sing!)','Kok-kok! Merry Christmas!'],{shr:.4});
+  actor('dog',mkDog,'dog',['Woof! Zoom! Any prawns?','Woof! Special delivery!','Woof! Victory lap!','Woof! The thirteenth prawn!'],{shr:.5});
+  actor('louise',()=>mkGull(false),'gull',['Squawk! The cog is cracked!','Squawk! It needs a push!','Squawk! He’s coming!','Squawk! No sleigh yet!'],{shr:.4});
+  actor('louiseS',()=>mkGull(true),'gull',['Squawk! Fourteen chimneys. All present!','Squawk! Look! He’s coming!','Squawk! Chief Sleigh Spotter on duty!'],{shr:.4});
+  const benM=(v)=>{v=v||{};const m=mkHum({h:1.9,r:.27,rb:.4,rt:.34,legH:.62,robe:'#b8324a',trim:GOLD,belt:'#d9a520',bib:GOLD,hat:'helmet',crest:true,sleeve:'#b8324a',shoe:'#6b4a2a',brows:false});
+    if(v.crown){const c=crownG(.2,'#9dff7a',6,-.2);c.position.set(0,.5,0);m.rig.head.add(c)}
+    const stars=G();stars.visible=false;for(let k=0;k<3;k++)put(stars,ni(starG(.07,new THREE.MeshBasicMaterial({color:'#ffe14a'}),.03)),Math.cos(k*2.1)*.35,0,Math.sin(k*2.1)*.35);stars.position.y=.5;m.rig.head.add(stars);
+    const bump=ni(sphG(.09,L('#e88d8d'),8,6));bump.visible=false;put(m.rig.head,bump,.12,.3,.2);
+    m.rig.setAlt=on=>{stars.visible=on;bump.visible=on;m.rig.head.eyes.userData.dizzy=on};
+    const an=m.rig.anim;m.rig.anim=c=>{an(c);const d=m.rig.head.eyes.userData.dizzy;if(d){m.rig.head.eyes.scale.y=.3;stars.rotation.y=c.t*5;m.rig.head.rotation.z=.25}};return m};
+  actor('ben',()=>benM(),'ben',['Ouch! Who put that there?','Up I go!','Brilliant!'],{shr:.45});
+  actor('benC',()=>benM({crown:true}),'ben',['A crown for my helmet!','Ouch! Who put that there?'],{shr:.45});
+  actor('cook',()=>mkHum({h:1.2,r:.26,rb:.46,rt:.36,robe:'#f7f3ec',trim:'#c9cfd6',belt:'#d62f3a',hat:'chef',legH:.22}),'person',['Mince pies and crackers for everyone!','I’ll hold the ladder!','We’re having prawns!']);
+  ['pr1','pr2','pr3'].forEach((k,n)=>actor(k,()=>mkHum({h:1.4,r:.27,rb:.45,rt:.34,robe:['#5b4636','#6b3f4a','#46506b'][n],hat:'hood',hatC:['#5b4636','#6b3f4a','#46506b'][n],belt:'#d9a520'}),'person',['La la laaa!','Kok-kok means everybody sing!']));
+  actor('pr4',()=>mkHum({h:1.4,r:.27,rb:.45,rt:.34,robe:'#5b4636',belt:'#d9a520',hair:'#4a3a2a'}),'person',['Merry Christmas!','Nearly midnight!']);
+  ['sol1','sol2'].forEach(k=>actor(k,()=>{const m=mkHum({h:1.45,r:.27,rb:.42,rt:.36,robe:'#8d939e',trim:'#6f7580',hat:'helmet',shoe:'#3b2a20',legH:.3});const sp=staff3('#8a5a34');const t=coneG(.05,.2,L('#c9cfd6'),6);put(sp,t,0,1.58,0);sp.position.set(.55,0,.08);m.g.add(sp);return m},'person',['Nearly midnight!','Hum hum hum…']));
+  actor('joanna',()=>{const m=mkHum({h:1.5,r:.27,rb:.5,rt:.34,robe:'#3e8e7e',trim:GOLD,belt:GOLD,hat:'bard',hair:'#6b3f22',hold:true});const lu=G();put(lu,sc3(sphG(.2,L('#a8672a'),12,8),1,1.2,.5),0,0,0);put(lu,ni(sphG(.05,eyeM,6,6)),0,0,.1);put(lu,cylG(.03,.03,.5,L('#6b3f22'),6),0,.4,0);lu.position.set(.2,.85,.4);lu.rotation.z=-.7;m.g.add(lu);return m},'joanna',['What rhymes with prawn? Yawn? Dawn? Cornflakes?','Only seven verses!','Snow on the spire and frost on the hill!']);
+  actor('witch',()=>{const m=mkHum({h:1.7,r:.27,rb:.5,rt:.35,robe:'#5b3f7a',skin:'#cfe0b0',trim:'#9dff7a',hat:'witch',wave:true,belt:'#2e2540'});const w=staff3('#6b4a2a','#9dff7a');w.scale.setScalar(.55);w.rotation.z=Math.PI;w.position.set(0,-.5,0);m.rig.arms[1].add(w);return m},'witch',['Hello, Salisbury! Sparkly wave!','Mulled apple juice! And a jumper!','More sparkles!','Lovely!']);
+  actor('cat',()=>mkCat(),'cat',['Mrrow! Is that sauce?','Sniff… sniff… Mrrow!'],{shr:.35});
+  actor('catS',()=>mkCat({sauce:true}),'cat',['Mrrow! Pink sauce AGAIN!'],{shr:.35});
+  actor('catZ',()=>mkCat({asleep:true,whisk:true}),'cat',['(my whiskers are wobbling!)'],{shr:.4});
+  actor('mitre',mkMitre,null,[]);
+  actor('sleigh',mkSleigh,null,[]);
+  const sleighA=actors.sleigh;sleighA.userData.shr=0;
 
   /* what each character says when tapped, written for each page so nothing from another scene leaks in */
   const GRP={bridgey:'bridgey',bridgeyW:'bridgey',bridgeyS:'bridgey',bridgeyZ:'bridgey',bridgeyC:'bridgey',puddingZ:'pudding',puddingA:'pudding',keith:'keith',keithM:'keith',louise:'gull',louiseS:'gull',joanna:'bard',cook:'person',pr1:'person',pr2:'person',pr3:'person',pr4:'person',sol1:'person',sol2:'person',benC:'ben',catS:'cat',catZ:'cat'};
-  const NEUTRAL={bridgey:['Merry Christmas, everybody!'],roger:['Merry Christmas!'],pudding:['Zzz…'],keith:['Kok-kok!'],dog:['Woof! Woof!'],gull:['Squawk!'],ben:['Ouch! Who put that there?'],bard:['La la la!'],witch:['Sparkly wave!'],cat:['Mrrow!'],person:['Merry Christmas!']};
+  const NEUTRAL={bridgey:['I am Lord Bridgey!'],roger:['Merry Christmas!'],pudding:['Zzz…'],keith:['Kok-kok!'],dog:['Woof! Woof!'],gull:['Squawk!'],ben:['Ouch! Who put that there?'],bard:['La la la!'],witch:['Sparkly wave!'],cat:['Mrrow!'],person:['Merry Christmas!']};
   Object.values(actors).forEach(a=>{const u=a.userData,g=GRP[u.key]||u.key;if(NEUTRAL[g])u.def=NEUTRAL[g];if(u.ch&&NEUTRAL[u.ch])u.def=NEUTRAL[u.ch];u.lines=u.def});
   const SAY={
-    cover:{bridgey:['Merry Christmas, everybody!'],dog:['Woof! Look at my jumper!'],keith:['Kok-kok! Merry Christmas!']},
+    cover:{bridgey:['I am Lord Bridgey!'],dog:['Woof! Look at my jumper!'],keith:['Kok-kok! Merry Christmas!']},
     snowfall:{bridgey:['Good morning, Salisbury!','The biggest Christmas feast EVER!']},
     court:{bridgey:['Good morning, Salisbury!'],roger:['Just one more brick…'],pudding:['Zzzzz… amen… zzzzz…'],keith:['Kok-kok! I’m Keith!'],dog:['Woof! Zoom! Any prawns?']},
     town:{ben:['Ouch! Who put that there?'],gull:['Squawk! Fourteen chimneys. All present!'],bard:['What rhymes with prawn? Yawn? Dawn? Cornflakes?'],witch:['Hello, Salisbury! Sparkly wave!']},
@@ -1132,12 +1269,8 @@ function init3D(){
   function pop(txt,col,pos,life=1.6,size=1.6){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:word(txt,col),transparent:true,depthTest:false,fog:false}));sp.position.set(...pos);sp.userData={t:0,life,size};sp.renderOrder=10;scene.add(sp);fx.push(sp)}
 
   /* ================= pages ================= */
-  const at=(key,x,y,z,k,o)=>{const a=actors[key],u=a.userData;u.show=true;u.seen=tsec;if(!u.tex)ensureTex(a,false);u.k=k||1;u.noSh=!!(o&&o.noSh);u.gy=y;a.position.set(x,y,z);a.material.rotation=0;return a};
-  const look=(key,alt)=>{const a=actors[key],u=a.userData;if(alt&&!u.alt&&u.src.alt)ensureTex(a,true);const t=alt?u.alt:u.tex;if(t&&a.material.map!==t){a.material.map=t;a.material.needsUpdate=true}};
-  /* sprite pictures are drawn at 3x size, only when a page needs them, and let go again when unused */
-  function ensureTex(a,isAlt){const u=a.userData,k=isAlt?'loadingAlt':'loading';if(u[k])return;u[k]=true;const s=u.src;
-    svgTex(isAlt?s.alt:s.inner,s.vb,s.tw,s.th).then(t=>{u[k]=false;if(!t)return;if(isAlt)u.alt=t;else{u.tex=t;a.material.map=t;a.material.needsUpdate=true}})}
-  function dropOld(){Object.values(actors).forEach(a=>{const u=a.userData;if(u.tex&&tsec-u.seen>10){const s=u.src;[u.tex,u.alt].forEach(t=>t&&t.dispose());delete texCache[texKey(s.inner,s.vb,s.tw,s.th)];if(s.alt)delete texCache[texKey(s.alt,s.vb,s.tw,s.th)];u.tex=u.alt=null;a.material.map=null}})}
+  const at=(key,x,y,z,k,o)=>{const a=actors[key],u=a.userData;u.show=true;u.k=k||1;u.noSh=!!(o&&o.noSh);u.fly=u.noSh;u.gy=y;a.position.set(x,y,z);u.roll=0;return a};
+  const look=(key,alt)=>{const u=actors[key].userData;if(u.setAlt&&u.alt!==!!alt){u.alt=!!alt;u.setAlt(!!alt)}};
   const hp=(a,t,f=3,m=.08,ph=0)=>{a.position.y+=Math.abs(Math.sin(t*f+ph))*m;return a};
   const orb=(cx,cz,r,y,amp,sp,ty)=>t=>{const a=Math.sin(t*sp)*amp;return{cam:V(cx+Math.sin(a)*r,y+Math.sin(t*sp*.7)*.35,cz+Math.cos(a)*r),tgt:V(cx,ty,cz)}};
   const lap=(t,s=1.6,rx=5.6,rz=3,cz=-.5)=>[Math.cos(t*s)*rx,cz+Math.sin(t*s)*rz];
@@ -1222,14 +1355,14 @@ function init3D(){
       once:[[3.2,()=>pop('PRAWNS!','#f29bb0',[0,4.6,-2.4],2.4,1.8)]]},
     choir:{set:'hall',env:'hall',cam:V(0,2.7,7.2),tgt:V(0,2.1,-2.5),
       act:t=>{[['pr1',-4.4,-.6],['pr2',-2.8,-.6],['pr3',-1.2,-.6]].forEach(([k,x,z],i)=>hp(at(k,x,0,z),t,3.5,.06,i));
-        const kk=at('keithM',1.8,0,.2,1.25/.95);kk.position.y+=Math.abs(Math.sin(t*3))*.06;hp(at('ben',4.4,0,-.6),t,2.5,.08)},
+        const kk=at('keithM',1.8,0,.2,1.3);kk.position.y+=Math.abs(Math.sin(t*3))*.06;hp(at('ben',4.4,0,-.6),t,2.5,.08)},
       every:[[.9,n=>pop('♪',['#ffd84a','#fff','#ff9be0'][n%3],[-5+(n*1.7)%9,3.9+(n%2)*.5,-1.6],1.8,1.6)]]},
     cook:{set:'hall',env:'hall',show:['table','pies','crackers'],
       path:t=>{const k=ease(t/7);return{cam:V(-4+8*k,2.5,5.2),tgt:V(-4.2+8.4*k,1.9,-2.6)}},
       act:t=>{hp(at('cook',-5.2,0,-.6),t,2,.04);const c=at('cat',-.6,1.62,-2.3,.9);c.material.rotation=Math.sin(t*2)*.05},
       once:[[1.4,()=>pop('Mince pies!','#ffd84a',[-3.2,3.8,-2.4],2.2,1.4)],[4.6,()=>pop('Crackers!','#ff7ab0',[2.2,3.8,-2.4],2.2,1.4)]]},
     birdbishop:{set:'hall',env:'hall',cam:V(.4,2.4,5.8),tgt:V(.3,1.7,-1.6),
-      act:t=>{at('puddingZ',-2.2,0,-1.4,1.1);const m=t>2.3;at(m?'keithM':'keith',1.2,0,-1.2,1.35/.95);
+      act:t=>{at('puddingZ',-2.2,0,-1.4,1.1);const m=t>2.3;at(m?'keithM':'keith',1.2,0,-1.2,1.4);
         if(t>1.2&&t<2.3){const k=ease((t-1.2)/1.1);at('mitre',-1.2+2.6*k,2.6-.3*k+Math.sin(k*Math.PI)*.8,-1.3,1.3,{noSh:true})}},
       once:[[2.4,()=>{pop('BIRD BISHOP!','#ffd84a',[.4,4.4,-1.4],2.6,1.6);burst(1.5,2.4,-1.2,24,GOLDS,2.4)}]]},
     feast:{set:'hall',env:'hall',show:['table','sandwich','prawn13'],cam:V(0,2.4,7.6),tgt:V(0,1.9,-2.6),
@@ -1291,7 +1424,7 @@ function init3D(){
   const chip=document.createElement('div');chip.className='chip';chip.hidden=true;panel.appendChild(chip);
   function setPage(k){
     curKey=k;const nx=PG[k]||PG.cover;const sw=first||nx.set!==page.set;first=false;page=nx;pt=reduce?9:0;fired=new Set();everyN=[];bongN=0;userCam=false;
-    Object.values(actors).forEach(a=>{const u=a.userData;a.visible=false;u.show=false;u.k=1;u.n=0;a.material.rotation=0;if(u.tex){a.material.map=u.tex;a.material.needsUpdate=true}u.lines=((SAY[k]||{})[GRP[u.key]||u.key])||u.def});
+    Object.values(actors).forEach(a=>{const u=a.userData;a.visible=false;u.show=false;u.was=false;u.k=1;u.n=0;u.roll=0;if(u.alt&&u.setAlt){u.alt=false;u.setAlt(false)}u.lines=((SAY[k]||{})[GRP[u.key]||u.key])||u.def});
     fx.splice(0).forEach(s=>scene.remove(s));
     showSet(page.set);envSet(page.env,sw);
     Object.entries(OPT).forEach(([n,g])=>g.visible=!!(page.show&&page.show.includes(n)));
@@ -1307,24 +1440,24 @@ function init3D(){
     else{camT=0;freeLimits()}
   }
   W3.setPage=setPage;
+  W3.headOf=key=>{const a=actors[key];if(!a||!a.visible)return null;const v=a.position.clone();v.y+=2.0*a.userData.k*SC;v.project(camera);const r=canvas.getBoundingClientRect();return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]};
   /* tap a character */
   const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null;
   canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
   canvas.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=canvas.getBoundingClientRect();
     ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,camera);
-    const hits=ray.intersectObjects(Object.values(actors).filter(a=>a.visible&&a.userData.lines.length));if(!hits.length)return;
-    const a=hits[0].object,u=a.userData,line=u.lines[u.n++%u.lines.length];
+    const hits=ray.intersectObjects(Object.values(actors).filter(a=>a.visible&&a.userData.lines.length),true);if(!hits.length)return;
+    let a=hits[0].object;while(a&&!a.userData.key)a=a.parent;if(!a)return;const u=a.userData,line=u.lines[u.n++%u.lines.length];
     u.hop=0;if(window.sayAt)sayAt(line,e.clientX,e.clientY);try{speak(line,1,1,u.ch)}catch(err){}});
   function size(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
   new ResizeObserver(size).observe(canvas);size();
   /* loop */
-  const clock=new THREE.Clock();let tsec=0;
+  const clock=new THREE.Clock();let tsec=0,bornN=0;
   function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta());if(!W3.on||!page)return;if(!reduce)pt+=dt;tsec+=dt;
     if(envT<1){envT=Math.min(1,envT+dt/1.2);envApply(ease(envT))}
     scene.background.copy(E.bg);scene.fog.color.copy(E.bg);scene.fog.near=E.fn;scene.fog.far=E.ff;
     hemi.color.copy(E.hs);hemi.groundColor.copy(E.hg);hemi.intensity=E.hi;key.color.copy(E.kc);key.intensity=E.ki;moonL.intensity=E.mi;lamp.intensity=E.li+(page.set==='tower'?Math.sin(pt*7)*.06:0);warm.intensity=E.wi;
     haloM.opacity=E.glow*.85;starPts.material.opacity=E.stars;starPts.visible=E.stars>.02;sunSp.material.opacity=E.sun;sunSp.visible=E.sun>.02;moonSp.material.opacity=E.moon;moonSp.visible=E.moon>.02;winM.color.copy(E.win);hwinM.color.copy(E.win);
-    if(tsec-lastGc>3){lastGc=tsec;dropOld()}
     /* camera */
     if(!userCam){const g=page.path&&!reduce?page.path(pt):{cam:page.cam,tgt:page.tgt};
       if(camT<1){camT=Math.min(1,camT+dt/1.4);const k=ease(camT);camera.position.lerpVectors(camFrom,g.cam,k);controls.target.lerpVectors(tgtFrom,g.tgt,k);if(camT>=1)applyLimits()}
@@ -1347,10 +1480,20 @@ function init3D(){
     /* actors */
     Object.values(actors).forEach(a=>a.userData.show=false);lanterns.forEach(l=>l.visible=false);
     if(page.act)page.act(pt);
-    Object.values(actors).forEach(a=>{const u=a.userData;a.visible=u.show&&!!u.tex;a.material.color.copy(E.tint);
-      const sq=reduce?0:Math.sin(pt*3.2+u.ph)*.03+(u.hop!=null?Math.sin(u.hop/.35*Math.PI)*.12:0);a.scale.set(u.bs[0]*u.k*SC*(1-sq*.6),u.bs[1]*u.k*SC*(1+sq),1);
+    Object.values(actors).forEach(a=>{const u=a.userData;
+      if(u.show&&!u.was){u.born=reduce?-99:tsec+(bornN++%7)*.07;u.px=a.position.x;u.pz=a.position.z;u.spd=0;u.vx=0}
+      u.was=u.show;const age=tsec-u.born;a.visible=u.show&&age>=0;
+      if(!a.visible){u.sh.visible=false;return}
+      const mv=Math.hypot(a.position.x-u.px,a.position.z-u.pz)/Math.max(dt,.001),vx=(a.position.x-u.px)/Math.max(dt,.001);u.px=a.position.x;u.pz=a.position.z;
+      const kk=Math.min(1,dt*8);u.spd+=(Math.min(mv,7)-u.spd)*kk;u.vx+=(Math.max(-7,Math.min(7,vx))-u.vx)*kk;
+      const w=reduce?0:Math.min(1,u.spd/2.2);u.wk+=dt*(5+u.spd*1.8);
+      let tgt=0;if(!u.noFace){tgt=Math.max(-.9,Math.min(.9,Math.atan2(camera.position.x-a.position.x,camera.position.z-a.position.z)));if(u.spd>.7)tgt+=Math.sign(u.vx)*.6*Math.min(1,u.spd/2.5)}
+      u.yaw+=(tgt-u.yaw)*kk;u.yawG.rotation.y=u.yaw;a.rotation.z=u.roll;
+      const p=Math.min(1,age/.5),pp=p<1?1+2.7*Math.pow(p-1,3)+1.7*Math.pow(p-1,2):1;
+      const sq=reduce?0:Math.sin(pt*3.2+u.ph)*.012+(u.hop!=null?Math.sin(u.hop/.35*Math.PI)*.1:0);const f=u.k*SC*Math.max(.001,pp);a.scale.set(f*(1-sq*.6),f*(1+sq),f*(1-sq*.6));
       if(u.hop!=null){u.hop+=dt;if(u.hop<.35)a.position.y+=Math.sin(u.hop/.35*Math.PI)*.35;else u.hop=null}
-      u.sh.visible=a.visible&&!u.noSh&&page.set!=='none';u.sh.position.set(a.position.x,u.gy+.03,a.position.z);u.sh.scale.setScalar(u.k*SC)});
+      u.rig.anim({t:reduce?0:tsec,w,wk:u.wk,ph:u.ph,s:Math.sin(u.wk)*w*.7,fly:u.fly});
+      u.sh.visible=!u.noSh&&page.set!=='none'&&(u.shr!==0);u.sh.position.set(a.position.x,u.gy+.03,a.position.z);u.sh.scale.setScalar(u.k*SC*Math.max(.001,pp))});
     /* particles and words */
     for(let k=fx.length-1;k>=0;k--){const s=fx[k],u=s.userData;u.t+=dt;const p=Math.min(1,u.t/.25),sc=u.size*(p<1?.3+.7*p:1);s.scale.set(sc*3.2,sc,1);s.position.y+=dt*.25;s.material.opacity=u.t>u.life-.4?Math.max(0,(u.life-u.t)/.4):1;if(u.t>u.life){scene.remove(s);fx.splice(k,1)}}
     if(snowPts.visible&&!reduce){for(let k=0;k<SN;k++){snowPos[k*3+1]-=dt*(1.1+(k%5)*.18);snowPos[k*3]+=Math.sin(tsec*.7+snowSeed[k])*dt*.35;if(snowPos[k*3+1]<0)snowPos[k*3+1]=14}snowGeo.attributes.position.needsUpdate=true}
@@ -1368,10 +1511,45 @@ function sayAt(text,cx,cy){const r=panel.getBoundingClientRect();const old=panel
   el.style.left=Math.max(w/2+8,Math.min(r.width-w/2-8,cx-r.left))+'px';el.style.top=Math.max(el.offsetHeight+10,cy-r.top)+'px';
   setTimeout(()=>el.remove(),2200)}
 const modeBtn=document.getElementById('mode');
-const _render=render;render=function(){_render();if(W3.on&&W3.setPage)W3.setPage(P[i].s)};
+let setDelay=0;
+function greet(){if(!W3.on||P[i].s!=='cover')return;const h=W3.headOf&&W3.headOf('bridgeyS');if(!h)return;const t='I am Lord Bridgey!';sayAt(t,h[0],h[1]);try{speak(t,1,1,'bridgey')}catch(e){}}
+const _render=render;render=function(){_render();cap.scrollTop=0;if(W3.on&&W3.setPage){const k=P[i].s;if(setDelay){setTimeout(()=>{if(P[i].s===k)W3.setPage(k)},setDelay)}else W3.setPage(k);if(k==='cover')setTimeout(greet,setDelay+1100)}};
 let ok=false;try{ok=init3D()}catch(e){console.error(e);ok=false}
-if(ok){panel.classList.add('is3d');modeBtn.hidden=false;W3.setPage(P[i].s);
+if(ok){panel.classList.add('is3d');modeBtn.hidden=false;W3.setPage(P[i].s);setTimeout(greet,1500);
   modeBtn.addEventListener('click',()=>{W3.on=!W3.on;panel.classList.toggle('is3d',W3.on);modeBtn.textContent=W3.on?'Just read':'Back to 3D';
     document.getElementById('hint').textContent=W3.on?'Drag to look around. Tap a character to hear them.':'Tap the characters to hear them talk.';if(W3.on)W3.setPage(P[i].s)})}
 else{document.getElementById('hint').textContent='3D isn’t available on this device, so here is the picture book.'}
+
+/* ===== turning the page like a book: only in the side-by-side layout, and not with reduced motion ===== */
+const wideMQ=matchMedia('(min-width:820px)'),calmMQ=matchMedia('(prefers-reduced-motion: reduce)'),capwrap=document.querySelector('.capwrap');
+let turning=false;
+const canTurn=()=>wideMQ.matches&&!calmMQ.matches&&!!capwrap.animate;
+function turn(n,d){turning=true;capwrap.classList.add('turning');
+  const dur=900,mk=html=>{const c=cap.cloneNode(false);c.removeAttribute('id');c.removeAttribute('aria-live');c.innerHTML=html;c.style.fontSize=cap.style.fontSize;return c};
+  const fl=document.createElement('div');fl.className='flip';
+  const oldHtml=cap.innerHTML,oldSize=cap.style.fontSize;
+  let finish,front,back;
+  setDelay=330;i=n;render();setDelay=0;
+  if(d>0){front=mk(oldHtml);front.style.fontSize=oldSize;back=document.createElement('div');back.className='caption back'}
+  else{const nh=cap.innerHTML,ns=cap.style.fontSize;cap.innerHTML=oldHtml;cap.style.fontSize=oldSize;
+    front=mk(nh);front.style.fontSize=ns;back=mk(nh);back.style.fontSize=ns;back.classList.add('back');
+    finish=()=>{cap.innerHTML=nh;cap.style.fontSize=ns}}
+  fl.append(front,back);capwrap.appendChild(fl);
+  const t0=performance.now(),ez=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+  (function step(){const p=Math.min(1,(performance.now()-t0)/dur),e=ez(p),ang=d>0?-180*e:-180*(1-e),past=Math.abs(ang)>90;
+    fl.style.transform=`rotateY(${ang}deg)`;front.style.visibility=past?'hidden':'visible';back.style.visibility=past?'visible':'hidden';
+    const o=d>0?(p>.6?1-(p-.6)/.4:1):(p<.4?p/.4:1);front.style.opacity=back.style.opacity=o;
+    if(p<1)requestAnimationFrame(step)})();
+  /* the picture leaps out of the page as the new one opens */
+  const s=d>0?1:-1,P3='perspective(1100px) ';
+  panel.animate([{transform:P3+'rotateY(0) scale(1)',offset:0},{transform:P3+`rotateY(${-12*s}deg) scale(.9)`,filter:'brightness(.8)',offset:.3},{transform:P3+`rotateY(${5*s}deg) translateZ(70px) scale(1.04)`,filter:'brightness(1.08)',boxShadow:'14px 22px 0 var(--frame), 0 34px 44px rgba(0,0,0,.4)',offset:.62},{transform:P3+'rotateY(0) scale(1)',filter:'brightness(1)',offset:1}],{duration:dur+150,easing:'ease-in-out'});
+  setTimeout(()=>{if(finish)finish();fl.remove();capwrap.classList.remove('turning');turning=false},dur+30)}
+const _go=go;
+go=function(d){if(turning)return;if(!canTurn())return _go(d);const n=i+d;if(n<0)return;turn(n>=P.length?0:n,d)};
+/* start again, after asking */
+const rdlg=document.getElementById('rdlg');
+function restartStory(){if(turning)return;if(i===0){greet();return}if(canTurn())turn(0,-1);else{i=0;render()}}
+document.getElementById('restart').addEventListener('click',()=>{
+  if(rdlg&&rdlg.showModal){rdlg.returnValue='';rdlg.showModal()}else if(confirm('Start the story again from the beginning?'))restartStory()});
+if(rdlg)rdlg.addEventListener('close',()=>{if(rdlg.returnValue==='yes')restartStory()});
 </script>
