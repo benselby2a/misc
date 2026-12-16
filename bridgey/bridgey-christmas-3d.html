@@ -156,6 +156,7 @@ h1 span{color:var(--accent)}
 
 /* ===== landscape: the whole screen is an open book, picture on the left page, story on the right ===== */
 .voicesBtn{display:none}
+body:not(.first) #voices,body:not(.first) #voicesBtn{display:none!important}
 body.bookmode{margin:0;padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));height:100vh;height:100dvh;overflow:hidden;box-sizing:border-box;background:radial-gradient(ellipse at 50% 40%,#5a4030 0%,#2a1c14 80%);--fg:#2b2233;--card:#fffdf7;--muted:#5f586c;color:#2b2233}
 .bookmode .book{max-width:none;height:100%;margin:0;gap:0;display:block}
 .bookmode h1,.bookmode .bar,.bookmode .hint,.bookmode .book>p,.bookmode .voices{display:none}
@@ -1594,7 +1595,9 @@ function sayAt(text,cx,cy){const r=panel.getBoundingClientRect();const old=panel
   setTimeout(()=>el.remove(),2200)}
 let setDelay=0;
 function greet(){if(!W3.on||P[i].s!=='cover')return;const h=W3.headOf&&W3.headOf('bridgeyS');if(!h)return;const t='I am Lord Bridgey!';sayAt(t,h[0],h[1]);try{speak(t,1,1,'bridgey')}catch(e){}}
-const _render=render;render=function(){_render();cap.scrollTop=0;if(W3.on&&W3.setPage){const k=P[i].s;if(setDelay){setTimeout(()=>{if(P[i].s===k)W3.setPage(k)},setDelay)}else W3.setPage(k);if(k==='cover')setTimeout(greet,setDelay+1100)}};
+const updVoices=()=>{const f=i===0;document.body.classList.toggle('first',f);if(!f)document.body.classList.remove('showv');const v=document.getElementById('voices');if(!f&&v)v.open=false};
+const _render=render;render=function(){_render();updVoices();cap.scrollTop=0;if(W3.on&&W3.setPage){const k=P[i].s;if(setDelay){setTimeout(()=>{if(P[i].s===k)W3.setPage(k)},setDelay)}else W3.setPage(k);if(k==='cover')setTimeout(greet,setDelay+1100)}};
+updVoices();
 let ok=false;try{ok=init3D()}catch(e){console.error(e);ok=false}
 if(ok){panel.classList.add('is3d');W3.setPage(P[i].s);setTimeout(greet,1500);}
 else{document.getElementById('hint').textContent='3D isn’t available on this device, so here is the picture book.'}
