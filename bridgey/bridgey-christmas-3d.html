@@ -188,7 +188,7 @@ body.bookmode{margin:0;padding:max(12px,env(safe-area-inset-top,0px)) max(12px,e
   <div class="spread">
   <div class="left">
   <div class="panel" id="panel"><div id="stage"></div></div>
-  <div class="viewbar"><p class="hint" id="hint">Drag to look around. Tap a character to hear them.</p><div class="vbtns"><button class="btn ghost voicesBtn" id="voicesBtn" type="button">Voices</button><button class="btn ghost" id="restart" type="button">Restart</button><button class="btn ghost" id="mode" type="button" hidden>Just read</button></div></div>
+  <div class="viewbar"><p class="hint" id="hint">Drag to look around. Tap a character to hear them.</p><div class="vbtns"><button class="btn ghost" id="fsBtn" type="button" hidden>Full screen</button><button class="btn ghost voicesBtn" id="voicesBtn" type="button">Voices</button><button class="btn ghost" id="restart" type="button">Restart</button><button class="btn ghost" id="mode" type="button" hidden>Just read</button></div></div>
   <dialog id="rdlg" aria-labelledby="rdq"><form method="dialog"><p id="rdq">Start the story again from the beginning?</p><div class="row"><button class="btn ghost" value="no">Keep reading</button><button class="btn" value="yes" autofocus>Yes, start again</button></div></form></dialog>
   </div>
   <div class="right">
@@ -1633,6 +1633,12 @@ const bookMQ=matchMedia('(min-width:820px) and (orientation:landscape)');
 const setBook=()=>{document.body.classList.toggle('bookmode',bookMQ.matches);if(!bookMQ.matches)document.body.classList.remove('showv');window.dispatchEvent(new Event('resize'));try{fitText()}catch(e){}};
 (bookMQ.addEventListener?bookMQ.addEventListener('change',setBook):bookMQ.addListener(setBook));setBook();
 document.getElementById('voicesBtn').addEventListener('click',()=>document.body.classList.toggle('showv'));
+/* full screen (not offered where the browser can't do it, e.g. iPhone) */
+const fsBtn=document.getElementById('fsBtn'),de=document.documentElement,fsReq=de.requestFullscreen||de.webkitRequestFullscreen,fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+if(fsReq){fsBtn.hidden=false;
+  fsBtn.addEventListener('click',()=>{try{if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const r=fsReq.call(de);if(r&&r.catch)r.catch(()=>{})}}catch(e){}});
+  const fsChange=()=>{fsBtn.textContent=fsEl()?'Exit full screen':'Full screen';setTimeout(()=>{window.dispatchEvent(new Event('resize'));try{fitText()}catch(e){}},150)};
+  document.addEventListener('fullscreenchange',fsChange);document.addEventListener('webkitfullscreenchange',fsChange)}
 /* start again, after asking */
 const rdlg=document.getElementById('rdlg');
 function restartStory(){if(turning)return;if(i===0){greet();return}if(canTurn())turn(0,-1);else{i=0;render()}}
