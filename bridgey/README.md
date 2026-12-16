@@ -5,7 +5,7 @@ Illustrated, animated picture-book comics about Lord Bridgey of Old Sarum, for c
 - `bridgey-comic.html`: Lord Bridgey and the Cursed Prawn Sandwich (about 15–18 minutes)
 - `bridgey-fireworks.html`: the sequel, Lord Bridgey and the Fifth of November (about 13 minutes)
 - `bridgey-christmas.html`: Lord Bridgey and the Christmas Clock (about 14 minutes)
-- `bridgey-christmas-3d.html`: the whole Christmas Clock story (all 31 pages) as a 3D adventure: drag to look around, tap characters to hear them, "Just read" for the flat book
+- `bridgey-christmas-3d.html`: the whole Christmas Clock story (all 30 pages) as a 3D adventure: drag to look around, tap characters to hear them, "Just read" for the flat book
 - `bridgey-quiz.html`: a three-question picture quiz on the first story
 
 ## Website

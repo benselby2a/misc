@@ -19,7 +19,7 @@
 4. A mix-up or mystery (a curse, a "plot" in the cellar) that turns out to be harmless or kind.
 5. A big finish in the sky, usually involving a prawn sandwich.
 6. Cosy ending, then "The End."
-7. A final **Real or made up?** page for the 8-year-olds, separating true history from the made-up bits.
+7. A final **Real or made up?** page for the 8-year-olds, separating true history from the made-up bits (the Christmas story leaves this out).
 
 ## Real history used so far
 - Old Sarum: Iron Age hill fort with giant earth rings; Romans, Saxons, Normans; a castle on the mound and the first cathedral inside the rings. The cathedral roof was damaged by a storm soon after it was finished, water was scarce, and soldiers really did lock the clergy out. The cathedral moved down to the meadow and New Sarum (Salisbury) grew there; the real legend says the spot was chosen by an arrow. Salisbury has the tallest spire in England.
