@@ -39,6 +39,14 @@ h1 span{color:var(--accent)}
 .caption .rhyme{font-style:italic;padding-left:14px;border-left:4px solid var(--accent)}
 .caption .end{font-family:var(--f-display);font-weight:800;font-size:1.3em}
 .caption .note{font-size:.88em;color:var(--muted)}
+@supports (-moz-appearance:none){.capwrap .caption{scrollbar-width:auto;scrollbar-color:var(--accent) rgba(43,34,51,.12)}}
+.capwrap .caption::-webkit-scrollbar{width:14px}
+.capwrap .caption::-webkit-scrollbar-track{background:rgba(43,34,51,.12);border-radius:8px}
+.capwrap .caption::-webkit-scrollbar-thumb{background:var(--accent);border-radius:8px;border:3px solid #f8f0dc;min-height:48px}
+.morehint{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:6;display:none;background:var(--accent);color:#fff;border:3px solid #2b2233;border-radius:999px;padding:3px 14px;font-family:var(--f-display);font-weight:800;font-size:.85rem;box-shadow:2px 2px 0 #2b2233;cursor:pointer;animation:morebob 1.2s ease-in-out infinite}
+.capwrap.more .morehint{display:block}
+@keyframes morebob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,4px)}}
+@media (prefers-reduced-motion:reduce){.morehint{animation:none}}
 .caption .lead{font-family:var(--f-display);font-size:1.12em}
 .nav{display:flex;align-items:center;gap:10px}
 .nav .iconbtn{padding:.35em .55em;line-height:0}
@@ -1701,6 +1709,13 @@ function sayAt(text,cx,cy){const r=panel.getBoundingClientRect();const old=panel
   el.style.left=Math.max(w/2+8,Math.min(r.width-w/2-8,cx-r.left))+'px';el.style.top=Math.max(el.offsetHeight+10,cy-r.top)+'px';
   setTimeout(()=>el.remove(),2200)}
 let setDelay=0;
+(function(){const w=document.querySelector('.capwrap'),c=document.getElementById('cap');if(!w||!c)return;
+  const b=document.createElement('button');b.type='button';b.className='morehint';b.textContent='More ↓';b.setAttribute('aria-label','Scroll down for more of the story');w.appendChild(b);
+  const upd=()=>{const o=c.scrollHeight>c.clientHeight+6&&c.scrollTop+c.clientHeight<c.scrollHeight-8;w.classList.toggle('more',o)};
+  b.addEventListener('click',()=>c.scrollBy({top:c.clientHeight*.8,behavior:'smooth'}));
+  c.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);
+  new MutationObserver(()=>{c.scrollTop=0;setTimeout(upd,60);setTimeout(upd,1100)}).observe(c,{childList:true,subtree:true});
+  if(window.ResizeObserver)new ResizeObserver(upd).observe(c);setTimeout(upd,300)})();
 function greet(){if(!W3.on||P[i].s!=='cover')return;const h=W3.headOf&&W3.headOf('bridgeyS');if(!h)return;const t='I am Lord Bridgey!';sayAt(t,h[0],h[1]);try{speak(t,1,1,'bridgey')}catch(e){}}
 const updVoices=()=>{const f=i===0;document.body.classList.toggle('first',f);if(!f)document.body.classList.remove('showv');const v=document.getElementById('voices');if(!f&&v)v.open=false};
 const _render=render;render=function(){_render();updVoices();cap.scrollTop=0;if(W3.on&&W3.setPage){const k=P[i].s;if(setDelay){setTimeout(()=>{if(P[i].s===k)W3.setPage(k)},setDelay)}else W3.setPage(k);if(k==='cover')setTimeout(greet,setDelay+1100)}};
