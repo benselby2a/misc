@@ -586,7 +586,7 @@ panic:()=>nightSky()+snow(12)+snowGround(222)+roger(100,252,1.15,{say:'If it nev
   mincepies(290,232,1.2)+pudding(290,226,.8,{sleepy:true,cls:'shake',say:'Oof! Mince pies!'})+bubble(10,22,'Christmas can’t come!',100,100)+sfx(300,80,'SPLAT!',30,8,'#ffd84a'),
 crack:()=>towerInside()+cog(150,140,70,'#a87a4a',{crack:true})+lanternGlow(60,100)+
   gull(300,120,1.7,{cls:'bob',say:'Squawk! The cog is cracked!'})+bubble(214,24,'It’s cracked!',300,90),
-legocog:()=>towerInside()+lanternGlow(200,60)+cog(200,170,38,'#d62f3a',{lego:true})+brick(250,220,20,10,'#d62f3a')+brick(276,224,14,8,'#d62f3a')+
+legocog:()=>nightSky()+snow(18)+cathedralNight(200,206,.5)+snowGround(222)+lanternGlow(200,200)+cog(200,196,34,'#d62f3a',{lego:true})+brick(250,240,20,10,'#d62f3a')+brick(276,244,14,8,'#d62f3a')+
   bridgey(80,254,1.05,{mode:'wide',say:'Clickety-clack! One Lego cog!'})+roger(330,254,1,{say:'It fits exactly!'}),
 dogrun:()=>nightSky()+snow(24)+cathedralNight(290,226,.6)+snowGround(226)+dog(150,240,1.1,{say:'Woof! Special delivery!'})+jumper(150,240,1.1)+
   `<g transform="translate(212 186)">${cog(0,0,12,'#d62f3a',{lego:true})}</g>`+sfx(80,80,'ZOOM!',30,-8,'#fff'),
@@ -632,7 +632,7 @@ const P=[
 {s:'stop',t:`<p class="loud">CLUNK.</p><p>Then nothing. No tick. No tock. Nobody spoke. Even the snow seemed to hold its breath.</p><p>Lord Bridgey looked at his watch. It was five minutes to midnight, and the great clock had stopped.</p>`},
 {s:'panic',t:`<p>"Oh no!" cried Bishop Roger. "If the clock never strikes midnight, Christmas can't come, and neither can the feast!"</p><p>There was a gasp from the crowd. Ben dropped his lantern. Keith dropped his music. And Bishop Pudding was so shocked that he fainted, backwards, right into the mince pies. <i>SPLAT!</i></p>`},
 {s:'crack',t:`<p>"Leave it to me!" said Louise. She flew up, up, up through the snowflakes, in through the little window at the top of the tower, and peered at the great wooden wheels through her glasses.</p><p>"Squawk! I can see the problem!" she called. "One of the cogs has cracked in the cold!"</p><p><i>Four minutes to midnight.</i></p>`},
-{s:'legocog',t:`<p>"Wait!" said Lord Bridgey, tapping his crown. "I know exactly what to do!" He reached into his royal pocket and pulled out a bag that went <i>clickety-clack</i>. His Lego!</p><p>By the light of a lantern, Lord Bridgey and Bishop Roger clicked bricks together, round and round, counting every tooth, until they had built a bright red Lego cog exactly the same size as the cracked one.</p><p>"It's perfect," said Bishop Roger. "But who's fast enough to get it up the tower before midnight?"</p><p><i>Three minutes to midnight.</i></p>`},
+{s:'legocog',t:`<p>Down in the snow, Lord Bridgey tapped his crown. "Wait!" he said. "I know exactly what to do!" He reached into his royal pocket and pulled out a bag that went <i>clickety-clack</i>. His Lego!</p><p>By the light of a lantern, Lord Bridgey and Bishop Roger clicked bricks together, round and round, counting every tooth, until they had built a bright red Lego cog exactly the same size as the cracked one.</p><p>"It's perfect," said Bishop Roger. "But who's fast enough to get it up the tower before midnight?"</p><p><i>Three minutes to midnight.</i></p>`},
 {s:'dogrun',t:`<p>There was a bark. A flash of red cape. A blur of fluffy ears, and a Christmas jumper.</p><p>It was <b>SUPER DOG!</b> <i>Woof!</i> He took the Lego cog in his mouth and zoomed through the snow, <i>whoosh</i>, faster than a horse, faster than an arrow, faster than a sleigh, and bounded up all 332 steps of the tower without stopping once.</p><p><i>Two minutes to midnight!</i></p>`},
 {s:'noreach',t:`<p>Up in the tower, Super Dog slid the Lego cog into place, while the others came puffing up the stairs behind him. It fitted perfectly.</p><p>But the clock still didn't move. "The pendulum needs a push to start it," said Bishop Roger. "And it's right up there."</p><p>Lord Bridgey stretched. Bishop Roger jumped. Louise pushed with her beak, but she wasn't heavy enough. Keith hopped as high as he could. "Kok-kok!" he said, which meant "Not high enough." It was much too high. Who could possibly reach?</p><p><i>One minute to midnight!</i></p>`},
 {s:'ladder',t:`<p>Then everybody turned and looked at Ben.</p><p>"Me?" said Ben. "I'm the tallest person in Wiltshire!" He grabbed a ladder and started to climb.</p><p>"Careful, Ben!" called the cook, hurrying over. "Somebody hold the ladder." The cook looked up at Ben's long, long legs. She gulped. "I'll hold the ladder," she said, holding on tight.</p><p><i>Thirty seconds to midnight!</i></p>`},
@@ -1369,7 +1369,7 @@ function init3D(){
   };
   const SETLIGHT={tower:{lamp:[-1.2,1.4,-.6,10],warm:[2,6,-1,16]},square:{lamp:[0,3.4,3.5,18],warm:[0,9,-4,26]},hall:{lamp:[0,6,1,18],warm:[0,3,-4,16]}};
   const CHIPS={stop:'11:55 · five minutes to midnight',panic:'11:55 · five minutes to midnight',crack:'Four minutes to midnight',legocog:'Three minutes to midnight',dogrun:'Two minutes to midnight!',noreach:'One minute to midnight!',ladder:'Seconds to go!',bonk:'Hurry, Ben!',midnight:'Midnight, with three seconds to spare!'};
-  const CLK={eve:t=>[11,50+Math.min(t,10)*.5],panic:[11,55],louise:[9,30],sleigh:[12,0],party:[12,0],carol:[12,0],end:[12,0]};
+  const CLK={eve:t=>[11,50+Math.min(t,10)*.5],panic:[11,55],legocog:[11,57],louise:[9,30],sleigh:[12,0],party:[12,0],carol:[12,0],end:[12,0]};
   let curKey='cover';
   const T=(o)=>({set:'tower',env:'tower',...o});
   const PG={
@@ -1469,8 +1469,8 @@ function init3D(){
     crack:T({cam:V(2.4,4.5,1.4),tgt:V(.4,4.4,-4.4),mount:'crack',
       act:t=>{const k=ease(t/2.2),a=at('louise',-4.4+4.4*k,5.4-.1*k+Math.sin(t*6)*.08,-4.4+.9*k,1,{noSh:true});a.material.rotation=Math.sin(t*5)*.08},
       once:[[2.4,()=>pop('CRACK!','#fff',[1.6,3.2,-3.6],2.2,1.2)]]}),
-    legocog:T({cam:V(-.5,2.3,4),tgt:V(-.5,1,-1),mount:'crack',floorLego:true,
-      act:t=>{hp(at('bridgeyW',-2.3,0,-.7),t,3,.06);at('roger',1.3,0,-.7)}}),
+    legocog:{set:'square',env:'night',snow:.9,cam:V(0,2,6.2),tgt:V(0,1.5,-3),floorLego:true,legoPos:[-.1,1,1.2],
+      act:t=>{hp(at('bridgeyW',-1.7,0,1.6),t,3,.06);at('roger',1.5,0,1.6);const l=lanterns[0];l.position.set(.9,.3,2.4);l.visible=true}},
     dogrun:T({cam:V(-1.2,2.6,6.2),tgt:V(-1.8,1.2,-1),mount:'crack',carryLego:true,
       act:t=>{const k=ease(t/2.6);const a=at('dog',-6.4+6.8*k,0,2.4-5.4*k);a.position.y+=Math.abs(Math.sin(t*9))*.25*(k<1?1:0);a.material.rotation=k<1?Math.sin(t*9)*.06:0},
       once:[[.2,()=>pop('ZOOM!','#fff',[-4.5,2.6,1.6],1.6)]]}),
@@ -1517,6 +1517,7 @@ function init3D(){
     chip.hidden=!CHIPS[k];chip.textContent=CHIPS[k]||'';
     camFrom=camera.position.clone();tgtFrom=controls.target.clone();
     spin=page.spin===1||page.spin==='stop'?.5:0;swingAmp=page.swing===1||page.swing==='stop'?.22:0;bellAmp=0;
+    if(!window.__lh&&lego.parent&&lego.parent!==scene)window.__lh=lego.parent;if(window.__lh)(page.floorLego?scene:window.__lh).add(lego);
     cogC.visible=page.mount==='crack';lego.visible=!!(page.mount==='lego'||page.floorLego||page.carryLego);
     if(page.mount==='lego'){lego.position.set(.95,4,-4.6);lego.rotation.set(0,0,0);lego.scale.setScalar(1)}
     ladder.visible=!!page.ladder;
@@ -1547,12 +1548,12 @@ function init3D(){
       if(camT<1){camT=Math.min(1,camT+dt/1.4);const k=ease(camT);camera.position.lerpVectors(camFrom,g.cam,k);controls.target.lerpVectors(tgtFrom,g.tgt,k);if(camT>=1)applyLimits()}
       else if(page.path&&!reduce){camera.position.copy(g.cam);controls.target.copy(g.tgt)}}
     if(page.set==='square'){const c=CLK[curKey]||[10,10],v=typeof c==='function'?c(pt):c;setClock(v[0],v[1])}
+    if(page.floorLego){const k=ease(pt/1.2);const lp=page.legoPos||[-.5,.9,-.8];lego.position.set(lp[0],lp[1]+Math.sin(pt*2)*.05,lp[2]);lego.scale.setScalar(.2+.6*k);lego.rotation.set(0,Math.sin(pt)*.3,0)}
     /* tower machinery */
     if(page.set==='tower'){
       if(page.spin==='stop')spin=Math.max(0,.5*(1-pt/1.3));if(page.swing==='stop')swingAmp=Math.max(0,.22*(1-pt/1.3));
       if(page.spinAt&&pt>page.spinAt)spin=Math.min(.5,spin+dt*.4);if(page.swingAt&&pt>page.swingAt)swingAmp=Math.min(.26,swingAmp+dt*.6);
       if(!reduce){cogA.rotation.z+=spin*dt;cogB.rotation.z-=spin*dt*1.87;cogC.rotation.z-=spin*dt*1.33;if(page.mount==='lego')lego.rotation.z-=spin*dt*1.33;pend.rotation.z=Math.sin(pt*2.4)*swingAmp}
-      if(page.floorLego){const k=ease(pt/1.2);lego.position.set(-.5,.9+Math.sin(pt*2)*.05,-.8);lego.scale.setScalar(.2+.6*k);lego.rotation.set(0,Math.sin(pt)*.3,0)}
       if(page.carryLego&&actors.dog.visible){const d=actors.dog.position;lego.scale.setScalar(.35);lego.position.set(d.x+.55,d.y+.75,d.z+.05);lego.rotation.set(0,0,0)}
       if(page.bongs){bellAmp=.35;if(!reduce&&pt>.6+bongN*.75&&bongN<12){bongN++;pop(bongN===12?'MIDNIGHT!':'BONG!',bongN===12?'#ff7ab0':'#ffd84a',[4.6+(Math.random()-.5)*1.5,5.4+Math.random()*1.4,-2.4],1.4,bongN===12?2.2:1.3)}}
       bell.rotation.z=reduce?0:Math.sin(pt*3.2)*bellAmp;
