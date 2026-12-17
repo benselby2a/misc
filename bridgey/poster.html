@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lord Bridgey and the Christmas Clock: poster</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&family=Lora:ital,wght@0,500;0,700;1,500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&family=Lora:ital,wght@0,500;0,700;1,500&family=Fredoka:wght@600&display=swap">
 <style>
 html,body{margin:0;background:#2a2150;min-height:100%}
 body{display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px;font-family:'Lora',Georgia,serif;color:#f8f0dc}
@@ -337,7 +337,7 @@ const clockFace=(x,y,r)=>{const tk=[...Array(12)].map((_,i)=>`<path d="M0 ${-r+4
   return `<g transform="translate(${x} ${y})"><circle r="${r+5}" fill="#8a5a44" ${OL}/><circle r="${r}" fill="#fff8e6" ${OL}/>${tk}<path d="M0 0 L${(-r*.42).toFixed(1)} ${(-r*.5).toFixed(1)}" stroke="${K}" stroke-width="5" stroke-linecap="round"/><path d="M0 0 V${-r*.78}" stroke="#d62f3a" stroke-width="3.4" stroke-linecap="round"/><circle r="3.4" fill="${K}"/></g>`};
 const ribbon=(y,h,txt,sub)=>`<g><path d="M-10 ${y} H610 V${y+h} H-10 Z" fill="#d62f3a" ${OL}/><path d="M-10 ${y+7} H610" stroke="#ffd84a" stroke-width="3" stroke-dasharray="10 8"/><path d="M-10 ${y+h-7} H610" stroke="#ffd84a" stroke-width="3" stroke-dasharray="10 8"/>
   <text x="300" y="${y+h/2-1}" text-anchor="middle" font-family="Grandstander,sans-serif" font-weight="800" font-size="25" fill="#fff8e6">${txt}</text>
-  <text x="300" y="${y+h/2+22}" text-anchor="middle" font-family="Lora,Georgia,serif" font-weight="700" font-size="15.5" fill="#ffe9a8">${sub}</text></g>`;
+  <text x="300" y="${y+h/2+22}" text-anchor="middle" font-family="Fredoka,Grandstander,sans-serif" font-weight="600" font-size="19" letter-spacing=".4" fill="#ffe9a8">${sub}</text></g>`;
 const POSTER=()=>defs()+`<rect width="600" height="880" fill="url(#night)"/>`+
   `<rect y="470" width="600" height="140" fill="#3a3f78" opacity=".45"/>`+bigStars()+
   `<g transform="translate(468 312) scale(2.7)"><circle r="26" fill="#fff3b0" opacity=".16"/>${moon(0,0)}</g>`+
