@@ -15,3 +15,4 @@ Open `index.html` (or the GitHub Pages site) for a launcher page that links to e
 ## Plans
 
 - `PLAN-3D.md`: plan for the 3D Christmas story (built; see the status line in the file).
+- `poster.html` / `poster.png`: a promotional poster for the Christmas Clock story, drawn with the book's own SVG characters (print it from the page, or use the PNG).
