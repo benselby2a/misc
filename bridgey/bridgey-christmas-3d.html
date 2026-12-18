@@ -1740,7 +1740,9 @@ const canTurn=()=>wideMQ.matches&&!calmMQ.matches&&!!capwrap.animate;
 function turn(n,d){turning=true;capwrap.classList.add('turning');
   const dur=2800,N=10,bend=3.2,W=capwrap.clientWidth,H=capwrap.clientHeight,sw=W/N;
   const oldHtml=cap.innerHTML,oldSize=cap.style.fontSize,oldKey=P[i].s;
+  const oc=count.textContent,on=next.textContent,opd=prev.disabled;
   setDelay=d>0?dur+60:Math.round(dur*.7);i=n;render();setDelay=0;
+  const nc=count.textContent,nn=next.textContent,npd=prev.disabled;count.textContent=oc;next.textContent=on;prev.disabled=opd;let navDone=false;const navNow=()=>{if(navDone)return;navDone=true;count.textContent=nc;next.textContent=nn;prev.disabled=npd};
   const newHtml=cap.innerHTML,newSize=cap.style.fontSize,newKey=P[i].s;
   if(d<0){cap.innerHTML=oldHtml;cap.style.fontSize=oldSize}
   const txtHtml=d>0?oldHtml:newHtml,txtSize=d>0?oldSize:newSize,picKey=d>0?newKey:oldKey;
@@ -1761,12 +1763,13 @@ function turn(n,d){turning=true;capwrap.classList.add('turning');
     strips.forEach((o,k)=>{o.s.style.transform='rotateY('+(k?dl:th)+'deg)';const a=(th+k*dl)*Math.PI/180,sd=(Math.abs(Math.sin(a))*.17).toFixed(3);o.fs.style.opacity=sd;o.bs.style.opacity=sd});
     const fo=d>0?(el<dur?1:cl(1-(el-dur)/fade)):cl(el/(dur*.18));root.style.setProperty('--fo',fo.toFixed(3));
     const xe=W*Math.max(0,Math.cos(th*Math.PI/180));sh.style.width=xe+'px';sh.style.opacity=(u>0&&u<.5?Math.sin(u*Math.PI)*.9:0).toFixed(3);
-    if(d>0)cap.style.opacity=cl((u-.55)/.4).toFixed(3);
+    if(el>dur*.5)navNow();
+    if(d>0)cap.style.opacity=(el<dur?0:cl((el-dur)/fade)).toFixed(3);
     if(alive&&el<dur+fade+40)requestAnimationFrame(step)})();
   /* the left page fades to paper while the leaf turns, then the new scene fades up */
   const out=panel.animate([{opacity:1},{opacity:0}],{duration:dur*(d>0?.6:.4),delay:d>0?0:dur*.08,easing:'ease-in',fill:'both'});
   setTimeout(()=>{panel.animate([{opacity:0},{opacity:1}],{duration:900,easing:'ease-out'});out.cancel()},d>0?dur+80:Math.round(dur*.74));
-  setTimeout(()=>{if(d<0){cap.innerHTML=newHtml;cap.style.fontSize=newSize}cap.style.opacity='';if(d<0){root.remove();sh.remove()}capwrap.classList.remove('turning');turning=false},dur+30);
+  setTimeout(()=>{if(d<0){cap.innerHTML=newHtml;cap.style.fontSize=newSize}if(d<0){cap.style.opacity='';root.remove();sh.remove()}navNow();capwrap.classList.remove('turning');turning=false},dur+30);
   if(d>0)setTimeout(()=>{alive=false;root.remove();sh.remove();cap.style.opacity=''},dur+fade+60)}
 const _go=go;
 go=function(d){if(turning)return;if(!canTurn())return _go(d);const n=i+d;if(n<0)return;turn(n>=P.length?0:n,d)};
