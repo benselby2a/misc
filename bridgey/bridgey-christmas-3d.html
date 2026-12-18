@@ -1772,7 +1772,14 @@ function turn(n,d){turning=true;capwrap.classList.add('turning');
   setTimeout(()=>{if(d<0){cap.innerHTML=newHtml;cap.style.fontSize=newSize}if(d<0){cap.style.opacity='';root.remove();sh.remove()}navNow();capwrap.classList.remove('turning');turning=false},dur+30);
   if(d>0)setTimeout(()=>{alive=false;root.remove();sh.remove();cap.style.opacity=''},dur+fade+60)}
 const _go=go;
-go=function(d){if(turning)return;if(!canTurn())return _go(d);const n=i+d;if(n<0)return;turn(n>=P.length?0:n,d)};
+go=function(d){if(turning)return;if(!canTurn()){
+  const n=i+d;if(n<0)return;
+  if(calmMQ.matches||!cap.animate)return _go(d);
+  turning=true;const els=[cap,panel];
+  els.forEach(e=>e.animate([{opacity:1},{opacity:0}],{duration:320,easing:'ease-in',fill:'forwards'}));
+  setTimeout(()=>{_go(d);els.forEach(e=>{e.getAnimations().forEach(x=>x.cancel());e.animate([{opacity:0},{opacity:1}],{duration:450,easing:'ease-out'})});setTimeout(()=>{turning=false},460)},340);
+  return}
+const n=i+d;if(n<0)return;turn(n>=P.length?0:n,d)};
 /* landscape = open book */
 const bookMQ=matchMedia('(min-width:820px) and (orientation:landscape)');
 const setBook=()=>{document.body.classList.toggle('bookmode',bookMQ.matches);if(!bookMQ.matches)document.body.classList.remove('showv');window.dispatchEvent(new Event('resize'));try{fitText()}catch(e){}};
