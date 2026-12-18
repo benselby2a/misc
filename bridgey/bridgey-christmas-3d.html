@@ -174,9 +174,15 @@ h1 span{color:var(--accent)}
 .viewbar .btn{font-size:.95rem;padding:.45em 1em}
 @media (prefers-reduced-motion:reduce){.panel svg *{animation:none!important}.say{animation:none}}
 .vbtns{display:flex;gap:8px;flex-wrap:wrap}
-.flip{position:absolute;inset:0;transform-origin:left center;z-index:30;pointer-events:none;will-change:transform}
-.flip>.back{transform:rotateY(180deg)}
-.capwrap.turning{perspective:1700px;perspective-origin:0% 50%}
+.flip{position:absolute;inset:0;z-index:30;pointer-events:none;transform-style:preserve-3d}
+.flip .strip{position:absolute;top:0;transform-style:preserve-3d;transform-origin:left center}
+.flip .sf,.flip .sb{position:absolute;inset:0;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;opacity:var(--fo,1)}
+.flip .sb{transform:rotateY(180deg)}
+.flip .shade{position:absolute;inset:0;background:#2a1a3a;opacity:0;pointer-events:none}
+.flip .pg{position:absolute;top:0;height:100%;background:linear-gradient(270deg,#d7c8a3 0,#f3e9d1 6%,#f3e9d1 100%)}
+.flip .pg img{position:absolute;left:7%;width:86%;top:50%;transform:translateY(-50%);aspect-ratio:400/260;border:3px solid #2b2233;border-radius:10px;box-shadow:3px 3px 0 rgba(43,34,51,.45);background:#2c2350}
+.turnshadow{position:absolute;top:0;bottom:0;left:0;z-index:29;pointer-events:none;background:linear-gradient(90deg,rgba(60,35,15,0),rgba(60,35,15,.3));opacity:0}
+.capwrap.turning{perspective:3400px;perspective-origin:0% 50%}
 #rdlg{border:4px solid var(--frame);border-radius:18px;background:var(--card);color:var(--fg);padding:22px 24px;max-width:min(92vw,380px);box-shadow:6px 6px 0 var(--frame);text-align:center}
 #rdlg::backdrop{background:rgba(20,16,40,.55)}
 #rdlg p{font-family:var(--f-display);font-weight:800;font-size:1.25rem;margin:0 0 16px}
@@ -197,8 +203,7 @@ body.bookmode{margin:0;padding:max(12px,env(safe-area-inset-top,0px)) max(12px,e
 .bookmode .panel:not(.is3d){align-self:center}
 .bookmode .capwrap{grid-column:2;grid-row:1;min-height:0;flex:none}
 .bookmode .capwrap .caption,.bookmode .flip>.caption{background:transparent;border:0;border-radius:0;padding:max(6.5vh,42px) 4.2vw 2vh 3.6vw;font-size:1.35rem;color:#2b2233}
-.bookmode .flip>.caption{background:linear-gradient(90deg,#d7c8a3 0,#f8f0dc 5%,#f8f0dc 100%);box-shadow:0 6px 26px rgba(0,0,0,.35)}
-.bookmode .flip>.caption.back{background:linear-gradient(270deg,#d7c8a3 0,#f3e9d1 6%,#f3e9d1 100%)}
+.bookmode .flip .sf .caption{position:absolute;top:0;inset-inline:auto;overflow:hidden;background:linear-gradient(90deg,#d7c8a3 0,#f8f0dc 5%,#f8f0dc 100%);box-shadow:none;border:0;border-radius:0}
 .bookmode .nav{grid-column:1/3;grid-row:2;padding:1.2vh 3.2vw 2vh;gap:12px}
 .bookmode .nav .count{color:#6b5a48;font-size:.9rem}
 .bookmode .nav .btn{font-size:1rem;padding:.4em 1.1em}
@@ -1733,25 +1738,36 @@ const wideMQ=matchMedia('(min-width:820px)'),calmMQ=matchMedia('(prefers-reduced
 let turning=false;
 const canTurn=()=>wideMQ.matches&&!calmMQ.matches&&!!capwrap.animate;
 function turn(n,d){turning=true;capwrap.classList.add('turning');
-  const dur=950,mk=html=>{const c=cap.cloneNode(false);c.removeAttribute('id');c.removeAttribute('aria-live');c.innerHTML=html;c.style.fontSize=cap.style.fontSize;return c};
-  const fl=document.createElement('div');fl.className='flip';
-  const oldHtml=cap.innerHTML,oldSize=cap.style.fontSize;
-  let finish,front,back;
-  setDelay=dur+60;i=n;render();setDelay=0;
-  if(d>0){front=mk(oldHtml);front.style.fontSize=oldSize;back=document.createElement('div');back.className='caption back'}
-  else{const nh=cap.innerHTML,ns=cap.style.fontSize;cap.innerHTML=oldHtml;cap.style.fontSize=oldSize;
-    front=mk(nh);front.style.fontSize=ns;back=mk(nh);back.style.fontSize=ns;back.classList.add('back');
-    finish=()=>{cap.innerHTML=nh;cap.style.fontSize=ns}}
-  fl.append(front,back);capwrap.appendChild(fl);
-  const t0=performance.now(),ez=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
-  (function step(){const p=Math.min(1,(performance.now()-t0)/dur),e=ez(p),ang=d>0?-180*e:-180*(1-e),past=Math.abs(ang)>90;
-    fl.style.transform=`rotateY(${ang}deg)`;front.style.visibility=past?'hidden':'visible';back.style.visibility=past?'visible':'hidden';
-    const o=d>0?(p>.6?1-(p-.6)/.4:1):(p<.4?p/.4:1);front.style.opacity=back.style.opacity=o;
-    if(p<1)requestAnimationFrame(step)})();
-  /* the left page dims while the page folds over, then the new scene comes up once the fold is done */
-  const out=panel.animate([{opacity:1},{opacity:0}],{duration:dur*.7,easing:'ease-in',fill:'forwards'});
-  setTimeout(()=>{panel.animate([{opacity:0},{opacity:1}],{duration:900,easing:'ease-out'});out.cancel()},dur+80);
-  setTimeout(()=>{if(finish)finish();fl.remove();capwrap.classList.remove('turning');turning=false},dur+30)}
+  const dur=1500,N=10,bend=3.2,W=capwrap.clientWidth,H=capwrap.clientHeight,sw=W/N;
+  const oldHtml=cap.innerHTML,oldSize=cap.style.fontSize,oldKey=P[i].s;
+  setDelay=d>0?dur+60:Math.round(dur*.7);i=n;render();setDelay=0;
+  const newHtml=cap.innerHTML,newSize=cap.style.fontSize,newKey=P[i].s;
+  if(d<0){cap.innerHTML=oldHtml;cap.style.fontSize=oldSize}
+  const txtHtml=d>0?oldHtml:newHtml,txtSize=d>0?oldSize:newSize,picKey=d>0?newKey:oldKey;
+  let src='';try{src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" font-family="Grandstander,\'Comic Sans MS\',sans-serif">'+defs()+S[picKey]()+'</svg>')}catch(e){}
+  const root=document.createElement('div');root.className='flip';
+  const strips=[];let par=root;
+  for(let k=0;k<N;k++){const s=document.createElement('div');s.className='strip';s.style.cssText='left:'+(k?sw:0)+'px;width:'+(sw+1.2)+'px;height:'+H+'px';
+    const f=document.createElement('div');f.className='sf';const c=cap.cloneNode(false);c.removeAttribute('id');c.removeAttribute('aria-live');c.innerHTML=txtHtml;c.style.cssText='font-size:'+txtSize+';left:'+(-k*sw)+'px;width:'+W+'px;height:'+H+'px';
+    const fs=document.createElement('div');fs.className='shade';f.append(c,fs);
+    const b=document.createElement('div');b.className='sb';const pg=document.createElement('div');pg.className='pg';pg.style.cssText='left:'+(-(N-1-k)*sw)+'px;width:'+W+'px';pg.innerHTML=src?'<img alt="" src="'+src+'">':'';
+    const bs=document.createElement('div');bs.className='shade';b.append(pg,bs);
+    s.append(f,b);par.appendChild(s);par=s;strips.push({s,fs,bs})}
+  const sh=document.createElement('div');sh.className='turnshadow';
+  capwrap.append(sh,root);
+  const t0=performance.now(),ez=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,cl=x=>Math.max(0,Math.min(1,x));
+  const fade=450;let alive=true;
+  (function step(){const el=performance.now()-t0,p=Math.min(1,el/dur),u=d>0?ez(p):1-ez(p),th=-180*u,dl=bend*Math.sin(2*Math.PI*u);
+    strips.forEach((o,k)=>{o.s.style.transform='rotateY('+(k?dl:th)+'deg)';const a=(th+k*dl)*Math.PI/180,sd=(Math.abs(Math.sin(a))*.17).toFixed(3);o.fs.style.opacity=sd;o.bs.style.opacity=sd});
+    const fo=d>0?(el<dur?1:cl(1-(el-dur)/fade)):cl(el/(dur*.18));root.style.setProperty('--fo',fo.toFixed(3));
+    const xe=W*Math.max(0,Math.cos(th*Math.PI/180));sh.style.width=xe+'px';sh.style.opacity=(u>0&&u<.5?Math.sin(u*Math.PI)*.9:0).toFixed(3);
+    if(d>0)cap.style.opacity=cl((u-.1)/.5).toFixed(3);
+    if(alive&&el<dur+fade+40)requestAnimationFrame(step)})();
+  /* the left page fades to paper while the leaf turns, then the new scene fades up */
+  const out=panel.animate([{opacity:1},{opacity:0}],{duration:dur*(d>0?.6:.4),delay:d>0?0:dur*.08,easing:'ease-in',fill:'both'});
+  setTimeout(()=>{panel.animate([{opacity:0},{opacity:1}],{duration:900,easing:'ease-out'});out.cancel()},d>0?dur+80:Math.round(dur*.74));
+  setTimeout(()=>{if(d<0){cap.innerHTML=newHtml;cap.style.fontSize=newSize}cap.style.opacity='';if(d<0){root.remove();sh.remove()}capwrap.classList.remove('turning');turning=false},dur+30);
+  if(d>0)setTimeout(()=>{alive=false;root.remove();sh.remove();cap.style.opacity=''},dur+fade+60)}
 const _go=go;
 go=function(d){if(turning)return;if(!canTurn())return _go(d);const n=i+d;if(n<0)return;turn(n>=P.length?0:n,d)};
 /* landscape = open book */
