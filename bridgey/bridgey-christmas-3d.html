@@ -1738,7 +1738,7 @@ const wideMQ=matchMedia('(min-width:820px)'),calmMQ=matchMedia('(prefers-reduced
 let turning=false;
 const canTurn=()=>wideMQ.matches&&!calmMQ.matches&&!!capwrap.animate;
 function turn(n,d){turning=true;capwrap.classList.add('turning');
-  const dur=1500,N=10,bend=3.2,W=capwrap.clientWidth,H=capwrap.clientHeight,sw=W/N;
+  const dur=2800,N=10,bend=3.2,W=capwrap.clientWidth,H=capwrap.clientHeight,sw=W/N;
   const oldHtml=cap.innerHTML,oldSize=cap.style.fontSize,oldKey=P[i].s;
   setDelay=d>0?dur+60:Math.round(dur*.7);i=n;render();setDelay=0;
   const newHtml=cap.innerHTML,newSize=cap.style.fontSize,newKey=P[i].s;
@@ -1756,12 +1756,12 @@ function turn(n,d){turning=true;capwrap.classList.add('turning');
   const sh=document.createElement('div');sh.className='turnshadow';
   capwrap.append(sh,root);
   const t0=performance.now(),ez=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,cl=x=>Math.max(0,Math.min(1,x));
-  const fade=450;let alive=true;
+  const fade=700;let alive=true;
   (function step(){const el=performance.now()-t0,p=Math.min(1,el/dur),u=d>0?ez(p):1-ez(p),th=-180*u,dl=bend*Math.sin(2*Math.PI*u);
     strips.forEach((o,k)=>{o.s.style.transform='rotateY('+(k?dl:th)+'deg)';const a=(th+k*dl)*Math.PI/180,sd=(Math.abs(Math.sin(a))*.17).toFixed(3);o.fs.style.opacity=sd;o.bs.style.opacity=sd});
     const fo=d>0?(el<dur?1:cl(1-(el-dur)/fade)):cl(el/(dur*.18));root.style.setProperty('--fo',fo.toFixed(3));
     const xe=W*Math.max(0,Math.cos(th*Math.PI/180));sh.style.width=xe+'px';sh.style.opacity=(u>0&&u<.5?Math.sin(u*Math.PI)*.9:0).toFixed(3);
-    if(d>0)cap.style.opacity=cl((u-.1)/.5).toFixed(3);
+    if(d>0)cap.style.opacity=cl((u-.55)/.4).toFixed(3);
     if(alive&&el<dur+fade+40)requestAnimationFrame(step)})();
   /* the left page fades to paper while the leaf turns, then the new scene fades up */
   const out=panel.animate([{opacity:1},{opacity:0}],{duration:dur*(d>0?.6:.4),delay:d>0?0:dur*.08,easing:'ease-in',fill:'both'});
