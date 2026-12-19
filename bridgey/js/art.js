@@ -347,7 +347,7 @@ choir:()=>`<rect width="400" height="260" fill="#ddd3c1"/><path d="M290 200 V80 
   keith(250,250,1.25,{say:'Kok-kok! (That means: everybody sing!)',cls:'bob'})+notes(110,150)+notes(260,150),
 verses:()=>sky('dusk')+stars(5)+snowGround(222,'#d9e2ee')+bard(150,252,1.3,{say:'Only eleven verses!'})+
   `<g transform="translate(240 200) rotate(-8)"><rect x="-20" y="-60" width="40" height="88" fill="#fbf1d0" ${OL2}/>${[0,1,2,3,4,5,6,7,8,9,10].map(i=>`<path d="M-14 ${-52+i*7} h28" stroke="#8a7a5a" stroke-width="2"/>`).join('')}</g>`+
-  bridgey(340,254,.8,{say:'Is that the time?'})+sfx(320,60,'ELEVEN VERSES?!',22,-6,'#ffd84a'),
+  bridgey(340,254,.8,{say:'Only eleven?'})+sfx(320,60,'ELEVEN VERSES?!',22,-6,'#ffd84a'),
 louise:()=>nightSky()+snow(16)+cloud(110,80,.6,3)+cathedralNight(140,240,.55)+snowGround(236,'#dfe8f2')+gull(250,110,1.8,{cls:'bob',say:'Squawk! Chief Sleigh Spotter on duty!'})+
   bubble(150,20,'No sleigh yet!',240,90),
 cook:()=>`<rect width="400" height="260" fill="#f6e3ae"/><rect x="40" y="30" width="80" height="64" rx="6" fill="#c9dcec" ${OL}/>${snow(6)}<rect x="-10" y="176" width="420" height="90" fill="#a7754e" ${OL}/>`+

@@ -412,7 +412,7 @@ function init3D(){
   function bx3(par,w,h,d,col,x,y,z,o){o=o||{};const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),o.b?Mb(col):Mc(col));m.position.set(x,-y,z||0);if(o.r)m.rotation.z=-rad(o.r);if(o.ni||o.b)m.userData.noInk=true;par.add(m);return m}
   /* a flat drawn outline pushed out into a slab. segs: [x,y] lines or [cx,cy,x,y] curves, in drawing coords */
   function ex3(par,segs,depth,col,x,y,z){const s=new THREE.Shape();segs.forEach((p,k)=>{if(k===0)s.moveTo(p[0],-p[1]);else if(p.length===4)s.quadraticCurveTo(p[0],-p[1],p[2],-p[3]);else s.lineTo(p[0],-p[1])});s.closePath();
-    const g=new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelThickness:1,bevelSize:1,bevelSegments:2,curveSegments:8});g.translate(0,0,-depth/2);const m=new THREE.Mesh(g,Mc(col));m.position.set(x||0,-(y||0),z||0);par.add(m);return m}
+    const g=new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelThickness:1,bevelSize:1,bevelSegments:2,curveSegments:8});g.translate(0,0,-depth/2);g.computeBoundingBox();const bc=g.boundingBox.getCenter(new THREE.Vector3());g.translate(-bc.x,-bc.y,0);const m=new THREE.Mesh(g,Mc(col));m.position.set((x||0)+bc.x,-(y||0)+bc.y,z||0);par.add(m);return m}
   const fz=(R,dx,dy)=>Math.sqrt(Math.max(1,R*R-dx*dx-dy*dy))*.97;
   /* a head: sphere + face. f={eye:[dx,dy,r],cheek:[dx,dy,r],nose:[dy,r,col],mouth:[type,dy,w],wide,closed,brows,glasses}; offsets are from the head centre */
   function head3(R,skin,f){const h=new THREE.Group();h.add(new THREE.Mesh(new THREE.SphereGeometry(R,24,18),Mc(skin)));
@@ -503,7 +503,7 @@ function init3D(){
     const arms=[-1,1].map(s=>arm3(g,s,22,-50,22,6,'#2f8a6a',SKN,6));
     const hd=head3(17,SKN,{eye:[6,-4,2.2],closed:'up',cheek:[10,5,3.5],mouth:['open',9,9]});hd.position.set(0,78,0);g.add(hd);
     sp3(hd,22,8,19,'#7d2a3a',1,-17,0,{r:-6});
-    const f=ex3(hd,[[10,-22],[20,-42,40,-46],[28,-32,14,-20]],3,GLD,0,0,0);f.position.y=-0;f.position.set(0,0,0);
+    const f=ex3(hd,[[10,-22],[20,-42,40,-46],[28,-32,14,-20]],3,GLD,0,0,0);
     const lu=new THREE.Group();lu.position.set(6,26,22);lu.rotation.z=rad(30);g.add(lu);sp3(lu,15,12,7,'#b07a3e',0,2,0);sp3(lu,4,4,2,'#5a3b28',0,2,7,{b:true});bx3(lu,7,26,4,'#8a5a34',0,-22,0);
     Object.assign(rig,{head:hd,legs:sh,arms,body:g,o:{hold:true,noBlink:true}});rig.anim=c=>{humAnim(rig,c);hd.rotation.z=Math.sin(c.t*2+c.ph)*.08};return {g,rig}}
   /* ---------- Grizelda ---------- */
@@ -532,7 +532,7 @@ function init3D(){
     [-1,1].forEach(s=>{sp3(hd,7,14,4,'#8a5a34',-11,-2+0,s*13,{r:-18});
       sp3(hd,3.2,3.6,2,DK,4,-5,s*12.5*1.1,{b:true});sp3(hd,1,1,1,'#fff',5,-6,s*14.5,{b:true})});
     sp3(hd,12,8,10,'#f6dcb0',14,6,0);sp3(hd,4,4,4,DK,24,3,0,{ni:true});
-    ex3(hd,[[0,0],[2,6,6,2],[0,8]],2,'#e8506e',0,0,0).position.set(16,-9,0);
+    ex3(hd,[[0,0],[2,6,6,2],[0,8]],2,'#e8506e',16,9,0);
     sp3(body,4,4,2,GLD,27,-35,14);
     const tail=new THREE.Group();tail.position.set(-24,32,0);body.add(tail);cy3(tail,2.6,3.4,28,fur,-4,-13,0,{r:-22,seg:8});
     const cape=new THREE.Group();cape.position.set(-6,42,0);body.add(cape);ex3(cape,[[0,-2],[-44,-18,-70,10],[-52,8,-46,20],[-30,8,-2,10]],16,'#d62f3a',0,0,0);
@@ -655,7 +655,7 @@ function init3D(){
     sandwich:{bridgey:['Turkey is for peasants!','Twelve prawns, holly and extra sauce!'],person:['We’re having prawns!']},
     tree:{ben:['The star is on! Ouch!'],roger:['The biggest tree in Salisbury!']},
     choir:{keith:['Kok-kok! (That means: everybody sing!)'],squirrel:['La la laaa!','Kok-kok says sing!','Every carol, in tune!'],ben:['LA LA LAAA! (very wrong, very loud)']},
-    verses:{bard:['What rhymes with prawn? Yawn? Dawn? Cornflakes?','Only eleven verses!'],bridgey:['Is that the time?']},
+    verses:{bard:['What rhymes with prawn? Yawn? Dawn? Cornflakes?','Only eleven verses!'],bridgey:['Only eleven?']},
     louise:{gull:['Squawk! Fourteen chimneys. All present!','Squawk! Chief Sleigh Spotter on duty!','Squawk! No sleigh yet!']},
     store:{bridgey:['Not a turkey in sight!'],roger:['Prawns wearing hats?'],bard:['Very small prawn eggs!']},
     grizelda:{witch:['Mulled apple juice! And a jumper!'],pudding:['This tastes suspiciously of prawns.'],person:['Mince pies for everyone!'],cat:['Mrrow! Is that sauce?']},
