@@ -921,7 +921,7 @@ function init3D(){
       once:[[.2,()=>pop('ZOOM!','#fff',[-6,2.6,4],1.8,1.4)],[3,()=>pop('WHOOSH!','#9fd4ff',[2,2.4,3],2,1.5)],[6.2,()=>pop('Faster!','#ffd84a',[3,2.6,-3],1.8,1.3)],
         [10.6,()=>pop('100 steps!','#fff',[-1,3.6,1.6],2,1.3)],[12.6,()=>pop('200 steps!','#fff',[-1,5.4,1.6],2,1.3)],[14.6,()=>pop('332 steps!','#ffd84a',[-1,7.2,1.6],2.4,1.6)]].map(([a,f])=>[a+DW,f])},
     noreach:T({show:['sacks'],once:[[1.2,()=>{ring(.95,4,-4.2,'#ffffff',3,.8);burst(.95,4,-4.2,22,GOLDS,2.4);pop('CLICK!','#fff',[1.4,5.2,-3.6],1.4,1.1)}]],cam:V(.6,3.1,5.6),tgt:V(1.4,3.4,-4),mount:'lego',
-      act:t=>{hp(at('bridgeyW',2.1,0,-2.6),t,3.2,.5);at('roger',.5,0,-2.3);at('dog',-.8,0,-2.6);at('keith',-2.2,0,-1.8);at('louiseS',2.9,3.4,-3.6,1,{noSh:true}).position.y+=Math.sin(t*5)*.12}}),
+      act:t=>{hp(at('bridgeyW',2.3,0,-.3),t,3.2,.5);at('roger',.7,0,.1);at('dog',-.7,0,-.1);at('keith',-2.1,0,.5);at('louiseS',3.0,3.4,-2.6,1,{noSh:true}).position.y+=Math.sin(t*5)*.12}}),
     ladder:T({show:['sacks'],cam:V(5.6,3.4,4.2),tgt:V(2.6,2.8,-3.2),mount:'lego',ladder:true,
       act:t=>{const k=ease(t/3);at('ben',3.1,2.3*k,-2.15-.5*k).material.rotation=Math.sin(t*4)*.05*(1-k);at('roger',3.9,0,-1.9)}}),
     bonk:T({show:['sacks'],cam:V(4.6,4.5,1.6),tgt:V(2.6,4.3,-3.8),mount:'lego',ladder:true,
