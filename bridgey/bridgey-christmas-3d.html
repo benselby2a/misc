@@ -1650,7 +1650,7 @@ function init3D(){
   const spotG=new THREE.Group();spotG.visible=false;scene.add(spotG);
   {const beam=new THREE.Mesh(new THREE.CylinderGeometry(.9,2.1,12,28,1,true),new THREE.MeshBasicMaterial({color:0xfff1c0,transparent:true,opacity:.2,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));beam.position.y=6;spotG.add(beam);
    const pool=new THREE.Mesh(new THREE.CircleGeometry(2.1,32),new THREE.MeshBasicMaterial({color:0xfff1c0,transparent:true,opacity:.34,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));pool.rotation.x=-Math.PI/2;pool.position.y=.03;spotG.add(pool);spotG.userData={beam,pool}}
-  const CREDITS=[['bridgey','Lord Bridgey'],['dog','Super Dog'],['roger','Bishop Roger'],['louiseS','Louise the Gull'],['ben','Ben the Roman'],['joanna','Joanna the Bard'],['witch','Grizelda the Witch'],['keithM','Keith the Chicken'],['puddingZ','Bishop Pudding']];
+  const CREDITS=[['bridgey','Lord Bridgey'],['dog','Super Dog'],['roger','Bishop Roger'],['louiseS','Louise the Gull'],['ben','Ben the Roman'],['joanna','Joanna the Bard'],['witch','Grizelda the Witch'],['keithM','Keith the Pheasant'],['puddingZ','Bishop Pudding']];
   const CR0=1.8,CRD=3.6;
   const HI={bridgey:'Merry Christmas, Salisbury!',dog:'Woof woof! Merry Christmas!',roger:'Merry Christmas! Mind the clock!',louiseS:'Squawk! Merry Christmas! Squawk!',ben:'Merry Christmas! Mind your heads!',joanna:'Merry Christmas, and a happy new year!',witch:'Merry Christmas, my dears! Hee hee!',keithM:'Kok-kok! Merry kok-kok Christmas!',puddingZ:'Zzz… merry… Christmas… zzz…'};
   function creditAct(t){const n=Math.floor((t-CR0)/CRD);dimEl.style.opacity=Math.min(1,t/1.6).toFixed(3);let name='',sp=0;
