@@ -1016,7 +1016,7 @@ function init3D(){
   canvas.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=canvas.getBoundingClientRect();
     ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,camera);
     const hits=ray.intersectObjects(Object.values(actors).filter(a=>a.visible&&a.userData.lines.length),true);if(!hits.length)return;
-    let a=hits[0].object;while(a&&!a.userData.key)a=a.parent;if(!a)return;const u=a.userData,line=u.lines[u.n++%u.lines.length];
+    let a=hits[0].object;while(a&&!a.userData.key)a=a.parent;if(!a)return;const u=a.userData,line=u.lines[0];
     u.hop=0;if(window.sayAt)sayAt(line,e.clientX,e.clientY);try{speak(line,1,1,u.ch)}catch(err){}});
   function size(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;{const f0=50*Math.PI/180,asp=w/h;camera.fov=asp<1.54?Math.min(85,2*Math.atan(Math.tan(f0/2)*1.54/asp)*180/Math.PI):50}camera.updateProjectionMatrix()}
   new ResizeObserver(size).observe(canvas);size();
