@@ -16,3 +16,18 @@ Open `index.html` (or the GitHub Pages site) for a launcher page that links to e
 
 - `PLAN-3D.md`: plan for the 3D Christmas story (built; see the status line in the file).
 - `poster.html` / `poster.png`: a promotional poster for the Christmas Clock story, drawn with the book's own SVG characters (print it from the page, or use the PNG).
+
+## Layout of the 3D story (for editing)
+
+`bridgey-christmas-3d.html` is now just the page shell. The code lives next to it:
+
+| file | what's in it |
+|---|---|
+| `css/christmas3d.css` | all styles |
+| `js/art.js` | the 2D SVG scenes (fallback picture book) |
+| `js/story.js` | the page list and story text (`P`) — edit words here |
+| `js/reader.js` | page rendering, text auto-fit, navigation |
+| `js/scene3d.js` | the three.js world, characters and per-page animation (`PG`) |
+| `js/book.js` | page-turn / cover fade, credits button, restart |
+
+After changing anything in `css/` or `js/`, run `tests/stamp.sh` (cache-busting hash), then `cd tests && npm i && npm run test:fast` (about 8 s, text and layout at six window sizes) or `npm test` (adds a 3D smoke run of all 26 pages, about 25 s).

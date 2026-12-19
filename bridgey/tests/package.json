@@ -1,0 +1,1 @@
+{"name":"bridgey-tests","private":true,"scripts":{"test":"node run.js","test:fast":"node run.js --fast"},"devDependencies":{"playwright-core":"^1.40.0","three":"0.128.0"}}
