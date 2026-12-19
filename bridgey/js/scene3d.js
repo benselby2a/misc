@@ -1017,9 +1017,10 @@ function init3D(){
   const spotG=new THREE.Group();spotG.visible=false;scene.add(spotG);
   {const beam=new THREE.Mesh(new THREE.CylinderGeometry(.9,2.1,12,28,1,true),new THREE.MeshBasicMaterial({color:0xfff1c0,transparent:true,opacity:.2,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));beam.position.y=6;spotG.add(beam);
    const pool=new THREE.Mesh(new THREE.CircleGeometry(2.1,32),new THREE.MeshBasicMaterial({color:0xfff1c0,transparent:true,opacity:.34,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));pool.rotation.x=-Math.PI/2;pool.position.y=.03;spotG.add(pool);spotG.userData={beam,pool}}
-  const CREDITS=[['bridgey','Lord Bridgey'],['dog','Super Dog'],['roger','Bishop Roger'],['louiseS','Louise the Gull'],['ben','Ben the Roman'],['joanna','Joanna the Bard'],['witch','Grizelda the Witch'],['keithM','Keith the Pheasant'],['puddingZ','Bishop Pudding']];
+  const CREDITS=[['bridgey','Lord Bridgey'],['dog','Super Dog'],['roger','Bishop Roger'],['louiseS','Louise the Gull'],['ben','Ben the Roman'],['joanna','Joanna the Bard'],['witch','Grizelda the Witch'],['keithM','Keith the Pheasant'],['puddingZ','Bishop Pudding'],['sqF','Freya the Squirrel'],['sqT','Ted the Squirrel']];
+  const credK=k=>k==='dog'||k==='keithM'?1.25:(k==='sqF'||k==='sqT'?1.6:1.1);
   const CR0=1.2,CRD=3.6;
-  const HI={bridgey:'Merry Christmas Salisbury!',dog:'Woof woof! Merry Christmas!',roger:'Merry Christmas! Mind the clock!',louiseS:'Squawk! Merry Christmas! Squawk!',ben:'Merry Christmas! Mind your heads!',joanna:'Merry Christmas, and a happy new year!',witch:'Merry Christmas, my dears! Hee hee!',keithM:'Kok-kok! Merry kok-kok Christmas!',puddingZ:'Zzz… merry… Christmas… zzz…'};
+  const HI={bridgey:'Merry Christmas Salisbury!',dog:'Woof woof! Merry Christmas!',roger:'Merry Christmas! Mind the clock!',louiseS:'Squawk! Merry Christmas! Squawk!',ben:'Merry Christmas! Mind your heads!',joanna:'Merry Christmas, and a happy new year!',witch:'Merry Christmas, my dears! Hee hee!',keithM:'Kok-kok! Merry kok-kok Christmas!',puddingZ:'Zzz… merry… Christmas… zzz…',sqF:'Squeak! Merry Christmas! Paintings for everyone!',sqT:'Squeak! Merry Christmas! Who wants a brick?'};
   function creditAct(t0){lastT=t0;dimEl.style.opacity=(cstart==null?(again?1:0):Math.min(1,(t0-cstart)/2.5)).toFixed(3);
     const showBtn=cstart==null&&t0>3.5&&!posterEl.classList.contains('on')||cstart==null&&again;
     beginBtn.classList.toggle('on',!!showBtn);
@@ -1030,12 +1031,12 @@ function init3D(){
       if(cph==='wait'){if(tc-cph0>=CR0){cph='in';cph0=tc}}
       if(cph==='in'){const u=tc-cph0;x=-10+10*e(Math.min(1,u/1.3));if(u>.9)sp=Math.min(1,(u-.9)/.4);if(u>=1.3){cph='hold';cph0=tc;spoken=false}}
       else if(cph==='hold'){x=0;sp=1;name=nm;const u=tc-cph0;
-        if(!spoken){const h=W3.headOf&&W3.headOf(k,1.7);if(h&&window.sayAt){spoken=true;sayAt(HI[k],h[0],h[1]);holdMin=Math.max(2.4,.09*HI[k].length+1.4);try{speak(HI[k],1,1,actors[k].userData.ch)}catch(err){}}}
+        if(!spoken){const h=W3.headOf&&W3.headOf(k,k==='sqF'||k==='sqT'?1.2:1.7);if(h&&window.sayAt){spoken=true;sayAt(HI[k],h[0],h[1]);holdMin=Math.max(2.4,.09*HI[k].length+1.4);try{speak(HI[k],1,1,actors[k].userData.ch)}catch(err){}}}
         const talking=window.speechSynthesis&&speechSynthesis.speaking&&u<holdMin+4;
         if(spoken&&u>=holdMin&&!talking){cph='out';cph0=tc}}
-      else if(cph==='out'){const u=tc-cph0;x=10*e(Math.min(1,u/1.3));sp=Math.max(0,1-u/.3);if(cidx+1<CREDITS.length){const k2=CREDITS[cidx+1][0],a2=at(k2,-10+10*e(Math.min(1,u/1.3)),0,3,k2==='dog'||k2==='keithM'?1.25:1.1);if(k2==='louiseS')a2.position.y=.3;hp(a2,t0,6,.07)}
+      else if(cph==='out'){const u=tc-cph0;x=10*e(Math.min(1,u/1.3));sp=Math.max(0,1-u/.3);if(cidx+1<CREDITS.length){const k2=CREDITS[cidx+1][0],a2=at(k2,-10+10*e(Math.min(1,u/1.3)),0,3,credK(k2));if(k2==='louiseS')a2.position.y=.3;hp(a2,t0,6,.07)}
         if(u>=1.3){cidx++;cph=cidx<CREDITS.length?'hold':'in';cph0=tc;spoken=false;sp=0}}
-      if(cph!=='wait'&&cidx<CREDITS.length){const a=at(k,x,0,3,k==='dog'||k==='keithM'?1.25:1.1);if(k==='louiseS')a.position.y=.3;hp(a,t0,cph==='hold'?2.4:6,.07)}
+      if(cph!=='wait'&&cidx<CREDITS.length){const a=at(k,x,0,3,credK(k));if(k==='louiseS')a.position.y=.3;hp(a,t0,cph==='hold'?2.4:6,.07)}
       if(cph==='in'&&sp>0)name=nm}
     else if(!endShown){endShown=true;pop('THE END','#ffd84a',[0,8,-8],5,3);setTimeout(()=>pop('Merry Christmas!','#fff',[0,5.6,-8],4,2),1800);
       setTimeout(()=>{if(curKey!=='end'||!endShown)return;if(!posterImg.getAttribute('src'))posterImg.src='poster.png';posterImg.onload=()=>posterImg.classList.add('ready');if(posterImg.complete&&posterImg.naturalWidth)posterImg.classList.add('ready');posterEl.classList.add('on');creditEl.classList.remove('on')},7500);
