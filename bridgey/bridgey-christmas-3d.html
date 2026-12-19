@@ -170,7 +170,7 @@ h1 span{color:var(--accent)}
 .panel.is3d::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 70px rgba(25,12,50,.3);border-radius:12px}
 .chip{position:absolute;left:10px;top:10px;background:#fff;color:#2b2233;border:3px solid #2b2233;border-radius:999px;padding:3px 12px;font-family:var(--f-display);font-weight:800;font-size:.9rem;pointer-events:none;box-shadow:2px 2px 0 #2b2233}
 .panel:not(.is3d) .chip{display:none}
-.begin{visibility:hidden;position:absolute;left:50%;bottom:9%;transform:translateX(-50%);padding:.55em 1.3em;border-radius:999px;border:3px solid #2b2233;background:#ffd84a;color:#2b2233;font-family:var(--f-display);font-weight:800;font-size:clamp(1rem,2vw,1.35rem);box-shadow:3px 3px 0 #2b2233;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .6s}
+.begin{visibility:hidden;position:absolute;left:50%;bottom:9%;transform:translateX(-50%);padding:.55em 1.3em;border-radius:999px;border:3px solid #2b2233;background:#ffd84a;color:#2b2233;font-family:var(--f-display);font-weight:800;font-size:clamp(1rem,2vw,1.35rem);box-shadow:3px 3px 0 #2b2233;cursor:pointer;touch-action:manipulation;opacity:0;pointer-events:none;transition:opacity .6s}
 .begin.on{visibility:visible;opacity:1;pointer-events:auto;z-index:3}
 .posterend{position:absolute;inset:0;border-radius:inherit;z-index:2;background:#000;opacity:0;pointer-events:none;transition:opacity 2.2s ease;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .posterend.on{opacity:1}
@@ -1565,7 +1565,7 @@ function init3D(){
         pies.forEach((q,k)=>{q.position.y=1.27+(t>1.7?Math.abs(Math.sin((t-1.7)*5-k))*Math.max(0,1-(t-1.7)*.4)*.5:0)})},
       once:[[.4,()=>pop('Oh no!','#fff',[-2.8,3.4,.8],1.8,1.2)],[1.8,()=>{pop('SPLAT!','#ffd84a',[.2,3.2,-1.6],2.2,1.8);burst(.2,1.6,-1.8,28,[new THREE.Color('#d9a35c'),new THREE.Color('#f6dcb0')],2.6)}]]},
     sleigh:{aurora:true,trail:true,set:'square',env:'night',snow:.6,cam:V(0,2.8,13),tgt:V(1.5,9,-24),
-      act:t=>{at('louiseS',.3,17.4,-15,2,{noSh:true});const x=-24+((t*3.4)%48);const s=at('sleigh',x,14+Math.sin(t*.7)*1.2,-34,1.7,{noSh:true});
+      act:t=>{at('louiseS',1.7,17.6,-10.5,2,{noSh:true});const x=-24+((t*3.4)%48);const s=at('sleigh',x,14+Math.sin(t*.7)*1.2,-34,1.7,{noSh:true});
         hp(at('bridgey',-1.8,0,4),t,3,.1);hp(at('ben',2.6,0,3.6),t,3,.1,1);hp(at('dog',-4.4,0,4.4),t,4,.14)},
       once:[[.8,()=>streak()],[2.8,()=>pop('He’s coming!','#fff',[0,8.4,-6],2.4,1.6)],[5,()=>pop('Hooray!','#ffd84a',[-.4,4.4,6],2.2,1.5)]]},
     party:{set:'square',env:'night',snow:.7,show:['strings'],confetti:true,path:orb(0,-1,10.5,3.4,.55,.3,2.6),
@@ -1619,7 +1619,7 @@ function init3D(){
     stop:T({hush:true,cam:V(.4,4.4,6.4),tgt:V(-.6,4.6,-4),spin:'stop',swing:'stop',mount:'crack',act:t=>{},
       once:[[1.3,()=>pop('CLUNK.','#ffd84a',[.95,5.6,-3.6],2.2)]]}),
     crack:T({cam:V(2.4,4.5,1.4),tgt:V(.4,4.4,-4.4),mount:'crack',
-      act:t=>{const k=ease(t/2.2),a=at('louise',-4.4+4.4*k,5.4-.1*k+Math.sin(t*6)*.08,-4.4+.9*k,1,{noSh:true});a.material.rotation=Math.sin(t*5)*.08},
+      act:t=>{const k=ease(t/2.2),a=at('louise',-4.4+4.4*k,6.2-.1*k+Math.sin(t*6)*.08,-4.2+.7*k,1,{noSh:true});a.material.rotation=Math.sin(t*5)*.08},
       once:[[2.4,()=>pop('CRACK!','#fff',[1.6,3.2,-3.6],2.2,1.2)]]}),
     legocog:{once:[[1.5,()=>{ring(-.1,1,1.5,'#ffffff',3.4,.9);burst(-.1,1,1.5,26,GOLDS,2.6)}]],every:[[.55,()=>{const W=[new THREE.Color('#fff'),new THREE.Color('#ffd84a')];burst(-.5+Math.random()*.8,.5+Math.random()*1,1.5,6,W,1.4)}]],set:'square',env:'night',snow:.9,cam:V(0,2,6.2),tgt:V(0,1.5,-3),floorLego:true,legoPos:[-.1,1,1.2],
       act:t=>{hp(at('bridgeyW',-1.7,0,1.6),t,3,.06);at('roger',1.5,0,1.6);const l=lanterns[0];l.position.set(.9,.3,2.4);l.visible=true}},
@@ -1756,7 +1756,7 @@ function init3D(){
     controls.minDistance=mn(2);controls.maxDistance=mx(2)}
   function freeLimits(){controls.minAzimuthAngle=-Infinity;controls.maxAzimuthAngle=Infinity;controls.minPolarAngle=0;controls.maxPolarAngle=Math.PI;controls.minDistance=0;controls.maxDistance=Infinity}
   const chip=document.createElement('div');chip.className='chip';chip.hidden=true;panel.appendChild(chip);
-  const dimEl=document.createElement('div');dimEl.className='dimmer';panel.appendChild(dimEl);let said=new Set();const beginBtn=document.createElement('button');beginBtn.type='button';beginBtn.className='begin';beginBtn.textContent='Meet the cast ▶';panel.appendChild(beginBtn);const posterEl=document.createElement('div');posterEl.className='posterend';posterEl.innerHTML='<img alt="Lord Bridgey and the Christmas Clock poster">';panel.appendChild(posterEl);const posterImg=posterEl.firstChild;beginBtn.addEventListener('click',()=>{cidx=null;posterEl.classList.remove('on');posterImg.classList.remove('ready');cstart=lastT;said=new Set();endShown=false;beginBtn.classList.remove('on')});
+  const dimEl=document.createElement('div');dimEl.className='dimmer';panel.appendChild(dimEl);let said=new Set();const beginBtn=document.createElement('button');beginBtn.type='button';beginBtn.className='begin';beginBtn.textContent='Meet the cast ▶';panel.appendChild(beginBtn);const posterEl=document.createElement('div');posterEl.className='posterend';posterEl.innerHTML='<img alt="Lord Bridgey and the Christmas Clock poster">';panel.appendChild(posterEl);const posterImg=posterEl.firstChild;let _bg=0;const go=e=>{if(e&&e.preventDefault)e.preventDefault();const n=performance.now();if(n-_bg<600)return;_bg=n;cidx=null;posterEl.classList.remove('on');posterImg.classList.remove('ready');cstart=lastT;said=new Set();endShown=false;beginBtn.classList.remove('on');beginBtn.style.visibility='hidden';setTimeout(()=>{beginBtn.style.visibility=''},50)};beginBtn.addEventListener('pointerdown',go);beginBtn.addEventListener('click',go);
   const coverT=document.createElement('div');coverT.className='covertitle';coverT.innerHTML='<small>A Christmas story from Salisbury</small><b>LORD BRIDGEY</b><span>and the Christmas Clock</span>';panel.appendChild(coverT);
   const creditEl=document.createElement('div');creditEl.className='credit';creditEl.innerHTML='<small>You have been watching…</small><b></b>';panel.appendChild(creditEl);
   const spotG=new THREE.Group();spotG.visible=false;scene.add(spotG);
@@ -1765,7 +1765,7 @@ function init3D(){
   const CREDITS=[['bridgey','Lord Bridgey'],['dog','Super Dog'],['roger','Bishop Roger'],['louiseS','Louise the Gull'],['ben','Ben the Roman'],['joanna','Joanna the Bard'],['witch','Grizelda the Witch'],['keithM','Keith the Pheasant'],['puddingZ','Bishop Pudding']];
   const CR0=1.2,CRD=3.6;
   const HI={bridgey:'Merry Christmas Salisbury!',dog:'Woof woof! Merry Christmas!',roger:'Merry Christmas! Mind the clock!',louiseS:'Squawk! Merry Christmas! Squawk!',ben:'Merry Christmas! Mind your heads!',joanna:'Merry Christmas, and a happy new year!',witch:'Merry Christmas, my dears! Hee hee!',keithM:'Kok-kok! Merry kok-kok Christmas!',puddingZ:'Zzz… merry… Christmas… zzz…'};
-  function creditAct(t0){lastT=t0;dimEl.style.opacity=Math.min(1,t0/4).toFixed(3);
+  function creditAct(t0){lastT=t0;dimEl.style.opacity=(cstart==null?(again?1:0):Math.min(1,(t0-cstart)/2.5)).toFixed(3);
     const showBtn=cstart==null&&t0>3.5&&!posterEl.classList.contains('on')||cstart==null&&again;
     beginBtn.classList.toggle('on',!!showBtn);
     if(cstart==null){beginBtn.textContent=again?'Watch again \u21ba':'Meet the cast \u25b6';spotG.visible=false;creditEl.classList.remove('on');return}
@@ -1818,7 +1818,8 @@ function init3D(){
   new ResizeObserver(size).observe(canvas);size();
   /* loop */
   const clock=new THREE.Clock();let tsec=0,bornN=0;
-  function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta());if(!W3.on||!page)return;if(!reduce)pt+=dt;tsec+=dt;
+  let _lf=performance.now(),_ema=16,_slow=0,_pr=3;
+  function loop(){requestAnimationFrame(loop);{const n=performance.now(),d=n-_lf;_lf=n;if(d<500){_ema+=(d-_ema)*.08;if(_ema>42&&_pr>1.25){if(++_slow>45){_slow=0;_pr=Math.max(1.25,_pr-.75);renderer.setPixelRatio(_pr);size();_ema=16}}else _slow=0}}const dt=Math.min(.05,clock.getDelta());if(!W3.on||!page)return;if(!reduce)pt+=dt;tsec+=dt;
     if(envT<1){envT=Math.min(1,envT+dt/1.2);envApply(ease(envT))}
     scene.background.copy(E.bg);scene.fog.color.copy(E.bg);scene.fog.near=E.fn;scene.fog.far=E.ff;
     hemi.color.copy(E.hs);hemi.groundColor.copy(E.hg);hemi.intensity=E.hi;key.color.copy(E.kc);key.intensity=E.ki;moonL.intensity=E.mi;lamp.intensity=E.li+(page.set==='tower'?Math.sin(pt*7)*.06:0);warm.intensity=E.wi;
