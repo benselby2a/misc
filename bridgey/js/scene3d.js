@@ -271,7 +271,7 @@ function init3D(){
     const dt=ctex(256,320,(g,w,h)=>{g.fillStyle='#fff8e0';g.fillRect(0,0,w,h);g.strokeStyle='#2b2233';g.lineWidth=8;g.strokeRect(6,6,w-12,h-12);g.strokeStyle='#8a5a34';g.lineWidth=14;g.beginPath();g.arc(128,150,70,0,7);g.stroke();
       for(let k=0;k<12;k++){const a=k/12*6.283;g.save();g.translate(128+Math.cos(a)*84,150+Math.sin(a)*84);g.rotate(a);g.fillStyle='#8a5a34';g.fillRect(-9,-9,18,18);g.restore()}
       g.strokeStyle='#d62f3a';g.lineWidth=9;g.beginPath();g.moveTo(120,86);g.lineTo(138,120);g.lineTo(116,142);g.lineTo(140,176);g.stroke();g.fillStyle='#2b2233';g.font='800 30px Grandstander, sans-serif';g.textAlign='center';g.fillText('BROKEN COG',128,282)});
-    const m=new THREE.Mesh(new THREE.PlaneGeometry(.95,1.2),new THREE.MeshBasicMaterial({map:dt,side:THREE.DoubleSide}));m.position.set(-2.05,1.5,2.6);m.rotation.y=.25;m.scale.setScalar(.8);D.add(m)}
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(.95,1.2),new THREE.MeshBasicMaterial({map:dt,side:THREE.DoubleSide}));m.position.set(-1.9,1.55,1.6);m.rotation.y=.15;m.scale.setScalar(1);D.add(m)}
   const LEGO=opt('legoTower',G(),SQ);LEGO.position.set(-1.7,0,1.2);const legoBricks=[];
   ['#d62f3a','#2f6fd0','#f2c230','#3fa65a','#d62f3a','#2f6fd0','#f2c230'].forEach((c,k)=>{const b=G();b.position.set((k%2?.06:-.06),.14+k*.28,0);LEGO.add(b);legoBricks.push(b);
     put(b,boxG(.8,.26,.5,L(c)),0,0,0);[-.22,.22].forEach(sx=>put(b,cylG(.09,.09,.08,L(c),8),sx,.16,0));inkAll(b,.02)});
@@ -905,10 +905,10 @@ function init3D(){
     stop:T({hush:true,cam:V(.4,4.4,6.4),tgt:V(-.6,4.6,-4),spin:'stop',swing:'stop',mount:'crack',act:t=>{},
       once:[[1.3,()=>pop('CLUNK.','#ffd84a',[.95,5.6,-3.6],2.2)]]}),
     crack:T({show:['sacks'],cam:V(2.4,4.5,1.4),tgt:V(.4,4.4,-4.4),mount:'crack',
-      act:t=>{const k=ease(t/2.2),a=at('louise',-4.4+4.4*k,6.2-.1*k+Math.sin(t*6)*.08,-4.2+.7*k,1,{noSh:true});a.material.rotation=Math.sin(t*5)*.08;hp(at('sqF',a.position.x+.02,a.position.y+.42,a.position.z-.05,.5,{noSh:true}),t,7,.025)},
-      once:[[1.2,()=>pop('swish swish','#ffd84a',[-.6,6.9,-3.6],1.8,1.2)],[2.4,()=>pop('CRACK!','#fff',[1.6,3.2,-3.6],2.2,1.2)]]}),
+      act:t=>{const k=ease(t/2.2),a=at('louise',-3.6+3.2*k,5.0-.1*k+Math.sin(t*6)*.08,-3.3+.4*k,1,{noSh:true});a.material.rotation=Math.sin(t*5)*.08;hp(at('sqF',a.position.x+.02,a.position.y+.62,a.position.z+.15,.55,{noSh:true}),t,7,.025)},
+      once:[[1.2,()=>pop('swish swish','#ffd84a',[-.4,6.8,-3.2],1.8,1.2)],[2.4,()=>pop('CRACK!','#fff',[1.6,3.2,-3.6],2.2,1.2)]]}),
     legocog:{once:[[1.5,()=>{ring(-.1,1,1.5,'#ffffff',3.4,.9);burst(-.1,1,1.5,26,GOLDS,2.6)}]],every:[[.55,()=>{const W=[new THREE.Color('#fff'),new THREE.Color('#ffd84a')];burst(-.5+Math.random()*.8,.5+Math.random()*1,1.5,6,W,1.4)}]],set:'square',env:'night',snow:.9,show:['drawing'],cam:V(0,2,6.2),tgt:V(0,1.5,-3),floorLego:true,legoPos:[-.1,1,1.2],
-      act:t=>{hp(at('bridgeyW',-.9,0,1.5),t,3,.06);at('roger',1.2,0,1.5);hp(at('sqT',2.5,0,1.9,1.0),t,5,.07,1);hp(at('sqF',-2.5,0,2.3,1.0),t,2.5,.04,.4);const l=lanterns[0];l.position.set(.9,.3,2.4);l.visible=true}},
+      act:t=>{hp(at('bridgeyW',-.9,0,1.5),t,3,.06);at('roger',1.2,0,1.5);actors.sqT.userData.dir=-1;hp(at('sqT',2.5,0,1.9,1.0),t,5,.07,1);hp(at('sqF',-2.5,0,2.3,1.0),t,2.5,.04,.4);const l=lanterns[0];l.position.set(.9,.3,2.4);l.visible=true}},
     dogrun:{set:'square',env:'night',snow:1,mount:'crack',carryLego:true,show:['spiral'],aurora:false,
       path:t=>dashPath(Math.max(0,t-DW)),
       act:t0=>{const t=Math.max(0,t0-DW);
@@ -1078,7 +1078,7 @@ function init3D(){
     creditEl.classList.toggle('on',!!name);if(name)creditEl.lastChild.textContent=name}
   function setPage(k){
     curKey=k;groundJump=groundJump||false;paperSparkles(k);const nx=PG[k]||PG.cover;const sw=first||nx.set!==page.set;first=false;page=nx;pt=reduce?9:0;fired=new Set();everyN=[];bongN=0;userCam=false;
-    Object.values(actors).forEach(a=>{const u=a.userData;a.visible=false;u.show=false;u.was=false;u.k=1;u.n=0;u.roll=0;if(u.alt&&u.setAlt){u.alt=false;u.setAlt(false)}u.lines=((SAY[k]||{})[GRP[u.key]||u.key])||u.def});
+    Object.values(actors).forEach(a=>{const u=a.userData;a.visible=false;u.show=false;u.was=false;u.k=1;u.n=0;u.roll=0;u.dir=1;if(u.alt&&u.setAlt){u.alt=false;u.setAlt(false)}u.lines=((SAY[k]||{})[GRP[u.key]||u.key])||u.def});
     fx.splice(0).forEach(s=>scene.remove(s));
     showSet(page.set);envSet(page.env,sw);
     Object.entries(OPT).forEach(([n,g])=>g.visible=!!(page.show&&page.show.includes(n)));
