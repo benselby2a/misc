@@ -1006,6 +1006,9 @@ function init3D(){
   {const sp=G();const col=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,7,16),lam('#8d7d68'));col.position.set(-3,3.3,-1);sp.add(col);
    for(let k=0;k<44;k++){const a=k*.285,st=new THREE.Mesh(new THREE.BoxGeometry(1.7,.2,.9),lam(k%2?'#c4b498':'#b2a187'));st.position.set(-3+Math.cos(a)*2.1,.15+k*.125,-1+Math.sin(a)*2.1);st.rotation.y=-a;sp.add(st)}
    opt('spiral',sp,TOWER)}
+  const SNT=opt('snowtrail',G(),SQ);const snPatch=[];
+  for(let k=0;k<18;k++){const px=-5.2+k*.42,m=sphG(.5+.12*((k*7)%3),snowM,14,8);m.scale.set(1.5,.22,1.1);put(SNT,m,px,.04,3.4+Math.sin(k*1.7)*.3);m.userData.x=px;snPatch.push(m);
+    if(k%2){const m2=sphG(.28,snowM,10,6);m2.scale.set(1.3,.4,1);put(SNT,m2,px+.1,.05,3.4+.55*(k%4<2?1:-1));m2.userData.x=px;snPatch.push(m2)}}
   const LEGO=opt('legoTower',G(),SQ);LEGO.position.set(-1.7,0,1.2);const legoBricks=[];
   ['#d62f3a','#2f6fd0','#f2c230','#3fa65a','#d62f3a','#2f6fd0','#f2c230'].forEach((c,k)=>{const b=G();b.position.set((k%2?.06:-.06),.14+k*.28,0);LEGO.add(b);legoBricks.push(b);
     put(b,boxG(.8,.26,.5,L(c)),0,0,0);[-.22,.22].forEach(sx=>put(b,cylG(.09,.09,.08,L(c),8),sx,.16,0));inkAll(b,.02)});
@@ -1509,8 +1512,8 @@ function init3D(){
     cover:{set:'square',env:'night',snow:.04,cover0:0,path:orb(.2,3.2,6.8,2.1,.1,.18,2.3),
       act:t=>{hp(at('bridgeyS',-1.9,0,3.2),t,2,.06);hp(at('dog',.3,0,4.2),t,4,.12);hp(at('keithM',2.3,0,3.2),t,3,.05,1)},
       once:[[1.2,()=>pop('MERRY CHRISTMAS!','#ffd84a',[.2,5,1],3.2,1.9)]]},
-    snowfall:{set:'square',env:'snowy',snow:.3,cam:V(2.2,2.5,9.4),tgt:V(0,3,-5),
-      act:t=>{const k=ease(t/12);hp(at('bridgey',-4.5+6.2*k,0,3.4),t,k<1?5:2,.07)},
+    snowfall:{set:'square',env:'snowy',snow:.3,show:['snowtrail'],cam:V(2.2,2.5,9.4),tgt:V(0,3,-5),
+      act:t=>{const k=ease(t/12),bx=-4.5+6.2*k;hp(at('bridgey',bx,0,3.4),t,k<1?5:2,.07);snPatch.forEach(m=>m.visible=m.userData.x<bx+1.2)},
       },
     court:{set:'square',env:'day',snow:.35,show:['legoTower'],cam:V(0,1.9,8.6),tgt:V(0,1.9,0),
       act:t=>{hp(at('roger',-3.6,0,.8),t,3,.07);legoBricks.forEach((b,k)=>b.visible=k<4+Math.floor(t*.6)%4);
