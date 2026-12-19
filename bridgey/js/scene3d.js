@@ -147,12 +147,12 @@ function init3D(){
   { /* big arched door, flung open, in the nave front (z=5.5 local) */
     const sh=new THREE.Shape();sh.moveTo(-1.2,0);sh.lineTo(-1.2,2.1);sh.absarc(0,2.1,1.2,Math.PI,0,true);sh.lineTo(1.2,0);sh.lineTo(-1.2,0);
     const fr=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:'#9a8d78'}));fr.scale.set(1.18,1.1,1);fr.position.set(0,0,5.51);cath.add(fr);
-    const op=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:'#ffcf6a'}));op.position.set(0,0,5.53);cath.add(op);
-    const inner=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:'#7a3a1c'}));inner.scale.set(.5,.62,1);inner.position.set(0,.08,5.54);cath.add(inner);
+    const op=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:'#05040a'}));op.position.set(0,0,5.53);cath.add(op);
+    const inner=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:'#0b0810'}));inner.scale.set(.5,.62,1);inner.position.set(0,.08,5.54);cath.add(inner);
     const lm=new THREE.MeshLambertMaterial({color:'#7a4a28'});
     [-1,1].forEach(sd=>{const hg=G();hg.position.set(sd*1.2,0,5.55);hg.rotation.y=-sd*1.25;const lf=new THREE.Mesh(new THREE.BoxGeometry(1.15,2.7,.1),lm);lf.position.set(-sd*.575,1.35,0);hg.add(lf);
       const bd=new THREE.Mesh(new THREE.BoxGeometry(1.0,.1,.12),new THREE.MeshLambertMaterial({color:'#caa24a'}));bd.position.set(-sd*.575,1.5,.01);hg.add(bd);cath.add(hg)});
-    const gl=new THREE.Mesh(new THREE.CircleGeometry(2.2,24),new THREE.MeshBasicMaterial({map:glowTex,color:'#ffcf7a',transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending}));gl.position.set(0,1.4,5.7);cath.add(gl)}
+    const gl=new THREE.Mesh(new THREE.CircleGeometry(2.2,24),new THREE.MeshBasicMaterial({map:glowTex,color:'#ffcf7a',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));gl.position.set(0,1.4,5.7);cath.add(gl)}
   inkAll(cath,.1);
   /* clock face on the front of the cathedral tower */
   const faceTex=ctex(256,256,(g)=>{g.fillStyle='#fffdf0';g.beginPath();g.arc(128,128,124,0,7);g.fill();g.strokeStyle='#2b2233';g.fillStyle='#2b2233';g.lineCap='round';
@@ -212,7 +212,16 @@ function init3D(){
   [[-9.5,2],[9.5,2],[-9,-4.5],[9,-4.5]].forEach(([x,z])=>{put(STR,cylG(.08,.1,4.6,L('#2b2233'),8),x,2.3,z)});
   /* a pile of Lego bricks Roger is building (court) */
   {const sp=G();const col=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,7,16),lam('#8d7d68'));col.position.set(-3,3.3,-1);sp.add(col);
-   for(let k=0;k<44;k++){const a=k*.285,st=new THREE.Mesh(new THREE.BoxGeometry(1.7,.2,.9),lam(k%2?'#c4b498':'#b2a187'));st.position.set(-3+Math.cos(a)*2.1,.15+k*.125,-1+Math.sin(a)*2.1);st.rotation.y=-a;sp.add(st)}
+   for(let k=0;k<34;k++){const a=k*.285,st=new THREE.Mesh(new THREE.BoxGeometry(1.7,.2,.9),lam(k%2?'#c4b498':'#b2a187'));st.position.set(-3+Math.cos(a)*2.1,.15+k*.125,-1+Math.sin(a)*2.1);st.rotation.y=-a;sp.add(st)}
+   {const a=33*.285,P=V(-3+Math.cos(a)*2.1,.25+33*.125,-1+Math.sin(a)*2.1),T=V(-Math.sin(a),0,Math.cos(a));
+    const lm=lam('#b2a187'),wm=lam('#6b4a2a');
+    const land=new THREE.Mesh(new THREE.BoxGeometry(1.8,.2,2.8),lm);land.position.copy(P).addScaledVector(T,1.4);land.position.y=P.y-.1+.0;land.rotation.y=-a;sp.add(land);
+    const dg=G();dg.position.copy(P).addScaledVector(T,2.7);dg.position.y=P.y;dg.rotation.y=-a;sp.add(dg);
+    const hole=new THREE.Mesh(new THREE.PlaneGeometry(1.3,1.9),new THREE.MeshBasicMaterial({color:'#05040a'}));hole.position.set(0,.95,0);dg.add(hole);
+    [[-.72,.95,.14,1.95],[.72,.95,.14,1.95]].forEach(([x,y,w,h])=>{const p=new THREE.Mesh(new THREE.BoxGeometry(w,h,.3),wm);p.position.set(x,y,0);dg.add(p)});
+    const lin=new THREE.Mesh(new THREE.BoxGeometry(1.6,.16,.3),wm);lin.position.set(0,1.98,0);dg.add(lin);
+    const lf=new THREE.Mesh(new THREE.BoxGeometry(.7,1.9,.07),wm);lf.position.set(-1.0,.95,.45);lf.rotation.y=.9;dg.add(lf);
+    sp.userData.P=P;sp.userData.T=T;sp.userData.a=a}
    opt('spiral',sp,TOWER)}
   const SNT=opt('snowtrail',G(),SQ);const snPatch=[];
   for(let k=0;k<18;k++){const px=-5.2+k*.42,m=sphG(.5+.12*((k*7)%3),snowM,14,8);m.scale.set(1.5,.22,1.1);put(SNT,m,px,.04,3.4+Math.sin(k*1.7)*.3);m.userData.x=px;snPatch.push(m);
@@ -654,9 +663,10 @@ function init3D(){
   actor('sleigh',mkSleigh,null,[],{shr:0});
 
   /* what each character says when tapped, written for each page so nothing from another scene leaks in */
-  const GRP={bridgey:'bridgey',bridgeyW:'bridgey',bridgeyS:'bridgey',bridgeyZ:'bridgey',bridgeyC:'bridgey',puddingZ:'pudding',puddingA:'pudding',keith:'keith',keithM:'keith',louise:'gull',louiseS:'gull',joanna:'bard',cook:'person',pr1:'person',pr2:'person',pr3:'person',pr4:'person',sqF:'squirrel',sqT:'squirrel',sq1:'squirrel',sq2:'squirrel',sq3:'squirrel',sq4:'squirrel',sol1:'person',sol2:'person',benC:'ben',catS:'cat',catZ:'cat'};
+  const GRP={bridgey:'bridgey',bridgeyW:'bridgey',bridgeyS:'bridgey',bridgeyZ:'bridgey',bridgeyC:'bridgey',puddingZ:'pudding',puddingA:'pudding',keith:'keith',keithM:'keith',louise:'gull',louiseS:'gull',joanna:'bard',cook:'person',pr1:'person',pr2:'person',pr3:'person',pr4:'person',sqF:'sqF',sqT:'sqT',sq1:'sq1',sq2:'sq2',sq3:'sq3',sq4:'sq4',sol1:'person',sol2:'person',benC:'ben',catS:'cat',catZ:'cat'};
   const NEUTRAL={bridgey:['I am Lord Bridgey!'],roger:['Merry Christmas!'],pudding:['Zzz…'],keith:['Kok-kok!'],dog:['Woof! Woof!'],gull:['Squawk!'],ben:['Ouch! Who put that there?'],bard:['La la la!'],witch:['Sparkly wave!'],cat:['Mrrow!'],person:['Merry Christmas!']};
   Object.values(actors).forEach(a=>{const u=a.userData,g=GRP[u.key]||u.key;if(NEUTRAL[g])u.def=NEUTRAL[g];if(u.ch&&NEUTRAL[u.ch])u.def=NEUTRAL[u.ch];u.lines=u.def});
+  const PRAWN_CAROLS=[['sqF','We three prawns of Orient are, bearing sauce from near and far!'],['sqT','Silent night, prawny night, all is pink and all is bright!'],['sq1','Ding dong merrily on high, a prawn sandwich in the sky!'],['sq2','Away in a manger, just prawns in the hay!'],['sq3','Jingle prawns, jingle prawns, jingle all the way!'],['sq4','Deck the halls with prawn crackers, fa la la la la!']];
   const SAY={
     cover:{bridgey:['I am Lord Bridgey!'],dog:['Woof! Look at my jumper!'],keith:['Kok-kok! Merry Christmas!']},
     snowfall:{bridgey:['Good morning Salisbury!','The biggest Christmas feast EVER!']},
@@ -664,7 +674,7 @@ function init3D(){
     town:{ben:['Ouch! Who put that there?'],gull:['Squawk! Fourteen chimneys. All present!'],bard:['What rhymes with prawn? Yawn? Dawn? Cornflakes?'],witch:['Hello, Salisbury! Sparkly wave!']},
     sandwich:{bridgey:['Turkey is for peasants!','Twelve prawns, holly and extra sauce!'],person:['We’re having prawns!']},
     tree:{ben:['The star is on! Ouch!'],roger:['The biggest tree in Salisbury!']},
-    choir:{keith:['Kok-kok! (That means: everybody sing!)'],squirrel:['La la laaa!','Kok-kok says sing!','Every carol, in tune!'],ben:['LA LA LAAA! (very wrong, very loud)']},
+    choir:{keith:['Kok-kok! (That means: everybody sing!)'],sqF:[PRAWN_CAROLS[0][1]],sqT:[PRAWN_CAROLS[1][1]],sq1:[PRAWN_CAROLS[2][1]],sq2:[PRAWN_CAROLS[3][1]],sq3:[PRAWN_CAROLS[4][1]],sq4:[PRAWN_CAROLS[5][1]],ben:['LA LA LAAA! (very wrong, very loud)']},
     verses:{bard:['What rhymes with prawn? Yawn? Dawn? Cornflakes?','Only eleven verses!'],bridgey:['Only eleven?']},
     louise:{gull:['Squawk! Fourteen chimneys. All present!','Squawk! Chief Sleigh Spotter on duty!','Squawk! No sleigh yet!']},
     store:{bridgey:['Not a turkey in sight!'],roger:['Prawns wearing hats?'],bard:['Very small prawn eggs!']},
@@ -727,7 +737,6 @@ function init3D(){
       const tg=p.clone().add(T.clone().multiplyScalar(1.8));tg.y=1.0;return{cam,tgt:tg}}
     const v=dashV(t),y=.3+v*5.4;return{cam:new THREE.Vector3(3.2,1.8+v*4,4.4),tgt:new THREE.Vector3(-3,y+.7,-1)}};
   const T=(o)=>({set:'tower',env:'tower',...o});
-  const PRAWN_CAROLS=[['sqF','Ding dong merrily on high, a prawn sandwich in the sky!'],['sqT','Away in a manger, just prawns in the hay!'],['sq1','Jingle prawns, jingle prawns, jingle all the way!'],['sq2','Deck the halls with prawn crackers, fa la la la la!'],['sq3','We three prawns of Orient are, bearing sauce from near and far!'],['sq4','Silent night, prawny night, all is pink and all is bright!']];
   const PG={
     /* ---- the Square ---- */
     cover:{set:'square',env:'night',snow:.75,show:['coverdrift'],cover0:0,path:orb(0,3.0,7.2,4.0,.06,.18,2.7),
@@ -804,10 +813,9 @@ function init3D(){
       act:t=>{hp(at('bridgey',-3.4,0,-.4),t,2,.05);hp(at('roger',3.4,0,-.4),t,2,.04,1)},
       once:[[3.2,()=>pop('PRAWNS!','#f29bb0',[0,4.6,-2.4],2.4,1.8)]]},
     choir:{set:'hall',env:'hall',cam:V(0,2.7,7.2),tgt:V(0,2.1,-2.5),
-      act:t=>{[['sqF',-4.2,-.2],['sqT',-2.9,-.2],['sq1',-1.6,-.2],['sq2',-3.6,-1.3],['sq3',-2.3,-1.3],['sq4',-1,-1.3]].forEach(([k,x,z],i)=>hp(at(k,x,0,z),t,3.5,.06,i));
-        actors.keithM.userData.dir=-1;const kk=at('keithM',.9,0,.2,1.3);kk.position.y+=Math.abs(Math.sin(t*3))*.06;hp(at('ben',4.4,0,-.6),t,2.5,.08)},
-      every:[[.9,n=>pop('♪',['#ffd84a','#fff','#ff9be0'][n%3],[-5+(n*1.7)%9,3.9+(n%2)*.5,-1.6],1.8,1.6)],
-        [4.2,n=>{const q=PRAWN_CAROLS[(n-1)%PRAWN_CAROLS.length],h=W3.headOf&&W3.headOf(q[0],1.15);if(h&&window.sayAt){sayAt(q[1],h[0],h[1]);try{speak(q[1],1,1,'squirrel')}catch(e){}}}]]},
+      act:t=>{[['sqF',-4.6,-.2],['sqT',-3.5,-.2],['sq1',-2.4,-.2],['sq2',-1.3,-.2],['sq3',-.2,-.2],['sq4',.9,-.2]].forEach(([k,x,z],i)=>hp(at(k,x,0,z),t,3.5,.06,i));
+        actors.keithM.userData.dir=-1;const kk=at('keithM',2.7,0,.2,1.3);kk.position.y+=Math.abs(Math.sin(t*3))*.06;hp(at('ben',4.6,0,-.6),t,2.5,.08)},
+      every:[[.9,n=>pop('♪',['#ffd84a','#fff','#ff9be0'][n%3],[-5+(n*1.7)%9,3.9+(n%2)*.5,-1.6],1.8,1.6)]]},
     cook:{set:'hall',env:'hall',show:['table','pies','crackers'],
       path:t=>{const k=ease(t/7);return{cam:V(-4+8*k,2.5,5.2),tgt:V(-4.2+8.4*k,1.9,-2.6)}},
       act:t=>{hp(at('cook',-5.2,0,-.6),t,2,.04);const c=at('cat',-.6,1.62,-2.3,.9);c.material.rotation=Math.sin(t*2)*.05},
@@ -843,9 +851,11 @@ function init3D(){
       act:t0=>{const t=Math.max(0,t0-DW);
         if(t>=DT1+.5&&!page.in2){page.in2=true;showSet('tower');envSet('tower',true);snowPts.visible=false;if(canvas.animate)canvas.animate([{opacity:0},{opacity:1}],{duration:500})}
         if(t<DT1+.5){const p=DRC.getPointAt(dashU(t));const a=at('dog',p.x,0,p.z,1.1);hp(a,t,12,.16);DR.x=p.x;DR.y=.1;DR.z=p.z;DR.on=t0<DW?0:1;a.material.rotation=Math.sin(t*12)*.06}
-        else{const v=dashV(t),ang=Math.PI*.2+v*Math.PI*5.5,y=.3+v*5.4;const a=at('dog',-3+Math.cos(ang)*2.1,y,-1+Math.sin(ang)*2.1,1.1);hp(a,t,12,.14);DR.x=a.position.x;DR.y=y+.1;DR.z=a.position.z;DR.on=2}},
+        else{const v=dashV(t),tt=t-(DT1+.6+DT2),SA=33*.285,ang=v*SA,y=.25+(ang/.285)*.125,u=OPT.spiral.userData;
+          if(tt>0){const d=tt*3.4;if(d>=3.0){actors.dog.userData.show=false;DR.on=0}else{const a=at('dog',u.P.x+u.T.x*d,u.P.y,u.P.z+u.T.z*d,1.1);hp(a,t,12,.05);DR.x=a.position.x;DR.y=u.P.y+.1;DR.z=a.position.z;DR.on=2}}
+          else{const a=at('dog',-3+Math.cos(ang)*2.1,y,-1+Math.sin(ang)*2.1,1.1);hp(a,t,12,.04);DR.x=a.position.x;DR.y=y+.1;DR.z=a.position.z;DR.on=2}}},
       every:[[.1,()=>{if(DR.on===1)burst(DR.x,DR.y,DR.z,3,SNOWP,1.4);else if(DR.on===2)burst(DR.x,DR.y,DR.z,2,GOLDS,1)}]],
-      once:[[DT1+.6+DT2+.3,()=>{if(canvas.animate)dashFade=canvas.animate([{opacity:1},{opacity:0}],{duration:1400,easing:'ease-in',fill:'forwards'})}],[.2,()=>pop('ZOOM!','#fff',[-6,2.6,4],1.8,1.4)],[3,()=>pop('WHOOSH!','#9fd4ff',[2,2.4,3],2,1.5)],[6.2,()=>pop('Faster!','#ffd84a',[3,2.6,-3],1.8,1.3)],
+      once:[[.2,()=>pop('ZOOM!','#fff',[-6,2.6,4],1.8,1.4)],[3,()=>pop('WHOOSH!','#9fd4ff',[2,2.4,3],2,1.5)],[6.2,()=>pop('Faster!','#ffd84a',[3,2.6,-3],1.8,1.3)],
         [10.6,()=>pop('100 steps!','#fff',[-1,3.6,1.6],2,1.3)],[12.6,()=>pop('200 steps!','#fff',[-1,5.4,1.6],2,1.3)],[14.6,()=>pop('332 steps!','#ffd84a',[-1,7.2,1.6],2.4,1.6)]].map(([a,f])=>[a+DW,f])},
     noreach:T({show:['sacks'],once:[[1.2,()=>{ring(.95,4,-4.2,'#ffffff',3,.8);burst(.95,4,-4.2,22,GOLDS,2.4);pop('CLICK!','#fff',[1.4,5.2,-3.6],1.4,1.1)}]],cam:V(.6,3.1,5.6),tgt:V(1.4,3.4,-4),mount:'lego',
       act:t=>{hp(at('bridgeyW',2.1,0,-2.6),t,3.2,.5);at('roger',.5,0,-2.3);at('dog',-.8,0,-2.6);at('keith',-2.2,0,-1.8);at('louiseS',2.9,3.4,-3.6,1,{noSh:true}).position.y+=Math.sin(t*5)*.12}}),
@@ -1030,12 +1040,12 @@ function init3D(){
     const hits=ray.intersectObjects(Object.values(actors).filter(a=>a.visible&&a.userData.lines.length),true);if(!hits.length)return;
     let a=hits[0].object;while(a&&!a.userData.key)a=a.parent;if(!a)return;const u=a.userData,line=u.lines[0];
     u.hop=0;if(window.sayAt)sayAt(line,e.clientX,e.clientY);try{speak(line,1,1,u.ch)}catch(err){}});
-  function size(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;{const f0=50*Math.PI/180,asp=w/h;camera.fov=asp<1.54?Math.min(85,2*Math.atan(Math.tan(f0/2)*1.54/asp)*180/Math.PI):50}camera.updateProjectionMatrix()}
+  function size(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setPixelRatio(Math.min(3,Math.sqrt(1.3e7/(w*h))));renderer.setSize(w,h,false);camera.aspect=w/h;{const f0=50*Math.PI/180,asp=w/h;camera.fov=asp<1.54?Math.min(85,2*Math.atan(Math.tan(f0/2)*1.54/asp)*180/Math.PI):50}camera.updateProjectionMatrix()}
   new ResizeObserver(size).observe(canvas);size();
   /* loop */
   const clock=new THREE.Clock();let tsec=0,bornN=0;
   let _lf=performance.now(),_ema=16,_slow=0,_pr=3;
-  function loop(){requestAnimationFrame(loop);{const n=performance.now(),d=n-_lf;_lf=n;if(d<500){_ema+=(d-_ema)*.08;if(_ema>55&&_pr>2&&tsec>8&&curKey!=='cover'){if(++_slow>120){_slow=0;_pr=Math.max(2,_pr-.5);renderer.setPixelRatio(_pr);size();_ema=16}}else _slow=0}}const dt=Math.min(.05,clock.getDelta());if(!W3.on||!page)return;if(!reduce)pt+=dt;tsec+=dt;
+  function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta());if(!W3.on||!page)return;if(!reduce)pt+=dt;tsec+=dt;
     if(envT<1){envT=Math.min(1,envT+dt/1.2);envApply(ease(envT))}
     scene.background.copy(E.bg);scene.fog.color.copy(E.bg);scene.fog.near=E.fn;scene.fog.far=E.ff;
     hemi.color.copy(E.hs);hemi.groundColor.copy(E.hg);hemi.intensity=E.hi;key.color.copy(E.kc);key.intensity=E.ki;moonL.intensity=E.mi;lamp.intensity=E.li+(page.set==='tower'?Math.sin(pt*7)*.06:0);warm.intensity=E.wi;
