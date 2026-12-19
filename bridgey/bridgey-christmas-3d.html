@@ -1518,10 +1518,10 @@ function init3D(){
   const T=(o)=>({set:'tower',env:'tower',...o});
   const PG={
     /* ---- the Square ---- */
-    cover:{set:'square',env:'night',snow:.04,cover0:0,path:orb(.2,3.2,6.8,2.1,.1,.18,2.3),
+    cover:{set:'square',env:'night',snow:.75,cover0:0,path:orb(.2,3.2,6.8,2.1,.1,.18,2.3),
       act:t=>{hp(at('bridgeyS',-1.9,0,3.2),t,2,.06);hp(at('dog',.3,0,4.2),t,4,.12);hp(at('keithM',2.3,0,3.2),t,3,.05,1)},
       once:[[1.2,()=>pop('MERRY CHRISTMAS!','#ffd84a',[.2,5,1],3.2,1.9)]]},
-    snowfall:{set:'square',env:'snowy',snow:.3,show:['snowtrail'],cam:V(2.2,2.5,9.4),tgt:V(0,3,-5),
+    snowfall:{set:'square',env:'snowy',snow:.7,show:['snowtrail'],cam:V(2.2,2.5,9.4),tgt:V(0,3,-5),
       act:t=>{const k=ease(t/12),bx=-4.5+6.2*k;hp(at('bridgey',bx,0,3.4),t,k<1?5:2,.07);snPatch.forEach(m=>m.visible=m.userData.x<bx+1.2)},
       },
     court:{set:'square',env:'day',snow:.35,show:['legoTower'],cam:V(0,1.9,8.6),tgt:V(0,1.9,0),
@@ -1921,7 +1921,9 @@ function turn(n,d){turning=true;capwrap.classList.add('turning');
   setTimeout(()=>{panel.animate([{opacity:0},{opacity:1}],{duration:900,easing:'ease-out'});out.cancel()},dur+80);
   setTimeout(()=>{if(finish)finish();fl.remove();capwrap.classList.remove('turning');turning=false},dur+30)}
 const _go=go;
-go=function(d){if(turning)return;if(!canTurn())return _go(d);const n=i+d;if(n<0)return;turn(n>=P.length?0:n,d)};
+const fadeEl=document.createElement('div');fadeEl.style.cssText='position:fixed;inset:0;background:#3b1219;opacity:0;pointer-events:none;z-index:50;transition:opacity .45s ease';document.body.appendChild(fadeEl);
+function fadeGo(n){turning=true;fadeEl.style.pointerEvents='auto';fadeEl.style.opacity='1';setTimeout(()=>{i=n;render();setTimeout(()=>{fadeEl.style.opacity='0';setTimeout(()=>{fadeEl.style.pointerEvents='none';turning=false},470)},250)},470)}
+go=function(d){if(turning)return;const n=i+d;if(n<0)return;const t=n>=P.length?0:n;if(i===0||t===0){if(calmMQ.matches||!wideMQ.matches)return _go(d);return fadeGo(t)}if(!canTurn())return _go(d);turn(t,d)};
 /* landscape = open book */
 const bookMQ=matchMedia('(min-width:820px) and (orientation:landscape)');
 const setBook=()=>{document.body.classList.toggle('bookmode',bookMQ.matches);if(!bookMQ.matches)document.body.classList.remove('showv');window.dispatchEvent(new Event('resize'));try{fitText()}catch(e){}};
