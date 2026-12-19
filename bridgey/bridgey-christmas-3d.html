@@ -1509,7 +1509,7 @@ function init3D(){
   let cstart=null,lastT=0,endShown=false,again=false,dashFade=null,cidx=null,cph='wait',cph0=0,spoken=false,holdMin=2.4;
   /* the dash: through the snowy streets (phase 1), then up the tower stairs (phase 2) */
   const DRC=new THREE.CatmullRomCurve3([[-14,0,7],[-8,0,2.5],[-3,0,5.5],[3,0,3.5],[5.5,0,.5],[1.5,0,-2.5],[0,0,-6],[0,0,-9.3],[0,0,-11]].map(p=>new THREE.Vector3(...p)));
-  const DR={x:0,y:0,z:0,on:0},DT1=8.5,DT2=7;
+  const DR={x:0,y:0,z:0,on:0},DT1=8.5,DT2=7,DW=10;
   const dashU=t=>Math.min(1,Math.max(0,t/DT1)),dashV=t=>{const v=Math.min(1,Math.max(0,(t-DT1-.6)/DT2));return v*v*(3-2*v)};
   const dashPath=t=>{if(t<DT1+.6){const u=dashU(t),p=DRC.getPointAt(u),T=DRC.getTangentAt(Math.min(.999,u)),side=new THREE.Vector3(-T.z,0,T.x);
       const cam=p.clone().add(T.clone().multiplyScalar(-5.2-1.5*Math.sin(t*1.3))).add(side.multiplyScalar((2.4+Math.sin(t*.9)*1.1)*(1-Math.pow(u,3))));cam.y=1.7+.5*Math.sin(t*1.7);
@@ -1624,14 +1624,14 @@ function init3D(){
     legocog:{once:[[1.5,()=>{ring(-.1,1,1.5,'#ffffff',3.4,.9);burst(-.1,1,1.5,26,GOLDS,2.6)}]],every:[[.55,()=>{const W=[new THREE.Color('#fff'),new THREE.Color('#ffd84a')];burst(-.5+Math.random()*.8,.5+Math.random()*1,1.5,6,W,1.4)}]],set:'square',env:'night',snow:.9,cam:V(0,2,6.2),tgt:V(0,1.5,-3),floorLego:true,legoPos:[-.1,1,1.2],
       act:t=>{hp(at('bridgeyW',-1.7,0,1.6),t,3,.06);at('roger',1.5,0,1.6);const l=lanterns[0];l.position.set(.9,.3,2.4);l.visible=true}},
     dogrun:{set:'square',env:'night',snow:1,mount:'crack',carryLego:true,show:['spiral'],aurora:false,
-      path:dashPath,
-      act:t=>{
+      path:t=>dashPath(Math.max(0,t-DW)),
+      act:t0=>{const t=Math.max(0,t0-DW);
         if(t>=DT1+.5&&!page.in2){page.in2=true;showSet('tower');envSet('tower',true);snowPts.visible=false;if(canvas.animate)canvas.animate([{opacity:0},{opacity:1}],{duration:500})}
-        if(t<DT1+.5){const p=DRC.getPointAt(dashU(t));const a=at('dog',p.x,0,p.z,1.1);hp(a,t,12,.16);DR.x=p.x;DR.y=.1;DR.z=p.z;DR.on=1;a.material.rotation=Math.sin(t*12)*.06}
+        if(t<DT1+.5){const p=DRC.getPointAt(dashU(t));const a=at('dog',p.x,0,p.z,1.1);hp(a,t,12,.16);DR.x=p.x;DR.y=.1;DR.z=p.z;DR.on=t0<DW?0:1;a.material.rotation=Math.sin(t*12)*.06}
         else{const v=dashV(t),ang=Math.PI*.2+v*Math.PI*5.5,y=.3+v*5.4;const a=at('dog',-3+Math.cos(ang)*2.1,y,-1+Math.sin(ang)*2.1,1.1);hp(a,t,12,.14);DR.x=a.position.x;DR.y=y+.1;DR.z=a.position.z;DR.on=2}},
       every:[[.1,()=>{if(DR.on===1)burst(DR.x,DR.y,DR.z,3,SNOWP,1.4);else if(DR.on===2)burst(DR.x,DR.y,DR.z,2,GOLDS,1)}]],
       once:[[DT1+.6+DT2+.3,()=>{if(canvas.animate)dashFade=canvas.animate([{opacity:1},{opacity:0}],{duration:1400,easing:'ease-in',fill:'forwards'})}],[.2,()=>pop('ZOOM!','#fff',[-6,2.6,4],1.8,1.4)],[3,()=>pop('WHOOSH!','#9fd4ff',[2,2.4,3],2,1.5)],[6.2,()=>pop('Faster!','#ffd84a',[3,2.6,-3],1.8,1.3)],
-        [10.6,()=>pop('100 steps!','#fff',[-1,3.6,1.6],2,1.3)],[12.6,()=>pop('200 steps!','#fff',[-1,5.4,1.6],2,1.3)],[14.6,()=>pop('332 steps!','#ffd84a',[-1,7.2,1.6],2.4,1.6)]]},
+        [10.6,()=>pop('100 steps!','#fff',[-1,3.6,1.6],2,1.3)],[12.6,()=>pop('200 steps!','#fff',[-1,5.4,1.6],2,1.3)],[14.6,()=>pop('332 steps!','#ffd84a',[-1,7.2,1.6],2.4,1.6)]].map(([a,f])=>[a+DW,f])},
     noreach:T({once:[[1.2,()=>{ring(.95,4,-4.2,'#ffffff',3,.8);burst(.95,4,-4.2,22,GOLDS,2.4);pop('CLICK!','#fff',[1.4,5.2,-3.6],1.4,1.1)}]],cam:V(.6,3.1,5.6),tgt:V(1.4,3.4,-4),mount:'lego',
       act:t=>{hp(at('bridgeyW',2.1,0,-2.6),t,3.2,.5);at('roger',.5,0,-2.3);at('dog',-.8,0,-2.6);at('keith',-2.2,0,-1.8);at('louiseS',2.9,3.4,-3.6,1,{noSh:true}).position.y+=Math.sin(t*5)*.12}}),
     ladder:T({cam:V(5.6,3.4,4.2),tgt:V(2.6,2.8,-3.2),mount:'lego',ladder:true,
