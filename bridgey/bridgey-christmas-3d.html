@@ -636,6 +636,10 @@ night:()=>`<rect width="400" height="260" fill="#2b2f57"/><rect x="40" y="30" wi
   `<rect x="110" y="112" width="180" height="80" rx="10" fill="#8a5a34" ${OL}/><ellipse cx="200" cy="150" rx="46" ry="16" fill="#fff" ${OL}/>`+
   bridgey(200,232,1.15,{mode:'asleep',nightcap:true,say:'honk… shoo…'})+`<path d="M86 166 Q200 150 314 166 L326 262 L74 262 Z" fill="#d62f3a" ${OL}/>`+holly(200,200,1.2)+
   cat(345,252,.9,{whisk:true,asleep:true,say:'(my whiskers are wobbling!)'})+`<g class="alt1">${sfx(300,96,'honk…',18,-6,'#bfe6f6')}</g><g class="alt2">${sfx(300,96,'shoo…',18,4,'#bfe6f6')}</g>`,
+message:()=>nightSky()+snow(18)+cathedralNight(200,206,.55)+snowGround(212)+tree(200,236,.7)+
+  [30,100,170,230,300,370].map((x,i)=>lanternGlow(x,[96,104,92,92,104,96][i])).join('')+
+  roger(60,256,.66,{say:'Merry Christmas!'})+witch(125,256,.62,{smile:true,wave:true,say:'Merry Christmas!'})+bridgey(200,258,.85,{mode:'wide',cls:'bob',say:'Merry Christmas, everybody!'})+dog(276,256,.6,{cls:'bob',say:'Woof! Together!'})+jumper(276,256,.6)+ben(340,256,.7,{say:'Merry Christmas!'})+
+  sfx(200,40,'Together!',26,-3,'#ffd84a','pulse'),
 end:()=>nightSky()+snow(20)+cathedralNight(200,214,.85)+snowGround(214)+tree(60,240,.6)+tree(340,240,.6)+sfx(200,48,'THE END',38,-4,'#ffd84a')+sfx(200,90,'Merry Christmas!',20,0,'#fff')
 };
 function burstStars(){let s='';[[70,70,'#ff7ab0'],[330,64,'#ffd84a'],[200,110,'#9dff7a']].forEach(([x,y,c],k)=>s+=star(x,y,16,c,'pulse',k*.4));return s}
@@ -664,7 +668,8 @@ const P=[
 {s:'sleigh',t:`<p>Just then, Louise gave a great squawk from the top of the spire.</p><p>"Squawk! Look! He's coming!"</p><p>Everyone looked up. And there, flying across the big round moon, was a sleigh pulled by reindeer, with one little red nose glowing at the front.</p><p>As it flew over, something small tumbled down and landed with a <i>plop</i> in Super Dog's paws: one pink prawn, tied with a bow.</p><p>"Hooray!" cried the crowd. Lord Bridgey twirled his moustache. "A clock fixed and Christmas saved," he said. "That deserves a party!"</p>`},
 {s:'party',t:`<p>And what a party it was! Grizelda hung glowing lanterns all across the square. Keith conducted the choir. Super Dog did a victory lap, so fast his jumper nearly came off.</p><p>Bishop Pudding woke up just long enough to waltz, and fell asleep halfway through, still waltzing. Ben danced his best and banged his head on a lantern. "Ouch! Who put that there?" the whole square shouted with him.</p><p>Then Joanna climbed onto a barrel and sang her new carol. It had seven verses, but she only sang an eighth one, which she had just made up:</p><p class="rhyme">There was snow on the spire and a frost on the hill,<br>Then the clock in the tower went clunk, and was still,<br>Till a little red cog, and a CLONK, and a cheer,<br>So it's Merry Christmas, and a happy new year!</p><p>It was, they all agreed, the best verse of all eight.</p>`},
 {s:'feast',t:`<p>On Christmas morning, the whole town sat down to the biggest feast Salisbury had ever seen. In the middle was the giant Christmas prawn sandwich, holly and all.</p><p>Lord Bridgey cut it into slices, and there was a slice for everyone: Bishop Roger, Bishop Pudding, Grizelda, Joanna, Ben, Louise and the cat. And the thirteenth prawn, the extra-special one that fell from the sleigh, went to Super Dog in his Christmas jumper.</p><p>Then they pulled the crackers. <i>BANG!</i> Out fell paper hats and terrible jokes. "What is a clock's favourite carol?" read Lord Bridgey. "Hark! The Herald Angels Tick!" Groans all round. Super Dog howled. Ben put his paper crown on top of his Roman helmet. And the royal cat ended up covered in pink sauce, again.</p>`},
-{s:'night',t:`<p>That night, Lord Bridgey climbed into his big royal bed with a full tummy and a happy heart. And soon, all through the castle, you could hear a teeny, tiny snore:</p><p><i>"honk… shoo… honk… shoo…"</i></p><p>The royal cat's whiskers wobbled, just a little.</p>`},
+{s:'night',t:`<p>That night, Lord Bridgey climbed into his big royal bed. Out of the window, the cathedral clock glowed gold. <i>Tick, tock. Tick, tock.</i></p><p>"Thank you, little red cog," he whispered. He thought of Super Dog's dash, Louise's sharp eyes, Bishop Roger's Lego, and Ben's very lucky bump. Not one of them could have done it alone.</p><p>He smiled. And soon, all through the castle, you could hear a teeny, tiny snore:</p><p><i>"honk… shoo… honk… shoo…"</i></p><p>The royal cat's whiskers wobbled, just a little.</p>`},
+{s:'message',t:`<p>And that, if you listen very closely, is the secret of Christmas.</p><p>Nobody saved it alone. A dog ran. A gull peered. A king and a bishop built a cog out of Lego. A tall Roman climbed a ladder, and a little red brick turned out to matter most of all.</p><p>Christmas isn't really about prawn sandwiches, or presents, or even a clock striking twelve. It is about being together, lending a hand, and making sure nobody is left out in the cold.</p><p>So this Christmas, find someone who needs a friend, a slice of sandwich, or a warm seat by the fire. Share what you have, and the whole world glows a little more gold.</p>`},
 {s:'end',t:`<p>It snowed on the roofs. It snowed on the river. It snowed on the very tip of the cathedral's tall, pointy spire.</p><p>And high above Salisbury, the great clock ticked on, with one bright red Lego cog going round inside it.</p><p>Merry Christmas, everybody.</p><p class="end">The End.</p>`}
 ];
 
@@ -1371,6 +1376,7 @@ function init3D(){
     feast:{cat:['Mrrow! Pink sauce AGAIN!'],bridgey:['Have a slice! BANG!'],dog:['Woof! The thirteenth prawn!'],gull:['Squawk! Pass the prawns!'],person:['What a feast!'],ben:['Delicious!'],bard:['What rhymes with feast? Yeast?'],roger:['Pass the sauce, please!'],witch:['Delicious!'],pudding:['Zzz… is that a prawn?'],cat:['Mrrow! Pink sauce!']},
     crackers:{bridgey:['BANG! Ooh, a paper hat!'],ben:['A crown for my helmet!'],cat:['Mrrow! Pink sauce AGAIN!']},
     carol:{bard:['Snow on the spire and frost on the hill!'],keith:['Kok-kok! Kok-kok!'],witch:['Lovely!']},
+    message:{bridgey:['Merry Christmas, everybody!'],dog:['Woof! Together!'],roger:['What a team!'],witch:['Lovely!'],ben:['Merry Christmas!'],bard:['A carol for everyone!'],keith:['Kok-kok! Merry Christmas!'],pudding:['Zzz… lovely…']},
     night:{bridgey:['honk… shoo…'],cat:['(my whiskers are wobbling!)']},
     end:{}
   };
@@ -1397,7 +1403,7 @@ function init3D(){
   };
   const SETLIGHT={tower:{lamp:[-1.2,1.4,-.6,10],warm:[2,6,-1,16]},square:{lamp:[0,3.4,3.5,18],warm:[0,9,-4,26]},hall:{lamp:[0,6,1,18],warm:[0,3,-4,16]}};
   const CHIPS={stop:'11:55 · five minutes to midnight',panic:'11:55 · five minutes to midnight',crack:'Four minutes to midnight',legocog:'Three minutes to midnight',dogrun:'Two minutes to midnight!',noreach:'One minute to midnight!',ladder:'Seconds to go!',bonk:'Hurry, Ben!',midnight:'Midnight, with three seconds to spare!'};
-  const CLK={eve:t=>[11,50+Math.min(t,10)*.5],panic:[11,55],legocog:[11,57],louise:[9,30],sleigh:[12,0],party:[12,0],carol:[12,0],end:[12,0]};
+  const CLK={eve:t=>[11,50+Math.min(t,10)*.5],panic:[11,55],legocog:[11,57],louise:[9,30],sleigh:[12,0],party:[12,0],carol:[12,0],message:[12,0],end:[12,0]};
   let curKey='cover';
   const T=(o)=>({set:'tower',env:'tower',...o});
   const PG={
@@ -1457,6 +1463,10 @@ function init3D(){
     carol:{set:'square',env:'night',snow:.8,show:['strings'],cam:V(3.4,2.6,9),tgt:V(3,2.4,-2),
       act:t=>{hp(at('joanna',4.4,0,.8,1.15),t,2,.04);hp(at('keith',2.4,0,1.3),t,5,.08);hp(at('witch',.4,0,.8),t,2,.04)},
       every:[[1.3,n=>pop('♪',n%2?'#ffd84a':'#fff',[3.6+(n%3)*.8,3.9+(n%2)*.5,.8],1.8,1.6)]]},
+    message:{aurora:true,set:'square',env:'night',snow:.7,show:['strings'],
+      path:t=>{const e=ease(Math.min(t,8)/8);return{cam:V(0,2.6+.5*e,11-2.8*e),tgt:V(0,2.3,-1)}},
+      act:t=>{[['roger',-5.2],['witch',-3.2],['bridgey',-1],['dog',1.2],['joanna',3.2],['ben',5.2]].forEach(([k,x],i)=>hp(at(k,x,0,.6+(i%2)*.5),t,2.4,.05,i));hp(at('keithM',-7,0,1.2),t,3,.08,1.2);hp(at('puddingZ',7,0,1.2),t,2,.04,2)},
+      every:[[1.8,n=>pop('♥',['#ff7ab0','#ffd84a','#fff'][n%3],[-5+(n*2.3)%10,5+(n%2)*.6,-1],1.2,1.2)]]},
     end:{aurora:true,set:'square',env:'night',snow:.8,
       path:t=>{const e=ease(t/9);return{cam:V(0,3+3*e,5+22*e),tgt:V(0,4+3.5*e,-14)}},
       act:t=>{},once:[[4.5,()=>pop('THE END','#ffd84a',[0,7.5,-8],5,3)],[6.5,()=>pop('Merry Christmas!','#fff',[0,5.2,-8],4,2)]]},
@@ -1609,7 +1619,7 @@ function init3D(){
     dust.visible=tw;if(tw&&!reduce){for(let k=0;k<DN;k++){const s=dSeed[k];dPos[k*3]+=Math.sin(tsec*.3+s)*dt*.12;dPos[k*3+1]+=Math.cos(tsec*.25+s*2)*dt*.1+dt*.04*(1-hushV);if(dPos[k*3+1]>8)dPos[k*3+1]=.4}dGeo.attributes.position.needsUpdate=true}
   }
   const capw=document.querySelector('.capwrap');
-  const SPARK=['midnight','sleigh','party','feast','end'];
+  const SPARK=['midnight','sleigh','party','feast','message','end'];
   function paperSparkles(k){if(reduce||!capw||SPARK.indexOf(k)<0)return;for(let n=0;n<16;n++){const s=document.createElement('span');s.className='pspark';s.textContent=n%3?'✦':'✧';s.style.left=(8+Math.random()*84)+'%';s.style.top=(35+Math.random()*55)+'%';s.style.fontSize=(10+Math.random()*14)+'px';s.style.animationDelay=(Math.random()*1.6)+'s';capw.appendChild(s);setTimeout(()=>s.remove(),4600)}}
   /* ================= running a page ================= */
   let lastGc=0,SC=1,page=null,pt=0,camFrom=null,tgtFrom=null,camT=1,spin=0,swingAmp=0,bellAmp=0,bongN=0,fired=new Set(),everyN=[],userCam=false,first=true;

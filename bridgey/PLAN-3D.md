@@ -1,6 +1,6 @@
 # Plan: the Christmas Clock as a full 3D adventure
 
-Status: built. `bridgey-christmas-3d.html` now has a 3D scene for all 25 pages, using the three sets below in one renderer (Square, Hall, Tower), with the book text beside the picture and the 2D book as the "Just read" fallback.
+Status: built. `bridgey-christmas-3d.html` now has a 3D scene for all 26 pages, using the three sets below in one renderer (Square, Hall, Tower), with the book text beside the picture and the 2D book as the "Just read" fallback.
 
 Where the build differs from the plan:
 
@@ -10,7 +10,7 @@ Where the build differs from the plan:
 
 ## Goal
 
-Every page of `bridgey-christmas.html` (25 pages, after the "Real or made up?" page was removed) has a 3D scene beside the book text. Same rules as the 2D book:
+Every page of `bridgey-christmas.html` (26 pages, after the "Real or made up?" page was removed) has a 3D scene beside the book text. Same rules as the 2D book:
 
 - The text stays beside the picture, never scrolls, and "Just read" falls back to the 2D pictures.
 - Tap a character to hear their voice.
