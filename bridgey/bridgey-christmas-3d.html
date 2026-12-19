@@ -1019,6 +1019,8 @@ function init3D(){
   const SNT=opt('snowtrail',G(),SQ);const snPatch=[];
   for(let k=0;k<18;k++){const px=-5.2+k*.42,m=sphG(.5+.12*((k*7)%3),snowM,14,8);m.scale.set(1.5,.22,1.1);put(SNT,m,px,.04,3.4+Math.sin(k*1.7)*.3);m.userData.x=px;snPatch.push(m);
     if(k%2){const m2=sphG(.28,snowM,10,6);m2.scale.set(1.3,.4,1);put(SNT,m2,px+.1,.05,3.4+.55*(k%4<2?1:-1));m2.userData.x=px;snPatch.push(m2)}}
+  const CDR=opt('coverdrift',G(),SQ);
+  [[-6.5,5.2,1.9],[-3.8,6.4,1.4],[-.5,7.2,1.7],[2.6,6.3,1.5],[5.8,5.4,2.0],[-8.2,1.2,1.6],[8.4,1.6,1.8],[-5.2,-1.6,1.3],[6.6,-2.2,1.5],[-1.6,4.9,.9],[3.4,4.6,1.0],[0,-3.4,1.6],[-9.5,-3,2],[10,-4,2.2]].forEach(([x,z,r],k)=>{const m=sphG(r,snowM,18,10);m.scale.set(1.4,.2+.04*(k%3),1);put(CDR,m,x,.02,z)});
   const LEGO=opt('legoTower',G(),SQ);LEGO.position.set(-1.7,0,1.2);const legoBricks=[];
   ['#d62f3a','#2f6fd0','#f2c230','#3fa65a','#d62f3a','#2f6fd0','#f2c230'].forEach((c,k)=>{const b=G();b.position.set((k%2?.06:-.06),.14+k*.28,0);LEGO.add(b);legoBricks.push(b);
     put(b,boxG(.8,.26,.5,L(c)),0,0,0);[-.22,.22].forEach(sx=>put(b,cylG(.09,.09,.08,L(c),8),sx,.16,0));inkAll(b,.02)});
@@ -1506,7 +1508,7 @@ function init3D(){
   const CHIPS={stop:'11:55 · five minutes to midnight',panic:'11:55 · five minutes to midnight',crack:'Four minutes to midnight',legocog:'Three minutes to midnight',dogrun:'Two minutes to midnight!',noreach:'One minute to midnight!',ladder:'Seconds to go!',bonk:'Hurry, Ben!',midnight:'Midnight, with three seconds to spare!'};
   const CLK={eve:t=>[11,50+Math.min(t,10)*.5],panic:[11,55],legocog:[11,57],louise:[9,30],sleigh:[12,0],party:[12,0],carol:[12,0],message:[12,0],end:[12,0]};
   let curKey='cover';
-  const COVER={cover:0,snowfall:.3,court:.5,tree:.65,verses:.8,louise:.9},GRASS=new THREE.Color('#7f9f6a'),GSNOW=new THREE.Color('#e6eef7'),gTar=new THREE.Color();let groundJump=true;
+  const COVER={cover:.45,snowfall:.3,court:.5,tree:.65,verses:.8,louise:.9},GRASS=new THREE.Color('#7f9f6a'),GSNOW=new THREE.Color('#e6eef7'),gTar=new THREE.Color();let groundJump=true;
   let cstart=null,lastT=0,endShown=false,again=false,dashFade=null,cidx=null,cph='wait',cph0=0,spoken=false,holdMin=2.4;
   /* the dash: through the snowy streets (phase 1), then up the tower stairs (phase 2) */
   const DRC=new THREE.CatmullRomCurve3([[-14,0,7],[-8,0,2.5],[-3,0,5.5],[3,0,3.5],[5.5,0,.5],[1.5,0,-2.5],[0,0,-6],[0,0,-9.3],[0,0,-11]].map(p=>new THREE.Vector3(...p)));
@@ -1519,11 +1521,11 @@ function init3D(){
   const T=(o)=>({set:'tower',env:'tower',...o});
   const PG={
     /* ---- the Square ---- */
-    cover:{set:'square',env:'night',snow:.75,cover0:0,path:orb(.2,3.2,6.8,2.1,.1,.18,2.3),
+    cover:{set:'square',env:'night',snow:.75,show:['coverdrift'],cover0:0,path:orb(.2,3.2,6.8,2.1,.1,.18,2.3),
       act:t=>{hp(at('bridgeyS',-1.9,0,3.2),t,2,.06);hp(at('dog',.3,0,4.2),t,4,.12);hp(at('keithM',2.3,0,3.2),t,3,.05,1)},
       once:[[1.2,()=>pop('MERRY CHRISTMAS!','#ffd84a',[.2,5,1],3.2,1.9)]]},
     snowfall:{set:'square',env:'snowy',snow:.7,show:['snowtrail'],cam:V(2.2,2.5,9.4),tgt:V(0,3,-5),
-      act:t=>{const k=ease(t/12),bx=-4.5+6.2*k;hp(at('bridgey',bx,0,3.4),t,k<1?5:2,.07);snPatch.forEach(m=>m.visible=m.userData.x<bx+1.2)},
+      act:t=>{const k=ease(t/12),bx=-4.5+6.2*k;hp(at('bridgey',bx,0,3.4),t,k<1?5:2,.07)},
       },
     court:{set:'square',env:'day',snow:.35,show:['legoTower'],cam:V(0,1.9,8.6),tgt:V(0,1.9,0),
       act:t=>{hp(at('roger',-3.6,0,.8),t,3,.07);legoBricks.forEach((b,k)=>b.visible=k<4+Math.floor(t*.6)%4);
@@ -1779,7 +1781,8 @@ function init3D(){
         if(!spoken){const h=W3.headOf&&W3.headOf(k,1.7);if(h&&window.sayAt){spoken=true;sayAt(HI[k],h[0],h[1]);holdMin=Math.max(2.4,.09*HI[k].length+1.4);try{speak(HI[k],1,1,actors[k].userData.ch)}catch(err){}}}
         const talking=window.speechSynthesis&&speechSynthesis.speaking&&u<holdMin+4;
         if(spoken&&u>=holdMin&&!talking){cph='out';cph0=tc}}
-      else if(cph==='out'){const u=tc-cph0;x=10*e(Math.min(1,u/1.3));sp=Math.max(0,1-u/.3);if(u>=1.3){cidx++;cph='in';cph0=tc;sp=0}}
+      else if(cph==='out'){const u=tc-cph0;x=10*e(Math.min(1,u/1.3));sp=Math.max(0,1-u/.3);if(cidx+1<CREDITS.length){const k2=CREDITS[cidx+1][0],a2=at(k2,-10+10*e(Math.min(1,u/1.3)),0,3,k2==='dog'||k2==='keithM'?1.25:1.1);if(k2==='louiseS')a2.position.y=.3;hp(a2,t0,6,.07)}
+        if(u>=1.3){cidx++;cph=cidx<CREDITS.length?'hold':'in';cph0=tc;spoken=false;sp=0}}
       if(cph!=='wait'&&cidx<CREDITS.length){const a=at(k,x,0,3,k==='dog'||k==='keithM'?1.25:1.1);if(k==='louiseS')a.position.y=.3;hp(a,t0,cph==='hold'?2.4:6,.07)}
       if(cph==='in'&&sp>0)name=nm}
     else if(!endShown){endShown=true;pop('THE END','#ffd84a',[0,8,-8],5,3);setTimeout(()=>pop('Merry Christmas!','#fff',[0,5.6,-8],4,2),1800);
