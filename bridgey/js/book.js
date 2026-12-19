@@ -15,7 +15,9 @@ function turn(n,d){turning=true;capwrap.classList.add('turning');
   const fl=document.createElement('div');fl.className='flip';
   const oldHtml=cap.innerHTML,oldSize=cap.style.fontSize;
   let finish,front,back;
-  setDelay=dur+60;i=n;render();setDelay=0;
+  const oldCount=count.textContent;setDelay=dur+60;i=n;render();setDelay=0;const newCount=count.textContent;count.textContent=oldCount;
+  count.getAnimations().forEach(x=>x.cancel());count.style.opacity=1;const cout=count.animate([{opacity:1},{opacity:0}],{duration:320,fill:'forwards'});
+  setTimeout(()=>{count.textContent=newCount},dur*.6);setTimeout(()=>{cout.cancel();count.animate([{opacity:0},{opacity:1}],{duration:450,easing:'ease-out'})},dur+80);
   if(d>0){front=mk(oldHtml);front.style.fontSize=oldSize;back=document.createElement('div');back.className='caption back'}
   else{const nh=cap.innerHTML,ns=cap.style.fontSize;cap.innerHTML=oldHtml;cap.style.fontSize=oldSize;
     front=mk(nh);front.style.fontSize=ns;back=mk(nh);back.style.fontSize=ns;back.classList.add('back');
