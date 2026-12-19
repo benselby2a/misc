@@ -717,6 +717,7 @@ function init3D(){
       const tg=p.clone().add(T.clone().multiplyScalar(1.8));tg.y=1.0;return{cam,tgt:tg}}
     const v=dashV(t),y=.3+v*5.4;return{cam:new THREE.Vector3(3.2,1.8+v*4,4.4),tgt:new THREE.Vector3(-3,y+.7,-1)}};
   const T=(o)=>({set:'tower',env:'tower',...o});
+  const PRAWN_CAROLS=[['sqF','Ding dong merrily on high, a prawn sandwich in the sky!'],['sqT','Away in a manger, just prawns in the hay!'],['sq1','Jingle prawns, jingle prawns, jingle all the way!'],['sq2','Deck the halls with prawn crackers, fa la la la la!'],['sq3','We three prawns of Orient are, bearing sauce from near and far!'],['sq4','Silent night, prawny night, all is pink and all is bright!']];
   const PG={
     /* ---- the Square ---- */
     cover:{set:'square',env:'night',snow:.75,show:['coverdrift'],cover0:0,path:orb(0,3.0,7.2,4.0,.06,.18,2.7),
@@ -793,9 +794,10 @@ function init3D(){
       act:t=>{hp(at('bridgey',-3.4,0,-.4),t,2,.05);hp(at('roger',3.4,0,-.4),t,2,.04,1)},
       once:[[3.2,()=>pop('PRAWNS!','#f29bb0',[0,4.6,-2.4],2.4,1.8)]]},
     choir:{set:'hall',env:'hall',cam:V(0,2.7,7.2),tgt:V(0,2.1,-2.5),
-      act:t=>{[['sqF',-5,-.2],['sqT',-3.6,-.2],['sq1',-2.2,-.2],['sq2',-4.3,-1.3],['sq3',-2.9,-1.3],['sq4',-1.5,-1.3]].forEach(([k,x,z],i)=>hp(at(k,x,0,z),t,3.5,.06,i));
+      act:t=>{[['sqF',-4.2,-.2],['sqT',-2.9,-.2],['sq1',-1.6,-.2],['sq2',-3.6,-1.3],['sq3',-2.3,-1.3],['sq4',-1,-1.3]].forEach(([k,x,z],i)=>hp(at(k,x,0,z),t,3.5,.06,i));
         actors.keithM.userData.dir=-1;const kk=at('keithM',.9,0,.2,1.3);kk.position.y+=Math.abs(Math.sin(t*3))*.06;hp(at('ben',4.4,0,-.6),t,2.5,.08)},
-      every:[[.9,n=>pop('♪',['#ffd84a','#fff','#ff9be0'][n%3],[-5+(n*1.7)%9,3.9+(n%2)*.5,-1.6],1.8,1.6)]]},
+      every:[[.9,n=>pop('♪',['#ffd84a','#fff','#ff9be0'][n%3],[-5+(n*1.7)%9,3.9+(n%2)*.5,-1.6],1.8,1.6)],
+        [4.2,n=>{const q=PRAWN_CAROLS[(n-1)%PRAWN_CAROLS.length],h=W3.headOf&&W3.headOf(q[0],1.15);if(h&&window.sayAt){sayAt(q[1],h[0],h[1]);try{speak(q[1],1,1,'squirrel')}catch(e){}}}]]},
     cook:{set:'hall',env:'hall',show:['table','pies','crackers'],
       path:t=>{const k=ease(t/7);return{cam:V(-4+8*k,2.5,5.2),tgt:V(-4.2+8.4*k,1.9,-2.6)}},
       act:t=>{hp(at('cook',-5.2,0,-.6),t,2,.04);const c=at('cat',-.6,1.62,-2.3,.9);c.material.rotation=Math.sin(t*2)*.05},
