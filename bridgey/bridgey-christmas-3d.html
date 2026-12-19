@@ -209,6 +209,18 @@ body.bookmode{margin:0;padding:max(12px,env(safe-area-inset-top,0px)) max(12px,e
   box-shadow:0 0 0 5px #8a2f3d,0 0 0 8px #5a1d28,0 22px 50px rgba(0,0,0,.6)}
 .bookmode .left,.bookmode .right{display:contents}
 .bookmode .panel{grid-column:1;grid-row:1;margin:3.4vh 2.2vw 0 3.2vw;height:auto;min-height:0;border-width:3px;border-radius:10px;box-shadow:3px 3px 0 rgba(43,34,51,.55)}
+/* page 1: a closed book, with the picture on the front cover */
+.covertitle{display:none}
+.bookmode.iscover .spread{grid-template-columns:1fr;background:radial-gradient(ellipse at 50% 40%,#7e2230 0%,#5a1520 75%);box-shadow:0 0 0 5px #3d0e16,0 22px 50px rgba(0,0,0,.6)}
+.bookmode.iscover .capwrap{display:none}
+.bookmode.iscover .nav{grid-column:1}
+.bookmode.iscover .panel{grid-column:1;justify-self:center;align-self:center;height:calc(100% - 2vh);width:auto;aspect-ratio:3/4;max-width:92%;margin:2vh 0 0;border:0;border-radius:5px 16px 16px 5px;box-shadow:-10px 0 0 #4a1019,0 10px 30px rgba(0,0,0,.55);background:#10173f}
+.bookmode.iscover .panel::after{content:"";position:absolute;inset:3.2%;border:3px solid #e8c25a;border-radius:3px 10px 10px 3px;pointer-events:none;box-shadow:inset 0 0 0 2px rgba(232,194,90,.35)}
+.bookmode.iscover .panel::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5%;background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(255,255,255,.12) 40%,rgba(0,0,0,0));pointer-events:none;z-index:2;border-radius:5px 0 0 5px}
+.bookmode.iscover .covertitle{display:block;position:absolute;left:0;right:0;top:7%;text-align:center;pointer-events:none;z-index:3;color:#f4cf6b;text-shadow:0 2px 0 #3d0e16,0 0 14px rgba(0,0,0,.55)}
+.covertitle small{display:block;font-family:var(--f-story);font-style:italic;font-size:clamp(.7rem,1.8vh,1.1rem);letter-spacing:.08em;color:#ffe9a8}
+.covertitle b{display:block;font-family:var(--f-display);font-weight:800;font-size:clamp(1.5rem,6.2vh,3.4rem);line-height:1;margin:.15em 0 .05em;letter-spacing:.02em}
+.covertitle span{display:block;font-family:var(--f-display);font-weight:800;font-size:clamp(.95rem,3.4vh,1.9rem)}
 .bookmode .panel.is3d #stage{display:none}
 .bookmode .panel:not(.is3d){align-self:center}
 .bookmode .capwrap{grid-column:2;grid-row:1;min-height:0;flex:none}
@@ -667,7 +679,7 @@ function burstStars(){let s='';[[70,70,'#ff7ab0'],[330,64,'#ffd84a'],[200,110,'#
 
 const P=[
 {s:'cover',t:`<p class="lead">A Christmas story from Salisbury, with Lord Bridgey, Super Dog, Keith, Louise, Ben, Joanna, Grizelda and the bishops.</p><p class="note">About fifteen minutes. Press <b>Next</b> to begin, and tap anyone in the pictures to hear them talk.</p>`},
-{s:'snowfall',t:`<p>All was well in the kingdom of Salisbury. It was the week before Christmas, and it was snowing. It snowed on the roofs. It snowed on the river. It snowed on the very tip of the cathedral's tall, pointy spire.</p><p>Lord Bridgey strolled through the snow, his crown slipping over one eye, his pocket going <i>clickety-clack</i> with every step, and nodding to everybody he met.</p><p>"Good morning, Salisbury!" he said. "This Christmas, we shall have the biggest feast this kingdom has ever seen!"</p>`},
+{s:'snowfall',t:`<p>All was well in the kingdom of Salisbury. It was the week before Christmas, and the snow had started falling. It snowed on the roofs. It snowed on the river. It snowed on the very tip of the cathedral's tall, pointy spire.</p><p>Lord Bridgey strolled through the snow, his crown slipping over one eye, his pocket going <i>clickety-clack</i> with every step, and nodding to everybody he met.</p><p>"Good morning, Salisbury!" he said. "This Christmas, we shall have the biggest feast this kingdom has ever seen!"</p>`},
 {s:'court',t:`<p>At the castle, it was a day like any other.</p><p>Bishop Roger was building something out of Lego. Bishop Pudding was fast asleep in his chair. <i>Zzzzz.</i></p><p>Keith the pheasant strutted up and down. "Kok-kok!" he said, which meant "Good morning, all. I'm Keith." And Super Dog zoomed round the castle forty times before breakfast, stopping only to ask if there were any prawns.</p><p>High up in the cathedral, something went <i>creak</i>. Nobody noticed.</p>`},
 {s:'sandwich',t:`<p>"And at the middle of the feast," said Lord Bridgey, "a giant Christmas prawn sandwich. Twelve prawns, crunchy lettuce, extra pink sauce, and a sprig of holly on top."</p><p>"No turkey?" asked Bishop Roger.</p><p>"Turkey?" said Lord Bridgey, sticking out his tummy. "Turkey is for peasants."</p><p>"We're having prawns," Lord Bridgey said again, and nobody argued.</p>`},
 {s:'store',t:`<p>Deep under the castle were the storerooms. On the day before Christmas Eve, Lord Bridgey, Bishop Roger and Joanna went down with a lantern and a very long list, to check the provisions for the feast.</p><p>"Prawn crackers," read Bishop Roger, counting shelves. "Forty-two packets."</p><p>"Prawn toast," said Joanna. "Nine hundred slices. Some of them are even toasted."</p><p>"Prawn caviar," said Lord Bridgey, holding up one tiny jar. It was labelled <i>Very Small Prawn Eggs.</i></p><p>"And twelve prawn steaks," said Roger. "Although they do look suspiciously like prawns wearing hats."</p><p>Lord Bridgey rubbed his hands. "Perfect," he said. "Not a turkey in sight."</p>`},
@@ -703,10 +715,11 @@ function render(){
   const p=P[i];
   stage.innerHTML=`<svg viewBox="0 0 400 260" role="img" aria-label="Story picture ${i+1}">${defs()}${S[p.s]()}</svg>`;
   cap.innerHTML=p.t;fitText();
-  count.textContent=`Page ${i+1} of ${P.length}`;
+  count.textContent=i===0?'':`Page ${i} of ${P.length-1}`;
   bar.style.width=((i+1)/P.length*100)+'%';
   prev.disabled=i===0;
-  next.textContent=i===P.length-1?'Read again':'Next';
+  next.textContent=i===P.length-1?'Read again':i===0?'Open the book':'Next';
+  if(document.body.classList.toggle('iscover',i===0)!==!!window.__wasCover){window.__wasCover=i===0;setTimeout(()=>window.dispatchEvent(new Event('resize')),30)}
   hint.hidden=i>1;
   try{localStorage.setItem('bridgey-xmas-page',i)}catch(e){}
 }
@@ -913,8 +926,8 @@ function init3D(){
 
   /* ================= SQUARE (cathedral, snowy town, tree) ================= */
   const snowM=L('#e6eef7');
-  const ground=new THREE.Mesh(new THREE.CircleGeometry(95,48),snowM);ground.rotation.x=-Math.PI/2;SQ.add(ground);
-  const plaza=new THREE.Mesh(new THREE.CircleGeometry(10,40),L('#cfdcec'));plaza.rotation.x=-Math.PI/2;plaza.position.y=.02;SQ.add(plaza);
+  const groundM=lam('#e6eef7');const ground=new THREE.Mesh(new THREE.CircleGeometry(95,48),groundM);ground.rotation.x=-Math.PI/2;SQ.add(ground);
+  const plazaM=L('#cfdcec');const plaza=new THREE.Mesh(new THREE.CircleGeometry(10,40),plazaM);plaza.rotation.x=-Math.PI/2;plaza.position.y=.02;SQ.add(plaza);
   [[-17,-6,3.4],[16,-7,3.8],[-26,-20,5],[24,-22,6],[0,-34,7],[-12,-26,4],[13,-28,4.5]].forEach(([x,z,r])=>{const m=sphG(r,snowM,20,10);m.scale.y=.38;put(SQ,m,x,0,z);m.userData.mound=true});
   const wallC=L('#d6c8aa'),roofC=L('#9fb0c6'),snowRoof=L('#e3edf8');
   /* cathedral: long nave, transept, tower, tall spire */
@@ -1462,7 +1475,7 @@ function init3D(){
   function pop(txt,col,pos,life=1.6,size=1.6){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:word(txt,col),transparent:true,depthTest:false,fog:false}));sp.position.set(...pos);sp.userData={t:0,life,size};sp.renderOrder=10;scene.add(sp);fx.push(sp)}
 
   /* ================= pages ================= */
-  const at=(key,x,y,z,k,o)=>{const a=actors[key],u=a.userData;u.show=true;u.k=k||1;u.noSh=!!(o&&o.noSh);u.fly=u.noSh;u.gy=y;a.position.set(x,y,z);u.roll=0;return a};
+  const at=(key,x,y,z,k,o)=>{const a=actors[key],u=a.userData;u.show=true;u.k=k||1;u.noSh=!!(o&&o.noSh);u.fly=u.noSh;u.gy=y;a.position.set(x,y+(u.fly?0:.07),z);u.roll=0;return a};
   const look=(key,alt)=>{const u=actors[key].userData;if(u.setAlt&&u.alt!==!!alt){u.alt=!!alt;u.setAlt(!!alt)}};
   const hp=(a,t,f=3,m=.08,ph=0)=>{a.position.y+=Math.abs(Math.sin(t*f+ph))*m;return a};
   const orb=(cx,cz,r,y,amp,sp,ty)=>t=>{const a=Math.sin(t*sp)*amp;return{cam:V(cx+Math.sin(a)*r,y+Math.sin(t*sp*.7)*.35,cz+Math.cos(a)*r),tgt:V(cx,ty,cz)}};
@@ -1480,6 +1493,7 @@ function init3D(){
   const CHIPS={stop:'11:55 · five minutes to midnight',panic:'11:55 · five minutes to midnight',crack:'Four minutes to midnight',legocog:'Three minutes to midnight',dogrun:'Two minutes to midnight!',noreach:'One minute to midnight!',ladder:'Seconds to go!',bonk:'Hurry, Ben!',midnight:'Midnight, with three seconds to spare!'};
   const CLK={eve:t=>[11,50+Math.min(t,10)*.5],panic:[11,55],legocog:[11,57],louise:[9,30],sleigh:[12,0],party:[12,0],carol:[12,0],message:[12,0],end:[12,0]};
   let curKey='cover';
+  const COVER={cover:0,snowfall:.3,court:.5,tree:.65,verses:.8,louise:.9},GRASS=new THREE.Color('#7f9f6a'),GSNOW=new THREE.Color('#e6eef7'),gTar=new THREE.Color();let groundJump=true;
   let cstart=null,lastT=0,endShown=false,again=false,dashFade=null,cidx=null,cph='wait',cph0=0,spoken=false,holdMin=2.4;
   /* the dash: through the snowy streets (phase 1), then up the tower stairs (phase 2) */
   const DRC=new THREE.CatmullRomCurve3([[-14,0,7],[-8,0,2.5],[-3,0,5.5],[3,0,3.5],[5.5,0,.5],[1.5,0,-2.5],[0,0,-6],[0,0,-8.6]].map(p=>new THREE.Vector3(...p)));
@@ -1492,13 +1506,13 @@ function init3D(){
   const T=(o)=>({set:'tower',env:'tower',...o});
   const PG={
     /* ---- the Square ---- */
-    cover:{set:'square',env:'night',snow:1,path:orb(0,-12,23.5,1.9,.5,.22,6.9),
+    cover:{set:'square',env:'night',snow:.04,cover0:0,path:orb(.2,3.2,6.8,2.1,.1,.18,2.3),
       act:t=>{hp(at('bridgeyS',-1.9,0,3.2),t,2,.06);hp(at('dog',.3,0,4.2),t,4,.12);hp(at('keithM',2.3,0,3.2),t,3,.05,1)},
-      once:[[1.2,()=>pop('MERRY CHRISTMAS!','#ffd84a',[0,7.6,-4],4,2.4)]]},
-    snowfall:{set:'square',env:'snowy',snow:1,cam:V(2.2,2.5,9.4),tgt:V(0,3,-5),
+      once:[[1.2,()=>pop('MERRY CHRISTMAS!','#ffd84a',[.2,5,1],3.2,1.9)]]},
+    snowfall:{set:'square',env:'snowy',snow:.3,cam:V(2.2,2.5,9.4),tgt:V(0,3,-5),
       act:t=>{const k=ease(t/12);hp(at('bridgey',-4.5+6.2*k,0,3.4),t,k<1?5:2,.07)},
       },
-    court:{set:'square',env:'day',snow:.3,show:['legoTower'],cam:V(0,1.9,8.6),tgt:V(0,1.9,0),
+    court:{set:'square',env:'day',snow:.35,show:['legoTower'],cam:V(0,1.9,8.6),tgt:V(0,1.9,0),
       act:t=>{hp(at('roger',-3.6,0,.8),t,3,.07);legoBricks.forEach((b,k)=>b.visible=k<4+Math.floor(t*.6)%4);
         at('puddingZ',.2,0,-.4);hp(at('keith',2.4+Math.sin(t*1.1)*.9,0,.6),t,5,.05);
         const[x,z]=lap(t);hp(at('dog',x,0,z,1,{}),t,10,.16)},
@@ -1512,10 +1526,10 @@ function init3D(){
       act:t=>{hp(at('ben',8.8,0,1.6),t,t<2?3:2,.06);look('ben',t>3.4);hp(at('roger',2.4,0,2.2),t,3,.05);
         const k=ease((t-1.4)/1.4);STARG.position.set(8.2+(6.2-8.2)*k,2.6+(7.5-2.6)*k+Math.sin(k*Math.PI)*1.2,1.6+(-1.5-1.6)*k)},
       once:[[2.8,()=>burst(6.2,7.5,-1.5,26,GOLDS,2.6)],[3.4,()=>pop('BONK!','#ffd84a',[8.4,3.6,1.6],1.8,1.4)]]},
-    verses:{set:'square',env:'dusk',snow:.4,show:['scroll'],cam:V(-3.4,1.9,7.6),tgt:V(.4,1.7,-1.2),
+    verses:{set:'square',env:'dusk',snow:.6,show:['scroll'],cam:V(-3.4,1.9,7.6),tgt:V(.4,1.7,-1.2),
       act:t=>{hp(at('joanna',-2.0,0,4.3),t,3,.05);hp(at('bridgey',1.8,0,-1.4),t,2,.04);SCROLL.scale.y=.05+.95*ease(t/2)},
       once:[[2.2,()=>pop('ELEVEN VERSES?!','#ffd84a',[.6,4.4,1],2.4,1.6)]]},
-    louise:{set:'square',env:'night',snow:1,
+    louise:{set:'square',env:'night',snow:.8,
       path:t=>{const e=ease(t/6);return{cam:V(3-2*e,2.2+5.5*e,8.5-1*e),tgt:V(0,3.2+4.6*e,-6)}},
       act:t=>{const e=ease(t/6);const a=at('louise',1+Math.sin(t*.8)*2.2,3.4+5.2*e,-3.5,1.1,{noSh:true});a.material.rotation=Math.sin(t*5)*.08},
       once:[[2,()=>streak()],[3.4,()=>pop('No sleigh yet!','#fff',[0,8.6,-3],2.4,1.4)],[5,()=>streak()]]},
@@ -1731,6 +1745,7 @@ function init3D(){
   function freeLimits(){controls.minAzimuthAngle=-Infinity;controls.maxAzimuthAngle=Infinity;controls.minPolarAngle=0;controls.maxPolarAngle=Math.PI;controls.minDistance=0;controls.maxDistance=Infinity}
   const chip=document.createElement('div');chip.className='chip';chip.hidden=true;panel.appendChild(chip);
   const dimEl=document.createElement('div');dimEl.className='dimmer';panel.appendChild(dimEl);let said=new Set();const beginBtn=document.createElement('button');beginBtn.type='button';beginBtn.className='begin';beginBtn.textContent='Meet the cast ▶';panel.appendChild(beginBtn);const posterEl=document.createElement('div');posterEl.className='posterend';posterEl.innerHTML='<img alt="Lord Bridgey and the Christmas Clock poster">';panel.appendChild(posterEl);const posterImg=posterEl.firstChild;beginBtn.addEventListener('click',()=>{cidx=null;posterEl.classList.remove('on');posterImg.classList.remove('ready');cstart=lastT;said=new Set();endShown=false;beginBtn.classList.remove('on')});
+  const coverT=document.createElement('div');coverT.className='covertitle';coverT.innerHTML='<small>A Christmas story from Salisbury</small><b>LORD BRIDGEY</b><span>and the Christmas Clock</span>';panel.appendChild(coverT);
   const creditEl=document.createElement('div');creditEl.className='credit';creditEl.innerHTML='<small>You have been watching…</small><b></b>';panel.appendChild(creditEl);
   const spotG=new THREE.Group();spotG.visible=false;scene.add(spotG);
   {const beam=new THREE.Mesh(new THREE.CylinderGeometry(.9,2.1,12,28,1,true),new THREE.MeshBasicMaterial({color:0xfff1c0,transparent:true,opacity:.2,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));beam.position.y=6;spotG.add(beam);
@@ -1760,7 +1775,7 @@ function init3D(){
     spotG.visible=sp>0;if(sp>0){spotG.position.set(0,0,3);spotG.userData.beam.material.opacity=.2*sp;spotG.userData.pool.material.opacity=.34*sp}
     creditEl.classList.toggle('on',!!name);if(name)creditEl.lastChild.textContent=name}
   function setPage(k){
-    curKey=k;paperSparkles(k);const nx=PG[k]||PG.cover;const sw=first||nx.set!==page.set;first=false;page=nx;pt=reduce?9:0;fired=new Set();everyN=[];bongN=0;userCam=false;
+    curKey=k;groundJump=groundJump||false;paperSparkles(k);const nx=PG[k]||PG.cover;const sw=first||nx.set!==page.set;first=false;page=nx;pt=reduce?9:0;fired=new Set();everyN=[];bongN=0;userCam=false;
     Object.values(actors).forEach(a=>{const u=a.userData;a.visible=false;u.show=false;u.was=false;u.k=1;u.n=0;u.roll=0;if(u.alt&&u.setAlt){u.alt=false;u.setAlt(false)}u.lines=((SAY[k]||{})[GRP[u.key]||u.key])||u.def});
     fx.splice(0).forEach(s=>scene.remove(s));
     showSet(page.set);envSet(page.env,sw);
@@ -1801,6 +1816,7 @@ function init3D(){
       if(camT<1){camT=Math.min(1,camT+dt/1.4);const k=ease(camT);camera.position.lerpVectors(camFrom,g.cam,k);controls.target.lerpVectors(tgtFrom,g.tgt,k);if(camT>=1)applyLimits()}
       else if(page.path&&!reduce){camera.position.copy(g.cam);controls.target.copy(g.tgt)}}
     if(page.set==='square'){const c=CLK[curKey]||[10,10],v=typeof c==='function'?c(pt):c;setClock(v[0],v[1])}
+    {const cov=COVER[curKey]!=null?COVER[curKey]:1;gTar.copy(GRASS).lerp(GSNOW,cov);if(reduce||groundJump){groundM.color.copy(gTar);groundJump=false}else groundM.color.lerp(gTar,Math.min(1,dt*1.2));plaza.visible=cov>=.5;plazaM.color.set('#a9a58c').lerp(new THREE.Color('#cfdcec'),Math.min(1,cov*1.2))}
     if(page.floorLego){const k=ease(pt/1.2);const lp=page.legoPos||[-.5,.9,-.8];lego.position.set(lp[0],lp[1]+Math.sin(pt*2)*.05,lp[2]);lego.scale.setScalar(.2+.6*k);lego.rotation.set(0,Math.sin(pt)*.3,0)}
     if(page.carryLego&&actors.dog.visible){const d=actors.dog.position;lego.scale.setScalar(.36);lego.position.set(d.x,d.y+.86,d.z);lego.rotation.set(-Math.PI/2,0,pt*4)}
     /* tower machinery */

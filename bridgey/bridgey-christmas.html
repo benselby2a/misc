@@ -589,7 +589,7 @@ function burstStars(){let s='';[[70,70,'#ff7ab0'],[330,64,'#ffd84a'],[200,110,'#
 
 const P=[
 {s:'cover',t:`<p class="lead">A Christmas story from Salisbury, with Lord Bridgey, Super Dog, Keith, Louise, Ben, Joanna, Grizelda and the bishops.</p><p class="note">About fifteen minutes. Press <b>Next</b> to begin, and tap anyone in the pictures to hear them talk.</p>`},
-{s:'snowfall',t:`<p>All was well in the kingdom of Salisbury. It was the week before Christmas, and it was snowing. It snowed on the roofs. It snowed on the river. It snowed on the very tip of the cathedral's tall, pointy spire.</p><p>Lord Bridgey strolled through the snow, his crown slipping over one eye, his pocket going <i>clickety-clack</i> with every step, and nodding to everybody he met.</p><p>"Good morning, Salisbury!" he said. "This Christmas, we shall have the biggest feast this kingdom has ever seen!"</p>`},
+{s:'snowfall',t:`<p>All was well in the kingdom of Salisbury. It was the week before Christmas, and the snow had started falling. It snowed on the roofs. It snowed on the river. It snowed on the very tip of the cathedral's tall, pointy spire.</p><p>Lord Bridgey strolled through the snow, his crown slipping over one eye, his pocket going <i>clickety-clack</i> with every step, and nodding to everybody he met.</p><p>"Good morning, Salisbury!" he said. "This Christmas, we shall have the biggest feast this kingdom has ever seen!"</p>`},
 {s:'court',t:`<p>At the castle, it was a day like any other.</p><p>Bishop Roger was building something out of Lego. Bishop Pudding was fast asleep in his chair. <i>Zzzzz.</i></p><p>Keith the pheasant strutted up and down. "Kok-kok!" he said, which meant "Good morning, all. I'm Keith." And Super Dog zoomed round the castle forty times before breakfast, stopping only to ask if there were any prawns.</p><p>High up in the cathedral, something went <i>creak</i>. Nobody noticed.</p>`},
 {s:'sandwich',t:`<p>"And at the middle of the feast," said Lord Bridgey, "a giant Christmas prawn sandwich. Twelve prawns, crunchy lettuce, extra pink sauce, and a sprig of holly on top."</p><p>"No turkey?" asked Bishop Roger.</p><p>"Turkey?" said Lord Bridgey, sticking out his tummy. "Turkey is for peasants."</p><p>"We're having prawns," Lord Bridgey said again, and nobody argued.</p>`},
 {s:'store',t:`<p>Deep under the castle were the storerooms. On the day before Christmas Eve, Lord Bridgey, Bishop Roger and Joanna went down with a lantern and a very long list, to check the provisions for the feast.</p><p>"Prawn crackers," read Bishop Roger, counting shelves. "Forty-two packets."</p><p>"Prawn toast," said Joanna. "Nine hundred slices. Some of them are even toasted."</p><p>"Prawn caviar," said Lord Bridgey, holding up one tiny jar. It was labelled <i>Very Small Prawn Eggs.</i></p><p>"And twelve prawn steaks," said Roger. "Although they do look suspiciously like prawns wearing hats."</p><p>Lord Bridgey rubbed his hands. "Perfect," he said. "Not a turkey in sight."</p>`},
@@ -625,7 +625,7 @@ function render(){
   const p=P[i];
   stage.innerHTML=`<svg viewBox="0 0 400 260" role="img" aria-label="Story picture ${i+1}">${defs()}${S[p.s]()}</svg>`;
   cap.innerHTML=p.t;fitText();
-  count.textContent=`Page ${i+1} of ${P.length}`;
+  count.textContent=i===0?'':`Page ${i} of ${P.length-1}`;
   bar.style.width=((i+1)/P.length*100)+'%';
   prev.disabled=i===0;
   next.textContent=i===P.length-1?'Read again':'Next';
