@@ -1023,7 +1023,7 @@ function init3D(){
   /* loop */
   const clock=new THREE.Clock();let tsec=0,bornN=0;
   let _lf=performance.now(),_ema=16,_slow=0,_pr=3;
-  function loop(){requestAnimationFrame(loop);{const n=performance.now(),d=n-_lf;_lf=n;if(d<500){_ema+=(d-_ema)*.08;if(_ema>42&&_pr>1.25){if(++_slow>45){_slow=0;_pr=Math.max(1.25,_pr-.75);renderer.setPixelRatio(_pr);size();_ema=16}}else _slow=0}}const dt=Math.min(.05,clock.getDelta());if(!W3.on||!page)return;if(!reduce)pt+=dt;tsec+=dt;
+  function loop(){requestAnimationFrame(loop);{const n=performance.now(),d=n-_lf;_lf=n;if(d<500){_ema+=(d-_ema)*.08;if(_ema>55&&_pr>2&&tsec>8&&curKey!=='cover'){if(++_slow>120){_slow=0;_pr=Math.max(2,_pr-.5);renderer.setPixelRatio(_pr);size();_ema=16}}else _slow=0}}const dt=Math.min(.05,clock.getDelta());if(!W3.on||!page)return;if(!reduce)pt+=dt;tsec+=dt;
     if(envT<1){envT=Math.min(1,envT+dt/1.2);envApply(ease(envT))}
     scene.background.copy(E.bg);scene.fog.color.copy(E.bg);scene.fog.near=E.fn;scene.fog.far=E.ff;
     hemi.color.copy(E.hs);hemi.groundColor.copy(E.hg);hemi.intensity=E.hi;key.color.copy(E.kc);key.intensity=E.ki;moonL.intensity=E.mi;lamp.intensity=E.li+(page.set==='tower'?Math.sin(pt*7)*.06:0);warm.intensity=E.wi;
