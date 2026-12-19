@@ -784,17 +784,18 @@ vlist.addEventListener('click',e=>{const c=e.target.dataset&&e.target.dataset.te
 vbox.addEventListener('toggle',()=>{if(vbox.open)buildVoiceUI();fitText()});
 /* ---------- shrink text to fit its box ---------- */
 const capwrap0=document.querySelector('.capwrap');
-function fitText(){cap.classList.remove('nos');fitText0();cap.classList.toggle('nos',cap.scrollHeight-cap.clientHeight<=3)}
+function fitText(){cap.classList.remove('nos');fitText0();cap.classList.toggle('nos',cap.scrollHeight-cap.clientHeight<=6)}
 function fitText0(){
   cap.style.fontSize='';
   if(getComputedStyle(cap).position!=='absolute')return;
   /* biggest comfortable size that still fits: more room (desktop) = bigger storybook text */
   let lo=.5,hi=Math.min(2.3,Math.max(1.35,cap.clientWidth/260));
   const fits=z=>{cap.style.fontSize=z.toFixed(3)+'rem';return cap.scrollHeight<=cap.clientHeight+1};
-  if(fits(hi))return;
+  if(fits(hi)){cap.style.fontSize=(hi*.985).toFixed(3)+'rem';return}
   for(let k=0;k<9;k++){const m=(lo+hi)/2;if(fits(m))lo=m;else hi=m}
-  fits(lo)
+  fits(lo*.97)
 }
+let _ft=0;function fitLater(){clearTimeout(_ft);_ft=setTimeout(()=>{try{fitText()}catch(e){}},350);setTimeout(()=>{try{fitText()}catch(e){}},1400)}
 window.addEventListener('resize',fitText);
 if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',()=>fitText());
 if(window.ResizeObserver){let ro0=0;new ResizeObserver(()=>{if(Math.abs(capwrap0.clientHeight-ro0)>2){ro0=capwrap0.clientHeight;fitText()}}).observe(capwrap0)}
@@ -1890,7 +1891,7 @@ let setDelay=0;
   if(window.ResizeObserver)new ResizeObserver(upd).observe(c);setTimeout(upd,300)})();
 function greet(){if(!W3.on||P[i].s!=='cover')return;const h=W3.headOf&&W3.headOf('bridgeyS');if(!h)return;const t='I am Lord Bridgey!';sayAt(t,h[0],h[1]);try{speak(t,1,1,'bridgey')}catch(e){}}
 const updVoices=()=>{const f=i===0;document.body.classList.toggle('first',f);if(!f)document.body.classList.remove('showv');const v=document.getElementById('voices');if(!f&&v)v.open=false};
-const _render=render;render=function(){_render();updVoices();cap.scrollTop=0;if(W3.on&&W3.setPage){const k=P[i].s;if(setDelay){setTimeout(()=>{if(P[i].s===k)W3.setPage(k)},setDelay)}else W3.setPage(k);if(k==='cover')setTimeout(greet,setDelay+1100)}};
+const _render=render;render=function(){_render();updVoices();fitLater();cap.scrollTop=0;if(W3.on&&W3.setPage){const k=P[i].s;if(setDelay){setTimeout(()=>{if(P[i].s===k)W3.setPage(k)},setDelay)}else W3.setPage(k);if(k==='cover')setTimeout(greet,setDelay+1100)}};
 updVoices();
 let ok=false;try{ok=init3D()}catch(e){console.error(e);ok=false}
 if(ok){panel.classList.add('is3d');W3.setPage(P[i].s);}
@@ -1919,7 +1920,7 @@ function turn(n,d){turning=true;capwrap.classList.add('turning');
   /* the left page dims while the page folds over, then the new scene comes up once the fold is done */
   const out=panel.animate([{opacity:1},{opacity:0}],{duration:dur*.7,easing:'ease-in',fill:'forwards'});
   setTimeout(()=>{panel.animate([{opacity:0},{opacity:1}],{duration:900,easing:'ease-out'});out.cancel()},dur+80);
-  setTimeout(()=>{if(finish)finish();fl.remove();capwrap.classList.remove('turning');turning=false},dur+30)}
+  setTimeout(()=>{if(finish)finish();fl.remove();capwrap.classList.remove('turning');turning=false;fitLater()},dur+30)}
 const _go=go;
 const fadeEl=document.createElement('div');fadeEl.style.cssText='position:fixed;inset:0;background:#3b1219;opacity:0;pointer-events:none;z-index:50;transition:opacity .45s ease';document.body.appendChild(fadeEl);
 function fadeGo(n){turning=true;fadeEl.style.pointerEvents='auto';fadeEl.style.opacity='1';setTimeout(()=>{i=n;render();setTimeout(()=>{fadeEl.style.opacity='0';setTimeout(()=>{fadeEl.style.pointerEvents='none';turning=false},470)},250)},470)}
