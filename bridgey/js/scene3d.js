@@ -719,8 +719,10 @@ function init3D(){
   const T=(o)=>({set:'tower',env:'tower',...o});
   const PG={
     /* ---- the Square ---- */
-    cover:{set:'square',env:'night',snow:.75,show:['coverdrift'],cover0:0,path:orb(.2,3.2,6.8,2.1,.1,.18,2.3),
-      act:t=>{hp(at('bridgeyS',-1.9,0,3.2),t,2,.06);hp(at('dog',.3,0,4.2),t,4,.12);hp(at('keithM',2.3,0,3.2),t,3,.05,1)},
+    cover:{set:'square',env:'night',snow:.75,show:['coverdrift'],cover0:0,path:orb(0,3.0,7.2,4.0,.06,.18,2.7),
+      act:t=>{hp(at('bridgeyS',0,0,3.4),t,2,.06);hp(at('dog',2.1,0,4.9,.95),t,4,.1);hp(at('keithM',-2.1,0,4.8,.9),t,3,.05,1);
+        hp(at('roger',-3.3,0,2.9,.9),t,2.5,.05,.5);hp(at('joanna',3.2,0,3.0,.85),t,2.2,.05,1.2);
+        hp(at('witch',-2.0,0,1.2,.85),t,2.6,.06,.8);hp(at('puddingZ',2.0,0,1.2,.85),t,2,.03,2);hp(at('ben',-.9,0,-.4,.85),t,2.4,.05,1.7);hp(at('louiseS',.2,0,6.2,.55),t,3,.06,.3)},
       once:[[1.2,()=>pop('MERRY CHRISTMAS!','#ffd84a',[.2,5,1],3.2,1.9)]]},
     snowfall:{set:'square',env:'snowy',snow:.7,show:['snowtrail'],cam:V(2.2,2.5,9.4),tgt:V(0,3,-5),
       act:t=>{const k=ease(t/12),bx=-4.5+6.2*k;hp(at('bridgey',bx,0,3.4),t,k<1?5:2,.07)},
