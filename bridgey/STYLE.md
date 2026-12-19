@@ -8,7 +8,7 @@
 ## Tone
 - Gentle slapstick and silliness. Nothing scary for long, nobody hurt beyond a comic bump.
 - Every problem ends kindly: sharing, saying sorry and helping are rewarded.
-- Lots of sound words for reading aloud: *whoosh*, *BONK*, *CLACK*, *kok-kok*, *honk… shoo…*, *plop*, *clickety-clack*.
+- Lots of sound words for reading aloud: *whoosh*, *CLONK*, *CLACK*, *kok-kok*, *honk… shoo…*, *plop*, *clickety-clack*.
 - Repetition and patterns children can join in with (snores, catchphrases, "LIFT-OFF!").
 - A few jokes may sail over children's heads for the grown-ups, but they must stay completely clean. Run new ones past Ben first.
 
