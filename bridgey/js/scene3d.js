@@ -228,16 +228,40 @@ function init3D(){
     if(k%2){const m2=sphG(.28,snowM,10,6);m2.scale.set(1.3,.4,1);put(SNT,m2,px+.1,.05,3.4+.55*(k%4<2?1:-1));m2.userData.x=px;snPatch.push(m2)}}
   const CDR=opt('coverdrift',G(),SQ);
   [[-6.5,5.2,1.9],[-3.8,6.4,1.4],[-.5,7.2,1.7],[2.6,6.3,1.5],[5.8,5.4,2.0],[-8.2,1.2,1.6],[8.4,1.6,1.8],[-5.2,-1.6,1.3],[6.6,-2.2,1.5],[-1.6,4.9,.9],[3.4,4.6,1.0],[0,-3.4,1.6],[-9.5,-3,2],[10,-4,2.2]].forEach(([x,z,r],k)=>{const m=sphG(r,snowM,18,10);m.scale.set(1.4,.2+.04*(k%3),1);put(CDR,m,x,.02,z)});
-  { /* provisions stored in the clock tower: sacks of prawn crackers and a pink-sauce barrel */
+  { /* provisions stored in the clock tower: labelled sacks, crates, barrels, jars and a very secret cheese box */
     const SK=opt('sacks',G(),TOWER);
-    const sackTex=ctex(256,256,(g,w,h)=>{g.fillStyle='#d9b878';g.fillRect(0,0,w,h);g.fillStyle='#fff3d2';g.fillRect(40,70,176,110);g.strokeStyle='#2b2233';g.lineWidth=8;g.strokeRect(40,70,176,110);g.fillStyle='#d62f3a';g.font='800 40px Grandstander, sans-serif';g.textAlign='center';g.fillText('PRAWN',128,118);g.fillText('CRACKERS',128,160)});
-    const sackM=new THREE.MeshLambertMaterial({map:sackTex}),plainM=lam('#c9a45f'),tieM=lam('#8a5a34');
-    const sack=(x,y,z,ry,sc=1)=>{const g=G();const b=new THREE.Mesh(new THREE.SphereGeometry(.62,18,14),sackM);b.scale.set(1,.85,.78);b.position.y=.52;g.add(b);
+    const labTex=(lines,bg,fg,w=256,h=160)=>ctex(w,h,(g)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.strokeStyle='#2b2233';g.lineWidth=8;g.strokeRect(4,4,w-8,h-8);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';
+      const n=lines.length,lh=(h-24)/n;lines.forEach((t,k)=>{let fs=Math.min(lh*.9,64);g.font='800 '+fs+'px Grandstander, "Comic Sans MS", sans-serif';while(g.measureText(t).width>w-30&&fs>10){fs-=2;g.font='800 '+fs+'px Grandstander, "Comic Sans MS", sans-serif'}g.fillText(t,w/2,12+lh*(k+.5))})});
+    const plane=(par,tex,pw,ph,x,y,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(pw,ph),new THREE.MeshBasicMaterial({map:tex}));m.position.set(x,y,z);par.add(m);return m};
+    const sackM=lam('#d9b878'),plainM=lam('#c9a45f'),tieM=lam('#8a5a34'),woodM=lam('#b98a52'),woodD=lam('#8a6236');
+    const sack=(x,y,z,ry,lines,bg,fg,sc=1)=>{const g=G();const b=new THREE.Mesh(new THREE.SphereGeometry(.62,18,14),sackM);b.scale.set(1,.85,.78);b.position.y=.52;g.add(b);
       const neck=new THREE.Mesh(new THREE.ConeGeometry(.2,.4,10),plainM);neck.position.y=1.12;g.add(neck);const tie=new THREE.Mesh(new THREE.TorusGeometry(.17,.04,6,12),tieM);tie.rotation.x=Math.PI/2;tie.position.y=.98;g.add(tie);
+      plane(g,labTex(lines,bg,fg),.62,.4,0,.5,.49);
       g.position.set(x,y,z);g.rotation.y=ry;g.scale.setScalar(sc);SK.add(g);return g};
-    sack(-3.2,0,-3.4,.5);sack(-2.1,0,-3.7,-.2);sack(-1.1,0,-3.4,.3);sack(-2.7,.85,-3.55,.1,.95);sack(-1.6,.85,-3.6,.6,.95);sack(-2.15,1.65,-3.6,-.3,.9);sack(-3.5,0,-2.3,1.2,.9);
-    const bar=new THREE.Mesh(new THREE.CylinderGeometry(.5,.45,.95,18),lam('#b85a7a'));bar.position.set(-1.0,.48,-2.4);SK.add(bar);
-    [.2,.75].forEach(y=>{const r=new THREE.Mesh(new THREE.TorusGeometry(.49,.04,6,20),lam('#4a3a30'));r.rotation.x=Math.PI/2;r.position.set(-1.0,y,-2.4);SK.add(r)})}
+    const crate=(x,y,z,ry,w,h,d,lines,bg,fg)=>{const g=G();const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),woodM);b.position.y=h/2;g.add(b);
+      [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,c])=>{const p=new THREE.Mesh(new THREE.BoxGeometry(.1,h+.04,.1),woodD);p.position.set(a*(w/2),h/2,c*(d/2));g.add(p)});
+      plane(g,labTex(lines,bg,fg),w*.8,h*.62,0,h/2,d/2+.01);g.position.set(x,y,z);g.rotation.y=ry;SK.add(g);return g};
+    const barrel=(x,y,z,ry,lines,col,bg,fg)=>{const g=G();const b=new THREE.Mesh(new THREE.CylinderGeometry(.5,.45,.95,18),lam(col));b.position.y=.48;g.add(b);
+      [.2,.75].forEach(yy=>{const r=new THREE.Mesh(new THREE.TorusGeometry(.49,.04,6,20),lam('#4a3a30'));r.rotation.x=Math.PI/2;r.position.y=yy;g.add(r)});
+      plane(g,labTex(lines,bg,fg),.6,.4,0,.48,.5);g.position.set(x,y,z);g.rotation.y=ry;SK.add(g);return g};
+    /* back pile (against the wall, left) */
+    crate(-4.6,0,-3.7,.15,1.3,.9,.9,['PRAWN','CAVIAR','(VERY SMALL)'],'#fff3d2','#d62f3a');
+    crate(-3.2,0,-3.8,-.1,1.3,.9,.9,['PRAWN STEAKS','(HATS INCLUDED)'],'#fde4e4','#b01e2a');
+    sack(-1.9,0,-3.7,.2,['PRAWN','CRACKERS'],'#fff3d2','#d62f3a');
+    sack(-2.6,.95,-3.8,.1,['EXTRA','CRUNCHY'],'#ffe9a8','#8a4a24',.95);
+    sack(-4.0,.95,-3.7,-.3,['PRAWN TOAST','(MOSTLY TOAST)'],'#e8f2d0','#3a6a2a',.95);
+    sack(-3.2,1.85,-3.8,.1,['SPARE','PRAWNS'],'#e0efff','#2a4a8a',.9);
+    /* front pile */
+    barrel(-1.0,0,-2.5,.3,['PINK','SAUCE'],'#b85a7a','#ffd6e4','#b01e5a');
+    barrel(-2.0,0,-2.4,-.2,['MORE','PINK SAUCE'],'#b85a7a','#ffd6e4','#b01e5a');
+    crate(-3.4,0,-2.6,.2,1.1,.75,.8,['HOLLY','(DO NOT EAT)'],'#d6f0d0','#2a6a2a');
+    sack(-4.7,0,-2.4,.5,['TURKEY','(JUST IN CASE)'],'#f3e3d0','#6a3a2a',.9);
+    /* the secret cheese: a small box with a cheese wedge on top */
+    {const cg=crate(-.2,0,-3.3,-.35,1.2,.8,.85,['LORD BRIDGEY\'S','SECRET CHEESE','SUPPLY  (SHH!)'],'#ffe38a','#7a4a10');
+     const ch=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.3,3),lam('#ffd84a'));ch.rotation.z=Math.PI/2;ch.rotation.y=.3;ch.position.set(.1,.95,0);cg.add(ch);
+     [[.05,.98,.19],[.2,.9,.19]].forEach(([x,y,z])=>{const h=new THREE.Mesh(new THREE.CircleGeometry(.05,8),new THREE.MeshBasicMaterial({color:'#c99a1a'}));h.position.set(x-.1,y,z);cg.add(h)})}
+    /* jars on top of the pile */
+    [[-2.1,1.9],[-1.6,1.9]].forEach(([x,y],k)=>{const j=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.34,12),lam(k?'#f2a0b8':'#ffd84a'));j.position.set(x,y-.05,-3.2);SK.add(j)})}
   const LEGO=opt('legoTower',G(),SQ);LEGO.position.set(-1.7,0,1.2);const legoBricks=[];
   ['#d62f3a','#2f6fd0','#f2c230','#3fa65a','#d62f3a','#2f6fd0','#f2c230'].forEach((c,k)=>{const b=G();b.position.set((k%2?.06:-.06),.14+k*.28,0);LEGO.add(b);legoBricks.push(b);
     put(b,boxG(.8,.26,.5,L(c)),0,0,0);[-.22,.22].forEach(sx=>put(b,cylG(.09,.09,.08,L(c),8),sx,.16,0));inkAll(b,.02)});
