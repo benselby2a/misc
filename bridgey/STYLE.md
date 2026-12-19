@@ -2,7 +2,7 @@
 
 ## Audience and length
 - Written for children aged 4 to 7, with detail an 8-year-old enjoys.
-- A story is about 10 to 15 minutes read aloud at bedtime pace: roughly 1,400 to 1,900 words over 20 to 30 short pages (the Christmas story runs to 26).
+- A story is about 10 to 15 minutes read aloud at bedtime pace: roughly 1,400 to 1,900 words over 20 to 30 short pages (the Christmas story runs to 27).
 - Each page is one picture plus a short caption, usually one to three short paragraphs.
 
 ## Tone

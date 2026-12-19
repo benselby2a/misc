@@ -528,7 +528,7 @@ function tree(x,y,s,o={}){const tiers=[[-56,0,56,0,0,-50],[-46,-36,46,-36,0,-84]
   if(o.star!==false)t+=`<g transform="translate(0 -128)">${star(0,0,14,'#ffd84a','pulse',0)}</g>`;
   return `<g transform="translate(${x} ${y}) scale(${s})">${t}</g>`}
 function cog(x,y,r,c,o={}){let teeth='';const n=Math.max(8,Math.round(r/3));for(let i=0;i<n;i++){const a=i*360/n;teeth+=`<rect x="-4" y="${-r-7}" width="8" height="10" rx="1.5" fill="${c}" ${OL2} transform="rotate(${a})"/>`}
-  const crack=o.crack?`<path d="M${r*.2} ${-r*.9} l-6 ${r*.3} l8 ${r*.2} l-7 ${r*.35}" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`:'';
+  const crack=o.crack?`<path d="M${r*.1} ${-r*1.12} L${r*.42} ${-r*.98} L${r*.3} ${-r*.74} L${r*.18} ${-r*.8} Z" fill="#1c1410" stroke="${K}" stroke-width="2"/><path d="M${r*.2} ${-r*.98} L${r*.04} ${-r*.76} L${r*.2} ${-r*.56} L${-r*.02} ${-r*.36} L${r*.08} ${-r*.2}" fill="none" stroke="#ffb347" stroke-width="${Math.max(5,r*.12)}" stroke-linecap="round" stroke-linejoin="round"/><path d="M${r*.2} ${-r*.98} L${r*.04} ${-r*.76} L${r*.2} ${-r*.56} L${-r*.02} ${-r*.36} L${r*.08} ${-r*.2}" fill="none" stroke="${K}" stroke-width="${Math.max(2.5,r*.05)}" stroke-linecap="round" stroke-linejoin="round"/>`:'';
   const studs=o.lego?[[-r*.4,-r*.4],[r*.4,-r*.4],[-r*.4,r*.4],[r*.4,r*.4]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="${r*.13}" fill="${c}" stroke="${K}" stroke-width="1.5"/>`).join(''):'';
   return `<g transform="translate(${x} ${y})"><g class="${o.spin||''}" style="${o.rev?'animation-direction:reverse;':''}">${teeth}<circle r="${r}" fill="${c}" ${OL}/><circle r="${r*.25}" fill="#5a3b28" ${OL2}/>${o.lego?'':`<path d="M0 ${-r*.8} V${r*.8} M${-r*.8} 0 H${r*.8}" stroke="${K}" stroke-width="2.5" opacity=".5"/>`}${studs}${crack}</g></g>`}
 function towerInside(){return `<rect width="400" height="260" fill="#4a3a30"/><path d="M0 50 H400 M0 110 H400 M0 170 H400 M70 0 V50 M210 0 V50 M330 0 V50 M140 50 V110 M280 50 V110 M60 110 V170 M200 110 V170 M340 110 V170" stroke="#3d2f27" stroke-width="3"/><rect x="-10" y="232" width="420" height="40" fill="#6a5040" ${OL}/>`}
@@ -607,6 +607,11 @@ cook:()=>`<rect width="400" height="260" fill="#f6e3ae"/><rect x="40" y="30" wid
 birdbishop:()=>`<rect width="400" height="260" fill="#ddd3c1"/><rect x="-10" y="215" width="420" height="50" fill="#9a8a72" ${OL}/>`+
   pudding(110,252,1.35,{sleepy:true,say:'Your mitre, Bishop Keith!'})+keith(270,252,1.5,{say:'Kok-kok! I’m the Bird Bishop!'})+mitre(270+19*1.5,252-56*1.5,1.5)+
   sfx(270,40,'BIRD BISHOP!',28,-4,'#ffd84a'),
+store:()=>`<rect width="400" height="260" fill="#7b6a58"/><rect x="-10" y="190" width="420" height="80" fill="#5a4636" ${OL}/>`+
+  [30,150,270].map(x=>`<rect x="${x}" y="40" width="100" height="108" fill="#8a5a34" ${OL}/><path d="M${x} 76 H${x+100} M${x} 112 H${x+100}" stroke="${K}" stroke-width="3"/>`+[0,1,2].map(r=>[0,1,2,3].map(c=>`<rect x="${x+8+c*23}" y="${50+r*36-(r?0:0)}" width="16" height="22" rx="3" fill="${['#f29bb0','#f6c96a','#ff9b73','#e8d4b0'][(r+c)%4]}" ${OL2}/>`).join('')).join('')).join('')+
+  `<rect x="150" y="150" width="40" height="40" fill="#a7754e" ${OL}/><rect x="195" y="160" width="34" height="30" fill="#a7754e" ${OL}/>`+
+  sfx(200,24,'PRAWN TOAST x 900',20,-2,'#ffd84a')+
+  bridgey(110,256,.8,{say:'Not a turkey in sight!'})+roger(215,256,.7,{say:'Prawns wearing hats?'})+bard(305,256,.72,{say:'Please do not sneeze.'}),
 grizelda:()=>sky('dusk')+stars(6)+snowGround(222,'#d9e2ee')+
   `<g transform="translate(200 236)"><path d="M-36 0 Q-40 -34 -30 -40 H30 Q40 -34 36 0 Z" fill="#2b2233" ${OL}/>${[0,1,2].map(i=>`<g transform="translate(${-12+i*12} -46)"><g class="zzz" style="animation-delay:-${i}s"><path d="M0 0 q-4 -6 0 -12 q4 -6 0 -12" fill="none" stroke="#fff" stroke-width="2"/></g></g>`).join('')}</g>`+
   witch(90,252,1.15,{smile:true,say:'Mulled apple juice! And a jumper!'})+pudding(330,254,.95,{say:'This tastes suspiciously of prawns.'})+
@@ -661,11 +666,12 @@ const P=[
 {s:'court',t:`<p>At the castle, it was a day like any other.</p><p>Bishop Roger was building something out of Lego. Bishop Pudding was fast asleep in his chair. <i>Zzzzz.</i></p><p>Keith the pheasant strutted up and down. "Kok-kok!" he said, which meant "Good morning, all. I'm Keith." And Super Dog zoomed round the castle forty times before breakfast, stopping only to ask if there were any prawns.</p><p>High up in the cathedral, something went <i>creak</i>. Nobody noticed.</p>`},
 {s:'sandwich',t:`<p>"And at the middle of the feast," said Lord Bridgey, "a giant Christmas prawn sandwich. Twelve prawns, crunchy lettuce, extra pink sauce, and a sprig of holly on top."</p><p>"No turkey?" asked Bishop Roger.</p><p>"Turkey?" said Lord Bridgey, sticking out his tummy. "Turkey is for Tuesdays."</p><p>"We're having prawns," Lord Bridgey said again, and nobody argued.</p>`},
 {s:'tree',t:`<p>There were Christmas jobs to do.</p><p>Bishop Roger, who loved building things, built the biggest Christmas tree in Salisbury, with gold ribbons and shiny baubles. But nobody could reach the top to put on the star.</p><p>Except Ben the Roman, who was far too tall and ducked under every doorway. He popped the star on top, stepped back to admire it, and <i>BONK</i>, banged his head on a lamp. "Ouch! Who put that there?"</p><p>He hung the high baubles too, and bonked his head on three of them.</p>`},
-{s:'choir',t:`<p>Keith the pheasant was put in charge of the carol choir. He stood at the front, puffed out his chest and began every carol the same way: "Kok-kok!"</p><p>Sometimes "kok-kok" meant "Ready, choir?" Sometimes it meant "A bit louder, please." And once it meant "Bishop Pudding, you're asleep again."</p><p>The priests sang. The soldiers hummed. Ben sang loudly and wrongly, and nobody minded one bit.</p>`},
+{s:'choir',t:`<p>Keith the pheasant was put in charge of the carol choir. The choir was six squirrels from the big oak tree, led by Freya and Ted, standing in a neat little row. Keith stood in front of them, puffed out his chest and began every carol the same way: "Kok-kok!"</p><p>Sometimes "kok-kok" meant "Ready, choir?" Sometimes it meant "A bit louder, please." And once it meant "Bishop Pudding, you're asleep again."</p><p>The squirrels sang high and sweet, with their tails swishing in time. The soldiers hummed. Ben sang loudly and wrongly, and nobody minded one bit.</p>`},
 {s:'verses',t:`<p>Joanna the bard was writing a brand-new carol, just for Christmas Eve. She wandered about, scribbling and muttering. "What rhymes with prawn? Yawn? Dawn? Cornflakes?"</p><p>"How's it going, Joanna?" asked Lord Bridgey.</p><p>"Wonderfully!" said Joanna. "I've written a carol with seven verses."</p><p>Everyone gulped.</p>`},
 {s:'louise',t:`<p>"I'll be Chief Sleigh Spotter," said Louise, pushing her little round glasses up her beak. "I've got the best eyes in Salisbury. Well, with these on."</p><p>Every morning she counted the chimneys. "Squawk! Fourteen. All present!" Every night, Louise flew high over the snowy roofs, watching the stars for a sleigh and reindeer. "Squawk! No sleigh yet!" she'd call down. "But I'm watching!"</p><p>Sometimes she spotted a shooting star. Once she spotted an owl in a woolly hat. But no sleigh. Not yet.</p><p>Far below her, in the tower, something went <i>creak</i>. Louise didn't hear it. She was looking at the stars.</p>`},
-{s:'grizelda',t:`<p>Grizelda the witch stirred a big pot of warm mulled apple juice. She used to be rather grumpy, but ever since Lord Bridgey shared his prawn sandwich with her, she and Salisbury had been the best of friends. She even knitted Super Dog a red Christmas jumper with snowflakes on it, to wear under his cape.</p><p>Joanna baked a mountain of mince pies, and the royal cat sniffed every single one, just to make sure they were safe.</p><p>Bishop Pudding took a sip of the apple juice. "Hmm," he said. "This tastes suspiciously of prawns."</p><p>"Only one," said Grizelda.</p>`},
-{s:'clock',t:`<p>"And at midnight on Christmas Eve," said Joanna the bard, "we'll all listen to the great clock."</p><p>High up in the cathedral, there was an ancient clock. Inside, it had big wooden wheels with teeth called cogs, a swinging pendulum, and a bell that went <i>BONG</i>. It had been going <i>tick, tock, tick, tock</i> for hundreds of years.</p><p>"When it strikes twelve on Christmas Eve," said Joanna, "Christmas begins." It was the one thing in Salisbury that never went wrong.</p>`},
+{s:'store',t:`<p>Deep under the castle were the storerooms. On the day before Christmas Eve, Lord Bridgey, Bishop Roger and Joanna went down with a lantern and a very long list, to check the provisions for the feast.</p><p>"Prawn crackers," read Bishop Roger, counting shelves. "Forty-two packets."</p><p>"Prawn toast," said Joanna. "Nine hundred slices. Some of them are even toasted."</p><p>"Prawn caviar," said Lord Bridgey, holding up one tiny jar. It was labelled <i>Very Small Prawn Eggs. Please Do Not Sneeze.</i></p><p>"And twelve prawn steaks," said Roger. "Although they do look suspiciously like prawns wearing hats."</p><p>Lord Bridgey rubbed his hands. "Perfect," he said. "Not a turkey in sight."</p>`},
+{s:'grizelda',t:`<p>It was nearly Christmas Eve, and the whole town was getting ready for the great Christmas feast. Grizelda the witch stirred a big pot of warm mulled apple juice, to be served at the feast. She used to be rather grumpy, but ever since Lord Bridgey shared his prawn sandwich with her, she and Salisbury had been the best of friends. She even knitted Super Dog a red Christmas jumper with snowflakes on it, to wear under his cape.</p><p>Joanna baked a mountain of mince pies for the feast, and the royal cat sniffed every single one, just to make sure they were safe.</p><p>Bishop Pudding took a sip of the apple juice. "Hmm," he said. "This tastes suspiciously of prawns."</p><p>"Only one," said Grizelda.</p>`},
+{s:'clock',t:`<p>High up in the cathedral, there was an ancient clock. Inside, it had big wooden wheels with teeth called cogs, a swinging pendulum, and a bell that went <i>BONG</i>. It had been going <i>tick, tock, tick, tock</i> for hundreds of years.</p><p>It was the one thing in Salisbury that never went wrong.</p><p>Joanna the bard loved that clock more than anyone. As she walked home with Lord Bridgey, she told him its secret. "Every Christmas Eve," she said, "when the great clock strikes twelve at midnight, Christmas begins. The whole town gathers outside to listen."</p><p>"Then we must not be late," said Lord Bridgey.</p>`},
 {s:'eve',t:`<p>At last it was Christmas Eve. Wrapped up in scarves and mittens, the whole town gathered outside the cathedral in the crunchy snow, holding lanterns. The windows glowed gold. The stars twinkled.</p><p>Super Dog wore his new jumper. Louise wiped the snow off her glasses.</p><p>"Nearly midnight," whispered Lord Bridgey, checking his pocket watch. "Listen for the clock!"</p><p>And from the tower, softly: <i>creak</i>.</p><p>High in the tower, the great clock ticked. And tocked. And ticked. Then the big wooden wheels creaked, and groaned, and went…</p>`},
 {s:'stop',t:`<p class="loud">CLUNK.</p><p>Then nothing. No tick. No tock. Nobody spoke. Even the snow seemed to hold its breath.</p><p>Lord Bridgey looked at his watch. It was five minutes to midnight, and the great clock had stopped.</p>`},
 {s:'panic',t:`<p>"Oh no!" cried Bishop Roger. "If the clock never strikes midnight, Christmas can't come, and neither can the feast!"</p><p>There was a gasp from the crowd. Ben dropped his lantern. Keith dropped his music. And Bishop Pudding was so shocked that he fainted, backwards, right into the mince pies. <i>SPLAT!</i></p>`},
@@ -733,7 +739,7 @@ const QUALITY=/natural|neural|online|premium|enhanced|google/i;
 let vmap={};
 const NAMES={bridgey:'Lord Bridgey',roger:'Bishop Roger',pudding:'Bishop Pudding',witch:'Grizelda',keith:'Keith',dog:'Super Dog',cat:'Royal cat',gull:'Louise the seagull',person:'Soldiers & priests',ben:'Ben the Roman',joanna:'Joanna the bard'};
 const SAMPLE={bridgey:'Hello! I am Lord Bridgey!',roger:'I love building things!',pudding:'Zzz… is that a prawn sandwich?',witch:'Prawns and bread and sauce so pink!',keith:'Kok-kok! I am Keith the pheasant!',dog:'Woof! Super Dog to the rescue!',cat:'Mrrow! Pink sauce!',gull:'Squawk! I am Louise! Free prawns!',person:'Your trumpets are too loud!',ben:'Ouch! Who put that there?',joanna:'Twelve prawns, a dog, a pheasant too!'};
-const PV={bridgey:[.85,.9],roger:[1,.95],pudding:[.8,.85],witch:[1.15,.9],keith:[1.3,1.05],dog:[1.2,1.05],cat:[1.35,1],gull:[1.3,1.1],person:[.95,.95],ben:[.9,1.05],joanna:[1.1,.95]};
+const PV={bridgey:[.85,.9],roger:[1,.95],pudding:[.8,.85],witch:[1.15,.9],keith:[1.3,1.05],dog:[1.2,1.05],cat:[1.35,1],gull:[1.3,1.1],person:[.95,.95],ben:[.9,1.05],joanna:[1.1,.95],squirrel:[1.5,1.1]};
 const WIDE={bridgey:.65,roger:1,pudding:.5,witch:1.45,keith:1.8,dog:1.35,cat:1.95,gull:1.65,person:.85,ben:.75,joanna:1.25};
 let chosen={};try{chosen=JSON.parse(localStorage.getItem('bridgey-voices')||'{}')||{}}catch(e){}
 function pickVoices(){if(!synth)return;const raw=synth.getVoices();const all=raw.filter(v=>!NOVELTY.test(v.name));const en=all.filter(v=>/^en/i.test(v.lang));const pool=en.length?en:(all.length?all:raw);vmap={};const used=new Set();
@@ -868,7 +874,15 @@ function init3D(){
     const hub=new THREE.Mesh(new THREE.CylinderGeometry(r*.2,r*.2,.4,20),dark);hub.rotation.x=Math.PI/2;g.add(hub);
     if(o.lego){[[-.4,-.4],[.4,-.4],[-.4,.4],[.4,.4],[0,.62],[0,-.62],[.62,0],[-.62,0]].forEach(([a,b])=>{const s=new THREE.Mesh(new THREE.CylinderGeometry(r*.11,r*.11,.14,16),m);s.rotation.x=Math.PI/2;s.position.set(a*r,b*r,.18);g.add(s)})}
     else{for(let k=0;k<4;k++){const s=new THREE.Mesh(new THREE.BoxGeometry(r*1.7,.1,.06),dark);s.rotation.z=k*Math.PI/4;s.position.z=.14;g.add(s)}}
-    if(o.crack){const cm=lam('#120a06');[[.15,.55,.6],[.05,.2,-.5],[.12,-.2,.5]].forEach(([x,y,rz])=>{const c=new THREE.Mesh(new THREE.BoxGeometry(.07,r*.45,.05),cm);c.position.set(x*r,y*r,.17);c.rotation.z=rz;g.add(c)})}
+    if(o.crack){/* a bold zig-zag split from the rim to the hub, glowing at the edges, with a chunk missing from the rim */
+      const cm=lam('#120a06'),gm=new THREE.MeshBasicMaterial({color:'#ffb347'});
+      const pts=[[.22,.98],[.05,.76],[.2,.56],[-.02,.36],[.08,.2]];
+      for(let k=0;k<pts.length-1;k++){const [x1,y1]=pts[k],[x2,y2]=pts[k+1],dx=(x2-x1)*r,dy=(y2-y1)*r,len=Math.hypot(dx,dy),mx=(x1+x2)/2*r,my=(y1+y2)/2*r,rz=Math.atan2(dy,dx)+Math.PI/2;
+        const gl=new THREE.Mesh(new THREE.BoxGeometry(.2,len+.08,.04),gm);gl.position.set(mx,my,.16);gl.rotation.z=rz;gl.userData.noInk=true;g.add(gl);
+        const c=new THREE.Mesh(new THREE.BoxGeometry(.11,len+.06,.06),cm);c.position.set(mx,my,.19);c.rotation.z=rz;c.userData.noInk=true;g.add(c)}
+      const sh=new THREE.Shape();sh.moveTo(.08*r,.97*r);sh.lineTo(.42*r,.96*r);sh.lineTo(.3*r,.72*r);sh.lineTo(.18*r,.8*r);sh.closePath();
+      const w=new THREE.Mesh(new THREE.ShapeGeometry(sh),cm);w.position.z=.2;w.userData.noInk=true;g.add(w);
+      const wg=new THREE.Mesh(new THREE.ShapeGeometry(sh),gm);wg.scale.setScalar(1.18);wg.position.set(-.04*r,-.12*r,.17);wg.userData.noInk=true;g.add(wg)}
     return g}
   const cogA=cog(1.4,'#f0a24a'),cogB=cog(.75,'#4aa3df'),cogC=cog(1.05,'#f0c24a',{crack:true}),lego=cog(1.05,'#e8323f',{lego:true});
   cogA.position.set(-2.5,4.3,-4.6);cogB.position.set(-.55,5.75,-4.6);cogC.position.set(.95,4.0,-4.6);[cogA,cogB,cogC,lego].forEach(c=>scene.add(c));
@@ -1288,12 +1302,31 @@ function init3D(){
   function mkGull(stand){const g=new THREE.Group(),rig={};const gy0=(stand?.7+19*U*1.5:1.1)/U;const inner=new THREE.Group();g.add(inner);inner.position.y=gy0;
     const b=new THREE.Group();inner.add(b);b.scale.setScalar(1.5);
     sp3(b,18,9,9,'#ffffff',0,0,0);const hd=new THREE.Group();hd.position.set(16,6,0);b.add(hd);hd.add(new THREE.Mesh(new THREE.SphereGeometry(7,16,12),Mc('#ffffff')));
-    co3(hd,2.6,10,GLD,12,0,0,{r:90,seg:8});[-1,1].forEach(s=>{sp3(hd,1.7,1.7,1,DK,3,0,s*6.2,{b:true});const t=new THREE.Mesh(new THREE.TorusGeometry(4.6,1.1,6,16),Mb(DK));t.position.set(3,0,s*6.6);t.rotation.y=Math.PI/2;hd.add(t)});
+    co3(hd,2.6,10,GLD,12,0,0,{r:90,seg:8});/* little round glasses perched on the beak (clear of the head and body) */
+    [-1,1].forEach(s=>{const t=new THREE.Mesh(new THREE.TorusGeometry(3,.7,6,18),Mb(DK));t.position.set(11.4,1.4,s*3.7);hd.add(t);
+      const gl=new THREE.Mesh(new THREE.CircleGeometry(2.9,16),new THREE.MeshBasicMaterial({color:'#bfe6f6',transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false}));gl.position.set(11.4,1.4,s*3.7);hd.add(gl);
+      const arm=new THREE.Mesh(new THREE.BoxGeometry(3.4,.7,.7),Mb(DK));arm.position.set(7.9,2.4,s*4.1);hd.add(arm)});
+    {const br=new THREE.Mesh(new THREE.BoxGeometry(.7,.7,7.4),Mb(DK));br.position.set(11.4,3.2,0);hd.add(br)}
     ex3(b,[[-17,2],[-26,7],[-24,-2]],3,'#c9cfd6',0,0,0);
     const wings=[-1,1].map(s=>{const w=new THREE.Group();w.position.set(-1,4,s*5);b.add(w);sp3(w,9,2.2,24,'#c9cfd6',0,0,s*18);return w});
     const legs=stand?[-1,1].map(s=>{const p=new THREE.Group();p.position.set(s*3.5,-8,s*3);b.add(p);cy3(p,1.4,1.4,12,'#f2a51f',0,6,0,{seg:6});bx3(p,9,1.8,3,'#f2a51f',2,12,0);return p}):[];
     rig.anim=c=>{const a=stand?.12:(c.fly?1:.5);wings.forEach((w,k)=>w.rotation.x=(k?-1:1)*(Math.sin(c.t*(stand?2:11)+c.ph)*.6*a+(stand?.7:.15)));inner.position.y=gy0+(stand?0:Math.sin(c.t*11+c.ph)*4);
       hd.rotation.z=Math.sin(c.t*1.4+c.ph)*.08;legs.forEach((l,k)=>l.rotation.z=(k?1:-1)*Math.sin(c.wk)*c.w*.6)};
+    return {g,rig,prof:1}}
+  function mkSquirrel(v){v=v||{};const g=new THREE.Group(),rig={};const fur='#d9783a',dk='#b85a22',cream='#f6dcb0';const body=new THREE.Group();g.add(body);
+    const tail=new THREE.Group();tail.position.set(-7,8,0);body.add(tail);
+    {const crv=new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,0),new THREE.Vector3(-14,3,0),new THREE.Vector3(-20,18,0),new THREE.Vector3(-14,32,0),new THREE.Vector3(-6,30,0)]);const tb=new THREE.Mesh(new THREE.TubeGeometry(crv,16,6,8),Mc('#c8682c'));tail.add(tb);sp3(tail,5,5,5,'#e8955a',-6,-30,0)}
+    sp3(body,10,14,9,fur,0,-17,0);sp3(body,5.5,10,5,cream,5,-16,0);
+    [-1,1].forEach(s=>{sp3(body,5.5,2.6,3,dk,3,-1,s*4.5);sp3(body,2.6,5,2.6,fur,6,-20,s*8,{r:-20})});
+    const hd=new THREE.Group();hd.position.set(5,38,0);body.add(hd);hd.add(new THREE.Mesh(new THREE.SphereGeometry(9,18,14),Mc(fur)));
+    sp3(hd,5,3.6,4.2,cream,8,2,0);sp3(hd,1.6,1.4,1.6,'#e8667e',12.6,-.2,0,{b:true});
+    [-1,1].forEach(s=>{sp3(hd,1.7,1.7,1,DK,5,-3,s*7.4,{b:true});co3(hd,2.8,7,fur,-1,-10,s*4.5,{seg:4,r:s*4})});
+    if(v.who==='freya'){sp3(hd,10,3,10,'#d62f3a',0,-8.6,0);sp3(hd,1.6,1.6,1.6,'#d62f3a',0,-12,0);
+      cy3(body,.7,.7,14,'#8a5a34',12,-24,9,{r:-45});sp3(body,1.6,2.6,1.6,'#2f6fd0',17.5,-29.5,9,{r:-45})}
+    else if(v.who==='ted'){const dome=new THREE.Mesh(new THREE.SphereGeometry(9.6,16,10,0,Math.PI*2,0,Math.PI/2),Mc('#f2c230'));dome.position.set(0,-7,0);hd.add(dome);bx3(hd,22,1.6,14,'#f2c230',3,-7,0);
+      bx3(body,9,5,6,'#d62f3a',12,-22,6);[-2,2].forEach(x=>cy3(body,1.2,1.2,1.4,'#d62f3a',12+x,-25.4,6,{seg:8}))}
+    else{const tor=new THREE.Mesh(new THREE.TorusGeometry(6.6,2,8,18),Mc(v.scarf||'#2f9e5a'));tor.rotation.x=Math.PI/2;tor.position.set(4,29,0);body.add(tor)}
+    rig.anim=c=>{const sw=Math.sin(c.t*3+c.ph);body.rotation.z=sw*.04;hd.rotation.z=Math.sin(c.t*3+c.ph+1)*.1;tail.rotation.z=Math.sin(c.t*2.2+c.ph)*.1;body.position.y=Math.abs(Math.sin(c.wk*1.3))*2*c.w};
     return {g,rig,prof:1}}
   function mkCat(v){v=v||{};const g=new THREE.Group(),rig={};const f='#8e8aa0';
     sp3(g,16,14,13,f,0,-14,0);
@@ -1337,6 +1370,7 @@ function init3D(){
   actor('puddingZ',()=>mkBishop({wide:true,robe:'#7d5aa6',trim:'#f2c230',sleepy:true}),'pudding',['Zzzzz… amen… zzzzz…','Zzz… lovely waltz… zzz…','Oof! Mince pies!'],{shr:.7});
   actor('puddingA',()=>mkBishop({wide:true,robe:'#7d5aa6',trim:'#f2c230'}),'pudding',['This tastes suspiciously of prawns.','Hmm. Is that a prawn?'],{shr:.7});
   actor('keith',()=>mkKeith(false),'keith',['Kok-kok! I’m Keith!','Kok-kok! Good morning, everybody!'],{shr:.4,s:1.2});
+  [['sqF','freya',-5],['sqT','ted',-3.6],['sq1','a',-2.2],['sq2','b',-4.3],['sq3','c',-2.9],['sq4','d',-1.5]].forEach(([k,w])=>actor(k,()=>mkSquirrel({who:w,scarf:{a:'#2f9e5a',b:'#2f6fd0',c:'#7d5aa6',d:'#f2a51f'}[w]}),'squirrel',['La la laaa!','Kok-kok says sing!','Every carol, in tune!'],{shr:.3,s:1.7}));
   actor('keithM',()=>mkKeith(),'keith',['Kok-kok! I’m the conductor!','Kok-kok! (That means: everybody sing!)','Kok-kok! Merry Christmas!'],{shr:.4,s:1.2});
   actor('dog',mkDog,'dog',['Woof! Zoom! Any prawns?','Woof! Special delivery!','Woof! Victory lap!','Woof! The thirteenth prawn!'],{shr:.5,s:1.15});
   actor('louise',()=>mkGull(false),'gull',['Squawk! The cog is cracked!','Squawk! It needs a push!','Squawk! He’s coming!','Squawk! No sleigh yet!'],{shr:.4});
@@ -1356,7 +1390,7 @@ function init3D(){
   actor('sleigh',mkSleigh,null,[],{shr:0});
 
   /* what each character says when tapped, written for each page so nothing from another scene leaks in */
-  const GRP={bridgey:'bridgey',bridgeyW:'bridgey',bridgeyS:'bridgey',bridgeyZ:'bridgey',bridgeyC:'bridgey',puddingZ:'pudding',puddingA:'pudding',keith:'keith',keithM:'keith',louise:'gull',louiseS:'gull',joanna:'bard',cook:'person',pr1:'person',pr2:'person',pr3:'person',pr4:'person',sol1:'person',sol2:'person',benC:'ben',catS:'cat',catZ:'cat'};
+  const GRP={bridgey:'bridgey',bridgeyW:'bridgey',bridgeyS:'bridgey',bridgeyZ:'bridgey',bridgeyC:'bridgey',puddingZ:'pudding',puddingA:'pudding',keith:'keith',keithM:'keith',louise:'gull',louiseS:'gull',joanna:'bard',cook:'person',pr1:'person',pr2:'person',pr3:'person',pr4:'person',sqF:'squirrel',sqT:'squirrel',sq1:'squirrel',sq2:'squirrel',sq3:'squirrel',sq4:'squirrel',sol1:'person',sol2:'person',benC:'ben',catS:'cat',catZ:'cat'};
   const NEUTRAL={bridgey:['I am Lord Bridgey!'],roger:['Merry Christmas!'],pudding:['Zzz…'],keith:['Kok-kok!'],dog:['Woof! Woof!'],gull:['Squawk!'],ben:['Ouch! Who put that there?'],bard:['La la la!'],witch:['Sparkly wave!'],cat:['Mrrow!'],person:['Merry Christmas!']};
   Object.values(actors).forEach(a=>{const u=a.userData,g=GRP[u.key]||u.key;if(NEUTRAL[g])u.def=NEUTRAL[g];if(u.ch&&NEUTRAL[u.ch])u.def=NEUTRAL[u.ch];u.lines=u.def});
   const SAY={
@@ -1366,9 +1400,10 @@ function init3D(){
     town:{ben:['Ouch! Who put that there?'],gull:['Squawk! Fourteen chimneys. All present!'],bard:['What rhymes with prawn? Yawn? Dawn? Cornflakes?'],witch:['Hello, Salisbury! Sparkly wave!']},
     sandwich:{bridgey:['Turkey is for Tuesdays!','Twelve prawns, holly and extra sauce!'],person:['We’re having prawns!']},
     tree:{ben:['The star is on! Ouch!'],roger:['The biggest tree in Salisbury!']},
-    choir:{keith:['Kok-kok! (That means: everybody sing!)'],person:['La la laaa!'],ben:['LA LA LAAA! (very wrong, very loud)']},
+    choir:{keith:['Kok-kok! (That means: everybody sing!)'],squirrel:['La la laaa!','Kok-kok says sing!','Every carol, in tune!'],ben:['LA LA LAAA! (very wrong, very loud)']},
     verses:{bard:['What rhymes with prawn? Yawn? Dawn? Cornflakes?','Only seven verses!'],bridgey:['Is that the time?']},
     louise:{gull:['Squawk! Fourteen chimneys. All present!','Squawk! Chief Sleigh Spotter on duty!','Squawk! No sleigh yet!']},
+    store:{bridgey:['Not a turkey in sight!'],roger:['Prawns wearing hats?'],bard:['Very small prawn eggs. Please do not sneeze!']},
     grizelda:{witch:['Mulled apple juice! And a jumper!'],pudding:['This tastes suspiciously of prawns.'],person:['Mince pies for everyone!'],cat:['Mrrow! Is that sauce?']},
     cook:{person:['Mince pies and crackers for everyone!'],cat:['Mrrow! Is that sauce?']},
     clock:{bard:['One of the oldest clocks in the world!'],bridgey:['The great clock never goes wrong!'],roger:['Look at all those cogs!']},
@@ -1448,6 +1483,10 @@ function init3D(){
       path:t=>{const e=ease(t/6);return{cam:V(3-2*e,2.2+5.5*e,8.5-1*e),tgt:V(0,3.2+4.6*e,-6)}},
       act:t=>{const e=ease(t/6);const a=at('louise',1+Math.sin(t*.8)*2.2,3.4+5.2*e,-3.5,1.1,{noSh:true});a.material.rotation=Math.sin(t*5)*.08},
       once:[[2,()=>streak()],[3.4,()=>pop('No sleigh yet!','#fff',[0,8.6,-3],2.4,1.4)],[5,()=>streak()]]},
+    store:{set:'hall',env:'hall',show:['table','pies','crackers'],
+      path:t=>{const k=ease(t/6);return{cam:V(-2+4*k,2.6,6.6),tgt:V(0,1.9,-2.6)}},
+      act:t=>{hp(at('bridgey',-3.2,0,-.2),t,2,.04);hp(at('roger',-.4,0,-.8),t,2,.04,1);hp(at('joanna',2.4,0,-.4,1.1),t,2,.04,.5)},
+      every:[[1.6,n=>pop(['Prawn crackers x42','Prawn toast x900','Prawn caviar!','Prawn steaks?!'][n%4],['#ffd84a','#f29bb0','#fff','#ff9b73'][n%4],[-3+(n*1.9)%6,4.6,-2.2],2.6,1.4)]]},
     grizelda:{set:'square',env:'dusk',snow:.4,show:['cauldron'],cam:V(0,1.9,6.6),tgt:V(0,1.5,.6),
       act:t=>{hp(at('witch',-2.8,0,.8),t,3,.05);at('puddingA',3.0,0,.6);hp(at('joanna',1.1,0,2.5,.9),t,2,.04);at('cat',-.7,0,2.7,.95)},
       once:[[2.4,()=>pop('Suspiciously prawny…','#ffd84a',[1.6,3.6,.4],2.8,1.2)]]},
@@ -1489,8 +1528,8 @@ function init3D(){
       act:t=>{hp(at('bridgey',-3.4,0,-.4),t,2,.05);hp(at('roger',3.4,0,-.4),t,2,.04,1)},
       once:[[3.2,()=>pop('PRAWNS!','#f29bb0',[0,4.6,-2.4],2.4,1.8)]]},
     choir:{set:'hall',env:'hall',cam:V(0,2.7,7.2),tgt:V(0,2.1,-2.5),
-      act:t=>{[['pr1',-4.4,-.6],['pr2',-2.8,-.6],['pr3',-1.2,-.6]].forEach(([k,x,z],i)=>hp(at(k,x,0,z),t,3.5,.06,i));
-        const kk=at('keithM',1.8,0,.2,1.3);kk.position.y+=Math.abs(Math.sin(t*3))*.06;hp(at('ben',4.4,0,-.6),t,2.5,.08)},
+      act:t=>{[['sqF',-5,-.2],['sqT',-3.6,-.2],['sq1',-2.2,-.2],['sq2',-4.3,-1.3],['sq3',-2.9,-1.3],['sq4',-1.5,-1.3]].forEach(([k,x,z],i)=>hp(at(k,x,0,z),t,3.5,.06,i));
+        actors.keithM.userData.dir=-1;const kk=at('keithM',.9,0,.2,1.3);kk.position.y+=Math.abs(Math.sin(t*3))*.06;hp(at('ben',4.4,0,-.6),t,2.5,.08)},
       every:[[.9,n=>pop('♪',['#ffd84a','#fff','#ff9be0'][n%3],[-5+(n*1.7)%9,3.9+(n%2)*.5,-1.6],1.8,1.6)]]},
     cook:{set:'hall',env:'hall',show:['table','pies','crackers'],
       path:t=>{const k=ease(t/7);return{cam:V(-4+8*k,2.5,5.2),tgt:V(-4.2+8.4*k,1.9,-2.6)}},
@@ -1733,11 +1772,12 @@ function init3D(){
       if(u.show&&!u.was){u.born=reduce?-99:tsec+(bornN++%7)*.07;u.px=a.position.x;u.pz=a.position.z;u.spd=0;u.vx=0}
       u.was=u.show;const age=tsec-u.born;a.visible=u.show&&age>=0;
       if(!a.visible){u.sh.visible=false;return}
-      const mv=Math.hypot(a.position.x-u.px,a.position.z-u.pz)/Math.max(dt,.001),vx=(a.position.x-u.px)/Math.max(dt,.001);u.px=a.position.x;u.pz=a.position.z;
-      const kk=Math.min(1,dt*8);u.spd+=(Math.min(mv,7)-u.spd)*kk;u.vx+=(Math.max(-7,Math.min(7,vx))-u.vx)*kk;
+      const mv=Math.hypot(a.position.x-u.px,a.position.z-u.pz)/Math.max(dt,.001),vx=(a.position.x-u.px)/Math.max(dt,.001),vz=(a.position.z-u.pz)/Math.max(dt,.001);u.px=a.position.x;u.pz=a.position.z;
+      const kk=Math.min(1,dt*8);u.spd+=(Math.min(mv,7)-u.spd)*kk;u.vx+=(Math.max(-9,Math.min(9,vx))-u.vx)*kk;u.vz=(u.vz||0)+(Math.max(-9,Math.min(9,vz))-(u.vz||0))*kk;
       const w=reduce?0:Math.min(1,u.spd/2.2);u.wk+=dt*(5+u.spd*1.8);
       let tgt=0;if(u.prof){if(u.spd>.7&&Math.abs(u.vx)>.3)u.dir=u.vx>0?1:-1;tgt=u.dir>0?-.6:Math.PI+.6}
-      else if(!u.noFace){tgt=Math.max(-.9,Math.min(.9,Math.atan2(camera.position.x-a.position.x,camera.position.z-a.position.z)));if(u.spd>.7)tgt+=Math.sign(u.vx)*.6*Math.min(1,u.spd/2.5)}
+      else if(!u.noFace){tgt=Math.max(-.9,Math.min(.9,Math.atan2(camera.position.x-a.position.x,camera.position.z-a.position.z)));if(u.spd>.7)tgt+=Math.sign(u.vx)*.6*Math.min(1,u.spd/2.5);
+        if(u.key==='dog'&&u.spd>1.2)tgt=Math.atan2(u.vx,u.vz)}
       const dy_=((tgt-u.yaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;u.yaw+=dy_*kk;u.yawG.rotation.y=u.yaw;a.rotation.z=u.roll;
       const p=Math.min(1,age/.5),pp=p<1?1+2.7*Math.pow(p-1,3)+1.7*Math.pow(p-1,2):1;
       const sq=reduce?0:Math.sin(pt*3.2+u.ph)*.012+(u.hop!=null?Math.sin(u.hop/.35*Math.PI)*.1:0);const f=u.k*SC*Math.max(.001,pp);a.scale.set(f*(1-sq*.6),f*(1+sq),f*(1-sq*.6));
