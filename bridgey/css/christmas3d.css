@@ -226,3 +226,6 @@ body.bookmode{margin:0;padding:max(12px,env(safe-area-inset-top,0px)) max(12px,e
 .bookmode.showv .voices{display:block;position:absolute;z-index:40;right:2vw;bottom:9vh;width:min(440px,44vw);max-height:70vh;overflow:auto;background:#fffdf7;color:#2b2233}
 .bookmode.showv .voices .vlist select{background:#fff;color:#2b2233}
 @media (max-height:480px){.bookmode .capwrap .caption{font-size:1.05rem}.bookmode .nav .btn{font-size:.85rem}}
+
+.buildstamp{display:none}
+.bookmode.iscover .buildstamp{display:block;position:absolute;left:7%;bottom:5.2%;z-index:3;pointer-events:none;font:600 .62rem/1 var(--f-display,sans-serif);letter-spacing:.04em;color:rgba(244,207,107,.7);text-shadow:0 1px 0 rgba(61,14,22,.8)}
