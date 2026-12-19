@@ -170,6 +170,9 @@ h1 span{color:var(--accent)}
 .panel.is3d::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 70px rgba(25,12,50,.3);border-radius:12px}
 .chip{position:absolute;left:10px;top:10px;background:#fff;color:#2b2233;border:3px solid #2b2233;border-radius:999px;padding:3px 12px;font-family:var(--f-display);font-weight:800;font-size:.9rem;pointer-events:none;box-shadow:2px 2px 0 #2b2233}
 .panel:not(.is3d) .chip{display:none}
+.begin{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);padding:.55em 1.3em;border-radius:999px;border:3px solid #2b2233;background:#ffd84a;color:#2b2233;font-family:var(--f-display);font-weight:800;font-size:clamp(1rem,2vw,1.35rem);box-shadow:3px 3px 0 #2b2233;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .6s}
+.begin.on{opacity:1;pointer-events:auto}
+.panel:not(.is3d) .begin{display:none}
 .dimmer{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;background:radial-gradient(ellipse 30% 55% at 50% 66%,rgba(2,4,22,.12) 0%,rgba(2,4,22,.6) 55%,rgba(2,4,22,.86) 100%)}
 .panel:not(.is3d) .dimmer{display:none}
 .credit{position:absolute;left:0;right:0;bottom:7%;text-align:center;pointer-events:none;color:#fff;text-shadow:0 2px 0 #2b2233,0 0 14px rgba(0,0,0,.6);opacity:0;transition:opacity .5s}
@@ -657,7 +660,7 @@ const P=[
 {s:'snowfall',t:`<p>All was well in the kingdom of Salisbury. It was the week before Christmas, and it was snowing. It snowed on the roofs. It snowed on the river. It snowed on the very tip of the cathedral's tall, pointy spire.</p><p>Lord Bridgey strolled through the snow, his crown slipping over one eye, his pocket going <i>clickety-clack</i> with every step, and nodding to everybody he met.</p><p>"Good morning, Salisbury!" he said. "This Christmas, we shall have the biggest feast this kingdom has ever seen!"</p>`},
 {s:'court',t:`<p>At the castle, it was a day like any other.</p><p>Bishop Roger was building something out of Lego. Bishop Pudding was fast asleep in his chair. <i>Zzzzz.</i></p><p>Keith the pheasant strutted up and down. "Kok-kok!" he said, which meant "Good morning, all. I'm Keith." And Super Dog zoomed round the castle forty times before breakfast, stopping only to ask if there were any prawns.</p><p>High up in the cathedral, something went <i>creak</i>. Nobody noticed.</p>`},
 {s:'sandwich',t:`<p>"And at the middle of the feast," said Lord Bridgey, "a giant Christmas prawn sandwich. Twelve prawns, crunchy lettuce, extra pink sauce, and a sprig of holly on top."</p><p>"No turkey?" asked Bishop Roger.</p><p>"Turkey?" said Lord Bridgey, sticking out his tummy. "Turkey is for Tuesdays."</p><p>"We're having prawns," Lord Bridgey said again, and nobody argued.</p>`},
-{s:'tree',t:`<p>There were Christmas jobs to do.</p><p>Bishop Roger, who loved building things, built the biggest Christmas tree in Salisbury, with gold ribbons and shiny baubles. But nobody could reach the top to put on the star.</p><p>Except Ben the Roman, who was far too tall and ducked under every doorway. He popped the star on top, stepped back to admire it, and <i>BONK</i>, banged his head on a lamp. "Ouch! Who put that there?"</p><p>He hung the high baubles too, and bonked his head on three of them.</p><p>Ben rubbed his head. "I wish I wasn't so tall," he sighed. "Being tall is nothing but bonks."</p>`},
+{s:'tree',t:`<p>There were Christmas jobs to do.</p><p>Bishop Roger, who loved building things, built the biggest Christmas tree in Salisbury, with gold ribbons and shiny baubles. But nobody could reach the top to put on the star.</p><p>Except Ben the Roman, who was far too tall and ducked under every doorway. He popped the star on top, stepped back to admire it, and <i>BONK</i>, banged his head on a lamp. "Ouch! Who put that there?"</p><p>He hung the high baubles too, and bonked his head on three of them.</p>`},
 {s:'choir',t:`<p>Keith the pheasant was put in charge of the carol choir. He stood at the front, puffed out his chest and began every carol the same way: "Kok-kok!"</p><p>Sometimes "kok-kok" meant "Ready, choir?" Sometimes it meant "A bit louder, please." And once it meant "Bishop Pudding, you're asleep again."</p><p>The priests sang. The soldiers hummed. Ben sang loudly and wrongly, and nobody minded one bit.</p>`},
 {s:'verses',t:`<p>Joanna the bard was writing a brand-new carol, just for Christmas Eve. She wandered about, scribbling and muttering. "What rhymes with prawn? Yawn? Dawn? Cornflakes?"</p><p>"How's it going, Joanna?" asked Lord Bridgey.</p><p>"Wonderfully!" said Joanna. "I've written a carol with seven verses."</p><p>Everyone gulped.</p>`},
 {s:'louise',t:`<p>"I'll be Chief Sleigh Spotter," said Louise, pushing her little round glasses up her beak. "I've got the best eyes in Salisbury. Well, with these on."</p><p>Every morning she counted the chimneys. "Squawk! Fourteen. All present!" Every night, Louise flew high over the snowy roofs, watching the stars for a sleigh and reindeer. "Squawk! No sleigh yet!" she'd call down. "But I'm watching!"</p><p>Sometimes she spotted a shooting star. Once she spotted an owl in a woolly hat. But no sleigh. Not yet.</p><p>Far below her, in the tower, something went <i>creak</i>. Louise didn't hear it. She was looking at the stars.</p>`},
@@ -1414,6 +1417,7 @@ function init3D(){
   const CHIPS={stop:'11:55 · five minutes to midnight',panic:'11:55 · five minutes to midnight',crack:'Four minutes to midnight',legocog:'Three minutes to midnight',dogrun:'Two minutes to midnight!',noreach:'One minute to midnight!',ladder:'Seconds to go!',bonk:'Hurry, Ben!',midnight:'Midnight, with three seconds to spare!'};
   const CLK={eve:t=>[11,50+Math.min(t,10)*.5],panic:[11,55],legocog:[11,57],louise:[9,30],sleigh:[12,0],party:[12,0],carol:[12,0],message:[12,0],end:[12,0]};
   let curKey='cover';
+  let cstart=null,lastT=0,endShown=false,again=false;
   const T=(o)=>({set:'tower',env:'tower',...o});
   const PG={
     /* ---- the Square ---- */
@@ -1477,8 +1481,8 @@ function init3D(){
       act:t=>{[['roger',-5.2],['witch',-3.2],['bridgey',-1],['dog',1.2],['joanna',3.2],['ben',5.2]].forEach(([k,x],i)=>hp(at(k,x,0,.6+(i%2)*.5),t,2.4,.05,i));hp(at('keithM',-7,0,1.2),t,3,.08,1.2);hp(at('puddingZ',7,0,1.2),t,2,.04,2)},
       every:[[1.8,n=>pop('♥',['#ff7ab0','#ffd84a','#fff'][n%3],[-5+(n*2.3)%10,5+(n%2)*.6,-1],1.2,1.2)]]},
     end:{aurora:true,set:'square',env:'night',snow:.8,show:['strings'],
-      path:t=>{const e=ease(Math.min(1,t/44.2));return{cam:V(0,2.4+3.4*e,8+11*e),tgt:V(0,2.2+2*e,-2-6*e)}},
-      act:t=>{creditAct(t)},once:[[44.6,()=>pop('THE END','#ffd84a',[0,8,-8],5,3)],[46.4,()=>pop('Merry Christmas!','#fff',[0,5.6,-8],4,2)]]},
+      path:t=>{const tc=cstart==null?0:Math.max(0,t-cstart);const e=.6*ease(Math.min(1,t/9))+.4*ease(Math.min(1,tc/36));return{cam:V(0,2.4+3.4*e,8+11*e),tgt:V(0,2.2+2*e,-2-6*e)}},
+      act:t=>{creditAct(t)}},
     /* ---- the Hall ---- */
     sandwich:{set:'hall',env:'hall',show:['table','sandwich'],
       path:t=>{const k=ease(t/3);return{cam:V(0,3.3-.7*k,9-3.4*k),tgt:V(0,2.0-.1*k,-2.5)}},
@@ -1645,20 +1649,24 @@ function init3D(){
     controls.minDistance=mn(2);controls.maxDistance=mx(2)}
   function freeLimits(){controls.minAzimuthAngle=-Infinity;controls.maxAzimuthAngle=Infinity;controls.minPolarAngle=0;controls.maxPolarAngle=Math.PI;controls.minDistance=0;controls.maxDistance=Infinity}
   const chip=document.createElement('div');chip.className='chip';chip.hidden=true;panel.appendChild(chip);
-  const dimEl=document.createElement('div');dimEl.className='dimmer';panel.appendChild(dimEl);let said=new Set();
+  const dimEl=document.createElement('div');dimEl.className='dimmer';panel.appendChild(dimEl);let said=new Set();const beginBtn=document.createElement('button');beginBtn.type='button';beginBtn.className='begin';beginBtn.textContent='Meet the cast ▶';panel.appendChild(beginBtn);beginBtn.addEventListener('click',()=>{cstart=lastT;said=new Set();endShown=false;beginBtn.classList.remove('on')});
   const creditEl=document.createElement('div');creditEl.className='credit';creditEl.innerHTML='<small>You have been watching…</small><b></b>';panel.appendChild(creditEl);
   const spotG=new THREE.Group();spotG.visible=false;scene.add(spotG);
   {const beam=new THREE.Mesh(new THREE.CylinderGeometry(.9,2.1,12,28,1,true),new THREE.MeshBasicMaterial({color:0xfff1c0,transparent:true,opacity:.2,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));beam.position.y=6;spotG.add(beam);
    const pool=new THREE.Mesh(new THREE.CircleGeometry(2.1,32),new THREE.MeshBasicMaterial({color:0xfff1c0,transparent:true,opacity:.34,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));pool.rotation.x=-Math.PI/2;pool.position.y=.03;spotG.add(pool);spotG.userData={beam,pool}}
   const CREDITS=[['bridgey','Lord Bridgey'],['dog','Super Dog'],['roger','Bishop Roger'],['louiseS','Louise the Gull'],['ben','Ben the Roman'],['joanna','Joanna the Bard'],['witch','Grizelda the Witch'],['keithM','Keith the Pheasant'],['puddingZ','Bishop Pudding']];
-  const CR0=11.8,CRD=3.6;
+  const CR0=1.2,CRD=3.6;
   const HI={bridgey:'Merry Christmas, Salisbury!',dog:'Woof woof! Merry Christmas!',roger:'Merry Christmas! Mind the clock!',louiseS:'Squawk! Merry Christmas! Squawk!',ben:'Merry Christmas! Mind your heads!',joanna:'Merry Christmas, and a happy new year!',witch:'Merry Christmas, my dears! Hee hee!',keithM:'Kok-kok! Merry kok-kok Christmas!',puddingZ:'Zzz… merry… Christmas… zzz…'};
-  function creditAct(t){const n=Math.floor((t-CR0)/CRD);dimEl.style.opacity=Math.min(1,t/4).toFixed(3);let name='',sp=0;
+  function creditAct(t0){lastT=t0;const tc=cstart==null?-1:t0-cstart,t=tc,n=Math.floor((t-CR0)/CRD);dimEl.style.opacity=Math.min(1,t0/4).toFixed(3);let name='',sp=0;
+    const total=CR0+CRD*CREDITS.length;
+    if(cstart==null||(endShown&&tc>total+4))beginBtn.classList.toggle('on',t0>3.5||cstart!=null);
+    if(cstart==null)beginBtn.textContent=again?'Watch again ↺':'Meet the cast ▶';
+    if(tc>total+.4&&!endShown){endShown=true;pop('THE END','#ffd84a',[0,8,-8],5,3);setTimeout(()=>pop('Merry Christmas!','#fff',[0,5.6,-8],4,2),1800);setTimeout(()=>{if(curKey==='end'&&endShown){again=true;cstart=null;lastT=0;beginBtn.classList.add('on')}},6500)}
     if(t>=CR0&&n>=0&&n<CREDITS.length){const u=(t-CR0)-n*CRD,[k,nm]=CREDITS[n];
       const e=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
       const x=u<1.3?-10+10*e(u/1.3):u<2.3?0:10*e(Math.min(1,(u-2.3)/1.3));
-      const a=at(k,x,0,3,k==='dog'||k==='keithM'?1.25:1.1);if(k==='louiseS')a.position.y=.3;hp(a,t,u<1.3||u>2.3?6:2.4,.07);
-      if(u>.6&&!said.has(k)){const h=W3.headOf&&W3.headOf(k);if(h&&window.sayAt){said.add(k);sayAt(HI[k],h[0],h[1]);try{speak(HI[k],1,1,actors[k].userData.ch)}catch(e){}}}
+      const a=at(k,x,0,3,k==='dog'||k==='keithM'?1.25:1.1);if(k==='louiseS')a.position.y=.3;hp(a,t0,u<1.3||u>2.3?6:2.4,.07);
+      if(u>1.35&&!said.has(k)){const h=W3.headOf&&W3.headOf(k,1.7);if(h&&window.sayAt){said.add(k);sayAt(HI[k],h[0],h[1]);try{speak(HI[k],1,1,actors[k].userData.ch)}catch(e){}}}
       const lit=u>.9&&u<2.5?Math.min(1,(u-.9)/.4,(2.5-u)/.3):0;sp=lit;spotG.position.set(0,0,3);if(lit>0)name=nm}
     spotG.visible=sp>0;if(sp>0){spotG.userData.beam.material.opacity=.2*sp;spotG.userData.pool.material.opacity=.34*sp}
     creditEl.classList.toggle('on',!!name);if(name)creditEl.lastChild.textContent=name}
@@ -1670,7 +1678,7 @@ function init3D(){
     Object.entries(OPT).forEach(([n,g])=>g.visible=!!(page.show&&page.show.includes(n)));
     legoBricks.forEach(b=>b.visible=true);SCROLL.scale.y=1;pullL.position.set(0,0,0);pullR.position.set(0,0,0);pullL.rotation.z=pullR.rotation.z=0;pullL.visible=pullR.visible=true;STARG.position.set(6.2,7.5,-1.5);
     snowPts.visible=!!page.snow&&page.set==='square';snowGeo.setDrawRange(0,Math.floor(SN*Math.min(1,page.snow||0)));confetti.visible=!!page.confetti;
-    chip.hidden=!CHIPS[k];chip.textContent=CHIPS[k]||'';creditEl.classList.remove('on');spotG.visible=false;dimEl.style.opacity=0;said=new Set();
+    chip.hidden=!CHIPS[k];chip.textContent=CHIPS[k]||'';creditEl.classList.remove('on');spotG.visible=false;dimEl.style.opacity=0;said=new Set();cstart=null;lastT=0;endShown=false;again=false;beginBtn.classList.remove('on');
     camFrom=camera.position.clone();tgtFrom=controls.target.clone();
     spin=page.spin===1||page.spin==='stop'?.5:0;swingAmp=page.swing===1||page.swing==='stop'?.22:0;bellAmp=0;
     if(!window.__lh&&lego.parent&&lego.parent!==scene)window.__lh=lego.parent;if(window.__lh)(page.floorLego?scene:window.__lh).add(lego);
@@ -1681,7 +1689,7 @@ function init3D(){
     else{camT=0;freeLimits()}
   }
   W3.setPage=setPage;
-  W3.headOf=key=>{const a=actors[key];if(!a||!a.visible)return null;const v=a.position.clone();v.y+=2.0*a.userData.k*SC;v.project(camera);const r=canvas.getBoundingClientRect();return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]};
+  W3.headOf=(key,f)=>{const a=actors[key];if(!a||!a.visible)return null;const v=a.position.clone();v.y+=(f||2.0)*a.userData.k*SC;v.project(camera);const r=canvas.getBoundingClientRect();return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]};
   /* tap a character */
   const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null;
   canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
