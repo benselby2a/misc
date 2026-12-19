@@ -258,9 +258,13 @@ function init3D(){
     crate(-3.4,0,-2.6,.2,1.1,.75,.8,['HOLLY','(DO NOT EAT)'],'#d6f0d0','#2a6a2a');
     sack(-4.7,0,-2.4,.5,['TURKEY','(JUST IN CASE)'],'#f3e3d0','#6a3a2a',.9);
     /* the secret cheese: a small box with a cheese wedge on top */
-    {const cg=crate(-.2,0,-3.3,-.35,1.2,.8,.85,['LORD BRIDGEY\'S','SECRET CHEESE','SUPPLY  (SHH!)'],'#ffe38a','#7a4a10');
-     const ch=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.3,3),lam('#ffd84a'));ch.rotation.z=Math.PI/2;ch.rotation.y=.3;ch.position.set(.1,.95,0);cg.add(ch);
-     [[.05,.98,.19],[.2,.9,.19]].forEach(([x,y,z])=>{const h=new THREE.Mesh(new THREE.CircleGeometry(.05,8),new THREE.MeshBasicMaterial({color:'#c99a1a'}));h.position.set(x-.1,y,z);cg.add(h)})}
+    {const cg=crate(.2,0,-2.0,-.25,1.7,1.1,1.15,['LORD BRIDGEY\'S','SECRET CHEESE','SUPPLY  (SHH!)'],'#ffe38a','#7a4a10');
+     const ch=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,.34,3),lam('#ffd84a'));ch.rotation.z=Math.PI/2;ch.rotation.y=.3;ch.position.set(.2,1.28,0);cg.add(ch);
+     const lk=G();lk.position.set(.58,.34,1.15/2+.12);cg.add(lk);
+     const lb=new THREE.Mesh(new THREE.BoxGeometry(.62,.52,.2),lam('#d8b030'));lk.add(lb);
+     const sh=new THREE.Mesh(new THREE.TorusGeometry(.2,.06,8,16,Math.PI),lam('#9aa4ad'));sh.position.y=.26;lk.add(sh);
+     const kh=new THREE.Mesh(new THREE.CircleGeometry(.07,10),new THREE.MeshBasicMaterial({color:'#2b2233'}));kh.position.set(0,-.02,.11);lk.add(kh)}
+    crate(-5.0,0,-2.4,.35,1.2,.8,.85,['MINCE PIES','(PUDDING: HANDS OFF!)'],'#ffe9d6','#8a3a1a');
     /* jars on top of the pile */
     [[-2.1,1.9],[-1.6,1.9]].forEach(([x,y],k)=>{const j=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.34,12),lam(k?'#f2a0b8':'#ffd84a'));j.position.set(x,y-.05,-3.2);SK.add(j)})}
   {const D=opt('drawing',G(),SQ);
@@ -345,6 +349,35 @@ function init3D(){
      for(let g=-1;g<=1;g++)put(FOODS,boxG(.7,.02,.07,L('#4b2a14')),3.6+dx,.5,dz+g*.2).rotation.y=k*1.1;
      const hat=put(FOODS,new THREE.Mesh(new THREE.TorusGeometry(.17,.07,8,14,Math.PI*1.3),L('#f08a74')),3.6+dx,.6,dz);hat.rotation.set(Math.PI/2,0,k)});
    inkAll(FOODS,.03)}
+  { /* more store-room stock: cheese wheel, mouse-sized cheese, ginger pie and two labelled barrels */
+    const X=opt('storeextra',G(),HALL);
+    const labTex=(lines,bg,fg,w=256,h=160)=>ctex(w,h,(g)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.strokeStyle='#2b2233';g.lineWidth=8;g.strokeRect(4,4,w-8,h-8);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';
+      const n=lines.length,lh=(h-24)/n;lines.forEach((t,k)=>{let fs=Math.min(lh*.9,60);g.font='800 '+fs+'px Grandstander, "Comic Sans MS", sans-serif';while(g.measureText(t).width>w-30&&fs>10){fs-=2;g.font='800 '+fs+'px Grandstander, "Comic Sans MS", sans-serif'}g.fillText(t,w/2,12+lh*(k+.5))})});
+    const plane=(par,tex,pw,ph,x,y,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(pw,ph),new THREE.MeshBasicMaterial({map:tex}));m.position.set(x,y,z);par.add(m);return m};
+    const barrel=(x,z,ry,lines,col,bg,fg)=>{const g=G();const b=new THREE.Mesh(new THREE.CylinderGeometry(.62,.55,1.2,20),L(col));b.position.y=.6;g.add(b);
+      [.22,.95].forEach(yy=>{const r=new THREE.Mesh(new THREE.TorusGeometry(.61,.05,6,22),L('#4a3a30'));r.rotation.x=Math.PI/2;r.position.y=yy;g.add(r)});
+      const tap=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.3,8),L('#c9a24a'));tap.rotation.x=Math.PI/2;tap.position.set(0,.4,.68);g.add(tap);
+      plane(g,labTex(lines,bg,fg),.78,.5,0,.7,.62);g.position.set(x,0,z);g.rotation.y=ry;g.scale.setScalar(.8);X.add(g)};
+    barrel(-3.1,.3,.35,['SLEEPY ALE','(Bishop Pudding\'s)'],'#9a6a3a','#e6e0ff','#4a3a8a');
+    barrel(-1.9,.6,.15,['WET-NOSE','LAGER','(Super Dog\'s)'],'#8a5a30','#fff1c0','#7a4a10');
+    /* wheel of cheese with a wedge cut out, and a sign */
+    {const g=G();g.position.set(2.3,0,.2);g.scale.setScalar(.75);X.add(g);const m=L('#f2c230');
+      const w=new THREE.Mesh(new THREE.CylinderGeometry(.95,.95,.55,36,1,false,.5,Math.PI*2-.9),m);w.position.y=.28;g.add(w);
+      [[.3,.1],[-.35,.3],[.1,-.45],[-.2,-.2],[.55,-.1]].forEach(([x,z])=>{const h=new THREE.Mesh(new THREE.CircleGeometry(.09,10),L('#c99a1a'));h.rotation.x=-Math.PI/2;h.position.set(x,.565,z);g.add(h)});
+      const wedge=new THREE.Mesh(new THREE.CylinderGeometry(.95,.95,.55,12,1,false,-.4,.9),m);wedge.position.set(1.5,.28,.7);wedge.scale.setScalar(.8);g.add(wedge);
+      const pole=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1.1,6),L('#6b4a2a'));pole.position.set(-.5,.9,.9);g.add(pole);plane(g,labTex(['NOT','A COG!'],'#fff3b0','#d62f3a'),.8,.5,-.5,1.5,.9)}
+    /* mouse-sized cheese: tiny wedges on a tiny plate, with a tiny sign */
+    {const g=G();g.position.set(2.2,0,2.3);X.add(g);const pl=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.03,16),L('#dfe4ea'));pl.position.y=.02;g.add(pl);
+      [[0,0],[.12,.1],[-.1,.12]].forEach(([x,z],k)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.07,3),L('#ffd84a'));c.position.set(x,.08,z);c.rotation.y=k;g.add(c)});
+      plane(g,labTex(['MOUSE-SIZED','CHEESE'],'#fff3b0','#7a4a10'),.5,.3,0,.4,.36).rotation.x=-.2}
+    /* prawn and ginger pie */
+    {const g=G();g.position.set(3.4,0,-.5);g.scale.setScalar(.8);X.add(g);const st=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.55,14),L('#8a6236'));st.position.y=.28;g.add(st);
+      const base=new THREE.Mesh(new THREE.CylinderGeometry(.62,.58,.28,24),L('#d9a24a'));base.position.y=.69;g.add(base);
+      const top=new THREE.Mesh(new THREE.CylinderGeometry(.56,.6,.1,24),L('#e8b85c'));top.position.y=.88;g.add(top);
+      [0,1,2,3,4].forEach(k=>{const p=new THREE.Mesh(new THREE.TorusGeometry(.09,.04,6,10,Math.PI*1.3),L('#f08a74'));p.rotation.x=Math.PI/2;p.position.set(Math.cos(k*1.26)*.3,.95,Math.sin(k*1.26)*.3);g.add(p)});
+      const gm3=new THREE.Mesh(new THREE.ConeGeometry(.07,.3,5),L('#e8c070'));gm3.position.set(0,1.08,0);g.add(gm3);
+      plane(g,labTex(['PRAWN &','GINGER PIE'],'#ffe7d0','#a03a1a'),.8,.5,0,.4,.52)}
+    inkAll(X,.03)}
   const CRK=opt('crackers',G(),HALL);
   function mkCracker(c,x,y,z,rz){const g=G();g.position.set(x,y,z);g.rotation.z=rz;CRK.add(g);put(g,cylG(.2,.2,1.0,L(c),12),0,0,0).rotation.z=Math.PI/2;[-1,1].forEach(s=>put(g,coneG(.2,.4,L(c),12),s*.7,0,0).rotation.z=-s*Math.PI/2);put(g,cylG(.21,.21,.1,L('#f2c230'),12),-.25,0,0).rotation.z=Math.PI/2;put(g,cylG(.21,.21,.1,L('#f2c230'),12),.25,0,0).rotation.z=Math.PI/2;inkAll(g,.03)}
   mkCracker('#d62f3a',.6,1.78,-2.0,.1);mkCracker('#2f6fd0',2.2,1.78,-2.7,-.08);mkCracker('#3fa65a',3.6,1.78,-1.9,.12);
@@ -798,7 +831,7 @@ function init3D(){
       path:t=>{const e=ease(t/6);return{cam:V(3-2*e,2.2+5.5*e,8.5-1*e),tgt:V(0,3.2+4.6*e,-6)}},
       act:t=>{const e=ease(t/6);const a=at('louise',1+Math.sin(t*.8)*2.2,3.4+5.2*e,-3.5,1.1,{noSh:true});a.material.rotation=Math.sin(t*5)*.08},
       once:[[2,()=>streak()],[3.4,()=>pop('No sleigh yet!','#fff',[0,8.6,-3],2.4,1.4)],[5,()=>streak()]]},
-    store:{set:'hall',env:'hall',show:['table','foods'],
+    store:{set:'hall',env:'hall',show:['table','foods','storeextra'],
       path:t=>{const k=ease(t/6);return{cam:V(-1.5+3*k,4.4,6.6),tgt:V(0,1.4,-2.2)}},
       act:t=>{hp(at('bridgey',-4.3,0,1),t,2,.04);hp(at('roger',0,0,1.4),t,2,.04,1);hp(at('joanna',4.3,0,1,1.1),t,2,.04,.5)},
       every:[[1.6,n=>pop(['Prawn crackers x42','Prawn toast x900','Prawn caviar!','Prawn steaks?!'][n%4],['#ffd84a','#f29bb0','#fff','#ff9b73'][n%4],[-3+(n*1.9)%6,4.6,-2.2],2.6,1.4)]]},
@@ -813,7 +846,7 @@ function init3D(){
     panic:{set:'square',env:'night',snow:.8,show:['pieTable','dropLantern'],
       path:t=>{const e=ease(t/4);return{cam:V(0,2.6+1.4*e,6+6*e),tgt:V(0,1.8+2.4*e,-.8)}},
       act:t=>{hp(at('roger',-2.8,0,.8),t,t<2?10:2,t<2?.1:.02);const b=at('ben',3.8,0,.4);look('ben',false);
-        const fall=ease((t-1)/.8);const p=at('puddingZ',.2,0,-1.8);p.material.rotation=fall*1.35;p.position.y=fall*.5;
+        const fall=ease((t-1)/.8);const p=at('puddingZ',.2,0,-.9-.9*fall);p.material.rotation=fall*1.35;p.position.y=fall*1.3;
         const kh=at('keith',1.7,0,1.2);DROPL.position.set(4.5,Math.max(.25,2.2-(t>.4?(t-.4)*(t-.4)*5:0)),.9);
         pies.forEach((q,k)=>{q.position.y=1.27+(t>1.7?Math.abs(Math.sin((t-1.7)*5-k))*Math.max(0,1-(t-1.7)*.4)*.5:0)})},
       once:[[.4,()=>pop('Oh no!','#fff',[-2.8,3.4,.8],1.8,1.2)],[1.8,()=>{pop('SPLAT!','#ffd84a',[.2,3.2,-1.6],2.2,1.8);burst(.2,1.6,-1.8,28,[new THREE.Color('#d9a35c'),new THREE.Color('#f6dcb0')],2.6)}]]},
