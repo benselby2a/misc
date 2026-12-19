@@ -230,6 +230,7 @@ function init3D(){
   [[-6.5,5.2,1.9],[-3.8,6.4,1.4],[-.5,7.2,1.7],[2.6,6.3,1.5],[5.8,5.4,2.0],[-8.2,1.2,1.6],[8.4,1.6,1.8],[-5.2,-1.6,1.3],[6.6,-2.2,1.5],[-1.6,4.9,.9],[3.4,4.6,1.0],[0,-3.4,1.6],[-9.5,-3,2],[10,-4,2.2]].forEach(([x,z,r],k)=>{const m=sphG(r,snowM,18,10);m.scale.set(1.4,.2+.04*(k%3),1);put(CDR,m,x,.02,z)});
   { /* provisions stored in the clock tower: labelled sacks, crates, barrels, jars and a very secret cheese box */
     const SK=opt('sacks',G(),TOWER);
+    SK.scale.setScalar(1.25);SK.position.set(1.3,0,.9);
     const labTex=(lines,bg,fg,w=256,h=160)=>ctex(w,h,(g)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.strokeStyle='#2b2233';g.lineWidth=8;g.strokeRect(4,4,w-8,h-8);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';
       const n=lines.length,lh=(h-24)/n;lines.forEach((t,k)=>{let fs=Math.min(lh*.9,64);g.font='800 '+fs+'px Grandstander, "Comic Sans MS", sans-serif';while(g.measureText(t).width>w-30&&fs>10){fs-=2;g.font='800 '+fs+'px Grandstander, "Comic Sans MS", sans-serif'}g.fillText(t,w/2,12+lh*(k+.5))})});
     const plane=(par,tex,pw,ph,x,y,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(pw,ph),new THREE.MeshBasicMaterial({map:tex}));m.position.set(x,y,z);par.add(m);return m};
@@ -262,6 +263,11 @@ function init3D(){
      [[.05,.98,.19],[.2,.9,.19]].forEach(([x,y,z])=>{const h=new THREE.Mesh(new THREE.CircleGeometry(.05,8),new THREE.MeshBasicMaterial({color:'#c99a1a'}));h.position.set(x-.1,y,z);cg.add(h)})}
     /* jars on top of the pile */
     [[-2.1,1.9],[-1.6,1.9]].forEach(([x,y],k)=>{const j=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.34,12),lam(k?'#f2a0b8':'#ffd84a'));j.position.set(x,y-.05,-3.2);SK.add(j)})}
+  {const D=opt('drawing',G(),SQ);
+    const dt=ctex(256,320,(g,w,h)=>{g.fillStyle='#fff8e0';g.fillRect(0,0,w,h);g.strokeStyle='#2b2233';g.lineWidth=8;g.strokeRect(6,6,w-12,h-12);g.strokeStyle='#8a5a34';g.lineWidth=14;g.beginPath();g.arc(128,150,70,0,7);g.stroke();
+      for(let k=0;k<12;k++){const a=k/12*6.283;g.save();g.translate(128+Math.cos(a)*84,150+Math.sin(a)*84);g.rotate(a);g.fillStyle='#8a5a34';g.fillRect(-9,-9,18,18);g.restore()}
+      g.strokeStyle='#d62f3a';g.lineWidth=9;g.beginPath();g.moveTo(120,86);g.lineTo(138,120);g.lineTo(116,142);g.lineTo(140,176);g.stroke();g.fillStyle='#2b2233';g.font='800 30px Grandstander, sans-serif';g.textAlign='center';g.fillText('BROKEN COG',128,282)});
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(.95,1.2),new THREE.MeshBasicMaterial({map:dt,side:THREE.DoubleSide}));m.position.set(-2.05,1.5,2.6);m.rotation.y=.25;m.scale.setScalar(.8);D.add(m)}
   const LEGO=opt('legoTower',G(),SQ);LEGO.position.set(-1.7,0,1.2);const legoBricks=[];
   ['#d62f3a','#2f6fd0','#f2c230','#3fa65a','#d62f3a','#2f6fd0','#f2c230'].forEach((c,k)=>{const b=G();b.position.set((k%2?.06:-.06),.14+k*.28,0);LEGO.add(b);legoBricks.push(b);
     put(b,boxG(.8,.26,.5,L(c)),0,0,0);[-.22,.22].forEach(sx=>put(b,cylG(.09,.09,.08,L(c),8),sx,.16,0));inkAll(b,.02)});
@@ -759,8 +765,8 @@ function init3D(){
   const dashPath=t=>{if(t<DT1+.6){const u=dashU(t),p=DRC.getPointAt(u),T=DRC.getTangentAt(Math.min(.999,u)),side=new THREE.Vector3(-T.z,0,T.x);
       const cam=p.clone().add(T.clone().multiplyScalar(-5.2-1.5*Math.sin(t*1.3))).add(side.multiplyScalar((2.4+Math.sin(t*.9)*1.1)*(1-Math.pow(u,3))));cam.y=1.7+.5*Math.sin(t*1.7);
       const tg=p.clone().add(T.clone().multiplyScalar(1.8));tg.y=1.0;return{cam,tgt:tg}}
-    const v=dashV(t),y=.3+v*5.4;return{cam:new THREE.Vector3(3.2,1.8+v*4,4.4),tgt:new THREE.Vector3(-3,y+.7,-1)}};
-  const T=(o)=>({set:'tower',env:'tower',...o});
+    const v=dashV(t),y=.25+v*4.15;return{cam:new THREE.Vector3(2.4,1.8+v*3.6,5),tgt:new THREE.Vector3(-3.6,y+.7,-1.6)}};
+  const T=(o)=>({set:'tower',env:'tower',show:['sacks'],...o});
   const PG={
     /* ---- the Square ---- */
     cover:{set:'square',env:'night',snow:.75,show:['coverdrift'],cover0:0,path:orb(0,3.0,7.2,4.0,.06,.18,2.7),
@@ -866,10 +872,10 @@ function init3D(){
     stop:T({hush:true,cam:V(.4,4.4,6.4),tgt:V(-.6,4.6,-4),spin:'stop',swing:'stop',mount:'crack',act:t=>{},
       once:[[1.3,()=>pop('CLUNK.','#ffd84a',[.95,5.6,-3.6],2.2)]]}),
     crack:T({show:['sacks'],cam:V(2.4,4.5,1.4),tgt:V(.4,4.4,-4.4),mount:'crack',
-      act:t=>{const k=ease(t/2.2),a=at('louise',-4.4+4.4*k,6.2-.1*k+Math.sin(t*6)*.08,-4.2+.7*k,1,{noSh:true});a.material.rotation=Math.sin(t*5)*.08},
-      once:[[2.4,()=>pop('CRACK!','#fff',[1.6,3.2,-3.6],2.2,1.2)]]}),
-    legocog:{once:[[1.5,()=>{ring(-.1,1,1.5,'#ffffff',3.4,.9);burst(-.1,1,1.5,26,GOLDS,2.6)}]],every:[[.55,()=>{const W=[new THREE.Color('#fff'),new THREE.Color('#ffd84a')];burst(-.5+Math.random()*.8,.5+Math.random()*1,1.5,6,W,1.4)}]],set:'square',env:'night',snow:.9,cam:V(0,2,6.2),tgt:V(0,1.5,-3),floorLego:true,legoPos:[-.1,1,1.2],
-      act:t=>{hp(at('bridgeyW',-1.7,0,1.6),t,3,.06);at('roger',1.5,0,1.6);const l=lanterns[0];l.position.set(.9,.3,2.4);l.visible=true}},
+      act:t=>{const k=ease(t/2.2),a=at('louise',-4.4+4.4*k,6.2-.1*k+Math.sin(t*6)*.08,-4.2+.7*k,1,{noSh:true});a.material.rotation=Math.sin(t*5)*.08;hp(at('sqF',a.position.x+.02,a.position.y+.42,a.position.z-.05,.5,{noSh:true}),t,7,.025)},
+      once:[[1.2,()=>pop('swish swish','#ffd84a',[-.6,6.9,-3.6],1.8,1.2)],[2.4,()=>pop('CRACK!','#fff',[1.6,3.2,-3.6],2.2,1.2)]]}),
+    legocog:{once:[[1.5,()=>{ring(-.1,1,1.5,'#ffffff',3.4,.9);burst(-.1,1,1.5,26,GOLDS,2.6)}]],every:[[.55,()=>{const W=[new THREE.Color('#fff'),new THREE.Color('#ffd84a')];burst(-.5+Math.random()*.8,.5+Math.random()*1,1.5,6,W,1.4)}]],set:'square',env:'night',snow:.9,show:['drawing'],cam:V(0,2,6.2),tgt:V(0,1.5,-3),floorLego:true,legoPos:[-.1,1,1.2],
+      act:t=>{hp(at('bridgeyW',-.9,0,1.5),t,3,.06);at('roger',1.2,0,1.5);hp(at('sqT',2.5,0,1.9,1.0),t,5,.07,1);hp(at('sqF',-2.5,0,2.3,1.0),t,2.5,.04,.4);const l=lanterns[0];l.position.set(.9,.3,2.4);l.visible=true}},
     dogrun:{set:'square',env:'night',snow:1,mount:'crack',carryLego:true,show:['spiral'],aurora:false,
       path:t=>dashPath(Math.max(0,t-DW)),
       act:t0=>{const t=Math.max(0,t0-DW);
@@ -1081,7 +1087,7 @@ function init3D(){
     if(page.set==='square'){const c=CLK[curKey]||[10,10],v=typeof c==='function'?c(pt):c;setClock(v[0],v[1])}
     {const cov=COVER[curKey]!=null?COVER[curKey]:1;gTar.copy(GRASS).lerp(GSNOW,cov);if(reduce||groundJump){groundM.color.copy(gTar);groundJump=false}else groundM.color.lerp(gTar,Math.min(1,dt*1.2));plaza.visible=cov>=.5;plazaM.color.set('#a9a58c').lerp(new THREE.Color('#cfdcec'),Math.min(1,cov*1.2))}
     if(page.floorLego){const k=ease(pt/1.2);const lp=page.legoPos||[-.5,.9,-.8];lego.position.set(lp[0],lp[1]+Math.sin(pt*2)*.05,lp[2]);lego.scale.setScalar(.2+.6*k);lego.rotation.set(0,Math.sin(pt)*.3,0)}
-    if(page.carryLego&&actors.dog.visible){const d=actors.dog.position;lego.scale.setScalar(.36);lego.position.set(d.x,d.y+.86,d.z);lego.rotation.set(-Math.PI/2,0,pt*4)}
+    if(page.carryLego&&actors.dog.visible){const d=actors.dog.position;lego.scale.setScalar(.36);lego.position.set(d.x,d.y+1.22,d.z);lego.rotation.set(-Math.PI/2,0,pt*4)}
     /* tower machinery */
     if(page.set==='tower'){
       if(page.spin==='stop')spin=Math.max(0,.5*(1-pt/1.3));if(page.swing==='stop')swingAmp=Math.max(0,.22*(1-pt/1.3));
