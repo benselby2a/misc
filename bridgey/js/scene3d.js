@@ -219,6 +219,16 @@ function init3D(){
     if(k%2){const m2=sphG(.28,snowM,10,6);m2.scale.set(1.3,.4,1);put(SNT,m2,px+.1,.05,3.4+.55*(k%4<2?1:-1));m2.userData.x=px;snPatch.push(m2)}}
   const CDR=opt('coverdrift',G(),SQ);
   [[-6.5,5.2,1.9],[-3.8,6.4,1.4],[-.5,7.2,1.7],[2.6,6.3,1.5],[5.8,5.4,2.0],[-8.2,1.2,1.6],[8.4,1.6,1.8],[-5.2,-1.6,1.3],[6.6,-2.2,1.5],[-1.6,4.9,.9],[3.4,4.6,1.0],[0,-3.4,1.6],[-9.5,-3,2],[10,-4,2.2]].forEach(([x,z,r],k)=>{const m=sphG(r,snowM,18,10);m.scale.set(1.4,.2+.04*(k%3),1);put(CDR,m,x,.02,z)});
+  { /* provisions stored in the clock tower: sacks of prawn crackers and a pink-sauce barrel */
+    const SK=opt('sacks',G(),TOWER);
+    const sackTex=ctex(256,256,(g,w,h)=>{g.fillStyle='#d9b878';g.fillRect(0,0,w,h);g.fillStyle='#fff3d2';g.fillRect(40,70,176,110);g.strokeStyle='#2b2233';g.lineWidth=8;g.strokeRect(40,70,176,110);g.fillStyle='#d62f3a';g.font='800 40px Grandstander, sans-serif';g.textAlign='center';g.fillText('PRAWN',128,118);g.fillText('CRACKERS',128,160)});
+    const sackM=new THREE.MeshLambertMaterial({map:sackTex}),plainM=lam('#c9a45f'),tieM=lam('#8a5a34');
+    const sack=(x,y,z,ry,sc=1)=>{const g=G();const b=new THREE.Mesh(new THREE.SphereGeometry(.62,18,14),sackM);b.scale.set(1,.85,.78);b.position.y=.52;g.add(b);
+      const neck=new THREE.Mesh(new THREE.ConeGeometry(.2,.4,10),plainM);neck.position.y=1.12;g.add(neck);const tie=new THREE.Mesh(new THREE.TorusGeometry(.17,.04,6,12),tieM);tie.rotation.x=Math.PI/2;tie.position.y=.98;g.add(tie);
+      g.position.set(x,y,z);g.rotation.y=ry;g.scale.setScalar(sc);SK.add(g);return g};
+    sack(-3.2,0,-3.4,.5);sack(-2.1,0,-3.7,-.2);sack(-1.1,0,-3.4,.3);sack(-2.7,.85,-3.55,.1,.95);sack(-1.6,.85,-3.6,.6,.95);sack(-2.15,1.65,-3.6,-.3,.9);sack(-3.5,0,-2.3,1.2,.9);
+    const bar=new THREE.Mesh(new THREE.CylinderGeometry(.5,.45,.95,18),lam('#b85a7a'));bar.position.set(-1.0,.48,-2.4);SK.add(bar);
+    [.2,.75].forEach(y=>{const r=new THREE.Mesh(new THREE.TorusGeometry(.49,.04,6,20),lam('#4a3a30'));r.rotation.x=Math.PI/2;r.position.set(-1.0,y,-2.4);SK.add(r)})}
   const LEGO=opt('legoTower',G(),SQ);LEGO.position.set(-1.7,0,1.2);const legoBricks=[];
   ['#d62f3a','#2f6fd0','#f2c230','#3fa65a','#d62f3a','#2f6fd0','#f2c230'].forEach((c,k)=>{const b=G();b.position.set((k%2?.06:-.06),.14+k*.28,0);LEGO.add(b);legoBricks.push(b);
     put(b,boxG(.8,.26,.5,L(c)),0,0,0);[-.22,.22].forEach(sx=>put(b,cylG(.09,.09,.08,L(c),8),sx,.16,0));inkAll(b,.02)});
@@ -666,7 +676,7 @@ function init3D(){
     stop:{},
     panic:{roger:['If it never strikes midnight, Christmas can’t come, and neither can the feast!'],pudding:['Oof! Mince pies!'],ben:['Oh no! My lantern!'],keith:['Kok-kok! My music!']},
     crack:{gull:['Squawk! The cog is cracked!']},
-    legocog:{bridgey:['Clickety-clack! One Lego cog!'],roger:['It fits exactly!']},
+    legocog:{bridgey:['Oops! My fault. Too many prawns!','Clickety-clack! One Lego cog!'],roger:['It fits exactly!']},
     dogrun:{dog:['Woof! Special delivery!']},
     noreach:{bridgey:['We can’t reach the pendulum!'],gull:['It needs a push!'],roger:['The pendulum needs a push!'],dog:['Woof! It’s too high!'],keith:['Kok-kok! (Not high enough!)']},
     ladder:{ben:['Up I go!'],person:['I’ll hold the ladder!']},
@@ -823,7 +833,7 @@ function init3D(){
       act:t=>{hp(at('bridgey',-1.6,0,.6),t,2,.08);at('roger',1.4,0,.2);hp(at('joanna',3.2,0,.8),t,2,.04)}}),
     stop:T({hush:true,cam:V(.4,4.4,6.4),tgt:V(-.6,4.6,-4),spin:'stop',swing:'stop',mount:'crack',act:t=>{},
       once:[[1.3,()=>pop('CLUNK.','#ffd84a',[.95,5.6,-3.6],2.2)]]}),
-    crack:T({cam:V(2.4,4.5,1.4),tgt:V(.4,4.4,-4.4),mount:'crack',
+    crack:T({show:['sacks'],cam:V(2.4,4.5,1.4),tgt:V(.4,4.4,-4.4),mount:'crack',
       act:t=>{const k=ease(t/2.2),a=at('louise',-4.4+4.4*k,6.2-.1*k+Math.sin(t*6)*.08,-4.2+.7*k,1,{noSh:true});a.material.rotation=Math.sin(t*5)*.08},
       once:[[2.4,()=>pop('CRACK!','#fff',[1.6,3.2,-3.6],2.2,1.2)]]}),
     legocog:{once:[[1.5,()=>{ring(-.1,1,1.5,'#ffffff',3.4,.9);burst(-.1,1,1.5,26,GOLDS,2.6)}]],every:[[.55,()=>{const W=[new THREE.Color('#fff'),new THREE.Color('#ffd84a')];burst(-.5+Math.random()*.8,.5+Math.random()*1,1.5,6,W,1.4)}]],set:'square',env:'night',snow:.9,cam:V(0,2,6.2),tgt:V(0,1.5,-3),floorLego:true,legoPos:[-.1,1,1.2],
@@ -837,13 +847,13 @@ function init3D(){
       every:[[.1,()=>{if(DR.on===1)burst(DR.x,DR.y,DR.z,3,SNOWP,1.4);else if(DR.on===2)burst(DR.x,DR.y,DR.z,2,GOLDS,1)}]],
       once:[[DT1+.6+DT2+.3,()=>{if(canvas.animate)dashFade=canvas.animate([{opacity:1},{opacity:0}],{duration:1400,easing:'ease-in',fill:'forwards'})}],[.2,()=>pop('ZOOM!','#fff',[-6,2.6,4],1.8,1.4)],[3,()=>pop('WHOOSH!','#9fd4ff',[2,2.4,3],2,1.5)],[6.2,()=>pop('Faster!','#ffd84a',[3,2.6,-3],1.8,1.3)],
         [10.6,()=>pop('100 steps!','#fff',[-1,3.6,1.6],2,1.3)],[12.6,()=>pop('200 steps!','#fff',[-1,5.4,1.6],2,1.3)],[14.6,()=>pop('332 steps!','#ffd84a',[-1,7.2,1.6],2.4,1.6)]].map(([a,f])=>[a+DW,f])},
-    noreach:T({once:[[1.2,()=>{ring(.95,4,-4.2,'#ffffff',3,.8);burst(.95,4,-4.2,22,GOLDS,2.4);pop('CLICK!','#fff',[1.4,5.2,-3.6],1.4,1.1)}]],cam:V(.6,3.1,5.6),tgt:V(1.4,3.4,-4),mount:'lego',
+    noreach:T({show:['sacks'],once:[[1.2,()=>{ring(.95,4,-4.2,'#ffffff',3,.8);burst(.95,4,-4.2,22,GOLDS,2.4);pop('CLICK!','#fff',[1.4,5.2,-3.6],1.4,1.1)}]],cam:V(.6,3.1,5.6),tgt:V(1.4,3.4,-4),mount:'lego',
       act:t=>{hp(at('bridgeyW',2.1,0,-2.6),t,3.2,.5);at('roger',.5,0,-2.3);at('dog',-.8,0,-2.6);at('keith',-2.2,0,-1.8);at('louiseS',2.9,3.4,-3.6,1,{noSh:true}).position.y+=Math.sin(t*5)*.12}}),
-    ladder:T({cam:V(5.6,3.4,4.2),tgt:V(2.6,2.8,-3.2),mount:'lego',ladder:true,
+    ladder:T({show:['sacks'],cam:V(5.6,3.4,4.2),tgt:V(2.6,2.8,-3.2),mount:'lego',ladder:true,
       act:t=>{const k=ease(t/3);at('ben',3.1,2.3*k,-2.15-.5*k).material.rotation=Math.sin(t*4)*.05*(1-k);at('roger',3.9,0,-1.9)}}),
-    bonk:T({cam:V(4.6,4.5,1.6),tgt:V(2.6,4.3,-3.8),mount:'lego',ladder:true,
+    bonk:T({show:['sacks'],cam:V(4.6,4.5,1.6),tgt:V(2.6,4.3,-3.8),mount:'lego',ladder:true,
       act:t=>{const b=at('ben',3.1,2.3,-2.65);b.material.rotation=Math.sin(t*5)*.14*Math.min(1,t/1.5);look('ben',false);at('roger',3.9,0,-1.9)}}),
-    midnight:T({cam:V(0,3.8,9.5),tgt:V(0,4.2,-3),mount:'lego',ladder:true,spin:1,swing:1,bell:true,bongs:true,confetti:true,
+    midnight:T({show:['sacks'],cam:V(0,3.8,9.5),tgt:V(0,4.2,-3),mount:'lego',ladder:true,spin:1,swing:1,bell:true,bongs:true,confetti:true,
       act:t=>{hp(at('bridgeyW',-1.8,0,.4),t,3,.3);hp(at('roger',.2,0,-.4),t,3,.25,1);hp(at('dog',-3.4,0,.6),t,4,.3);look('ben',true);hp(at('ben',2.2,0,-.6),t,3,.2,.5);
         at('louise',Math.cos(t*.8)*3,6.4+Math.sin(t*2)*.2,-1.5+Math.sin(t*.8)*1.5,1,{noSh:true}).material.rotation=Math.sin(t*6)*.1},
       once:[[.15,()=>pop('BONK!','#ffd84a',[1.6,5.4,-2],2.4,2)]]})
