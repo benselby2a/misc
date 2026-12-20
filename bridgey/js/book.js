@@ -1,6 +1,5 @@
-function greet(){if(!W3.on||P[i].s!=='cover')return;const h=W3.headOf&&W3.headOf('bridgeyS');if(!h)return;const t='I am Lord Bridgey!';sayAt(t,h[0],h[1]);try{speak(t,1,1,'bridgey')}catch(e){}}
 const updVoices=()=>{const f=i===0;document.body.classList.toggle('first',f);if(!f)document.body.classList.remove('showv');const v=document.getElementById('voices');if(!f&&v)v.open=false};
-const _render=render;render=function(){_render();updVoices();fitLater();cap.scrollTop=0;if(W3.on&&W3.setPage){const k=P[i].s;if(setDelay){setTimeout(()=>{if(P[i].s===k)W3.setPage(k)},setDelay)}else W3.setPage(k);if(k==='cover')setTimeout(greet,setDelay+1100)}};
+const _render=render;render=function(){_render();updVoices();fitLater();cap.scrollTop=0;if(W3.on&&W3.setPage){const k=P[i].s;if(setDelay){setTimeout(()=>{if(P[i].s===k)W3.setPage(k)},setDelay)}else W3.setPage(k)}};
 updVoices();
 let ok=false;try{ok=init3D()}catch(e){console.error(e);ok=false}
 if(ok){panel.classList.add('is3d');W3.setPage(P[i].s);}
