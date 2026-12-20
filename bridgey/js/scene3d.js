@@ -383,6 +383,17 @@ function init3D(){
       const gm3=new THREE.Mesh(new THREE.ConeGeometry(.07,.3,5),L('#e8c070'));gm3.position.set(0,1.08,0);g.add(gm3);
       plane(g,labTex(['PRAWN &','GINGER PIE'],'#ffe7d0','#a03a1a'),1.0,.62,0,.3,1.0).rotation.x=-.25}
     inkAll(X,.03)}
+  { /* page 4: Ye Olde Store Room, built like the clock tower (stone walls, plank floor, beams) but with no cogs */
+    const SR=opt('storeroom',G(),HALL);
+    const fl=new THREE.Mesh(new THREE.PlaneGeometry(16.4,13),new THREE.MeshToonMaterial({map:wood,gradientMap:gm}));fl.rotation.x=-Math.PI/2;fl.position.set(0,.015,.6);SR.add(fl);
+    const bk=new THREE.Mesh(new THREE.PlaneGeometry(16.4,9.5),wallM);bk.position.set(0,4.75,-5.4);SR.add(bk);
+    [-1,1].forEach(sx=>{const w=new THREE.Mesh(new THREE.PlaneGeometry(13,9.5),wallM);w.rotation.y=-sx*Math.PI/2;w.position.set(sx*8.2,4.75,1.1);SR.add(w)});
+    const bm=lam('#9a5a2e');[[0,7.9,-4.9,16.4,.4,.5],[-6.2,4,-5.1,.5,8,.4],[6.2,4,-5.1,.5,8,.4],[-8,4,-1,.4,8,.5],[8,4,-1,.4,8,.5]].forEach(([x,y,z,a,b,c])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(a,b,c),bm);m.position.set(x,y,z);SR.add(m);ink(m,.06)});
+    const sign=ctex(1024,200,(g,w,h)=>{g.fillStyle='#7a4a2a';g.fillRect(0,0,w,h);g.fillStyle='#8a5a34';for(let k=0;k<4;k++)g.fillRect(0,k*50+4,w,40);
+      g.strokeStyle='#2b2233';g.lineWidth=14;g.strokeRect(7,7,w-14,h-14);g.font='800 84px Grandstander, "Comic Sans MS", sans-serif';g.textAlign='center';g.textBaseline='middle';
+      g.lineWidth=12;g.strokeText('YE OLDE STORE ROOM',w/2,h/2+6);g.fillStyle='#ffe9b0';g.fillText('YE OLDE STORE ROOM',w/2,h/2+6)});
+    const sg=new THREE.Mesh(new THREE.PlaneGeometry(6.2,1.21),new THREE.MeshBasicMaterial({map:sign}));sg.position.set(0,4.25,-5.36);SR.add(sg);
+    [-3.4,3.4].forEach(x=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.9,6),lam('#2b2233'));c.position.set(x*.6,5.3,-5.3);SR.add(c)})}
   const CRK=opt('crackers',G(),HALL);
   function mkCracker(c,x,y,z,rz){const g=G();g.position.set(x,y,z);g.rotation.z=rz;CRK.add(g);put(g,cylG(.2,.2,1.0,L(c),12),0,0,0).rotation.z=Math.PI/2;[-1,1].forEach(s=>put(g,coneG(.2,.4,L(c),12),s*.7,0,0).rotation.z=-s*Math.PI/2);put(g,cylG(.21,.21,.1,L('#f2c230'),12),-.25,0,0).rotation.z=Math.PI/2;put(g,cylG(.21,.21,.1,L('#f2c230'),12),.25,0,0).rotation.z=Math.PI/2;inkAll(g,.03)}
   mkCracker('#d62f3a',.6,1.78,-2.0,.1);mkCracker('#2f6fd0',2.2,1.78,-2.7,-.08);mkCracker('#3fa65a',3.6,1.78,-1.9,.12);
@@ -837,7 +848,7 @@ function init3D(){
       path:t=>{const e=ease(t/6);return{cam:V(3-2*e,2.2+5.5*e,8.5-1*e),tgt:V(0,3.2+4.6*e,-6)}},
       act:t=>{const e=ease(t/6);const a=at('louise',1+Math.sin(t*.8)*2.2,3.4+5.2*e,-3.5,1.1,{noSh:true});a.material.rotation=Math.sin(t*5)*.08},
       once:[[2,()=>streak()],[3.4,()=>pop('No sleigh yet!','#fff',[0,8.6,-3],2.4,1.4)],[5,()=>streak()]]},
-    store:{set:'hall',env:'hall',show:['table','foods','storeextra'],
+    store:{set:'hall',env:'hall',show:['table','foods','storeextra','storeroom'],
       path:t=>{const k=ease(t/6);return{cam:V(-1.5+3*k,4.4,6.6),tgt:V(0,1.4,-2.2)}},
       act:t=>{hp(at('bridgey',-4.3,0,1),t,2,.04);hp(at('roger',0,0,1.4),t,2,.04,1);hp(at('joanna',4.3,0,1,1.1),t,2,.04,.5)},
       every:[[1.6,n=>pop(['Prawn crackers x42','Prawn toast x900','Prawn caviar!','Prawn Rib-eye Steaks?!'][n%4],['#ffd84a','#f29bb0','#fff','#ff9b73'][n%4],[-3+(n*1.9)%6,4.6,-2.2],2.6,1.4)]]},
