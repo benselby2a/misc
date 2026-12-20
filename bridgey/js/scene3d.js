@@ -787,7 +787,7 @@ function init3D(){
     snowy:{bg:'#b9c8d8',hs:'#f4f8ff',hg:'#a8b6c8',hi:.62,kc:'#f2f4ff',ki:.35,mi:0,li:.25,wi:0,tint:'#f4f6fb',win:'#d8e4f0',glow:.2,stars:0,sun:0,moon:0,fn:20,ff:62},
     dusk:{bg:'#7b66a8',hs:'#d8c8f0',hg:'#7a7098',hi:.6,kc:'#ffd9b0',ki:.4,mi:.15,li:.55,wi:.4,tint:'#f3e8f4',win:'#ffd890',glow:.7,stars:.4,sun:0,moon:.6,fn:26,ff:80},
     night:{bg:'#161d48',hs:'#9fb0e8',hg:'#4a4f7a',hi:.55,kc:'#c6d0ff',ki:.3,mi:.45,li:.65,wi:.5,tint:'#e8e9fb',win:'#ffd84a',glow:1,stars:1,sun:0,moon:1,fn:30,ff:90},
-    tower:{bg:'#2c2350',hs:'#fff2d8',hg:'#6a4a5a',hi:.42,kc:'#fff0d0',ki:.42,mi:.3,li:.9,wi:.35,tint:'#ffffff',win:'#4a6fa5',glow:0,stars:0,sun:0,moon:0,fn:60,ff:200},
+    tower:{bg:'#2c2350',hs:'#fff2d8',hg:'#6a4a5a',hi:.4,kc:'#fff0d0',ki:.36,mi:.3,li:.5,wi:.3,tint:'#ffffff',win:'#4a6fa5',glow:0,stars:0,sun:0,moon:0,fn:60,ff:200},
     hall:{bg:'#f1dca8',hs:'#fff6e0',hg:'#a98e6a',hi:.58,kc:'#fff0d0',ki:.38,mi:0,li:.5,wi:.4,tint:'#ffffff',win:'#cfe8f5',glow:0,stars:0,sun:0,moon:0,fn:60,ff:200},
     hallNight:{bg:'#2b2f57',hs:'#aab4ee',hg:'#5a4a5e',hi:.45,kc:'#ffd9a0',ki:.2,mi:.3,li:.9,wi:.5,tint:'#f1ecf6',win:'#2a3470',glow:0,stars:0,sun:0,moon:0,fn:60,ff:200}
   };
@@ -830,7 +830,7 @@ function init3D(){
       act:t=>{hp(at('ben',8.8,0,1.6),t,t<2?3:2,.06);look('ben',t>3.4);hp(at('roger',2.4,0,2.2),t,3,.05);
         const k=ease((t-1.4)/1.4);STARG.position.set(8.2+(6.2-8.2)*k,2.6+(7.5-2.6)*k+Math.sin(k*Math.PI)*1.2,1.6+(-1.5-1.6)*k)},
       once:[[2.8,()=>burst(6.2,7.5,-1.5,26,GOLDS,2.6)],[3.4,()=>pop('BONK!','#ffd84a',[8.4,3.6,1.6],1.8,1.4)]]},
-    verses:{set:'square',env:'dusk',snow:.6,show:['scroll'],cam:V(-3.4,1.9,7.6),tgt:V(.4,1.7,-1.2),
+    verses:{set:'square',env:'dusk',snow:.6,show:['scroll'],cam:V(-.4,1.6,8.8),tgt:V(.2,1.9,-.5),
       act:t=>{hp(at('joanna',-2.0,0,4.3),t,3,.05);hp(at('bridgey',1.8,0,-1.4),t,2,.04);SCROLL.scale.y=.05+.95*ease(t/2)},
       once:[[2.2,()=>pop('ELEVEN VERSES?!','#ffd84a',[.6,4.4,1],2.4,1.6)]]},
     louise:{set:'square',env:'night',snow:.8,
