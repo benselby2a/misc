@@ -359,18 +359,20 @@ function init3D(){
       [.22,.95].forEach(yy=>{const r=new THREE.Mesh(new THREE.TorusGeometry(.61,.05,6,22),L('#4a3a30'));r.rotation.x=Math.PI/2;r.position.y=yy;g.add(r)});
       const tap=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.3,8),L('#c9a24a'));tap.rotation.x=Math.PI/2;tap.position.set(0,.4,.68);g.add(tap);
       plane(g,labTex(lines,bg,fg),.95,.62,0,.68,.64);g.position.set(x,0,z);g.rotation.y=ry;g.scale.setScalar(.8);X.add(g)};
-    plane(FOODS,labTex(['PRAWN CAVIAR','(VERY SMALL)'],'#fff3b0','#7a2a4a'),.8,.5,1.2,.5,.47);
+    /* a little standing sign in front of every dish on the table */
+    [[-3.6,['PRAWN','CRACKERS'],'#d62f3a'],[-1.2,['PRAWN','TOAST'],'#a0601a'],[1.2,['PRAWN CAVIAR','(VERY SMALL)'],'#7a2a4a'],[3.6,['PRAWN RIB-EYE','STEAKS'],'#8a3a1a']].forEach(([x,t,c])=>{
+      const p=plane(FOODS,labTex(t,'#fff3b0',c),.95,.55,x,.36,1.08);p.rotation.x=-.35;p.material.side=THREE.DoubleSide});
     barrel(-3.5,.3,.2,['SLEEPY ALE','(Bishop Pudding\'s)'],'#9a6a3a','#e6e0ff','#4a3a8a');
     barrel(-2.0,.8,0,['WET-NOSE','LAGER','(Super Dog\'s)'],'#8a5a30','#fff1c0','#7a4a10');
     /* wheel of cheese with a wedge cut out, and a sign */
     {const g=G();g.position.set(1.5,0,.5);g.scale.setScalar(.75);X.add(g);const m=L('#f2c230');m.side=THREE.DoubleSide;
       const w=new THREE.Mesh(new THREE.CylinderGeometry(.95,.95,.55,36,1,false,.5,Math.PI*2-.9),m);w.position.y=.28;g.add(w);
       [[.3,.1],[-.35,.3],[.1,-.45],[-.2,-.2],[.55,-.1]].forEach(([x,z])=>{const h=new THREE.Mesh(new THREE.CircleGeometry(.09,10),L('#c99a1a'));h.rotation.x=-Math.PI/2;h.position.set(x,.565,z);g.add(h)});
-      const wedge=new THREE.Mesh(new THREE.CylinderGeometry(.95,.95,.55,12,1,false,-.4,.9),m);wedge.position.set(.4,.28,1.3);wedge.scale.setScalar(.8);g.add(wedge);
+      const wedge=new THREE.Mesh(new THREE.CylinderGeometry(.95,.95,.55,12,1,false,-.4,.9),m);wedge.position.set(1.25,.28,-.6);wedge.scale.setScalar(.8);g.add(wedge);
       /* solid cut faces so the missing slice is not see-through */
       const cap=(par,th)=>{const c=new THREE.Mesh(new THREE.PlaneGeometry(.95,.55),m);c.rotation.y=th-Math.PI/2;c.position.set(.475*Math.sin(th),0,.475*Math.cos(th));c.userData.noInk=true;par.add(c)};
       cap(w,.5);cap(w,-.4);cap(wedge,.5);cap(wedge,-.4);
-      const pole=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1.0,6),L('#6b4a2a'));pole.position.set(-.5,.5,.9);g.add(pole);plane(g,labTex(['NOT','A COG!'],'#fff3b0','#d62f3a'),.8,.5,-.5,1.28,.95)}
+      const pole=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1.0,6),L('#6b4a2a'));pole.position.set(-.5,.5,.9);g.add(pole);plane(g,labTex(['NOT','A COG!'],'#fff3b0','#d62f3a'),.8,.5,-.5,1.28,.95);{const p=plane(g,labTex(['WHEEL OF','CHEESE'],'#fff3b0','#7a4a10'),1.0,.6,.55,.3,1.15);p.rotation.x=-.3}}
     /* mouse-sized cheese: tiny wedges on a tiny plate, with a tiny sign */
     {const g=G();g.position.set(2.2,0,2.3);X.add(g);const pl=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.03,16),L('#dfe4ea'));pl.position.y=.02;g.add(pl);
       [[0,0],[.12,.1],[-.1,.12]].forEach(([x,z],k)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.07,3),L('#ffd84a'));c.position.set(x,.08,z);c.rotation.y=k;g.add(c)});
