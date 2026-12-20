@@ -41,6 +41,8 @@ stage.addEventListener('click',e=>{
 });
 /* ---------- character voices ---------- */
 const synth=window.speechSynthesis;
+/* Chrome keeps speaking across a refresh, so stop any leftover speech on load and on leaving */
+if(synth){try{synth.cancel()}catch(e){}['pagehide','beforeunload'].forEach(ev=>addEventListener(ev,()=>{try{synth.cancel()}catch(e){}}))}
 const PREF={bridgey:/ryan|thomas|daniel|arthur|george|uk english male/i,roger:/elliot|oliver|ethan|rishi|guy/i,pudding:/noah|aaron|thomas|fred|ralph/i,
   witch:/libby|serena|martha|kate|hollie|abbi/i,keith:/maisie|alfie|bella|fiona|moira|karen/i,dog:/ethan|alfie|maisie|samantha|aria|guy/i,
   cat:/bella|olivia|sonia|tessa|stephanie/i,gull:/hollie|abbi|olivia|sonia|jenny/i,person:/thomas|ryan|daniel|oliver/i,ben:/guy|ryan|elliot|alfie|tom|rishi/i,joanna:/hollie|libby|sonia|serena|kate|olivia|female/i};

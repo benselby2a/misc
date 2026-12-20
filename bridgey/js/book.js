@@ -40,7 +40,7 @@ go=function(d){if(turning)return;const n=i+d;if(n<0)return;const t=n>=P.length?0
 const bookMQ=matchMedia('(min-width:820px) and (orientation:landscape)');
 const setBook=()=>{document.body.classList.toggle('bookmode',bookMQ.matches);if(!bookMQ.matches)document.body.classList.remove('showv');window.dispatchEvent(new Event('resize'));try{fitText()}catch(e){}};
 (bookMQ.addEventListener?bookMQ.addEventListener('change',setBook):bookMQ.addListener(setBook));setBook();
-document.getElementById('voicesBtn').addEventListener('click',()=>document.body.classList.toggle('showv'));
+document.getElementById('voicesBtn').addEventListener('click',()=>{const on=document.body.classList.toggle('showv');const v=document.getElementById('voices');if(v)v.open=on});
 /* full screen button: only shown where the browser can do it (not iPhone Safari) */
 const fsBtn=document.getElementById('fsBtn'),de=document.documentElement,fsReq=de.requestFullscreen||de.webkitRequestFullscreen,fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 fsBtn.addEventListener('click',()=>{try{if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const r=fsReq.call(de);if(r&&r.catch)r.catch(()=>{})}}catch(e){}});
