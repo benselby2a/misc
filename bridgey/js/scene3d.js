@@ -343,7 +343,7 @@ function init3D(){
    /* prawn caviar: one tiny jar of tiny prawn eggs */
    plate(1.2);{const jm=new THREE.MeshToonMaterial({color:'#cfe9f2',transparent:true,opacity:.5,gradientMap:gm});const jar=put(FOODS,cylG(.42,.42,.8,jm,18),1.2,.47,0);jar.userData.noInk=true;
     for(let k=0;k<70;k++){const a=k*2.4,r=Math.sqrt(k/70)*.34,y=.14+(k%7)*.09;put(FOODS,sphG(.06,L('#ff8aa6'),6,5),1.2+Math.cos(a)*r,y,Math.sin(a)*r)}
-    put(FOODS,cylG(.44,.44,.14,L('#d8b030'),18),1.2,.94,0);put(FOODS,boxG(.5,.34,.04,L('#fffdf7')),1.2,.5,.44)}
+    put(FOODS,cylG(.44,.44,.14,L('#d8b030'),18),1.2,.94,0);FOODS.userData.cav=1}
    /* prawn steaks: thick brown steaks, each wearing a little pink prawn hat */
    plate(3.6);[[-.28,-.2],[.3,.15]].forEach(([dx,dz],k)=>{const st=put(FOODS,sphG(.5,L('#a8683a'),14,8),3.6+dx,.28,dz);st.scale.set(1,.45,.8);st.rotation.y=k*1.1;
      for(let g=-1;g<=1;g++)put(FOODS,boxG(.7,.02,.07,L('#4b2a14')),3.6+dx,.5,dz+g*.2).rotation.y=k*1.1;
@@ -357,11 +357,12 @@ function init3D(){
     const barrel=(x,z,ry,lines,col,bg,fg)=>{const g=G();const b=new THREE.Mesh(new THREE.CylinderGeometry(.62,.55,1.2,20),L(col));b.position.y=.6;g.add(b);
       [.22,.95].forEach(yy=>{const r=new THREE.Mesh(new THREE.TorusGeometry(.61,.05,6,22),L('#4a3a30'));r.rotation.x=Math.PI/2;r.position.y=yy;g.add(r)});
       const tap=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.3,8),L('#c9a24a'));tap.rotation.x=Math.PI/2;tap.position.set(0,.4,.68);g.add(tap);
-      plane(g,labTex(lines,bg,fg),.78,.5,0,.7,.62);g.position.set(x,0,z);g.rotation.y=ry;g.scale.setScalar(.8);X.add(g)};
-    barrel(-3.1,.3,.35,['SLEEPY ALE','(Bishop Pudding\'s)'],'#9a6a3a','#e6e0ff','#4a3a8a');
-    barrel(-1.9,.6,.15,['WET-NOSE','LAGER','(Super Dog\'s)'],'#8a5a30','#fff1c0','#7a4a10');
+      plane(g,labTex(lines,bg,fg),.95,.62,0,.68,.64);g.position.set(x,0,z);g.rotation.y=ry;g.scale.setScalar(.8);X.add(g)};
+    plane(FOODS,labTex(['PRAWN CAVIAR','(VERY SMALL)'],'#fff3b0','#7a2a4a'),.8,.5,1.2,.5,.47);
+    barrel(-3.5,.3,.2,['SLEEPY ALE','(Bishop Pudding\'s)'],'#9a6a3a','#e6e0ff','#4a3a8a');
+    barrel(-2.0,.8,0,['WET-NOSE','LAGER','(Super Dog\'s)'],'#8a5a30','#fff1c0','#7a4a10');
     /* wheel of cheese with a wedge cut out, and a sign */
-    {const g=G();g.position.set(2.3,0,.2);g.scale.setScalar(.75);X.add(g);const m=L('#f2c230');
+    {const g=G();g.position.set(1.5,0,.5);g.scale.setScalar(.75);X.add(g);const m=L('#f2c230');
       const w=new THREE.Mesh(new THREE.CylinderGeometry(.95,.95,.55,36,1,false,.5,Math.PI*2-.9),m);w.position.y=.28;g.add(w);
       [[.3,.1],[-.35,.3],[.1,-.45],[-.2,-.2],[.55,-.1]].forEach(([x,z])=>{const h=new THREE.Mesh(new THREE.CircleGeometry(.09,10),L('#c99a1a'));h.rotation.x=-Math.PI/2;h.position.set(x,.565,z);g.add(h)});
       const wedge=new THREE.Mesh(new THREE.CylinderGeometry(.95,.95,.55,12,1,false,-.4,.9),m);wedge.position.set(1.5,.28,.7);wedge.scale.setScalar(.8);g.add(wedge);
@@ -371,12 +372,12 @@ function init3D(){
       [[0,0],[.12,.1],[-.1,.12]].forEach(([x,z],k)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.07,3),L('#ffd84a'));c.position.set(x,.08,z);c.rotation.y=k;g.add(c)});
       plane(g,labTex(['MOUSE-SIZED','CHEESE'],'#fff3b0','#7a4a10'),.5,.3,0,.4,.36).rotation.x=-.2}
     /* prawn and ginger pie */
-    {const g=G();g.position.set(3.4,0,-.5);g.scale.setScalar(.8);X.add(g);const st=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.55,14),L('#8a6236'));st.position.y=.28;g.add(st);
+    {const g=G();g.position.set(3.2,0,.1);g.scale.setScalar(.8);X.add(g);const st=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.55,14),L('#8a6236'));st.position.y=.28;g.add(st);
       const base=new THREE.Mesh(new THREE.CylinderGeometry(.62,.58,.28,24),L('#d9a24a'));base.position.y=.69;g.add(base);
       const top=new THREE.Mesh(new THREE.CylinderGeometry(.56,.6,.1,24),L('#e8b85c'));top.position.y=.88;g.add(top);
       [0,1,2,3,4].forEach(k=>{const p=new THREE.Mesh(new THREE.TorusGeometry(.09,.04,6,10,Math.PI*1.3),L('#f08a74'));p.rotation.x=Math.PI/2;p.position.set(Math.cos(k*1.26)*.3,.95,Math.sin(k*1.26)*.3);g.add(p)});
       const gm3=new THREE.Mesh(new THREE.ConeGeometry(.07,.3,5),L('#e8c070'));gm3.position.set(0,1.08,0);g.add(gm3);
-      plane(g,labTex(['PRAWN &','GINGER PIE'],'#ffe7d0','#a03a1a'),.8,.5,0,.4,.52)}
+      plane(g,labTex(['PRAWN &','GINGER PIE'],'#ffe7d0','#a03a1a'),.9,.56,0,.4,.52)}
     inkAll(X,.03)}
   const CRK=opt('crackers',G(),HALL);
   function mkCracker(c,x,y,z,rz){const g=G();g.position.set(x,y,z);g.rotation.z=rz;CRK.add(g);put(g,cylG(.2,.2,1.0,L(c),12),0,0,0).rotation.z=Math.PI/2;[-1,1].forEach(s=>put(g,coneG(.2,.4,L(c),12),s*.7,0,0).rotation.z=-s*Math.PI/2);put(g,cylG(.21,.21,.1,L('#f2c230'),12),-.25,0,0).rotation.z=Math.PI/2;put(g,cylG(.21,.21,.1,L('#f2c230'),12),.25,0,0).rotation.z=Math.PI/2;inkAll(g,.03)}
