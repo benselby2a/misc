@@ -227,8 +227,8 @@ function init3D(){
   const SNT=opt('snowtrail',G(),SQ);const snPatch=[];
   for(let k=0;k<18;k++){const px=-5.2+k*.42,m=sphG(.5+.12*((k*7)%3),snowM,14,8);m.scale.set(1.5,.22,1.1);put(SNT,m,px,.04,3.4+Math.sin(k*1.7)*.3);m.userData.x=px;snPatch.push(m);
     if(k%2){const m2=sphG(.28,snowM,10,6);m2.scale.set(1.3,.4,1);put(SNT,m2,px+.1,.05,3.4+.55*(k%4<2?1:-1));m2.userData.x=px;snPatch.push(m2)}}
-  const CDR=opt('coverdrift',G(),SQ);
-  [[-6.5,5.2,1.9],[-3.8,6.4,1.4],[-.5,7.2,1.7],[2.6,6.3,1.5],[5.8,5.4,2.0],[-8.2,1.2,1.6],[8.4,1.6,1.8],[-5.2,-1.6,1.3],[6.6,-2.2,1.5],[-1.6,4.9,.9],[3.4,4.6,1.0],[0,-3.4,1.6],[-9.5,-3,2],[10,-4,2.2]].forEach(([x,z,r],k)=>{const m=sphG(r,snowM,18,10);m.scale.set(1.4,.2+.04*(k%3),1);put(CDR,m,x,.02,z)});
+  const CDR=opt('coverdrift',G(),SQ);const CDM=lam('#cdd9e8');
+  [[-6.5,5.2,1.9],[-3.8,6.4,1.4],[-.5,7.2,1.7],[2.6,6.3,1.5],[5.8,5.4,2.0],[-8.2,1.2,1.6],[8.4,1.6,1.8],[-5.2,-1.6,1.3],[6.6,-2.2,1.5],[-1.6,4.9,.9],[3.4,4.6,1.0],[0,-3.4,1.6],[-9.5,-3,2],[10,-4,2.2]].forEach(([x,z,r],k)=>{const m=sphG(r,CDM,18,10);m.scale.set(1.4,.2+.04*(k%3),1);put(CDR,m,x,.02,z)});
   { /* provisions stored in the clock tower: labelled sacks, crates, barrels, jars and a very secret cheese box */
     const SK=opt('sacks',G(),TOWER);
     SK.scale.setScalar(1.25);SK.position.set(1.3,0,.9);
@@ -1114,14 +1114,14 @@ function init3D(){
   function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta());if(!W3.on||!page)return;if(!reduce)pt+=dt;tsec+=dt;
     if(envT<1){envT=Math.min(1,envT+dt/1.2);envApply(ease(envT))}
     scene.background.copy(E.bg);scene.fog.color.copy(E.bg);scene.fog.near=E.fn;scene.fog.far=E.ff;
-    hemi.color.copy(E.hs);hemi.groundColor.copy(E.hg);hemi.intensity=E.hi;key.color.copy(E.kc);key.intensity=E.ki;moonL.intensity=E.mi;lamp.intensity=E.li+(page.set==='tower'?Math.sin(pt*7)*.06:0);warm.intensity=E.wi;
+    hemi.color.copy(E.hs);hemi.groundColor.copy(E.hg);const sf=curKey==='cover'?.74:1;hemi.intensity=E.hi*sf;key.color.copy(E.kc);key.intensity=E.ki*sf;moonL.intensity=E.mi;lamp.intensity=E.li+(page.set==='tower'?Math.sin(pt*7)*.06:0);warm.intensity=E.wi*sf;
     haloM.opacity=E.glow*.85;starPts.material.opacity=E.stars;starPts.visible=E.stars>.02;sunSp.material.opacity=E.sun;sunSp.visible=E.sun>.02;moonSp.material.opacity=E.moon;moonSp.visible=E.moon>.02;winM.color.copy(E.win);hwinM.color.copy(E.win);HW.forEach((m,k)=>{m.color.copy(E.win);if(E.glow>.3&&!reduce)m.color.multiplyScalar(.84+.16*Math.sin(tsec*(1.3+k*.29)+k*2.1)*Math.sin(tsec*(.7+k*.11)+k)+.04*Math.sin(tsec*9+k*5))});
     /* camera */
     if(!userCam){const g=page.path&&!reduce?page.path(pt):{cam:page.cam,tgt:page.tgt};
       if(camT<1){camT=Math.min(1,camT+dt/1.4);const k=ease(camT);camera.position.lerpVectors(camFrom,g.cam,k);controls.target.lerpVectors(tgtFrom,g.tgt,k);if(camT>=1)applyLimits()}
       else if(page.path&&!reduce){camera.position.copy(g.cam);controls.target.copy(g.tgt)}}
     if(page.set==='square'){const c=CLK[curKey]||[10,10],v=typeof c==='function'?c(pt):c;setClock(v[0],v[1])}
-    {const cov=COVER[curKey]!=null?COVER[curKey]:1;gTar.copy(GRASS).lerp(GSNOW,cov);if(reduce||groundJump){groundM.color.copy(gTar);groundJump=false}else groundM.color.lerp(gTar,Math.min(1,dt*1.2));plaza.visible=cov>=.5;plazaM.color.set('#a9a58c').lerp(new THREE.Color('#cfdcec'),Math.min(1,cov*1.2))}
+    {const cov=COVER[curKey]!=null?COVER[curKey]:1;gTar.copy(GRASS).lerp(GSNOW,cov);if(curKey==='cover')gTar.multiplyScalar(.86);if(reduce||groundJump){groundM.color.copy(gTar);groundJump=false}else groundM.color.lerp(gTar,Math.min(1,dt*1.2));plaza.visible=cov>=.5;plazaM.color.set('#a9a58c').lerp(new THREE.Color('#cfdcec'),Math.min(1,cov*1.2))}
     if(page.floorLego){const k=ease(pt/1.2);const lp=page.legoPos||[-.5,.9,-.8];lego.position.set(lp[0],lp[1]+Math.sin(pt*2)*.05,lp[2]);lego.scale.setScalar(.2+.6*k);lego.rotation.set(0,Math.sin(pt)*.3,0)}
     if(page.carryLego&&actors.dog.visible){const d=actors.dog.position;lego.scale.setScalar(.36);lego.position.set(d.x,d.y+1.22,d.z);lego.rotation.set(-Math.PI/2,0,pt*4)}
     /* tower machinery */
