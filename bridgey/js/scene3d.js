@@ -203,6 +203,7 @@ function init3D(){
   const snowGeo=new THREE.BufferGeometry();snowGeo.setAttribute('position',new THREE.BufferAttribute(snowPos,3));
   const snowPts=new THREE.Points(snowGeo,new THREE.PointsMaterial({color:'#fff',size:.2,map:dotTex,transparent:true,opacity:.95,depthWrite:false,alphaTest:.1}));snowPts.frustumCulled=false;SQ.add(snowPts);
   /* lantern strings for the party */
+  const PRD=opt('prawnDrop',G(),SQ);{const p=new THREE.Mesh(new THREE.TorusGeometry(.16,.07,8,14,Math.PI*1.3),L('#f08a74'));PRD.add(p);[-1,1].forEach(sx=>{const b=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),L('#ffd84a'));b.position.set(sx*.1,.12,0);PRD.add(b)})}
   const STR=opt('strings',G(),SQ);
   const bulbMs=['#ff6a6a','#ffd84a','#7dff8a','#6ab8ff','#ff9be0'].map(c=>new THREE.MeshBasicMaterial({color:c}));const bulbs=[];
   function mkString(a,b,sag,n){const crv=new THREE.QuadraticBezierCurve3(a,V((a.x+b.x)/2,(a.y+b.y)/2-sag,(a.z+b.z)/2),b);
@@ -362,11 +363,11 @@ function init3D(){
     barrel(-3.5,.3,.2,['SLEEPY ALE','(Bishop Pudding\'s)'],'#9a6a3a','#e6e0ff','#4a3a8a');
     barrel(-2.0,.8,0,['WET-NOSE','LAGER','(Super Dog\'s)'],'#8a5a30','#fff1c0','#7a4a10');
     /* wheel of cheese with a wedge cut out, and a sign */
-    {const g=G();g.position.set(1.5,0,.5);g.scale.setScalar(.75);X.add(g);const m=L('#f2c230');
+    {const g=G();g.position.set(1.5,0,.5);g.scale.setScalar(.75);X.add(g);const m=L('#f2c230');m.side=THREE.DoubleSide;
       const w=new THREE.Mesh(new THREE.CylinderGeometry(.95,.95,.55,36,1,false,.5,Math.PI*2-.9),m);w.position.y=.28;g.add(w);
       [[.3,.1],[-.35,.3],[.1,-.45],[-.2,-.2],[.55,-.1]].forEach(([x,z])=>{const h=new THREE.Mesh(new THREE.CircleGeometry(.09,10),L('#c99a1a'));h.rotation.x=-Math.PI/2;h.position.set(x,.565,z);g.add(h)});
-      const wedge=new THREE.Mesh(new THREE.CylinderGeometry(.95,.95,.55,12,1,false,-.4,.9),m);wedge.position.set(1.5,.28,.7);wedge.scale.setScalar(.8);g.add(wedge);
-      const pole=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1.1,6),L('#6b4a2a'));pole.position.set(-.5,.9,.9);g.add(pole);plane(g,labTex(['NOT','A COG!'],'#fff3b0','#d62f3a'),.8,.5,-.5,1.5,.9)}
+      const wedge=new THREE.Mesh(new THREE.CylinderGeometry(.95,.95,.55,12,1,false,-.4,.9),m);wedge.position.set(.4,.28,1.3);wedge.scale.setScalar(.8);g.add(wedge);
+      const pole=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1.0,6),L('#6b4a2a'));pole.position.set(-.5,.5,.9);g.add(pole);plane(g,labTex(['NOT','A COG!'],'#fff3b0','#d62f3a'),.8,.5,-.5,1.28,.95)}
     /* mouse-sized cheese: tiny wedges on a tiny plate, with a tiny sign */
     {const g=G();g.position.set(2.2,0,2.3);X.add(g);const pl=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.03,16),L('#dfe4ea'));pl.position.y=.02;g.add(pl);
       [[0,0],[.12,.1],[-.1,.12]].forEach(([x,z],k)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.07,3),L('#ffd84a'));c.position.set(x,.08,z);c.rotation.y=k;g.add(c)});
@@ -377,7 +378,7 @@ function init3D(){
       const top=new THREE.Mesh(new THREE.CylinderGeometry(.56,.6,.1,24),L('#e8b85c'));top.position.y=.88;g.add(top);
       [0,1,2,3,4].forEach(k=>{const p=new THREE.Mesh(new THREE.TorusGeometry(.09,.04,6,10,Math.PI*1.3),L('#f08a74'));p.rotation.x=Math.PI/2;p.position.set(Math.cos(k*1.26)*.3,.95,Math.sin(k*1.26)*.3);g.add(p)});
       const gm3=new THREE.Mesh(new THREE.ConeGeometry(.07,.3,5),L('#e8c070'));gm3.position.set(0,1.08,0);g.add(gm3);
-      plane(g,labTex(['PRAWN &','GINGER PIE'],'#ffe7d0','#a03a1a'),.9,.56,0,.4,.52)}
+      plane(g,labTex(['PRAWN &','GINGER PIE'],'#ffe7d0','#a03a1a'),1.0,.62,0,.3,1.0).rotation.x=-.25}
     inkAll(X,.03)}
   const CRK=opt('crackers',G(),HALL);
   function mkCracker(c,x,y,z,rz){const g=G();g.position.set(x,y,z);g.rotation.z=rz;CRK.add(g);put(g,cylG(.2,.2,1.0,L(c),12),0,0,0).rotation.z=Math.PI/2;[-1,1].forEach(s=>put(g,coneG(.2,.4,L(c),12),s*.7,0,0).rotation.z=-s*Math.PI/2);put(g,cylG(.21,.21,.1,L('#f2c230'),12),-.25,0,0).rotation.z=Math.PI/2;put(g,cylG(.21,.21,.1,L('#f2c230'),12),.25,0,0).rotation.z=Math.PI/2;inkAll(g,.03)}
@@ -740,7 +741,7 @@ function init3D(){
     tree:{ben:['The star is on! Ouch!'],roger:['The biggest tree in Salisbury!']},
     choir:{keith:['Kok-kok! (That means: everybody sing!)'],sqF:[PRAWN_CAROLS[0][1]],sqT:[PRAWN_CAROLS[1][1]],sq1:[PRAWN_CAROLS[2][1]],sq2:[PRAWN_CAROLS[3][1]],sq3:[PRAWN_CAROLS[4][1]],sq4:[PRAWN_CAROLS[5][1]],ben:['LA LA LAAA! (very wrong, very loud)']},
     verses:{bard:['What rhymes with prawn? Yawn? Dawn? Cornflakes?','Only eleven verses!'],bridgey:['Only eleven?']},
-    louise:{gull:['Squawk! Fourteen chimneys. All present!','Squawk! Chief Sleigh Spotter on duty!','Squawk! No sleigh yet!']},
+    louise:{gull:['Squawk! No sleigh yet!','Squawk! Chief Sleigh Spotter on duty!']},
     store:{bridgey:['Not a turkey in sight!'],roger:['Prawns wearing hats?'],bard:['Very small prawn eggs!']},
     grizelda:{witch:['Mulled apple juice! And a jumper!'],pudding:['This tastes suspiciously of prawns.'],person:['Mince pies for everyone!'],cat:['Mrrow! Is that sauce?']},
     cook:{person:['Mince pies and crackers for everyone!'],cat:['Mrrow! Is that sauce?']},
@@ -843,7 +844,7 @@ function init3D(){
       path:t=>{const e=ease(t/8);return{cam:V(0,2.4+6.5*e,9.5-1.5*e),tgt:V(0,3+5.5*e,-4-8*e)}},
       act:t=>{const L=[['sol1',-7,1.6],['pr1',-5.2,.8],['sol2',-3.4,1.6],['pr4',3.4,1.6],['pr2',5.2,.8],['pr3',7,1.6]];
         L.forEach(([k,x,z],i)=>{hp(at(k,x,0,z,.9),t,2,.03,i);lanterns[i].position.set(x+.55,1.15,z+.2);lanterns[i].visible=true});
-        hp(at('bridgey',0,0,2.8),t,2,.04);hp(at('dog',-2,0,3.3),t,4,.08);hp(at('keithM',2.4,0,3.1),t,3,.05)}},
+        hp(at('bridgey',0,0,2.8),t,2,.04);hp(at('dog',-2,0,3.3),t,4,.08);hp(at('keithM',2.4,0,3.1),t,3,.05);hp(at('witch',-3.7,0,4.2),t,3,.05,1)}},
     panic:{set:'square',env:'night',snow:.8,show:['pieTable','dropLantern'],
       path:t=>{const e=ease(t/4);return{cam:V(0,2.6+1.4*e,6+6*e),tgt:V(0,1.8+2.4*e,-.8)}},
       act:t=>{hp(at('roger',-2.8,0,.8),t,t<2?10:2,t<2?.1:.02);const b=at('ben',3.8,0,.4);look('ben',false);
@@ -851,9 +852,9 @@ function init3D(){
         const kh=at('keith',1.7,0,1.2);DROPL.position.set(4.5,Math.max(.25,2.2-(t>.4?(t-.4)*(t-.4)*5:0)),.9);
         pies.forEach((q,k)=>{q.position.y=1.27+(t>1.7?Math.abs(Math.sin((t-1.7)*5-k))*Math.max(0,1-(t-1.7)*.4)*.5:0)})},
       once:[[.4,()=>pop('Oh no!','#fff',[-2.8,3.4,.8],1.8,1.2)],[1.8,()=>{pop('SPLAT!','#ffd84a',[.2,3.2,-1.6],2.2,1.8);burst(.2,1.6,-1.8,28,[new THREE.Color('#d9a35c'),new THREE.Color('#f6dcb0')],2.6)}]]},
-    sleigh:{aurora:true,trail:true,set:'square',env:'night',snow:.6,cam:V(0,2.8,13),tgt:V(1.5,9,-24),
+    sleigh:{aurora:true,trail:true,set:'square',env:'night',snow:.6,show:['prawnDrop'],cam:V(0,2.8,13),tgt:V(1.5,9,-24),
       act:t=>{at('louiseS',1.7,17.6,-10.5,2,{noSh:true});const x=-24+((t*3.4)%48);const s=at('sleigh',x,14+Math.sin(t*.7)*1.2,-34,1.7,{noSh:true});
-        hp(at('bridgey',-1.8,0,4),t,3,.1);hp(at('ben',2.6,0,3.6),t,3,.1,1);hp(at('dog',-4.4,0,4.4),t,4,.14)},
+        hp(at('bridgey',-1.8,0,4),t,3,.1);hp(at('ben',2.6,0,3.6),t,3,.1,1);hp(at('dog',-4.4,0,4.4),t,4,.14);{const f=ease((t-5.2)/2.2);PRD.visible=t>5.2;PRD.position.set(-4.4+(1-f)*2.2,.95+(1-f)*11,4.5);PRD.rotation.z=(1-f)*5}},
       once:[[.8,()=>streak()],[2.8,()=>pop('He’s coming!','#fff',[0,8.4,-6],2.4,1.6)],[5,()=>pop('Hooray!','#ffd84a',[-.4,4.4,6],2.2,1.5)]]},
     party:{set:'square',env:'night',snow:.7,show:['strings'],confetti:true,path:orb(0,-1,10.5,3.4,.55,.3,2.6),
       act:t=>{hp(at('bridgey',-1.6,0,2.2),t,4,.18);const[x,z]=lap(t,1.8,5,2.4,.5);hp(at('dog',x,0,z),t,10,.15);hp(at('keithM',2.4,0,1.6),t,3,.1,1);
