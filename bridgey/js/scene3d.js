@@ -227,7 +227,7 @@ function init3D(){
   const SNT=opt('snowtrail',G(),SQ);const snPatch=[];
   for(let k=0;k<18;k++){const px=-5.2+k*.42,m=sphG(.5+.12*((k*7)%3),snowM,14,8);m.scale.set(1.5,.22,1.1);put(SNT,m,px,.04,3.4+Math.sin(k*1.7)*.3);m.userData.x=px;snPatch.push(m);
     if(k%2){const m2=sphG(.28,snowM,10,6);m2.scale.set(1.3,.4,1);put(SNT,m2,px+.1,.05,3.4+.55*(k%4<2?1:-1));m2.userData.x=px;snPatch.push(m2)}}
-  const CDR=opt('coverdrift',G(),SQ);const CDM=lam('#cdd9e8');
+  const CDR=opt('coverdrift',G(),SQ);const CDM=lam('#b8c4d2');
   [[-6.5,5.2,1.9],[-3.8,6.4,1.4],[-.5,7.2,1.7],[2.6,6.3,1.5],[5.8,5.4,2.0],[-8.2,1.2,1.6],[8.4,1.6,1.8],[-5.2,-1.6,1.3],[6.6,-2.2,1.5],[-1.6,4.9,.9],[3.4,4.6,1.0],[0,-3.4,1.6],[-9.5,-3,2],[10,-4,2.2]].forEach(([x,z,r],k)=>{const m=sphG(r,CDM,18,10);m.scale.set(1.4,.2+.04*(k%3),1);put(CDR,m,x,.02,z)});
   { /* provisions stored in the clock tower: labelled sacks, crates, barrels, jars and a very secret cheese box */
     const SK=opt('sacks',G(),TOWER);
