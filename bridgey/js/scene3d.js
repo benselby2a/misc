@@ -1080,11 +1080,11 @@ function init3D(){
       if(cph==='wait'){if(tc-cph0>=CR0){cph='in';cph0=tc}}
       if(cph==='in'){const u=tc-cph0;x=-10+10*e(Math.min(1,u/1.3));if(u>.9)sp=Math.min(1,(u-.9)/.4);if(u>=1.3){cph='hold';cph0=tc;spoken=false}}
       else if(cph==='hold'){x=0;sp=1;name=nm;const u=tc-cph0;
-        if(!spoken){const h=W3.headOf&&W3.headOf(k,k==='sqF'||k==='sqT'?1.2:1.7);if(h&&window.sayAt){spoken=true;sayAt(HI[k],h[0],h[1]);holdMin=Math.max(2.4,.09*HI[k].length+1.4);try{speak(HI[k],1,1,actors[k].userData.ch)}catch(err){}}}
+        if(!spoken){const h=W3.headOf&&W3.headOf(k,k==='sqF'||k==='sqT'?1.2:1.7);if(h&&window.sayAt){spoken=true;sayAt(HI[k],h[0],h[1]);holdMin=Math.max(1.3,.06*HI[k].length+.8);try{speak(HI[k],1,1,actors[k].userData.ch)}catch(err){}}}
         const talking=window.speechSynthesis&&speechSynthesis.speaking&&u<holdMin+4;
         if(spoken&&u>=holdMin&&!talking){cph='out';cph0=tc}}
-      else if(cph==='out'){const u=tc-cph0;x=10*e(Math.min(1,u/1.3));sp=Math.max(0,1-u/.3);if(cidx+1<CREDITS.length){const k2=CREDITS[cidx+1][0],a2=at(k2,-10+10*e(Math.min(1,u/1.3)),0,3,credK(k2));if(k2==='louiseS')a2.position.y=.3;hp(a2,t0,6,.07)}
-        if(u>=1.3){cidx++;cph=cidx<CREDITS.length?'hold':'in';cph0=tc;spoken=false;sp=0}}
+      else if(cph==='out'){const u=tc-cph0;x=10*e(Math.min(1,u/.85));sp=Math.max(0,1-u/.3);if(cidx+1<CREDITS.length){const k2=CREDITS[cidx+1][0],a2=at(k2,-10+10*e(Math.min(1,u/.85)),0,3,credK(k2));if(k2==='louiseS')a2.position.y=.3;hp(a2,t0,6,.07)}
+        if(u>=.85){cidx++;cph=cidx<CREDITS.length?'hold':'in';cph0=tc;spoken=false;sp=0}}
       if(cph!=='wait'&&cidx<CREDITS.length){const a=at(k,x,0,3,credK(k));if(k==='louiseS')a.position.y=.3;hp(a,t0,cph==='hold'?2.4:6,.07)}
       if(cph==='in'&&sp>0)name=nm}
     else if(!endShown){endShown=true;pop('THE END','#ffd84a',[0,8,-8],5,3);setTimeout(()=>pop('Merry Christmas!','#fff',[0,5.6,-8],4,2),1800);
