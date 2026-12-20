@@ -178,7 +178,7 @@ function init3D(){
     inkAll(g,.05);return g}
   [[-9,-3.5,0],[-11.8,-8.5,1],[-6.2,-10,0],[9.8,-4.5,1],[12.5,-9,0],[7.5,-10.6,1],[-15.5,-14,1],[15.5,-14.5,0],[3.4,-6.3,0],[-3.6,-7.6,1]].forEach(([x,z,r],i)=>mkHouse(x,z,r,i));
   /* lamp posts with glowing lanterns */
-  [[-6,-1.5],[-1.6,.8],[4.2,-.2],[-4,-6],[1.2,-7.4],[9.5,2],[-9.5,2]].forEach(([x,z])=>{const g=G();g.position.set(x,0,z);SQ.add(g);
+  [[-6,-1.5],[-1.6,.8],[2.9,.7],[-4,-6],[1.2,-7.4],[9.5,2],[-9.5,2]].forEach(([x,z])=>{const g=G();g.position.set(x,0,z);SQ.add(g);
     put(g,cylG(.07,.09,2.0,L('#2b2233'),8),0,1,0);put(g,boxG(.34,.44,.34,new THREE.MeshBasicMaterial({color:'#ffe27a'})),0,2.12,0);put(g,coneG(.3,.22,L('#2b2233'),4),0,2.45,0).rotation.y=Math.PI/4;
     halo(g,0,2.12,0,2.0);inkAll(g,.03)});
   /* the big Christmas tree */
@@ -618,7 +618,7 @@ function init3D(){
     sp3(hd,12,8,10,'#f6dcb0',14,6,0);sp3(hd,4,4,4,DK,24,3,0,{ni:true});
     ex3(hd,[[0,0],[2,6,6,2],[0,8]],2,'#e8506e',16,9,0);
     sp3(body,4,4,2,GLD,27,-35,14);
-    const tail=new THREE.Group();tail.position.set(-24,32,0);body.add(tail);cy3(tail,2.6,3.4,28,fur,-4,-13,0,{r:-22,seg:8});
+    const tail=new THREE.Group();tail.position.set(-24,32,0);body.add(tail);cy3(tail,2.6,3.4,28,fur,-4,-13,0,{r:-22,seg:8});tail.visible=false;
     const cape=new THREE.Group();cape.position.set(-6,42,0);body.add(cape);ex3(cape,[[0,-2],[-44,-18,-70,10],[-52,8,-46,20],[-30,8,-2,10]],16,'#d62f3a',0,0,0);
     Object.assign(rig,{});
     rig.anim=c=>{const sw=Math.sin(c.wk*1.3)*c.w*.8;legs.forEach((l,k)=>l.rotation.z=(k%2?-1:1)*sw*(k<2?1:-1));body.position.y=Math.abs(Math.sin(c.wk*1.3))*3*c.w;
@@ -777,7 +777,7 @@ function init3D(){
   const look=(key,alt)=>{const u=actors[key].userData;if(u.setAlt&&u.alt!==!!alt){u.alt=!!alt;u.setAlt(!!alt)}};
   const hp=(a,t,f=3,m=.08,ph=0)=>{a.position.y+=Math.abs(Math.sin(t*f+ph))*m;return a};
   const orb=(cx,cz,r,y,amp,sp,ty)=>t=>{const a=Math.sin(t*sp)*amp;return{cam:V(cx+Math.sin(a)*r,y+Math.sin(t*sp*.7)*.35,cz+Math.cos(a)*r),tgt:V(cx,ty,cz)}};
-  const lap=(t,s=1.6,rx=5.6,rz=3,cz=-.5)=>[Math.cos(t*s)*rx,cz+Math.sin(t*s)*rz];
+  const lap=(t,s=1.6,rx=5.6,rz=3,cz=-.5)=>{let x=Math.cos(t*s)*rx,z=cz+Math.sin(t*s)*rz;const dx=x-6.2,dz=z+1.5,d=Math.hypot(dx,dz);if(d<3.3){x=6.2+dx/d*3.3;z=-1.5+dz/d*3.3}return[x,z]};
   const ENV={
     day:{bg:'#8fd0ee',hs:'#ffffff',hg:'#a9bbd2',hi:.62,kc:'#fff4dc',ki:.5,mi:0,li:.25,wi:0,tint:'#ffffff',win:'#a9cdea',glow:0,stars:0,sun:1,moon:0,fn:34,ff:90},
     snowy:{bg:'#b9c8d8',hs:'#f4f8ff',hg:'#a8b6c8',hi:.62,kc:'#f2f4ff',ki:.35,mi:0,li:.25,wi:0,tint:'#f4f6fb',win:'#d8e4f0',glow:.2,stars:0,sun:0,moon:0,fn:20,ff:62},
@@ -794,7 +794,7 @@ function init3D(){
   const COVER={cover:.45,snowfall:.3,court:.5,tree:.65,verses:.8,louise:.9},GRASS=new THREE.Color('#7f9f6a'),GSNOW=new THREE.Color('#e6eef7'),gTar=new THREE.Color();let groundJump=true;
   let cstart=null,lastT=0,endShown=false,again=false,dashFade=null,cidx=null,cph='wait',cph0=0,spoken=false,holdMin=2.4;
   /* the dash: through the snowy streets (phase 1), then up the tower stairs (phase 2) */
-  const DRC=new THREE.CatmullRomCurve3([[-14,0,7],[-8,0,2.5],[-3,0,5.5],[3,0,3.5],[5.5,0,.5],[1.5,0,-2.5],[0,0,-6],[0,0,-9.3],[0,0,-11]].map(p=>new THREE.Vector3(...p)));
+  const DRC=new THREE.CatmullRomCurve3([[-14,0,7],[-8,0,2.5],[-3,0,5.5],[3,0,3.5],[1.9,0,1.0],[1.5,0,-2.5],[0,0,-6],[0,0,-9.3],[0,0,-11]].map(p=>new THREE.Vector3(...p)));
   const DR={x:0,y:0,z:0,on:0},DT1=8.5,DT2=7,DW=10;
   const dashU=t=>Math.min(1,Math.max(0,t/DT1)),dashV=t=>{const v=Math.min(1,Math.max(0,(t-DT1-.6)/DT2));return v*v*(3-2*v)};
   const dashPath=t=>{if(t<DT1+.6){const u=dashU(t),p=DRC.getPointAt(u),T=DRC.getTangentAt(Math.min(.999,u)),side=new THREE.Vector3(-T.z,0,T.x);
