@@ -48,7 +48,7 @@ if(fsReq&&(document.fullscreenEnabled||document.webkitFullscreenEnabled)){fsBtn.
   document.addEventListener('fullscreenchange',fsChange);document.addEventListener('webkitfullscreenchange',fsChange)}
 /* start again, after asking */
 const rdlg=document.getElementById('rdlg');
-function restartStory(){if(turning)return;if(i===0){greet();return}if(canTurn())turn(0,-1);else{i=0;render()}}
+function restartStory(){if(turning)return;if(i===0)return;if(canTurn())turn(0,-1);else{i=0;render()}}
 document.getElementById('restart').addEventListener('click',()=>{
   if(rdlg&&rdlg.showModal){rdlg.returnValue='';rdlg.showModal()}else if(confirm('Start the story again from the beginning?'))restartStory()});
 if(rdlg)rdlg.addEventListener('close',()=>{if(rdlg.returnValue==='yes')restartStory()});
