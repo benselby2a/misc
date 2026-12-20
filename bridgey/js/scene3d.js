@@ -665,7 +665,7 @@ function init3D(){
     ex3(b,[[-17,2],[-26,7],[-24,-2]],3,'#c9cfd6',0,0,0);
     const wings=[-1,1].map(s=>{const w=new THREE.Group();w.position.set(-1,4,s*5);b.add(w);sp3(w,9,2.2,24,'#c9cfd6',0,0,s*18);return w});
     const legs=stand?[-1,1].map(s=>{const p=new THREE.Group();p.position.set(s*3.5,-8,s*3);b.add(p);cy3(p,1.4,1.4,12,'#f2a51f',0,6,0,{seg:6});bx3(p,9,1.8,3,'#f2a51f',2,12,0);return p}):[];
-    rig.anim=c=>{const a=stand?.12:(c.fly?1:.5);wings.forEach((w,k)=>w.rotation.x=(k?-1:1)*(Math.sin(c.t*(stand?2:11)+c.ph)*.6*a+(stand?.7:.15)));inner.position.y=gy0+(stand?0:Math.sin(c.t*11+c.ph)*4);
+    rig.anim=c=>{const rest=stand&&!c.fly,a=rest?.12:(c.fly?1:.5);wings.forEach((w,k)=>w.rotation.x=(k?-1:1)*(Math.sin(c.t*(rest?2:11)+c.ph)*.6*a+(rest?.7:.15)));inner.position.y=gy0+(stand?0:Math.sin(c.t*11+c.ph)*4);
       hd.rotation.z=Math.sin(c.t*1.4+c.ph)*.08;legs.forEach((l,k)=>l.rotation.z=(k?1:-1)*Math.sin(c.wk)*c.w*.6)};
     return {g,rig,prof:1}}
   function mkSquirrel(v){v=v||{};const g=new THREE.Group(),rig={};const fur='#d9783a',dk='#b85a22',cream='#f6dcb0';const body=new THREE.Group();g.add(body);
@@ -925,8 +925,8 @@ function init3D(){
     stop:T({hush:true,cam:V(.4,4.4,6.4),tgt:V(-.6,4.6,-4),spin:'stop',swing:'stop',mount:'crack',act:t=>{},
       once:[[1.3,()=>pop('CLUNK.','#ffd84a',[.95,5.6,-3.6],2.2)]]}),
     crack:T({show:['sacks'],cam:V(2.4,4.5,1.4),tgt:V(.4,4.4,-4.4),mount:'crack',
-      act:t=>{const k=ease(t/2.2),a=at('louise',-3.0+3.8*k,4.4-.1*k+Math.sin(t*6)*.08,-3.3,1,{noSh:true});a.material.rotation=Math.sin(t*5)*.08;hp(at('sqF',a.position.x-.05,a.position.y+.98,a.position.z+.15,.55,{noSh:true}),t,7,.025)},
-      once:[[1.2,()=>pop('swish swish','#ffd84a',[.8,5.9,-3.2],1.8,1.2)],[2.4,()=>pop('CRACK!','#fff',[1.6,3.2,-3.6],2.2,1.2)]]}),
+      act:t=>{const k=ease(t/2.2),a=at('louise',-3.0+3.8*k,4.4-.1*k+Math.sin(t*6)*.08,-3.3,1,{noSh:true});a.material.rotation=Math.sin(t*5)*.08;hp(at('sqF',a.position.x-.05,a.position.y+1.3,a.position.z+.15,.55,{noSh:true}),t,7,.025)},
+      once:[[1.2,()=>pop('swish swish','#ffd84a',[1.1,6.5,-3.2],1.8,1.2)],[2.4,()=>pop('CRACK!','#fff',[1.6,3.2,-3.6],2.2,1.2)]]}),
     legocog:{once:[[1.5,()=>{ring(-.1,1,1.5,'#ffffff',3.4,.9);burst(-.1,1,1.5,26,GOLDS,2.6)}]],every:[[.55,()=>{const W=[new THREE.Color('#fff'),new THREE.Color('#ffd84a')];burst(-.5+Math.random()*.8,.5+Math.random()*1,1.5,6,W,1.4)}]],set:'square',env:'night',snow:.9,show:['drawing'],cam:V(0,2,6.2),tgt:V(0,1.5,-3),floorLego:true,legoPos:[-.1,1,1.2],
       act:t=>{hp(at('bridgeyW',-.9,0,1.5),t,3,.06);at('roger',1.2,0,1.5);actors.sqT.userData.dir=-1;hp(at('sqT',2.5,0,1.9,1.0),t,5,.07,1);hp(at('sqF',-2.5,0,2.3,1.0),t,2.5,.04,.4);const l=lanterns[0];l.position.set(.9,.3,2.4);l.visible=true}},
     dogrun:{set:'square',env:'night',snow:1,mount:'crack',carryLego:true,show:['spiral'],aurora:false,
