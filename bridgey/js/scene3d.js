@@ -762,7 +762,7 @@ function init3D(){
     cook:{person:['Mince pies and crackers for everyone!'],},
     clock:{bard:['One of the oldest clocks in the world!'],bridgey:['The great clock never goes wrong!'],roger:['Look at all those cogs!']},
     birdbishop:{pudding:['Your mitre, Bishop Keith!'],keith:['Kok-kok! I’m the Bird Bishop!']},
-    eve:{bridgey:['Nearly midnight!'],dog:['Woof! Look at my new jumper!'],keith:['Kok-kok! Listen for the clock!'],person:['Nearly midnight!']},
+    eve:{sqF:['Squeak! Nearly midnight!'],sqT:['Squeak! Listen for the clock!'],sq1:['Squeak!'],sq2:['Squeak! So cold!'],bridgey:['Nearly midnight!'],dog:['Woof! Look at my new jumper!'],keith:['Kok-kok! Listen for the clock!'],person:['Nearly midnight!']},
     stop:{},
     panic:{roger:['If it never strikes midnight, Christmas can’t come, and neither can the feast!'],pudding:['Oof! Mince pies!'],ben:['Oh no! My lantern!'],keith:['Kok-kok! My music!']},
     crack:{gull:['Squawk! The cog is cracked!']},
@@ -858,8 +858,8 @@ function init3D(){
       once:[[2.4,()=>pop('Suspiciously prawny…','#ffd84a',[1.6,3.6,.4],2.8,1.2)]]},
     eve:{set:'square',env:'night',snow:1,
       path:t=>{const e=ease(t/8);return{cam:V(0,2.4+6.5*e,9.5-1.5*e),tgt:V(0,3+5.5*e,-4-8*e)}},
-      act:t=>{const L=[['sol1',-7,1.6],['pr1',-5.2,.8],['sol2',-3.4,1.6],['pr4',3.4,1.6],['pr2',5.2,.8],['pr3',7,1.6]];
-        L.forEach(([k,x,z],i)=>{hp(at(k,x,0,z,.9),t,2,.03,i);lanterns[i].position.set(x+.55,1.15,z+.2);lanterns[i].visible=true});
+      act:t=>{const L=[['sol1',-7,1.6],['sqF',-5.2,.8],['sol2',-3.4,1.6],['sqT',3.4,1.6],['sq1',5.2,.8],['sq2',7,1.6]];
+        L.forEach(([k,x,z],i)=>{const sq=k[0]==='s'&&k[1]==='q';hp(at(k,x,0,z,sq?1:.9),t,2,.03,i);lanterns[i].position.set(x+(sq?.45:.55),sq?.75:1.15,z+.2);lanterns[i].visible=true});
         hp(at('bridgey',0,0,2.8),t,2,.04);hp(at('dog',-2,0,3.3),t,4,.08);hp(at('keithM',2.4,0,3.1),t,3,.05);hp(at('joanna',-3.7,0,4.2),t,3,.05,1)}},
     panic:{set:'square',env:'night',snow:.8,show:['pieTable','dropLantern'],
       path:t=>{const e=ease(t/4);return{cam:V(0,2.6+1.4*e,6+6*e),tgt:V(0,1.8+2.4*e,-.8)}},
