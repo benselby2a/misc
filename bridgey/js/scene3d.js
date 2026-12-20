@@ -725,7 +725,7 @@ function init3D(){
   actor('puddingZ',()=>mkBishop({wide:true,robe:'#7d5aa6',trim:'#f2c230',sleepy:true}),'pudding',['Zzzzz… amen… zzzzz…','Zzz… lovely waltz… zzz…','Oof! Mince pies!'],{shr:.7});
   actor('puddingA',()=>mkBishop({wide:true,robe:'#7d5aa6',trim:'#f2c230'}),'pudding',['This tastes suspiciously of prawns.','Hmm. Is that a prawn?'],{shr:.7});
   actor('keith',()=>mkKeith(false),'keith',['Kok-kok! I’m Keith!','Kok-kok! Good morning, everybody!'],{shr:.4,s:1.2});
-  [['sqF','freya',-5],['sqT','ted',-3.6],['sq1','a',-2.2],['sq2','b',-4.3],['sq3','c',-2.9],['sq4','d',-1.5]].forEach(([k,w])=>actor(k,()=>mkSquirrel({who:w,scarf:{a:'#2f9e5a',b:'#2f6fd0',c:'#7d5aa6',d:'#f2a51f'}[w]}),'squirrel',['La la laaa!','Kok-kok says sing!','Every carol, in tune!'],{shr:.3,s:1.7}));
+  [['sqF','freya',-5],['sqT','ted',-3.6],['sq1','a',-2.2],['sq2','b',-4.3],['sq3','c',-2.9],['sq4','d',-1.5]].forEach(([k,w])=>actor(k,()=>mkSquirrel({who:w,scarf:{a:'#2f9e5a',b:'#2f6fd0',c:'#7d5aa6',d:'#f2a51f'}[w]}),w==='freya'?'freya':w==='ted'?'ted':'squirrel',['La la laaa!','Kok-kok says sing!','Every carol, in tune!'],{shr:.3,s:1.7}));
   actor('keithM',()=>mkKeith(),'keith',['Kok-kok! I’m the conductor!','Kok-kok! (That means: everybody sing!)','Kok-kok! Merry Christmas!'],{shr:.4,s:1.2});
   actor('dog',mkDog,'dog',['Woof! Zoom! Any prawns?','Woof! Special delivery!','Woof! Victory lap!','Woof! The thirteenth prawn!'],{shr:.5,s:1.15});
   actor('louise',()=>mkGull(false),'gull',['Squawk! The cog is cracked!','Squawk! It needs a push!','Squawk! He’s coming!','Squawk! No sleigh yet!'],{shr:.4});

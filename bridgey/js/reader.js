@@ -45,14 +45,14 @@ const synth=window.speechSynthesis;
 if(synth){try{synth.cancel()}catch(e){}['pagehide','beforeunload'].forEach(ev=>addEventListener(ev,()=>{try{synth.cancel()}catch(e){}}))}
 const PREF={bridgey:/ryan|thomas|daniel|arthur|george|uk english male/i,roger:/elliot|oliver|ethan|rishi|guy/i,pudding:/noah|aaron|thomas|fred|ralph/i,
   witch:/libby|serena|martha|kate|hollie|abbi/i,keith:/maisie|alfie|bella|fiona|moira|karen/i,dog:/ethan|alfie|maisie|samantha|aria|guy/i,
-  cat:/bella|olivia|sonia|tessa|stephanie/i,gull:/hollie|abbi|olivia|sonia|jenny/i,person:/thomas|ryan|daniel|oliver/i,ben:/guy|ryan|elliot|alfie|tom|rishi/i,joanna:/hollie|libby|sonia|serena|kate|olivia|female/i};
+  cat:/bella|olivia|sonia|tessa|stephanie/i,gull:/hollie|abbi|olivia|sonia|jenny/i,person:/thomas|ryan|daniel|oliver/i,ben:/guy|ryan|elliot|alfie|tom|rishi/i,freya:/hollie|libby|olivia|sonia|aria|female/i,ted:/alfie|maisie|ryan|oliver|samantha/i,squirrel:/maisie|aria|samantha|bella|jenny/i,joanna:/hollie|libby|sonia|serena|kate|olivia|female/i};
 const NOVELTY=/zarvox|trinoids|bad news|good news|bells|boing|bubbles|cellos|whisper|wobble|albert|jester|organ|superstar|ralph|fred|junior|grandpa|grandma|rocko|eddy|flo|reed|sandy|shelley/i;
 const QUALITY=/natural|neural|online|premium|enhanced|google/i;
 let vmap={};
-const NAMES={bridgey:'Lord Bridgey',roger:'Bishop Roger',pudding:'Bishop Pudding',keith:'Keith',dog:'Super Dog',gull:'Louise the seagull',person:'Soldiers & priests',ben:'Ben the Roman',joanna:'Joanna the bard'};
-const SAMPLE={bridgey:'Hello! I am Lord Bridgey!',roger:'I love building things!',pudding:'Zzz… is that a prawn sandwich?',witch:'Prawns and bread and sauce so pink!',keith:'Kok-kok! I am Keith the pheasant!',dog:'Woof! Super Dog to the rescue!',cat:'Mrrow! Pink sauce!',gull:'Squawk! I am Louise! Free prawns!',person:'Your trumpets are too loud!',ben:'Ouch! Who put that there?',joanna:'Twelve prawns, a dog, a pheasant too!'};
-const PV={bridgey:[.85,.9],roger:[1,.95],pudding:[.8,.85],witch:[1.15,.9],keith:[1.3,1.05],dog:[1.2,1.05],cat:[1.35,1],gull:[1.3,1.1],person:[.95,.95],ben:[.9,1.05],joanna:[1.1,.95],squirrel:[1.5,1.1]};
-const WIDE={bridgey:.65,roger:1,pudding:.5,witch:1.45,keith:1.8,dog:1.35,cat:1.95,gull:1.65,person:.85,ben:.75,joanna:1.25};
+const NAMES={bridgey:'Lord Bridgey',roger:'Bishop Roger',pudding:'Bishop Pudding',keith:'Keith',dog:'Super Dog',gull:'Louise the seagull',person:'Soldiers',ben:'Ben the Roman',joanna:'Joanna the bard',freya:'Freya the squirrel',ted:'Ted the squirrel',squirrel:'Choir squirrels'};
+const SAMPLE={bridgey:'Hello! I am Lord Bridgey!',roger:'I love building things!',pudding:'Zzz… is that a prawn sandwich?',witch:'Prawns and bread and sauce so pink!',keith:'Kok-kok! I am Keith the pheasant!',dog:'Woof! Super Dog to the rescue!',cat:'Mrrow! Pink sauce!',gull:'Squawk! I am Louise! Free prawns!',person:'Your trumpets are too loud!',ben:'Ouch! Who put that there?',joanna:'Twelve prawns, a dog, a pheasant too!',freya:'Squeak! Paintings for everyone!',ted:'Squeak! Who wants a brick?',squirrel:'La la laaa! Every carol, in tune!'};
+const PV={bridgey:[.85,.9],roger:[1,.95],pudding:[.8,.85],witch:[1.15,.9],keith:[1.3,1.05],dog:[1.2,1.05],cat:[1.35,1],gull:[1.3,1.1],person:[.95,.95],ben:[.9,1.05],joanna:[1.1,.95],squirrel:[1.5,1.1],freya:[1.55,1.1],ted:[1.4,1.05]};
+const WIDE={bridgey:.65,roger:1,pudding:.5,witch:1.45,keith:1.8,dog:1.35,cat:1.95,gull:1.65,person:.85,ben:.75,joanna:1.25,freya:1.9,ted:1.6,squirrel:1.75};
 let chosen={};try{chosen=JSON.parse(localStorage.getItem('bridgey-voices')||'{}')||{}}catch(e){}
 function pickVoices(){if(!synth)return;const raw=synth.getVoices();const all=raw.filter(v=>!NOVELTY.test(v.name));const en=all.filter(v=>/^en/i.test(v.lang));const pool=en.length?en:(all.length?all:raw);vmap={};const used=new Set();
   const score=(v,c)=>(QUALITY.test(v.name)?4:0)+(PREF[c].test(v.name)?3:0)+(/en[-_]GB/i.test(v.lang)?1:0)-(used.has(v.name)?10:0);
