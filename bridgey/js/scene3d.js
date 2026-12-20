@@ -260,7 +260,7 @@ function init3D(){
         /* the secret cheese: a small box with a cheese wedge on top */
     {const cg=crate(2.7,0,-1.7,-.25,1.7,1.1,1.15,['LORD BRIDGEY\'S','SECRET CHEESE','SUPPLY  (SHH!)'],'#ffe38a','#7a4a10');
      const ch=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,.34,3),lam('#ffd84a'));ch.rotation.z=Math.PI/2;ch.rotation.y=.3;ch.position.set(.2,1.28,0);cg.add(ch);
-     const lk=G();lk.position.set(.58,.34,1.15/2+.12);cg.add(lk);
+     const lk=G();lk.position.set(.76,.5,1.15/2+.1);lk.scale.setScalar(.55);cg.add(lk);
      const lb=new THREE.Mesh(new THREE.BoxGeometry(.62,.52,.2),lam('#d8b030'));lk.add(lb);
      const sh=new THREE.Mesh(new THREE.TorusGeometry(.2,.06,8,16,Math.PI),lam('#9aa4ad'));sh.position.y=.26;lk.add(sh);
      const kh=new THREE.Mesh(new THREE.CircleGeometry(.07,10),new THREE.MeshBasicMaterial({color:'#2b2233'}));kh.position.set(0,-.02,.11);lk.add(kh)}
