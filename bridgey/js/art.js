@@ -319,8 +319,7 @@ town:()=>sky('day')+snow(14)+snowGround(222)+
   `<g transform="translate(96 0)"><line x1="0" y1="140" x2="0" y2="226" stroke="${K}" stroke-width="4"/><rect x="-12" y="136" width="24" height="9" fill="#ffe27a" ${OL2}/></g>`+
   ben(80,254,.82,{bonk:true,say:'Ouch! Who put that there?'})+
   gull(166,86,1.4,{cls:'bob',say:'Squawk! Fourteen chimneys. All present!'})+
-  bard(250,254,.9,{say:'What rhymes with prawn? Yawn? Dawn? Cornflakes?'})+
-  witch(332,254,.82,{smile:true,wave:true,say:'Hello, Salisbury! Sparkly wave!'}),
+  bard(250,254,.9,{say:'What rhymes with prawn? Yawn? Dawn? Cornflakes?'}),
 
 party:()=>nightSky()+snow(10)+cathedralNight(200,210,.6)+snowGround(212)+
   `<path d="M-10 78 Q60 112 130 82 T270 82 T410 78" fill="none" stroke="${K}" stroke-width="2.5"/>`+
@@ -331,7 +330,6 @@ party:()=>nightSky()+snow(10)+cathedralNight(200,210,.6)+snowGround(212)+
   keith(188,256,.7,{say:'Kok-kok! One, two, three!',cls:'bob'})+
   pudding(258,256,.72,{sleepy:true,say:'Zzz… lovely waltz… zzz…'})+
   ben(318,256,.74,{bonk:true,say:'Ouch! Who put that there?'})+
-  witch(372,256,.66,{smile:true,wave:true,say:'More sparkles!'})+
   gull(300,60,1,{cls:'bob',say:'Squawk! Loop-the-loop!'}),
 
 sandwich:()=>`<rect width="400" height="260" fill="#f6e3ae"/><rect x="-10" y="168" width="420" height="100" fill="url(#check)" ${OL}/>`+plate(210,214,118)+
@@ -352,7 +350,7 @@ louise:()=>nightSky()+snow(16)+cloud(110,80,.6,3)+cathedralNight(140,240,.55)+sn
   bubble(150,20,'No sleigh yet!',240,90),
 cook:()=>`<rect width="400" height="260" fill="#f6e3ae"/><rect x="40" y="30" width="80" height="64" rx="6" fill="#c9dcec" ${OL}/>${snow(6)}<rect x="-10" y="176" width="420" height="90" fill="#a7754e" ${OL}/>`+
   mincepies(130,196,1.1)+cracker(250,186,1,'#d62f3a',-10)+cracker(300,200,1,'#2f6fd0',8)+cracker(340,176,.9,'#3fa65a',-4)+
-  person(60,256,1,{kind:'priest',say:'Mince pies and crackers for everyone!'})+cat(370,256,.9,{say:'Mrrow! Is that sauce?'}),
+  person(60,256,1,{kind:'priest',say:'Mince pies and crackers for everyone!'}),
 birdbishop:()=>`<rect width="400" height="260" fill="#ddd3c1"/><rect x="-10" y="215" width="420" height="50" fill="#9a8a72" ${OL}/>`+
   pudding(110,252,1.35,{sleepy:true,say:'Your mitre, Bishop Keith!'})+keith(270,252,1.5,{say:'Kok-kok! I’m the Bird Bishop!'})+mitre(270+19*1.5,252-56*1.5,1.5)+
   sfx(270,40,'BIRD BISHOP!',28,-4,'#ffd84a'),
@@ -394,16 +392,16 @@ feast:()=>`<rect width="400" height="260" fill="#f6e3ae"/>${holly(40,30,1.6)}${h
   dog(330,256,.85,{say:'Woof! The thirteenth prawn!'})+jumper(330,256,.85)+prawn(372,214,1,0),
 crackers:()=>`<rect width="400" height="260" fill="#f6e3ae"/><rect x="-10" y="200" width="420" height="70" fill="#a7754e" ${OL}/>`+
   bridgey(90,254,1.05,{say:'BANG! Ooh, a paper hat!'})+cracker(160,150,1.1,'#d62f3a',-6)+ben(240,254,.9,{say:'A crown for my helmet!'})+paperCrown(240,254-126*.9,.9,'#9dff7a')+
-  cat(350,256,1,{sauce:true,say:'Mrrow! Pink sauce AGAIN!'})+sfx(160,110,'BANG!',32,-8,'#ffd84a','pulse'),
+  sfx(160,110,'BANG!',32,-8,'#ffd84a','pulse'),
 carol:()=>nightSky()+snow(16)+tree(330,234,.8)+snowGround(222)+bard(160,252,1.25,{say:'Snow on the spire and frost on the hill!'})+
-  keith(250,252,.9,{say:'Kok-kok! Kok-kok!',cls:'bob'})+notes(190,120)+witch(60,254,.8,{smile:true,say:'Lovely!'}),
+  keith(250,252,.9,{say:'Kok-kok! Kok-kok!',cls:'bob'})+notes(190,120),
 night:()=>`<rect width="400" height="260" fill="#2b2f57"/><rect x="40" y="30" width="90" height="80" rx="4" fill="url(#night)" ${OL}/>${snow(5)}<path d="M85 30 V110 M40 70 H130" stroke="${K}" stroke-width="3"/>`+
   `<rect x="110" y="112" width="180" height="80" rx="10" fill="#8a5a34" ${OL}/><ellipse cx="200" cy="150" rx="46" ry="16" fill="#fff" ${OL}/>`+
   bridgey(200,232,1.15,{mode:'asleep',nightcap:true,say:'honk… shoo…'})+`<path d="M86 166 Q200 150 314 166 L326 262 L74 262 Z" fill="#d62f3a" ${OL}/>`+holly(200,200,1.2)+
-  cat(345,252,.9,{whisk:true,asleep:true,say:'(my whiskers are wobbling!)'})+`<g class="alt1">${sfx(300,96,'honk…',18,-6,'#bfe6f6')}</g><g class="alt2">${sfx(300,96,'shoo…',18,4,'#bfe6f6')}</g>`,
+  `<g class="alt1">${sfx(300,96,'honk…',18,-6,'#bfe6f6')}</g><g class="alt2">${sfx(300,96,'shoo…',18,4,'#bfe6f6')}</g>`,
 message:()=>nightSky()+snow(18)+cathedralNight(200,206,.55)+snowGround(212)+tree(200,236,.7)+
   [30,100,170,230,300,370].map((x,i)=>lanternGlow(x,[96,104,92,92,104,96][i])).join('')+
-  roger(60,256,.66,{say:'Merry Christmas!'})+witch(125,256,.62,{smile:true,wave:true,say:'Merry Christmas!'})+bridgey(200,258,.85,{mode:'wide',cls:'bob',say:'Merry Christmas, everybody!'})+dog(276,256,.6,{cls:'bob',say:'Woof! Together!'})+jumper(276,256,.6)+ben(340,256,.7,{say:'Merry Christmas!'})+
+  roger(60,256,.66,{say:'Merry Christmas!'})+bridgey(200,258,.85,{mode:'wide',cls:'bob',say:'Merry Christmas, everybody!'})+dog(276,256,.6,{cls:'bob',say:'Woof! Together!'})+jumper(276,256,.6)+ben(340,256,.7,{say:'Merry Christmas!'})+
   sfx(200,40,'Together!',26,-3,'#ffd84a','pulse'),
 end:()=>nightSky()+snow(20)+cathedralNight(200,214,.85)+snowGround(214)+tree(60,240,.6)+tree(340,240,.6)+sfx(200,48,'THE END',38,-4,'#ffd84a')+sfx(200,90,'Merry Christmas!',20,0,'#fff')
 };

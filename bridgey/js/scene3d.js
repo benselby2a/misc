@@ -248,7 +248,7 @@ function init3D(){
       plane(g,labTex(lines,bg,fg),.6,.4,0,.48,.5);g.position.set(x,y,z);g.rotation.y=ry;SK.add(g);return g};
     /* back pile (against the wall, left) */
     crate(-4.6,0,-3.7,.15,1.3,.9,.9,['PRAWN','CAVIAR','(VERY SMALL)'],'#fff3d2','#d62f3a');
-    crate(-3.2,0,-3.8,-.1,1.3,.9,.9,['PRAWN STEAKS','(HATS INCLUDED)'],'#fde4e4','#b01e2a');
+    crate(-3.2,0,-3.8,-.1,1.3,.9,.9,['PRAWN RIB-EYE','STEAKS'],'#fde4e4','#b01e2a');
     sack(-1.9,0,-3.7,.2,['PRAWN','CRACKERS'],'#fff3d2','#d62f3a');
     sack(-2.6,.95,-3.8,.1,['EXTRA','CRUNCHY'],'#ffe9a8','#8a4a24',.95);
     sack(-4.0,.95,-3.7,-.3,['PRAWN TOAST','(MOSTLY TOAST)'],'#e8f2d0','#3a6a2a',.95);
@@ -345,10 +345,10 @@ function init3D(){
    plate(1.2);{const jm=new THREE.MeshToonMaterial({color:'#cfe9f2',transparent:true,opacity:.5,gradientMap:gm});const jar=put(FOODS,cylG(.42,.42,.8,jm,18),1.2,.47,0);jar.userData.noInk=true;
     for(let k=0;k<70;k++){const a=k*2.4,r=Math.sqrt(k/70)*.34,y=.14+(k%7)*.09;put(FOODS,sphG(.06,L('#ff8aa6'),6,5),1.2+Math.cos(a)*r,y,Math.sin(a)*r)}
     put(FOODS,cylG(.44,.44,.14,L('#d8b030'),18),1.2,.94,0);FOODS.userData.cav=1}
-   /* prawn steaks: thick brown steaks, each wearing a little pink prawn hat */
+   /* prawn steaks: thick brown steaks, plain thick steaks */
    plate(3.6);[[-.28,-.2],[.3,.15]].forEach(([dx,dz],k)=>{const st=put(FOODS,sphG(.5,L('#a8683a'),14,8),3.6+dx,.28,dz);st.scale.set(1,.45,.8);st.rotation.y=k*1.1;
      for(let g=-1;g<=1;g++)put(FOODS,boxG(.7,.02,.07,L('#4b2a14')),3.6+dx,.5,dz+g*.2).rotation.y=k*1.1;
-     const hat=put(FOODS,new THREE.Mesh(new THREE.TorusGeometry(.17,.07,8,14,Math.PI*1.3),L('#f08a74')),3.6+dx,.6,dz);hat.rotation.set(Math.PI/2,0,k)});
+     });
    inkAll(FOODS,.03)}
   { /* more store-room stock: cheese wheel, mouse-sized cheese, ginger pie and two labelled barrels */
     const X=opt('storeextra',G(),HALL);
@@ -733,22 +733,22 @@ function init3D(){
 
   /* what each character says when tapped, written for each page so nothing from another scene leaks in */
   const GRP={bridgey:'bridgey',bridgeyW:'bridgey',bridgeyS:'bridgey',bridgeyZ:'bridgey',bridgeyC:'bridgey',puddingZ:'pudding',puddingA:'pudding',keith:'keith',keithM:'keith',louise:'gull',louiseS:'gull',joanna:'bard',cook:'person',pr1:'person',pr2:'person',pr3:'person',pr4:'person',sqF:'sqF',sqT:'sqT',sq1:'sq1',sq2:'sq2',sq3:'sq3',sq4:'sq4',sol1:'person',sol2:'person',benC:'ben',catS:'cat',catZ:'cat'};
-  const NEUTRAL={bridgey:['I am Lord Bridgey!'],roger:['Merry Christmas!'],pudding:['Zzz…'],keith:['Kok-kok!'],dog:['Woof! Woof!'],gull:['Squawk!'],ben:['Ouch! Who put that there?'],bard:['La la la!'],witch:['Sparkly wave!'],cat:['Mrrow!'],person:['Merry Christmas!']};
+  const NEUTRAL={bridgey:['I am Lord Bridgey!'],roger:['Merry Christmas!'],pudding:['Zzz…'],keith:['Kok-kok!'],dog:['Woof! Woof!'],gull:['Squawk!'],ben:['Ouch! Who put that there?'],bard:['La la la!'],person:['Merry Christmas!']};
   Object.values(actors).forEach(a=>{const u=a.userData,g=GRP[u.key]||u.key;if(NEUTRAL[g])u.def=NEUTRAL[g];if(u.ch&&NEUTRAL[u.ch])u.def=NEUTRAL[u.ch];u.lines=u.def});
   const PRAWN_CAROLS=[['sqF','We three prawns of Orient are, bearing sauce from near and far!'],['sqT','Silent night, prawny night, all is pink and all is bright!'],['sq1','Ding dong merrily on high, a prawn sandwich in the sky!'],['sq2','Away in a manger, just prawns in the hay!'],['sq3','Jingle prawns, jingle prawns, jingle all the way!'],['sq4','Deck the halls with prawn crackers, fa la la la la!']];
   const SAY={
     cover:{bridgey:['I am Lord Bridgey!'],dog:['Woof! Look at my jumper!'],keith:['Kok-kok! Merry Christmas!']},
     snowfall:{bridgey:['Good morning Salisbury!','The biggest Christmas feast EVER!']},
     court:{bridgey:['Good morning Salisbury!'],roger:['Just one more brick…'],pudding:['Zzzzz… amen… zzzzz…'],keith:['Kok-kok! I’m Keith!'],dog:['Woof! Zoom! Any prawns?']},
-    town:{ben:['Ouch! Who put that there?'],gull:['Squawk! Fourteen chimneys. All present!'],bard:['What rhymes with prawn? Yawn? Dawn? Cornflakes?'],witch:['Hello, Salisbury! Sparkly wave!']},
+    town:{ben:['Ouch! Who put that there?'],gull:['Squawk! Fourteen chimneys. All present!'],bard:['What rhymes with prawn? Yawn? Dawn? Cornflakes?']},
     sandwich:{bridgey:['Turkey is for peasants!','Twelve prawns, holly and extra sauce!'],person:['We’re having prawns!']},
     tree:{ben:['The star is on! Ouch!'],roger:['The biggest tree in Salisbury!']},
     choir:{keith:['Kok-kok! (That means: everybody sing!)'],sqF:[PRAWN_CAROLS[0][1]],sqT:[PRAWN_CAROLS[1][1]],sq1:[PRAWN_CAROLS[2][1]],sq2:[PRAWN_CAROLS[3][1]],sq3:[PRAWN_CAROLS[4][1]],sq4:[PRAWN_CAROLS[5][1]],ben:['LA LA LAAA! (very wrong, very loud)']},
     verses:{bard:['What rhymes with prawn? Yawn? Dawn? Cornflakes?','Only eleven verses!'],bridgey:['Only eleven?']},
     louise:{gull:['Squawk! No sleigh yet!','Squawk! Chief Sleigh Spotter on duty!']},
-    store:{bridgey:['Not a turkey in sight!'],roger:['Prawns wearing hats?'],bard:['Very small prawn eggs!']},
-    grizelda:{witch:['Mulled apple juice! And a jumper!'],pudding:['This tastes suspiciously of prawns.'],person:['Mince pies for everyone!'],cat:['Mrrow! Is that sauce?']},
-    cook:{person:['Mince pies and crackers for everyone!'],cat:['Mrrow! Is that sauce?']},
+    store:{bridgey:['Not a turkey in sight!'],roger:['Prawn Rib-eye Steaks!'],bard:['Very small prawn eggs!']},
+    grizelda:{witch:['Mulled apple juice! And a jumper!'],pudding:['This tastes suspiciously of prawns.'],person:['Mince pies for everyone!'],},
+    cook:{person:['Mince pies and crackers for everyone!'],},
     clock:{bard:['One of the oldest clocks in the world!'],bridgey:['The great clock never goes wrong!'],roger:['Look at all those cogs!']},
     birdbishop:{pudding:['Your mitre, Bishop Keith!'],keith:['Kok-kok! I’m the Bird Bishop!']},
     eve:{bridgey:['Nearly midnight!'],dog:['Woof! Look at my new jumper!'],keith:['Kok-kok! Listen for the clock!'],person:['Nearly midnight!']},
@@ -762,12 +762,12 @@ function init3D(){
     bonk:{ben:['Ouch!'],person:['Mind your head, Ben!']},
     midnight:{ben:['Ouch! Who put that there? Brilliant!'],bridgey:['It’s CHRISTMAS!'],roger:['Merry Christmas!'],dog:['Woof! Merry Christmas!'],person:['Hooray!'],gull:['Squawk! Merry Christmas!']},
     sleigh:{gull:['Squawk! Look! He’s coming!'],bridgey:['Hooray! He’s here!'],ben:['Hooray!'],dog:['Woof! Woof! Hooray!']},
-    party:{bard:['There was snow on the spire and a frost on the hill!'],bridgey:['Everybody dance!'],dog:['Woof! Victory lap!'],keith:['Kok-kok! One, two, three!'],pudding:['Zzz… lovely waltz… zzz…'],ben:['Ouch! Who put that there?'],witch:['More sparkles!'],gull:['Squawk! Loop-the-loop!']},
-    feast:{cat:['Mrrow! Pink sauce AGAIN!'],bridgey:['Have a slice! BANG!'],dog:['Woof! The thirteenth prawn!'],gull:['Squawk! Pass the prawns!'],person:['What a feast!'],ben:['Delicious!'],bard:['What rhymes with feast? Yeast?'],roger:['Pass the sauce, please!'],witch:['Delicious!'],pudding:['Zzz… is that a prawn?'],cat:['Mrrow! Pink sauce!']},
-    crackers:{bridgey:['BANG! Ooh, a paper hat!'],ben:['A crown for my helmet!'],cat:['Mrrow! Pink sauce AGAIN!']},
-    carol:{bard:['Snow on the spire and frost on the hill!'],keith:['Kok-kok! Kok-kok!'],witch:['Lovely!']},
-    message:{bridgey:['Merry Christmas, everybody!'],dog:['Woof! Together!'],roger:['What a team!'],witch:['Lovely!'],ben:['Merry Christmas!'],bard:['A carol for everyone!'],keith:['Kok-kok! Merry Christmas!'],pudding:['Zzz… lovely…']},
-    night:{bridgey:['honk… shoo…'],cat:['(my whiskers are wobbling!)']},
+    party:{bard:['There was snow on the spire and a frost on the hill!'],bridgey:['Everybody dance!'],dog:['Woof! Victory lap!'],keith:['Kok-kok! One, two, three!'],pudding:['Zzz… lovely waltz… zzz…'],ben:['Ouch! Who put that there?'],gull:['Squawk! Loop-the-loop!']},
+    feast:{bridgey:['Have a slice! BANG!'],dog:['Woof! The thirteenth prawn!'],gull:['Squawk! Pass the prawns!'],person:['What a feast!'],ben:['Delicious!'],bard:['What rhymes with feast? Yeast?'],roger:['Pass the sauce, please!'],pudding:['Zzz… is that a prawn?'],},
+    crackers:{bridgey:['BANG! Ooh, a paper hat!'],ben:['A crown for my helmet!'],},
+    carol:{bard:['Snow on the spire and frost on the hill!'],keith:['Kok-kok! Kok-kok!']},
+    message:{bridgey:['Merry Christmas, everybody!'],dog:['Woof! Together!'],roger:['What a team!'],ben:['Merry Christmas!'],bard:['A carol for everyone!'],keith:['Kok-kok! Merry Christmas!'],pudding:['Zzz… lovely…']},
+    night:{bridgey:['honk… shoo…'],},
     end:{}
   };
 
@@ -811,7 +811,7 @@ function init3D(){
     cover:{set:'square',env:'night',snow:.75,show:['coverdrift'],cover0:0,path:orb(0,3.0,7.2,4.0,.06,.18,2.7),
       act:t=>{hp(at('bridgeyS',0,0,3.4),t,2,.06);hp(at('dog',2.1,0,4.9,.95),t,4,.1);hp(at('keithM',-2.1,0,4.8,.9),t,3,.05,1);
         hp(at('roger',-3.3,0,2.9,.9),t,2.5,.05,.5);hp(at('joanna',3.2,0,3.0,.85),t,2.2,.05,1.2);
-        hp(at('witch',-2.0,0,1.2,.85),t,2.6,.06,.8);hp(at('puddingZ',2.0,0,1.2,.85),t,2,.03,2);hp(at('ben',-.9,0,-.4,.85),t,2.4,.05,1.7);hp(at('louiseS',.2,0,6.2,.55),t,3,.06,.3)},
+        hp(at('puddingZ',2.0,0,1.2,.85),t,2,.03,2);hp(at('ben',-.9,0,-.4,.85),t,2.4,.05,1.7);hp(at('louiseS',.2,0,6.2,.55),t,3,.06,.3)},
       once:[[1.2,()=>pop('MERRY CHRISTMAS!','#ffd84a',[.2,5,1],3.2,1.9)]]},
     snowfall:{set:'square',env:'snowy',snow:.7,show:['snowtrail'],cam:V(2.2,2.5,9.4),tgt:V(0,3,-5),
       act:t=>{const k=ease(t/12),bx=-4.5+6.2*k;hp(at('bridgey',bx,0,3.4),t,k<1?5:2,.07)},
@@ -824,7 +824,7 @@ function init3D(){
     town:{set:'square',env:'day',snow:.5,
       path:t=>{const k=ease(t/9);return{cam:V(-2+k*4.5,1.7,7.6),tgt:V(-1.2+k*4.5,2.1,0)}},
       act:t=>{const k=ease(t/3),x=-4.8+3.3*k+(t>3?Math.min((t-3)*.5,1.6):0);hp(at('ben',x,0,.8),t,t<3?4:2,.07);look('ben',t>3.1);
-        hp(at('louiseS',3.2,3.8-.7,-6.2),t,2,.04);at('joanna',1.4+Math.sin(t*.5)*.8,0,1.8);at('witch',6.2,0,1.2)},
+        hp(at('louiseS',3.2,3.8-.7,-6.2),t,2,.04);at('joanna',1.4+Math.sin(t*.5)*.8,0,1.8)},
       once:[[3.05,()=>pop('BONK!','#ffd84a',[-1.6,2.8,.8],1.8,1.4)]]},
     tree:{set:'square',env:'day',snow:.5,cam:V(5,1.6,8.4),tgt:V(6,4.2,-1.5),
       act:t=>{hp(at('ben',8.8,0,1.6),t,t<2?3:2,.06);look('ben',t>3.4);hp(at('roger',2.4,0,2.2),t,3,.05);
@@ -840,7 +840,7 @@ function init3D(){
     store:{set:'hall',env:'hall',show:['table','foods','storeextra'],
       path:t=>{const k=ease(t/6);return{cam:V(-1.5+3*k,4.4,6.6),tgt:V(0,1.4,-2.2)}},
       act:t=>{hp(at('bridgey',-4.3,0,1),t,2,.04);hp(at('roger',0,0,1.4),t,2,.04,1);hp(at('joanna',4.3,0,1,1.1),t,2,.04,.5)},
-      every:[[1.6,n=>pop(['Prawn crackers x42','Prawn toast x900','Prawn caviar!','Prawn steaks?!'][n%4],['#ffd84a','#f29bb0','#fff','#ff9b73'][n%4],[-3+(n*1.9)%6,4.6,-2.2],2.6,1.4)]]},
+      every:[[1.6,n=>pop(['Prawn crackers x42','Prawn toast x900','Prawn caviar!','Prawn Rib-eye Steaks?!'][n%4],['#ffd84a','#f29bb0','#fff','#ff9b73'][n%4],[-3+(n*1.9)%6,4.6,-2.2],2.6,1.4)]]},
     grizelda:{set:'square',env:'dusk',snow:.4,show:['cauldron'],cam:V(0,1.9,6.6),tgt:V(0,1.5,.6),
       act:t=>{hp(at('witch',-2.8,0,.8),t,3,.05);at('puddingA',3.0,0,.6);hp(at('joanna',1.1,0,2.5,.9),t,2,.04);at('cat',-.7,0,2.7,.95)},
       once:[[2.4,()=>pop('Suspiciously prawny…','#ffd84a',[1.6,3.6,.4],2.8,1.2)]]},
@@ -848,7 +848,7 @@ function init3D(){
       path:t=>{const e=ease(t/8);return{cam:V(0,2.4+6.5*e,9.5-1.5*e),tgt:V(0,3+5.5*e,-4-8*e)}},
       act:t=>{const L=[['sol1',-7,1.6],['pr1',-5.2,.8],['sol2',-3.4,1.6],['pr4',3.4,1.6],['pr2',5.2,.8],['pr3',7,1.6]];
         L.forEach(([k,x,z],i)=>{hp(at(k,x,0,z,.9),t,2,.03,i);lanterns[i].position.set(x+.55,1.15,z+.2);lanterns[i].visible=true});
-        hp(at('bridgey',0,0,2.8),t,2,.04);hp(at('dog',-2,0,3.3),t,4,.08);hp(at('keithM',2.4,0,3.1),t,3,.05);hp(at('witch',-3.7,0,4.2),t,3,.05,1)}},
+        hp(at('bridgey',0,0,2.8),t,2,.04);hp(at('dog',-2,0,3.3),t,4,.08);hp(at('keithM',2.4,0,3.1),t,3,.05);hp(at('joanna',-3.7,0,4.2),t,3,.05,1)}},
     panic:{set:'square',env:'night',snow:.8,show:['pieTable','dropLantern'],
       path:t=>{const e=ease(t/4);return{cam:V(0,2.6+1.4*e,6+6*e),tgt:V(0,1.8+2.4*e,-.8)}},
       act:t=>{hp(at('roger',-2.8,0,.8),t,t<2?10:2,t<2?.1:.02);const b=at('ben',3.8,0,.4);look('ben',false);
@@ -863,7 +863,7 @@ function init3D(){
     party:{set:'square',env:'night',snow:.7,show:['strings'],confetti:true,path:orb(0,-1,10.5,3.4,.55,.3,2.6),
       act:t=>{hp(at('bridgey',-1.6,0,2.2),t,4,.18);const[x,z]=lap(t,1.8,5,2.4,.5);hp(at('dog',x,0,z),t,10,.15);hp(at('keithM',2.4,0,1.6),t,3,.1,1);
         const pu=at('puddingZ',-3.4+Math.sin(t*.8)*.8,0,.4);pu.material.rotation=Math.sin(t*1.6)*.14;
-        hp(at('ben',5.4,0,1.4),t,2.5,.06);look('ben',(t%4)>3);hp(at('witch',-6,0,1),t,3,.1,2);hp(at('joanna',3.4,0,2.6,1.1),t,2,.05);
+        hp(at('ben',5.4,0,1.4),t,2.5,.06);look('ben',(t%4)>3);hp(at('joanna',3.4,0,2.6,1.1),t,2,.05);
         const a=t*2.2;const lo=at('louise',-1+Math.sin(t*.5)*4+Math.cos(a)*1.1,6.4+Math.sin(a)*1.1,-3,1,{noSh:true});lo.material.rotation=a},
       every:[[4,()=>pop('BONK!','#ffd84a',[5.4,2.8,1.4],1.4,1.3)]]},
     carol:{set:'square',env:'night',snow:.8,show:['strings'],cam:V(3.4,2.6,9),tgt:V(3,2.4,-2),
@@ -871,7 +871,7 @@ function init3D(){
       every:[[1.3,n=>pop('♪',n%2?'#ffd84a':'#fff',[3.6+(n%3)*.8,3.9+(n%2)*.5,.8],1.8,1.6)]]},
     message:{aurora:true,set:'square',env:'night',snow:.7,show:['strings'],
       path:t=>{const e=ease(Math.min(t,8)/8);return{cam:V(0,2.6+.5*e,11-2.8*e),tgt:V(0,2.3,-1)}},
-      act:t=>{[['roger',-5.2],['witch',-3.2],['bridgey',-1],['dog',1.2],['joanna',3.2],['ben',5.2]].forEach(([k,x],i)=>hp(at(k,x,0,.6+(i%2)*.5),t,2.4,.05,i));hp(at('keithM',-7,0,1.2),t,3,.08,1.2);hp(at('puddingZ',7,0,1.2),t,2,.04,2)},
+      act:t=>{[['roger',-5.2],['bridgey',-1],['dog',1.2],['joanna',3.2],['ben',5.2]].forEach(([k,x],i)=>hp(at(k,x,0,.6+(i%2)*.5),t,2.4,.05,i));hp(at('keithM',-7,0,1.2),t,3,.08,1.2);hp(at('puddingZ',7,0,1.2),t,2,.04,2)},
       every:[[1.8,n=>pop('♥',['#ff7ab0','#ffd84a','#fff'][n%3],[-5+(n*2.3)%10,5+(n%2)*.6,-1],1.2,1.2)]]},
     end:{aurora:true,set:'square',env:'night',snow:.8,show:['strings'],
       path:t=>{const tc=cstart==null?0:Math.max(0,t-cstart);const e=.6*ease(Math.min(1,t/9))+.4*ease(Math.min(1,tc/36));return{cam:V(0,2.4+3.4*e,8+11*e),tgt:V(0,2.2+2*e,-2-6*e)}},
@@ -894,8 +894,8 @@ function init3D(){
         if(t>1.2&&t<2.3){const k=ease((t-1.2)/1.1);at('mitre',-1.2+2.6*k,2.6-.3*k+Math.sin(k*Math.PI)*.8,-1.3,1.3,{noSh:true})}},
       once:[[2.4,()=>{pop('BIRD BISHOP!','#ffd84a',[.4,4.4,-1.4],2.6,1.6);burst(1.5,2.4,-1.2,24,GOLDS,2.4)}]]},
     feast:{set:'hall',env:'hall',show:['table','sandwich','prawn13'],cam:V(0,2.4,7.6),tgt:V(0,1.9,-2.6),
-      act:t=>{[['roger',-4.4],['witch',-2.8],['ben',2.1],['joanna',3.9],['puddingZ',5.3]].forEach(([k,x],i)=>{hp(at(k,x,.45,-4.6,k==='ben'?1:1),t,2.2,.03,i);if(k==='ben')look('ben',false)});
-        hp(at('bridgeyS',-3.4,0,.8),t,2.4,.05);hp(at('dog',3.6,0,.8),t,4,.1);hp(at('louiseS',3.0,1.62-.7,-2.0,.9),t,2.4,.03);at('cat',6.0,0,-.8)},
+      act:t=>{[['roger',-4.4],['ben',2.1],['joanna',3.9],['puddingZ',5.3]].forEach(([k,x],i)=>{hp(at(k,x,.45,-4.6,k==='ben'?1:1),t,2.2,.03,i);if(k==='ben')look('ben',false)});
+        hp(at('bridgeyS',-3.4,0,.8),t,2.4,.05);hp(at('dog',3.6,0,.8),t,4,.1);hp(at('louiseS',3.0,1.62-.7,-2.0,.9),t,2.4,.03)},
       once:[[2.2,()=>pop('A slice for everyone!','#ffd84a',[0,4.9,-2.6],2.6,1.5)],[4,()=>pop('The 13th prawn!','#f29bb0',[3.8,3.4,.5],2.6,1.3)],[6.5,()=>{pop('BANG!','#ffd84a',[0,3.9,.4],1.8,1.5);burst(0,2.4,.5,44)}]]},
     crackers:{set:'hall',env:'hall',show:['table','pull'],cam:V(0,2.6,7),tgt:V(0,1.9,-1.4),
       act:t=>{hp(at('bridgeyC',-2.6,0,.7),t,2,.05);hp(at('benC',2.6,0,.5),t,2,.05);at('catS',4.9,0,.9);
@@ -1056,10 +1056,10 @@ function init3D(){
   const spotG=new THREE.Group();spotG.visible=false;scene.add(spotG);
   {const beam=new THREE.Mesh(new THREE.CylinderGeometry(.9,2.1,12,28,1,true),new THREE.MeshBasicMaterial({color:0xfff1c0,transparent:true,opacity:.2,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));beam.position.y=6;spotG.add(beam);
    const pool=new THREE.Mesh(new THREE.CircleGeometry(2.1,32),new THREE.MeshBasicMaterial({color:0xfff1c0,transparent:true,opacity:.34,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));pool.rotation.x=-Math.PI/2;pool.position.y=.03;spotG.add(pool);spotG.userData={beam,pool}}
-  const CREDITS=[['bridgey','Lord Bridgey'],['dog','Super Dog'],['roger','Bishop Roger'],['louiseS','Louise the Gull'],['ben','Ben the Roman'],['joanna','Joanna the Bard'],['witch','Grizelda the Witch'],['keithM','Keith the Pheasant'],['puddingZ','Bishop Pudding'],['sqF','Freya the Squirrel'],['sqT','Ted the Squirrel']];
+  const CREDITS=[['bridgey','Lord Bridgey'],['dog','Super Dog'],['roger','Bishop Roger'],['louiseS','Louise the Gull'],['ben','Ben the Roman'],['joanna','Joanna the Bard'],['keithM','Keith the Pheasant'],['puddingZ','Bishop Pudding'],['sqF','Freya the Squirrel'],['sqT','Ted the Squirrel']];
   const credK=k=>k==='dog'||k==='keithM'?1.25:(k==='sqF'||k==='sqT'?1.6:1.1);
   const CR0=1.2,CRD=3.6;
-  const HI={bridgey:'Merry Christmas Salisbury!',dog:'Woof woof! Merry Christmas!',roger:'Merry Christmas! Mind the clock!',louiseS:'Squawk! Merry Christmas! Squawk!',ben:'Merry Christmas! Mind your heads!',joanna:'Merry Christmas, and a happy new year!',witch:'Merry Christmas, my dears! Hee hee!',keithM:'Kok-kok! Merry kok-kok Christmas!',puddingZ:'Zzz… merry… Christmas… zzz…',sqF:'Squeak! Merry Christmas! Paintings for everyone!',sqT:'Squeak! Merry Christmas! Who wants a brick?'};
+  const HI={bridgey:'Merry Christmas Salisbury!',dog:'Woof woof! Merry Christmas!',roger:'Merry Christmas! Mind the clock!',louiseS:'Squawk! Merry Christmas! Squawk!',ben:'Merry Christmas! Mind your heads!',joanna:'Merry Christmas, and a happy new year!',keithM:'Kok-kok! Merry kok-kok Christmas!',puddingZ:'Zzz… merry… Christmas… zzz…',sqF:'Squeak! Merry Christmas! Paintings for everyone!',sqT:'Squeak! Merry Christmas! Who wants a brick?'};
   function creditAct(t0){lastT=t0;dimEl.style.opacity=(cstart==null?(again?1:0):Math.min(1,(t0-cstart)/2.5)).toFixed(3);
     const showBtn=cstart==null&&t0>3.5&&!posterEl.classList.contains('on')||cstart==null&&again;
     beginBtn.classList.toggle('on',!!showBtn);
