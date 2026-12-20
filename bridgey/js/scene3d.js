@@ -178,7 +178,7 @@ function init3D(){
     inkAll(g,.05);return g}
   [[-9,-3.5,0],[-11.8,-8.5,1],[-6.2,-10,0],[9.8,-4.5,1],[12.5,-9,0],[7.5,-10.6,1],[-15.5,-14,1],[15.5,-14.5,0],[3.4,-6.3,0],[-3.6,-7.6,1]].forEach(([x,z,r],i)=>mkHouse(x,z,r,i));
   /* lamp posts with glowing lanterns */
-  [[-6,-1.5],[-1.6,.8],[2.9,.7],[-4,-6],[1.2,-7.4],[9.5,2],[-9.5,2]].forEach(([x,z])=>{const g=G();g.position.set(x,0,z);SQ.add(g);
+  [[-6,-1.5],[-1.6,.8],[-4,-6],[1.2,-7.4],[9.5,2],[-9.5,2]].forEach(([x,z])=>{const g=G();g.position.set(x,0,z);SQ.add(g);
     put(g,cylG(.07,.09,2.0,L('#2b2233'),8),0,1,0);put(g,boxG(.34,.44,.34,new THREE.MeshBasicMaterial({color:'#ffe27a'})),0,2.12,0);put(g,coneG(.3,.22,L('#2b2233'),4),0,2.45,0).rotation.y=Math.PI/4;
     halo(g,0,2.12,0,2.0);inkAll(g,.03)});
   /* the big Christmas tree */
@@ -792,7 +792,8 @@ function init3D(){
   const look=(key,alt)=>{const u=actors[key].userData;if(u.setAlt&&u.alt!==!!alt){u.alt=!!alt;u.setAlt(!!alt)}};
   const hp=(a,t,f=3,m=.08,ph=0)=>{a.position.y+=Math.abs(Math.sin(t*f+ph))*m;return a};
   const orb=(cx,cz,r,y,amp,sp,ty)=>t=>{const a=Math.sin(t*sp)*amp;return{cam:V(cx+Math.sin(a)*r,y+Math.sin(t*sp*.7)*.35,cz+Math.cos(a)*r),tgt:V(cx,ty,cz)}};
-  const lap=(t,s=1.6,rx=5.6,rz=3,cz=-.5)=>{let x=Math.cos(t*s)*rx,z=cz+Math.sin(t*s)*rz;const dx=x-6.2,dz=z+1.5,d=Math.hypot(dx,dz);if(d<3.3){x=6.2+dx/d*3.3;z=-1.5+dz/d*3.3}return[x,z]};
+  /* a lap in front of the tree: it runs off the right edge of the picture and back round, at an even pace */
+  const lap=(t,s=1.6,rx=7,rz=1.5,cz=2.8)=>[Math.cos(t*s)*rx,cz+Math.sin(t*s)*rz];
   const ENV={
     day:{bg:'#8fd0ee',hs:'#ffffff',hg:'#a9bbd2',hi:.62,kc:'#fff4dc',ki:.5,mi:0,li:.25,wi:0,tint:'#ffffff',win:'#a9cdea',glow:0,stars:0,sun:1,moon:0,fn:34,ff:90},
     snowy:{bg:'#b9c8d8',hs:'#f4f8ff',hg:'#a8b6c8',hi:.62,kc:'#f2f4ff',ki:.35,mi:0,li:.25,wi:0,tint:'#f4f6fb',win:'#d8e4f0',glow:.2,stars:0,sun:0,moon:0,fn:20,ff:62},
@@ -872,7 +873,7 @@ function init3D(){
         hp(at('bridgey',-1.8,0,4),t,3,.1);hp(at('ben',2.6,0,3.6),t,3,.1,1);hp(at('dog',-4.4,0,4.4),t,4,.14);{const f=ease((t-5.2)/2.2);PRD.visible=t>5.2;PRD.position.set(-4.4+(1-f)*2.2,.95+(1-f)*11,4.5);PRD.rotation.z=(1-f)*5}},
       once:[[.8,()=>streak()],[2.8,()=>pop('He’s coming!','#fff',[0,8.4,-6],2.4,1.6)],[5,()=>pop('Hooray!','#ffd84a',[-.4,4.4,6],2.2,1.5)]]},
     party:{set:'square',env:'night',snow:.7,show:['strings'],confetti:true,path:orb(0,-1,10.5,3.4,.55,.3,2.6),
-      act:t=>{hp(at('bridgey',-1.6,0,2.2),t,4,.18);const[x,z]=lap(t,1.8,5,2.4,.5);hp(at('dog',x,0,z),t,10,.15);hp(at('keithM',2.4,0,1.6),t,3,.1,1);
+      act:t=>{hp(at('bridgey',-1.6,0,2.2),t,4,.18);const[x,z]=lap(t,1.4,6.5,1,3.6);hp(at('dog',x,0,z),t,10,.15);hp(at('keithM',2.4,0,1.6),t,3,.1,1);
         const pu=at('puddingZ',-3.4+Math.sin(t*.8)*.8,0,.4);pu.material.rotation=Math.sin(t*1.6)*.14;
         hp(at('ben',5.4,0,1.4),t,2.5,.06);look('ben',(t%4)>3);hp(at('joanna',3.4,0,2.6,1.1),t,2,.05);
         const a=t*2.2;const lo=at('louise',-1+Math.sin(t*.5)*4+Math.cos(a)*1.1,6.4+Math.sin(a)*1.1,-3,1,{noSh:true});lo.material.rotation=a},
