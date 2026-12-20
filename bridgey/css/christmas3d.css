@@ -230,3 +230,6 @@ body.bookmode{margin:0;padding:max(12px,env(safe-area-inset-top,0px)) max(12px,e
 .buildstamp{display:none}
 .bookmode.iscover .buildstamp{display:block;position:absolute;left:7%;bottom:5.2%;z-index:3;pointer-events:none;font:600 .62rem/1 var(--f-display,sans-serif);letter-spacing:.04em;color:rgba(244,207,107,.7);text-shadow:0 1px 0 rgba(61,14,22,.8)}
 .bookmode.iscover .tilt{display:none!important}
+
+.jump{display:none;font:inherit;font-family:var(--f-display);font-weight:800;cursor:pointer;max-width:11rem}
+.iscover .jump{display:inline-block}

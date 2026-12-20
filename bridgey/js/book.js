@@ -51,3 +51,9 @@ function restartStory(){if(turning)return;if(i===0)return;if(canTurn())turn(0,-1
 document.getElementById('restart').addEventListener('click',()=>{
   if(rdlg&&rdlg.showModal){rdlg.returnValue='';rdlg.showModal()}else if(confirm('Start the story again from the beginning?'))restartStory()});
 if(rdlg)rdlg.addEventListener('close',()=>{if(rdlg.returnValue==='yes')restartStory()});
+
+/* jump to any page from the front cover */
+(function(){const jump=document.getElementById('jump');if(!jump)return;
+  const T={snowfall:'The snow starts',court:'The castle court',sandwich:'The giant sandwich',store:'The store room',tree:'The Christmas tree',choir:'The carol choir',verses:'Eleven verses',louise:'Louise the spotter',clock:'The great clock',eve:'Christmas Eve',stop:'The clock stops',panic:'Panic!',crack:'The cracked cog',legocog:'The Lego cog',dogrun:'Super Dog runs',noreach:'Who can reach?',ladder:'Ben climbs',bonk:'BONK!',midnight:'Midnight',sleigh:'The sleigh',party:'The party',feast:'The feast',night:'Goodnight',message:'The message',end:'The end'};
+  jump.innerHTML='<option value="">Jump to page\u2026</option>'+P.map((p,n)=>n?`<option value="${n}">Page ${n} \u2013 ${T[p.s]||p.s}</option>`:'').join('');
+  jump.addEventListener('change',()=>{const n=+jump.value;jump.value='';if(!n||turning)return;if(wideMQ.matches&&!calmMQ.matches)fadeGo(n);else{i=n;render()}})})();
