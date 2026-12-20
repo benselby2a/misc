@@ -257,15 +257,15 @@ function init3D(){
     barrel(-1.0,0,-2.5,.3,['PINK','SAUCE'],'#b85a7a','#ffd6e4','#b01e5a');
     barrel(-2.0,0,-2.4,-.2,['MORE','PINK SAUCE'],'#b85a7a','#ffd6e4','#b01e5a');
     crate(-3.4,0,-2.6,.2,1.1,.75,.8,['HOLLY','(DO NOT EAT)'],'#d6f0d0','#2a6a2a');
-    sack(-4.7,0,-2.4,.5,['TURKEY','(JUST IN CASE)'],'#f3e3d0','#6a3a2a',.9);
-    /* the secret cheese: a small box with a cheese wedge on top */
-    {const cg=crate(.2,0,-2.0,-.25,1.7,1.1,1.15,['LORD BRIDGEY\'S','SECRET CHEESE','SUPPLY  (SHH!)'],'#ffe38a','#7a4a10');
+        /* the secret cheese: a small box with a cheese wedge on top */
+    {const cg=crate(2.7,0,-1.7,-.25,1.7,1.1,1.15,['LORD BRIDGEY\'S','SECRET CHEESE','SUPPLY  (SHH!)'],'#ffe38a','#7a4a10');
      const ch=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,.34,3),lam('#ffd84a'));ch.rotation.z=Math.PI/2;ch.rotation.y=.3;ch.position.set(.2,1.28,0);cg.add(ch);
      const lk=G();lk.position.set(.58,.34,1.15/2+.12);cg.add(lk);
      const lb=new THREE.Mesh(new THREE.BoxGeometry(.62,.52,.2),lam('#d8b030'));lk.add(lb);
      const sh=new THREE.Mesh(new THREE.TorusGeometry(.2,.06,8,16,Math.PI),lam('#9aa4ad'));sh.position.y=.26;lk.add(sh);
      const kh=new THREE.Mesh(new THREE.CircleGeometry(.07,10),new THREE.MeshBasicMaterial({color:'#2b2233'}));kh.position.set(0,-.02,.11);lk.add(kh)}
     crate(-5.0,0,-2.4,.35,1.2,.8,.85,['MINCE PIES','(PUDDING: HANDS OFF!)'],'#ffe9d6','#8a3a1a');
+    sack(-5.0,.8,-2.4,.35,['TURKEY','(JUST IN CASE)'],'#f3e3d0','#6a3a2a',.8);
     /* jars on top of the pile */
     [[-2.1,1.9],[-1.6,1.9]].forEach(([x,y],k)=>{const j=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.34,12),lam(k?'#f2a0b8':'#ffd84a'));j.position.set(x,y-.05,-3.2);SK.add(j)})}
   {const D=opt('drawing',G(),SQ);
@@ -903,11 +903,11 @@ function init3D(){
       every:[[1.3,n=>pop(n%2?'shoo…':'honk…','#bfe6f6',[-.6+(n%2)*.8,4.3,-3.6],1.4,1.2)]]},
     /* ---- the Tower (as built) ---- */
     clock:T({cam:V(0,3.6,8.2),tgt:V(-.2,3.8,-3),spin:1,swing:1,mount:'crack',
-      act:t=>{hp(at('bridgey',-1.6,0,.6),t,2,.08);at('roger',1.4,0,.2);hp(at('joanna',3.2,0,.8),t,2,.04)}}),
+      act:t=>{hp(at('bridgey',-1.6,0,.6),t,2,.08);at('roger',.8,0,.3);hp(at('joanna',2.3,0,1.2),t,2,.04)}}),
     stop:T({hush:true,cam:V(.4,4.4,6.4),tgt:V(-.6,4.6,-4),spin:'stop',swing:'stop',mount:'crack',act:t=>{},
       once:[[1.3,()=>pop('CLUNK.','#ffd84a',[.95,5.6,-3.6],2.2)]]}),
     crack:T({show:['sacks'],cam:V(2.4,4.5,1.4),tgt:V(.4,4.4,-4.4),mount:'crack',
-      act:t=>{const k=ease(t/2.2),a=at('louise',-3.0+3.8*k,4.4-.1*k+Math.sin(t*6)*.08,-3.3,1,{noSh:true});a.material.rotation=Math.sin(t*5)*.08;hp(at('sqF',a.position.x+.02,a.position.y+.62,a.position.z+.15,.55,{noSh:true}),t,7,.025)},
+      act:t=>{const k=ease(t/2.2),a=at('louise',-3.0+3.8*k,4.4-.1*k+Math.sin(t*6)*.08,-3.3,1,{noSh:true});a.material.rotation=Math.sin(t*5)*.08;hp(at('sqF',a.position.x-.05,a.position.y+.98,a.position.z+.15,.55,{noSh:true}),t,7,.025)},
       once:[[1.2,()=>pop('swish swish','#ffd84a',[.8,5.9,-3.2],1.8,1.2)],[2.4,()=>pop('CRACK!','#fff',[1.6,3.2,-3.6],2.2,1.2)]]}),
     legocog:{once:[[1.5,()=>{ring(-.1,1,1.5,'#ffffff',3.4,.9);burst(-.1,1,1.5,26,GOLDS,2.6)}]],every:[[.55,()=>{const W=[new THREE.Color('#fff'),new THREE.Color('#ffd84a')];burst(-.5+Math.random()*.8,.5+Math.random()*1,1.5,6,W,1.4)}]],set:'square',env:'night',snow:.9,show:['drawing'],cam:V(0,2,6.2),tgt:V(0,1.5,-3),floorLego:true,legoPos:[-.1,1,1.2],
       act:t=>{hp(at('bridgeyW',-.9,0,1.5),t,3,.06);at('roger',1.2,0,1.5);actors.sqT.userData.dir=-1;hp(at('sqT',2.5,0,1.9,1.0),t,5,.07,1);hp(at('sqF',-2.5,0,2.3,1.0),t,2.5,.04,.4);const l=lanterns[0];l.position.set(.9,.3,2.4);l.visible=true}},
