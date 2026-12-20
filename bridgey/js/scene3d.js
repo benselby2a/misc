@@ -896,8 +896,8 @@ function init3D(){
       act:t=>{hp(at('bridgey',-3.4,0,-.4),t,2,.05);hp(at('roger',3.4,0,-.4),t,2,.04,1)},
       once:[[3.2,()=>pop('PRAWNS!','#f29bb0',[0,4.6,-2.4],2.4,1.8)]]},
     choir:{set:'hall',env:'hall',cam:V(0,2.7,7.2),tgt:V(0,2.1,-2.5),
-      act:t=>{[['sqF',-4.6,-.2],['sqT',-3.5,-.2],['sq1',-2.4,-.2],['sq2',-1.3,-.2],['sq3',-.2,-.2],['sq4',.9,-.2]].forEach(([k,x,z],i)=>hp(at(k,x,0,z),t,3.5,.06,i));
-        actors.keithM.userData.dir=-1;const kk=at('keithM',2.7,0,.2,1.3);kk.position.y+=Math.abs(Math.sin(t*3))*.06;hp(at('ben',4.6,0,-.6),t,2.5,.08)},
+      act:t=>{[['sq1',-4.6,-.2],['sq2',-3.5,-.2],['sq3',-2.4,-.2],['sq4',-1.3,-.2],['sqF',1.8,1.6],['sqT',3.4,1.6]].forEach(([k,x,z],i)=>hp(at(k,x,0,z),t,3.5,.06,i));
+        actors.keithM.userData.dir=-1;const kk=at('keithM',2.6,0,-1.1,1.5);kk.position.y+=Math.abs(Math.sin(t*3))*.06;hp(at('ben',4.6,0,-.6),t,2.5,.08)},
       every:[[.9,n=>pop('♪',['#ffd84a','#fff','#ff9be0'][n%3],[-5+(n*1.7)%9,3.9+(n%2)*.5,-1.6],1.8,1.6)]]},
     cook:{set:'hall',env:'hall',show:['table','pies','crackers'],
       path:t=>{const k=ease(t/7);return{cam:V(-4+8*k,2.5,5.2),tgt:V(-4.2+8.4*k,1.9,-2.6)}},
