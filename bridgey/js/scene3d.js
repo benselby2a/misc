@@ -367,6 +367,9 @@ function init3D(){
       const w=new THREE.Mesh(new THREE.CylinderGeometry(.95,.95,.55,36,1,false,.5,Math.PI*2-.9),m);w.position.y=.28;g.add(w);
       [[.3,.1],[-.35,.3],[.1,-.45],[-.2,-.2],[.55,-.1]].forEach(([x,z])=>{const h=new THREE.Mesh(new THREE.CircleGeometry(.09,10),L('#c99a1a'));h.rotation.x=-Math.PI/2;h.position.set(x,.565,z);g.add(h)});
       const wedge=new THREE.Mesh(new THREE.CylinderGeometry(.95,.95,.55,12,1,false,-.4,.9),m);wedge.position.set(.4,.28,1.3);wedge.scale.setScalar(.8);g.add(wedge);
+      /* solid cut faces so the missing slice is not see-through */
+      const cap=(par,th)=>{const c=new THREE.Mesh(new THREE.PlaneGeometry(.95,.55),m);c.rotation.y=th-Math.PI/2;c.position.set(.475*Math.sin(th),0,.475*Math.cos(th));par.add(c)};
+      cap(w,.5);cap(w,-.4);cap(wedge,.5);cap(wedge,-.4);
       const pole=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1.0,6),L('#6b4a2a'));pole.position.set(-.5,.5,.9);g.add(pole);plane(g,labTex(['NOT','A COG!'],'#fff3b0','#d62f3a'),.8,.5,-.5,1.28,.95)}
     /* mouse-sized cheese: tiny wedges on a tiny plate, with a tiny sign */
     {const g=G();g.position.set(2.2,0,2.3);X.add(g);const pl=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.03,16),L('#dfe4ea'));pl.position.y=.02;g.add(pl);
@@ -552,6 +555,7 @@ function init3D(){
     bell3(g,W2,60,rz,rb,-6);sp3(g,6,31,rz+1.2,v.trim||T,0,-36,0);
     const arms=[-1,1].map(s=>arm3(g,s,W2*.76,-52,28,8,rb,SKN2,6));
     const hd=head3(20,SKN2,{eye:[7,-2,3],cheek:[12,8,4],mouth:['smile',10,12],closed:v.sleepy?'flat':false,glasses:v.glasses?7:0});hd.position.set(0,86,0);g.add(hd);
+    if(v.beard){const BR='#b4b1c2';sp3(hd,12,10,9,BR,0,15,fz(20,0,15)-3.5);[-1,1].forEach(s=>{sp3(hd,6,9,6,BR,s*12.5,6,fz(20,12.5,6)-4);sp3(hd,6,6,5,BR,s*7,14,fz(20,7,14)-3)})}
     if(v.sleepy)[-1,1].forEach(s=>bx3(hd,10,2,1,DK,s*7,2,fz(20,7,2)+.5,{b:true}));
     ex3(hd,[[-17,-14],[-17,-30],[-8,-42,0,-52],[8,-42,17,-30],[17,-14]],13,rb,0,0,0);
     const cr=v.trim||T;bx3(hd,3.6,28,16.5,cr,0,-32,0,{ni:true});bx3(hd,14,3.6,17.5,cr,0,-30,0,{ni:true});
@@ -704,7 +708,7 @@ function init3D(){
   actor('bridgeyS',()=>mkBridgey({sandwich:true}),'bridgey',['Twelve prawns, holly and extra sauce!','Have a slice!','Turkey is for peasants!']);
   actor('bridgeyZ',()=>mkBridgey({sleep:true}),'bridgey',['honk… shoo…','Zzz…']);
   actor('bridgeyC',()=>mkBridgey({paper:true}),'bridgey',['BANG! Ooh, a paper hat!','Two crowns are better than one!']);
-  actor('roger',()=>mkBishop({glasses:true}),'roger',['Just one more brick…','It fits exactly!','Christmas can’t come!','Merry Christmas!']);
+  actor('roger',()=>mkBishop({beard:true}),'roger',['Just one more brick…','It fits exactly!','Christmas can’t come!','Merry Christmas!']);
   actor('puddingZ',()=>mkBishop({wide:true,robe:'#7d5aa6',trim:'#f2c230',sleepy:true}),'pudding',['Zzzzz… amen… zzzzz…','Zzz… lovely waltz… zzz…','Oof! Mince pies!'],{shr:.7});
   actor('puddingA',()=>mkBishop({wide:true,robe:'#7d5aa6',trim:'#f2c230'}),'pudding',['This tastes suspiciously of prawns.','Hmm. Is that a prawn?'],{shr:.7});
   actor('keith',()=>mkKeith(false),'keith',['Kok-kok! I’m Keith!','Kok-kok! Good morning, everybody!'],{shr:.4,s:1.2});
