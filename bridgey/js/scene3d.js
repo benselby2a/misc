@@ -368,7 +368,7 @@ function init3D(){
       [[.3,.1],[-.35,.3],[.1,-.45],[-.2,-.2],[.55,-.1]].forEach(([x,z])=>{const h=new THREE.Mesh(new THREE.CircleGeometry(.09,10),L('#c99a1a'));h.rotation.x=-Math.PI/2;h.position.set(x,.565,z);g.add(h)});
       const wedge=new THREE.Mesh(new THREE.CylinderGeometry(.95,.95,.55,12,1,false,-.4,.9),m);wedge.position.set(.4,.28,1.3);wedge.scale.setScalar(.8);g.add(wedge);
       /* solid cut faces so the missing slice is not see-through */
-      const cap=(par,th)=>{const c=new THREE.Mesh(new THREE.PlaneGeometry(.95,.55),m);c.rotation.y=th-Math.PI/2;c.position.set(.475*Math.sin(th),0,.475*Math.cos(th));par.add(c)};
+      const cap=(par,th)=>{const c=new THREE.Mesh(new THREE.PlaneGeometry(.95,.55),m);c.rotation.y=th-Math.PI/2;c.position.set(.475*Math.sin(th),0,.475*Math.cos(th));c.userData.noInk=true;par.add(c)};
       cap(w,.5);cap(w,-.4);cap(wedge,.5);cap(wedge,-.4);
       const pole=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1.0,6),L('#6b4a2a'));pole.position.set(-.5,.5,.9);g.add(pole);plane(g,labTex(['NOT','A COG!'],'#fff3b0','#d62f3a'),.8,.5,-.5,1.28,.95)}
     /* mouse-sized cheese: tiny wedges on a tiny plate, with a tiny sign */
@@ -852,7 +852,7 @@ function init3D(){
     store:{set:'hall',env:'hall',show:['table','foods','storeextra','storeroom'],
       path:t=>{const k=ease(t/6);return{cam:V(-1.5+3*k,4.4,6.6),tgt:V(0,1.4,-2.2)}},
       act:t=>{hp(at('bridgey',-4.3,0,1),t,2,.04);hp(at('roger',0,0,1.4),t,2,.04,1);hp(at('joanna',4.3,0,1,1.1),t,2,.04,.5)},
-      every:[[1.6,n=>pop(['Prawn crackers x42','Prawn toast x900','Prawn caviar!','Prawn Rib-eye Steaks?!'][n%4],['#ffd84a','#f29bb0','#fff','#ff9b73'][n%4],[-3+(n*1.9)%6,4.6,-2.2],2.6,1.4)]]},
+      every:[[1.4,n=>{const F=[['Prawn crackers','#ffd84a'],['Prawn toast','#ffb347'],['Prawn caviar','#ff8aa6'],['Prawn Rib-eye Steaks','#ff9b73'],['Wheel of cheese','#ffe066'],['Mouse-sized cheese','#fff3b0'],['Sleepy Ale','#c9b8ff'],['Wet-Nose Lager','#9fd8ff'],['Prawn & ginger pie','#9be0a8']][n%9];pop(F[0],F[1],[-3+(n*1.9)%6,4.6,-2.2],2.6,1.4)}]]},
     grizelda:{set:'square',env:'dusk',snow:.4,show:['cauldron'],cam:V(0,1.9,6.6),tgt:V(0,1.5,.6),
       act:t=>{hp(at('witch',-2.8,0,.8),t,3,.05);at('puddingA',3.0,0,.6);hp(at('joanna',1.1,0,2.5,.9),t,2,.04);at('cat',-.7,0,2.7,.95)},
       once:[[2.4,()=>pop('Suspiciously prawny…','#ffd84a',[1.6,3.6,.4],2.8,1.2)]]},
@@ -1095,7 +1095,7 @@ function init3D(){
     spotG.visible=sp>0;if(sp>0){spotG.position.set(0,0,3);spotG.userData.beam.material.opacity=.2*sp;spotG.userData.pool.material.opacity=.34*sp}
     creditEl.classList.toggle('on',!!name);if(name)creditEl.lastChild.textContent=name}
   function setPage(k){
-    curKey=k;groundJump=groundJump||false;paperSparkles(k);const nx=PG[k]||PG.cover;const sw=first||nx.set!==page.set;first=false;page=nx;pt=reduce?9:0;fired=new Set();everyN=[];bongN=0;userCam=false;
+    curKey=k;polishClear();setGrade(k);groundJump=groundJump||false;paperSparkles(k);const nx=PG[k]||PG.cover;const sw=first||nx.set!==page.set;first=false;page=nx;pt=reduce?9:0;fired=new Set();everyN=[];bongN=0;userCam=false;
     Object.values(actors).forEach(a=>{const u=a.userData;a.visible=false;u.show=false;u.was=false;u.k=1;u.n=0;u.roll=0;u.dir=1;if(u.alt&&u.setAlt){u.alt=false;u.setAlt(false)}u.lines=((SAY[k]||{})[GRP[u.key]||u.key])||u.def});
     fx.splice(0).forEach(s=>scene.remove(s));
     showSet(page.set);envSet(page.env,sw);
@@ -1127,7 +1127,17 @@ function init3D(){
   /* loop */
   const clock=new THREE.Clock();let tsec=0,bornN=0;
   let _lf=performance.now(),_ema=16,_slow=0,_pr=3;
-  function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta());if(!W3.on||!page)return;if(!reduce)pt+=dt;tsec+=dt;
+  /* ---- polish: Super Dog's speed streaks, and a colour grade that cools towards midnight ---- */
+  const dogStr=[];{const sg=new THREE.BoxGeometry(1,.035,.035);for(let k=0;k<24;k++){const m=new THREE.Mesh(sg,new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:0,depthWrite:false}));m.visible=false;m.userData.life=0;scene.add(m);dogStr.push(m)}}
+  let strI=0,strT=0;function dogStreak(a,u){const m=dogStr[strI++%dogStr.length],sp=Math.hypot(u.vx,u.vz)||1,dx=u.vx/sp,dz=u.vz/sp,back=.7+Math.random()*.6,side=(Math.random()-.5)*.5;
+    m.position.set(a.position.x-dx*back-dz*side,a.position.y+.3+Math.random()*.6,a.position.z-dz*back+dx*side);m.rotation.set(0,Math.atan2(-dz,dx),0);m.scale.x=.5+Math.random()*.6;m.userData.life=.35;m.visible=true}
+  function polishTick(dt){dogStr.forEach(m=>{if(!m.visible)return;m.userData.life-=dt;m.material.opacity=Math.max(0,m.userData.life/.35*.6);if(m.userData.life<=0)m.visible=false})}
+  function polishClear(){dogStr.forEach(m=>{m.visible=false;m.userData.life=0})}
+  const grade=document.createElement('div');grade.style.cssText='position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;opacity:0;transition:opacity 1.6s ease,background-color 1.6s ease;border-radius:inherit;z-index:1';canvas.after(grade);
+  function setGrade(k){const n=P.findIndex(p=>p.s===k),mid=P.findIndex(p=>p.s==='midnight'),eve=P.findIndex(p=>p.s==='eve');let c='#ffb060',o=0;
+    if(k==='cover'||n<0)o=0;else if(n<eve){c='#ffb060';o=.22}else if(n<mid){c='#3a5cff';o=.14+.24*(n-eve)/Math.max(1,mid-1-eve)}else if(k==='night'){c='#4a64ff';o=.2}else{c='#ffc060';o=.26}
+    grade.style.backgroundColor=c;grade.style.opacity=reduce?0:o}
+  function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta());if(!W3.on||!page)return;if(!reduce)pt+=dt;tsec+=dt;polishTick(dt);
     if(envT<1){envT=Math.min(1,envT+dt/1.2);envApply(ease(envT))}
     scene.background.copy(E.bg);scene.fog.color.copy(E.bg);scene.fog.near=E.fn;scene.fog.far=E.ff;
     hemi.color.copy(E.hs);hemi.groundColor.copy(E.hg);const sf=curKey==='cover'?.74:1;hemi.intensity=E.hi*sf;key.color.copy(E.kc);key.intensity=E.ki*sf;moonL.intensity=E.mi;lamp.intensity=E.li+(page.set==='tower'?Math.sin(pt*7)*.06:0);warm.intensity=E.wi*sf;
@@ -1162,6 +1172,7 @@ function init3D(){
       const mv=Math.hypot(a.position.x-u.px,a.position.z-u.pz)/Math.max(dt,.001),vx=(a.position.x-u.px)/Math.max(dt,.001),vz=(a.position.z-u.pz)/Math.max(dt,.001);u.px=a.position.x;u.pz=a.position.z;
       const kk=Math.min(1,dt*8);u.spd+=(Math.min(mv,7)-u.spd)*kk;u.vx+=(Math.max(-9,Math.min(9,vx))-u.vx)*kk;u.vz=(u.vz||0)+(Math.max(-9,Math.min(9,vz))-(u.vz||0))*kk;
       const w=reduce?0:Math.min(1,u.spd/2.2);u.wk+=dt*(5+u.spd*1.8);
+      if(!reduce&&u.key==='dog'&&u.spd>2.4){strT+=dt;while(strT>.035){strT-=.035;dogStreak(a,u)}}
       let tgt=0;if(u.prof){if(u.spd>.7&&Math.abs(u.vx)>.3)u.dir=u.vx>0?1:-1;tgt=u.dir>0?-.6:Math.PI+.6}
       else if(!u.noFace){tgt=Math.max(-.9,Math.min(.9,Math.atan2(camera.position.x-a.position.x,camera.position.z-a.position.z)));if(u.spd>.7)tgt+=Math.sign(u.vx)*.6*Math.min(1,u.spd/2.5);}
       if(u.key==='dog'&&u.spd>1.2)tgt=Math.atan2(-u.vz,u.vx);
