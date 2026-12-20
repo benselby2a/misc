@@ -57,7 +57,7 @@ function pickVoices(){if(!synth)return;const raw=synth.getVoices();const all=raw
   Object.keys(PREF).forEach(c=>{const pick=chosen[c]&&raw.find(v=>v.name===chosen[c]);const v=pick||[...pool].sort((a,b)=>score(b,c)-score(a,c))[0];if(v){vmap[c]=v;used.add(v.name)}})}
 function speak(t,p,r,ch){
   if(!synth||!window.SpeechSynthesisUtterance)return;
-  synth.cancel();if(!Object.keys(vmap).length)pickVoices();
+  synth.cancel();pickVoices();
   const u=new SpeechSynthesisUtterance(t.replace(/[()]/g,'').replace(/([A-Za-z])\1{3,}/g,'$1$1$1'));
   const v=vmap[ch];if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';
   const shared=!v||Object.values(vmap).filter(x=>x.name===v.name).length>1;
@@ -74,6 +74,7 @@ function buildVoiceUI(){
   vnote.textContent=list.length<4?`Your browser only has ${list.length} English voice${list.length===1?'':'s'}, so characters share voices and get higher or lower pitches instead. Microsoft Edge has many more natural voices.`:`Your browser has ${list.length} English voices. Your choices are remembered on this device.`}
 vlist.addEventListener('change',e=>{const c=e.target.dataset.c;if(!c)return;if(e.target.value)chosen[c]=e.target.value;else delete chosen[c];try{localStorage.setItem('bridgey-voices',JSON.stringify(chosen))}catch(err){}pickVoices();speak(SAMPLE[c],1,1,c)});
 vlist.addEventListener('click',e=>{const c=e.target.dataset&&e.target.dataset.test;if(c)speak(SAMPLE[c],1,1,c)});
+if(synth&&synth.addEventListener)synth.addEventListener('voiceschanged',()=>{pickVoices();if(vbox.open)buildVoiceUI()});
 vbox.addEventListener('toggle',()=>{if(vbox.open)buildVoiceUI();fitText()});
 /* ---------- shrink text to fit its box ---------- */
 const capwrap0=document.querySelector('.capwrap');
