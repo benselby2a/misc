@@ -1,5 +1,18 @@
 // What the game says as you fish. The interface's own words are in text.js.
+import { weightText } from './bass.js';
 export const GAME = {
+  perfect: 'Perfect cast', big: 'Something big is behind it', refused: 'A big one turned away',
+  why: { slower: 'Too fast for it. Wind slower.', faster: 'Too slow. Keep it moving.', pause: 'It wanted a pause.', twitch: 'It wanted a twitch.', good: 'So close. Cast tight to cover and try again.', home: 'It ran out of water. Cast further, or work it slower.', snag: 'The lure caught up.' },
+  away: (w, most) => `About ${Math.round(w)} lb${most ? ', the biggest you’ve hooked and lost' : ''}.`,
+  ranks: ['Beginner', 'Off the mark', 'Angler', 'Regular', 'Lunker hunter', 'Double figures', 'Old hand', 'Legend of the Strait'],
+  // name, and how
+  goals: {
+    first: ['Off the mark', 'Land a bass'], legal: ['Over the limit', 'Land one of 42 cm or more'], five: ['Getting the hang of it', 'Land 5 bass'],
+    spots: ['Knows the Strait', 'Land one at all three spots'], lures: ['Full tackle box', 'Land one on every lure'], proper: ['A proper bass', 'Land a 5 lb bass'],
+    lunker: ['Lunker', 'Land an 8 lb bass. They only take a lure that’s worked well'], fifty: ['Part of the scenery', 'Land 50 bass'], double: ['Double figures', 'Land a 10 lb bass'],
+    ferryman: ['The Ferryman', 'Lives by the bridge. Likes a metal spoon'], telford: ['Old Telford', 'Lives by the bridge. Likes a soft sandeel'],
+    lady: ['The Grey Lady', 'Seen some dawns and evenings at the Swellies, more often by regulars. Takes off the top'],
+  },
   good: 'Good cast', short: 'Dropped short', long: 'Gone long',
   beside: { weed: 'Beside the weed', rock: 'Tight to a rock', pier: 'Tight to the pier' },
   on_: { rock: 'on the rock', pier: 'on the pier', bank: 'on dry land' }, margin: 'close to the bank', openWater: 'open water',

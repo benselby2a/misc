@@ -1,8 +1,8 @@
 // The interface: title, readouts, control faces, cards and panels. It draws; js/input.js listens to the controls.
 import { T } from './text.js';
 import { ICONS, LURE_PICS, REEL } from './icons.js';
+import { MIN_CM, LUNKER } from './ranks.js';
 
-const MIN_CM = 42, LUNKER = 8;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const clamp01 = v => Math.min(1, Math.max(0, +v || 0));
 export function pounds(lb) {
@@ -128,6 +128,8 @@ export function createUI(root) {
     if (e.target.closest('[data-teach-me]')) emit('teach');
   });
 
+  // a bar from this rank to the next. r: { name, next, at, part }
+  const rankBar = r => !r ? '' : `<div class="rank"><p><b>${esc(r.name)}</b>${r.at ? `<span>${T.next(r.next, r.at < 1 ? 0 : r.at)}</span>` : ''}</p><i><em style="width:${Math.round(r.part * 100)}%"></em></i></div>`;
   const ui = {
     on(n, fn) { (ears[n] ||= []).push(fn); return ui; },
     get mode() { return mode; },
@@ -220,7 +222,9 @@ export function createUI(root) {
     showLog(log = {}) {
       const best = log.best?.weight ?? log.best, lastOnes = log.last || log.catches || [];
       const stat = (v, s) => `<div><b>${v}</b><span>${s}</span></div>`;
-      open('log', T.log, `<div class="stats">${stat(log.count || 0, T.caught)}${stat(best ? lbText(best) : T.none, T.bestFish)}${stat(log.lunkers || 0, T.lunkers)}</div>
+      open('log', T.log, `<div class="stats">${stat(log.count || 0, T.caught)}${stat(best ? lbText(best) : T.none, T.bestFish)}${stat(log.lunkers || 0, T.lunkers)}</div>${rankBar(log.rank)}${log.away ? `<p class="away">${T.away(lbText(log.away))}</p>` : ''}
+        ${log.goals ? `<h3>${T.goals(log.goals.filter(g => g.done).length, log.goals.length)}</h3><ul class="goals">${log.goals.map(g => `<li class="${g.done ? 'done' : ''}"><i aria-label="${g.done ? T.done : T.todo}">${g.done ? '✓' : ''}</i><span><b>${esc(g.name)}</b><small>${esc(g.how)}</small></span></li>`).join('')}</ul>` : ''}
+        ${log.top?.length > 1 ? `<h3>${T.top}</h3><ol class="top">${log.top.map((c, i) => `<li class="${c.weight >= LUNKER ? 'big' : ''}"><span>${i + 1}</span><b>${lbText(c.weight)}</b><small>${esc(c.name || '')}</small></li>`).join('')}</ol>` : ''}
         ${lastOnes.length ? `<h3>${T.last}</h3><ol>${lastOnes.map(c => `<li class="${c.weight >= LUNKER ? 'big' : ''}"><b>${lbText(c.weight)}</b><span>${c.length ? cm(c.length) + ' cm' : ''}</span>
           <small>${[c.name, c.lure, c.spot, c.when].filter(Boolean).map(esc).join(', ')}</small></li>`).join('')}</ol>` : `<p class="empty">${T.empty}</p>`}`);
     },
@@ -228,8 +232,8 @@ export function createUI(root) {
     showCatch(c) {
       $('.card')?.remove(); if (!c) return;
       const w = pounds(c.weight), n = cm(c.length), lunker = c.lunker ?? c.weight >= LUNKER;
-      layer.insertAdjacentHTML('beforeend', `<section class="card ${lunker ? 'lunker' : ''}" role="dialog" aria-label="${lbText(c.weight)}">
-        <div class="tags">${lunker ? `<strong>${T.lunkerTag}</strong>` : ''}${c.best ? `<span>${T.best}</span>` : ''}</div>
+      layer.insertAdjacentHTML('beforeend', `<section class="card ${lunker ? 'lunker' : ''} ${c.name ? 'named' : ''}" role="dialog" aria-label="${lbText(c.weight)}">
+        <div class="tags">${lunker ? `<strong>${T.lunkerTag}</strong>` : ''}${c.best ? `<span>${c.by > .06 ? T.bestBy(lbText(c.by)) : T.best}</span>` : ''}${(c.goals || []).slice(0, c.best && lunker ? 1 : 2).map(g => `<span class="goal">✓ ${esc(g)}</span>`).join('')}</div>
         ${c.name || c.title ? `<h2>${esc(c.name || c.title)}</h2>` : ''}
         <p class="weight"><b>${w.lb}</b> lb <b>${w.oz}</b> oz</p>
         <p class="more">${w.kg} kg <i></i> ${n} cm</p>
@@ -237,19 +241,22 @@ export function createUI(root) {
         <p class="kind"><b>${T.bass}</b> <i>${T.latin}</i></p>
         <dl class="facts">${[[T.card.age, c.age && T.card.years(c.age)], [T.card.lure, c.lure], [T.card.spot, c.spot], [T.card.when, c.tide], [T.card.hooked, c.hooked && `${Math.round(c.hooked)} m`], [T.card.fight, c.fight && T.card.time(c.fight)]]
           .filter(r => r[1]).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-        <p class="rule">${n >= MIN_CM ? T.legal : T.small}</p>${c.fact ? `<p class="rule fact">${esc(c.fact)}</p>` : ''}
+        ${!c.best && c.by < 0 && c.by > -1 ? `<p class="off">${T.off(lbText(-c.by))}</p>` : ''}${rankBar(c.rank)}
+        ${n < MIN_CM ? `<p class="rule">${T.small}</p>` : ''}${c.fact ? `<p class="rule fact">${esc(c.fact)}</p>` : ''}
         <button class="main" disabled>${T.put}</button></section>`);
       const b = $('.card .main');
-      setTimeout(() => { b.disabled = false; if (b.isConnected && !panel && byKeys()) b.focus({ preventScroll: true }); }, 600);   // so a stray strike does not throw it straight back
+      setTimeout(() => { b.disabled = false; if (b.isConnected && !panel && byKeys()) b.focus({ preventScroll: true }); }, lunker ? 2400 : 1500);   // so a stray strike does not throw it straight back
+      const card = $('.card'), look = e => { if (!card.isConnected) return removeEventListener('pointerup', look); if (!panel && !b.disabled && !e.target.closest?.('.card, button')) card.classList.toggle('aside'); };
+      addEventListener('pointerup', look);                        // tap the fish to see it without the card, and again to bring it back
       b.onclick = () => { b.disabled = true; emit('release'); };
     },
-    title({ onStart, time = 'dawn', again = false } = {}) {
+    title({ onStart, time = 'dawn', again = false, best = 0, rank } = {}) {
       ui.setMode('title'); $('.title')?.remove();
       const asks = typeof globalThis.DeviceMotionEvent?.requestPermission === 'function' && !byKeys();
       layer.insertAdjacentHTML('beforeend', `<section class="title"><div class="name"><h1>${T.name}</h1><p>${T.strap}</p></div>
         <div class="setup"><fieldset><legend>${T.when}</legend><div class="times">${T.times.map(t => `<label><input type="radio" name="time" value="${t.id}" ${t.id === time ? 'checked' : ''}>
           <span>${ICONS[t.id]}<b>${t.name}</b><small>${t.tide}</small></span></label>`).join('')}</div></fieldset>
-        <button class="main go">${T.go}</button>${again ? `<button class="how">${T.teach.again}</button>` : ''}<p class="lunkerline">${T.lunker}</p>${asks ? `<p class="ask">${T.motion}</p>` : ''}</div></section>`);
+        <button class="main go">${T.go}</button>${again ? `<button class="how">${T.teach.again}</button>` : ''}${best ? `<div class="standing"><p>${T.yourBest(lbText(best))}</p>${rankBar(rank)}</div>` : `<p class="lunkerline">${T.lunker}</p>`}${asks ? `<p class="ask">${T.motion}</p>` : ''}</div></section>`);
       const pick = () => $('.title input:checked').value;
       root.querySelectorAll('.title input').forEach(i => { i.onchange = () => emit('time', pick()); });
       if (again) $('.title .how').onclick = () => onStart?.({ time: pick(), teach: true });

@@ -164,3 +164,18 @@ kbd { display: none; font: 600 11px/1 ui-monospace, Menlo, monospace; opacity: .
 @media (max-height: 800px) { .card .fact { display: none; } }
 @media (max-width: 699px) { .card { padding: 12px 18px 14px; } .card .weight b { font-size: 46px; } .card .tags > * { margin-bottom: 4px; } .card .main { margin-top: 10px !important; min-height: 50px; } }
 @media (min-width: 700px) and (max-height: 560px) { .card { width: 340px; padding: 10px 16px 12px; } .card .weight b { font-size: 40px; } .facts { margin: 6px 0 !important; } .facts div { padding: 4px 3px 5px; } .card h2 { font-size: 19px; margin: 0; } }
+
+/* ranks and goals */
+.rank { margin: 10px 0 2px; text-align: left; } .rank p { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; margin: 0 0 6px !important; } .rank b { font-weight: 650; } .rank span { color: var(--soft); } .rank > i { display: block; height: 6px; border-radius: 3px; background: rgba(245,241,232,.18); overflow: hidden; } .rank em { display: block; height: 100%; border-radius: 3px; background: var(--warm); }
+.card .off { margin-top: 4px !important; font-size: 15px; font-weight: 650; color: var(--warm); } .tags { flex-wrap: wrap; } .tags .goal { background: rgba(127,207,155,.24); color: #bff0cf; } .card .rule { margin-top: 7px !important; }
+.away { margin-top: 8px !important; font-size: 14px; color: var(--soft); } .standing { margin-top: 12px; padding: 10px 14px 13px; border-radius: 16px; background: rgba(9,22,30,.6); } .standing > p { font-size: 16px; font-weight: 650; } .standing .rank { margin-top: 5px; }
+.goals { list-style: none; margin: 0; padding: 0; } .goals li { display: flex; gap: 12px; padding: 8px 0; color: var(--soft); } .goals li i { flex: none; width: 24px; height: 24px; margin-top: 1px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--edge); font: 700 14px/24px inherit; font-style: normal; text-align: center; } .goals b { display: block; color: var(--ink); font-weight: 650; } .goals small { font-size: 14px; }
+.goals .done i { background: #7fcf9b; color: #0f2018; box-shadow: none; }
+@media (min-width: 700px) and (max-height: 560px) {
+  .card { padding: 8px 16px 10px; } .card .tags { flex-wrap: nowrap; gap: 5px; } .card .tags > * { padding: 2px 9px !important; font-size: 12px !important; margin-bottom: 3px; white-space: nowrap; } .card .weight b { font-size: 34px !important; } .card .more { font-size: 15px; } .card .kind + .kind { margin-top: 0 !important; } .card .facts dd { font-size: 13px; } .card .rank { margin-top: 5px; } .card .rank p { margin-bottom: 4px !important; font-size: 13px; } .card .off { margin-top: 0 !important; font-size: 14px; } .card .main { margin-top: 7px !important; min-height: 44px; } .card.named .kind:first-of-type { display: none; }
+  .title legend { display: none; } .title .go { margin-top: 9px !important; min-height: 46px; } .title .how { margin-top: 6px !important; min-height: 38px; } .standing { margin-top: 7px; padding: 6px 14px 10px; } .standing > p { display: none; } .standing .rank { margin: 0; } .title .ask { margin-top: 5px !important; font-size: 13px; }
+}
+/* the fish first, then its card */
+.card { animation: fade .5s .8s ease-out backwards; transition: opacity .25s; } .card.lunker { animation-delay: 1.7s; } .card.aside { opacity: 0; pointer-events: none; } .card.aside * { pointer-events: none !important; }
+.card.named .weight ~ .kind:has(+ .kind) { display: none; }
+@media (max-width: 699px) { .card .tags { gap: 5px; } .card .tags > *, .card.lunker .tags strong { font-size: 13px; padding: 3px 10px; } .card .tags { flex-wrap: nowrap; white-space: nowrap; } .facts dd { font-size: 13px; } }

@@ -47,7 +47,8 @@ export function createView({ scene, camera }) {
       let b = bass.get(f.id);
       const near = f !== matFish?.fish && f.y < 1.9 && Math.hypot(f.x - me.x, f.z - me.z) < FAR;
       if (!near) { if (b) b.group.visible = false; continue; }
-      if (!b) { b = createBass(f.w); bass.set(f.id, b); scene.add(b.group); }
+      if (b && b.w !== f.w) { b.group.removeFromParent(); b.dispose(); b = null; }       // another fish has moved in
+      if (!b) { b = createBass(f.w, { id: f.id + (f.changed || 0) * 31, name: f.name }); b.w = f.w; bass.set(f.id, b); scene.add(b.group); }
       b.group.visible = true; b.group.position.set(f.x, -f.y, f.z);
       const roll = f.state === 'hooked' ? clamp(1 - (water.fight?.stamina ?? 1) * 2.5) * 1.2 : 0;
       b.group.rotation.set(roll, -f.h, 0, 'YXZ');
@@ -55,7 +56,7 @@ export function createView({ scene, camera }) {
     }
   }
   function putOnMat(fish) {
-    const b = createBass(fish.w); matFish = { fish, b, t: 0, at: ledge.group.localToWorld(ledge.matPos.clone()) };
+    const b = createBass(fish.w, { id: fish.id + (fish.changed || 0) * 31, name: fish.name }); matFish = { fish, b, t: 0, at: ledge.group.localToWorld(ledge.matPos.clone()) };
     const wild = bass.get(fish.id); if (wild) wild.group.visible = false;
     ledge.lay(b); b.group.getWorldPosition(matFish.at);
   }
@@ -110,12 +111,13 @@ export function createView({ scene, camera }) {
     if (water) showFish(water, dt);
   }
   function lookAtMat(dt, t) {
-    const m = matFish, len = m.fish.len; m.t += dt;
+    const m = matFish, len = m.fish.len, seen = .8 * (len / .8) ** .62;       // the camera comes in for a small one, but not all the way: a big fish should look it
+    m.t += dt;
     const flap = Math.max(0, Math.sin(m.t * 1.3 - 1)) ** 12 + (m.t < .8 ? 1 - m.t / .8 : 0);
     m.b.update(dt, { speed: 0, turn: 0, mouth: .25 + .2 * Math.sin(m.t * 2.1), limp: 1, flap });
     // fit the fish across the frame, leaving room for the card: below it on a tall screen, to its right on a wide one
     const tall = aspect < .9, half = Math.tan(camera.fov * Math.PI / 360), across = tall ? 2 * half : 2 * half * aspect;
-    const h = clamp(len * (tall ? 2.5 : 1.95) / across, .6, tall ? 2.5 : 1.7), yaw = me.yaw + ledge.matYaw, back = h * (tall ? .12 : .3);
+    const h = clamp(seen * (tall ? 2.5 : 1.95) / across, .6, tall ? 2.5 : 1.7), yaw = me.yaw + ledge.matYaw, back = h * (tall ? .12 : .3);
     const cx = Math.cos(yaw), sx = -Math.sin(yaw), bx = Math.sin(yaw), bz = Math.cos(yaw), along = tall ? 0 : h * half * aspect * .36;
     const shift = tall ? h * half * .52 : 0;          // sideways along the mat, which is down the screen once the camera is rolled
     tmp.set(m.at.x + bx * back + cx * (along + shift), m.at.y + h, m.at.z + bz * back + sx * (along + shift));

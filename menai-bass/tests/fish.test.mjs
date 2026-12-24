@@ -31,8 +31,8 @@ function playing(F, mem, skill) {
 const STYLE = {        // speed, seconds of winding, seconds of pause, seconds between twitches
   surface: [.6, 3, 1, 1], minnow: [.85, 3.5, .8, 9], metal: [1.35, 4, .8, 9], soft: [.5, 3, 1, 1.4], steady: [.8, 99, 0, 99],
 };
-function session(seed, spot, time, id, casts, { style = id, aim = 'lies', skill = 'good' } = {}) {
-  const rand = mulberry(seed), W = new Water(rand, time), from = tipOf(spot), out = { t: 0, casts: 0, hits: 0, caught: [], fights: [], spot, id, time, style, events: {} };
+function session(seed, spot, time, id, casts, { style = id, aim = 'lies', skill = 'good', who, neat } = {}) {
+  const rand = mulberry(seed), W = new Water(rand, time, who), from = tipOf(spot), out = { t: 0, casts: 0, hits: 0, caught: [], fights: [], spot, id, time, style, events: {} };
   const step = o => { W.update(dt, { from, ...o }); out.t += dt; for (const e of W.events) out.events[e.type] = (out.events[e.type] || 0) + 1; W.events.length = 0;
     if (Math.round(out.t / dt) % 10 === 0) { W.fish.forEach(f => inWater(f, 'fish')); if (W.lure) inWater(W.lure, 'lure'); } };
   const goals = W.lies.filter(l => { const d = Math.hypot(l.x - from.x, l.z - from.z); return d > 7 && d < 34; });
@@ -43,7 +43,7 @@ function session(seed, spot, time, id, casts, { style = id, aim = 'lies', skill 
       else { const a = spot.yaw + (rand() - .5) * 1.4, d = 9 + rand() * 20; x = from.x - Math.sin(a) * d; z = from.z - Math.cos(a) * d; }
     } while (x === undefined || landing(x, z));
     for (let t = 0; t < 4; t += dt) step({});                       // aiming, casting
-    W.cast(x, z, id); out.casts++;
+    W.cast(x, z, id, neat); out.casts++;
     const [v, on, off, tw] = STYLE[style]; let t = 0, react = 0, nextTw = tw, hit = null;
     const sink = style === 'steady' ? 0 : id === 'metal' ? 1.8 : id === 'soft' ? 2.2 : .5;
     while (W.lure && !W.home && t < 120) {
@@ -87,6 +87,13 @@ if (show) for (const s of SPOTS) for (const id of IDS) row(`  ${s.id} ${id}`, go
 const wild = row('steady, at lies', SPOTS.map((s, i) => session(900 + i, s, TIMES[i], 'minnow', 20, { style: 'steady' })));
 assert(all.perHit > 1.7 && all.perHit < 4, 'casts a hit: ' + all.perHit); assert(all.wait > 40 && all.wait < 100, 'seconds a hook-up: ' + all.wait);
 assert(all.big > .04 && all.big < .16, 'lunkers: ' + all.big); assert(fresh.perHit < 9 && fresh.perHit > all.perHit, 'newcomer casts a hit: ' + fresh.perHit);
+// a beginner's first ten fish come easily; the big ones want skill; the biggest of all can be had, by somebody good who keeps at it
+const many = (name, n, casts, id, o, time) => row(name, Array.from({ length: n }, (_, i) => session(2000 + i * 7, SPOTS[o.at ?? i % 3], time || TIMES[i % 3], id, casts, o)));
+const first = many('beginner', 12, 12, 'minnow', { style: 'steady', aim: 'about', neat: .3, who: { ease: 1, craft: 0 } });
+const dull = many('steady, bridge', 8, 14, 'minnow', { style: 'steady', neat: .3, at: 2 }), sharp = many('skilled, bridge', 8, 14, 'soft', { neat: 1, at: 2 });
+const ladies = Array.from({ length: 10 }, (_, i) => session(5000 + i, SPOTS[1], i % 2 ? 'dawn' : 'evening', 'surface', 14, { neat: 1, who: { craft: 1, lady: 1 } })).flatMap(s => s.fights).filter(f => f.w > 16);
+if (show) console.log('Grey Lady hooked', ladies.length, 'landed', ladies.filter(f => f.end === 'landed').length);
+assert(first.wait < 85 && first.landed > .8, `a beginner waits ${first.wait}, lands ${first.landed}`); assert(sharp.big > dull.big * 1.8, `big ones: skilled ${sharp.big}, dull ${dull.big}`); assert(ladies.length > 0, 'nobody can hook the Grey Lady');
 const ev = {}; for (const s of [...good, ...new_]) for (const k in s.events) ev[k] = (ev[k] || 0) + s.events[k];
 if (show) console.log('events', JSON.stringify(ev));
 for (const k of ['swirl', 'jump', 'miss', 'hit', 'follow', 'run', 'snag', 'shake', 'top']) assert(ev[k] > 0, 'never a ' + k);
@@ -100,7 +107,7 @@ function bout(seed, w, skill) {
   assert(t < 300, 'a fight never ends'); return { t, w, end: F.result || 'landed', hi: F.stamina };
 }
 const B = {};
-for (const w of [2, 5, 8, 11, 14]) for (const skill of ['good', 'mad']) {
+for (const w of [2, 5, 8, 11, 14, 18]) for (const skill of ['good', 'mad']) {
   const all = []; for (let i = 0; i < (show ? 90 : 40); i++) { const b = bout(i * 31 + w, w, skill); if (b) all.push(b); }
   const won = all.filter(b => b.end === 'landed'), r = B[w + skill] = { t: mean(won.map(b => b.t)), landed: won.length / all.length };
   if (show) console.log(`${w} lb ${skill}`.padEnd(12), 'landed', (r.landed * 100).toFixed(0) + '%', ' in', r.t.toFixed(0) + ' s ', JSON.stringify(all.reduce((o, f) => (o[f.end] = (o[f.end] || 0) + 1, o), {})));
@@ -108,12 +115,12 @@ for (const w of [2, 5, 8, 11, 14]) for (const skill of ['good', 'mad']) {
 const between = (v, a, b, what) => assert(v >= a && v <= b, `${what}: ${v}`);
 between(B['2good'].t, 9, 22, '2 lb takes'); between(B['5good'].t, 25, 45, '5 lb takes'); between(B['11good'].t, 55, 100, '11 lb takes'); between(B['14good'].t, 60, 115, '14 lb takes');
 for (const w of [2, 5, 8, 11, 14]) between(B[w + 'good'].landed, w > 9 ? .5 : .7, .99, w + ' lb landed');
-for (const w of [8, 11, 14]) between(B[w + 'mad'].landed, 0, .5, w + ' lb landed by winding hard');
+for (const w of [8, 11, 14]) between(B[w + 'mad'].landed, 0, .5, w + ' lb landed by winding hard'); between(B['18good'].landed, .2, .75, '18 lb landed');
 
 // ---- shape and odd use
 for (const time of TIMES) {
   const W = new Water(mulberry(5), time), w = W.fish.map(f => f.w);
-  assert.equal(w.length, 14); assert(w.filter(x => x >= 10).length === 2 && Math.max(...w) < 14.2 && w.filter(x => x < 5.5).length >= 8);
+  assert.equal(w.length, 14); assert(w.filter(x => x >= 10).length === 2 && Math.max(...w) < 14.2 && w.filter(x => x < 5.9).length === 9);
   for (const f of W.fish) { assert.equal(f.len, lengthOf(f.w)); for (const k of ['id', 'w', 'len', 'x', 'z', 'y', 'h', 'speed', 'turn']) assert(Number.isFinite(f[k]), k); }
   assert.equal(W.strike(), 'nothing'); W.lift(); W.update(.1); W.update(0, {}); assert.equal(W.interest, 0); assert.equal(W.land(), null); W.release(null);
 }

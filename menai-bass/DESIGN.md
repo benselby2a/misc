@@ -63,7 +63,7 @@ start-up, loop, camera, turn order. Checks everything together.
 
 `node tools/shot.mjs <page.html> <out.png> [w] [h] [js]` takes a screenshot (the page sets `window.ready = true`). Put trial pages in `trial/` (not committed).
 
-Also: `js/tutorial.js` (the first cast, step by step; its words are `T.teach`), `js/grass.js` (grass and thrift near you), `js/air.js` (haze, mist, texture baking), `js/view.js` (camera and everything that moves), `js/save.js` (logbook on the device), `js/gametext.js` (what the game says; the interface's words are in `text.js`),
+`js/ranks.js`: ranks, goals, and `angler(log)`, which sets how kind the water is (`ease`, `craft`, `lady`). A beginner's small fish come easily; a big bite is rare but possible for anybody; landing it takes skill. Also: `js/tutorial.js` (the first cast, step by step; its words are `T.teach`), `js/grass.js` (grass and thrift near you), `js/air.js` (haze, mist, texture baking), `js/view.js` (camera and everything that moves), `js/save.js` (logbook on the device), `js/gametext.js` (what the game says; the interface's words are in `text.js`),
 `js/icons.js` (drawn icons), `js/modelkit.js` and `js/hands.js` (shared model parts; hands and sleeves).
 Notes: `water.update` runs the fight too; `water.land()` takes the beaten fish; `ledge.lay(bass)` puts it on the mat; mode `strike` runs while a fish has the lure.
 

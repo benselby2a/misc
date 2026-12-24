@@ -31,7 +31,8 @@ export const T = {
   lures: 'Lures', spots: 'Move spot', close: 'Close', chosen: 'In use', here: 'You are here', dismiss: 'Got it',
 
   put: 'Put it back', best: 'New best', lunkerTag: 'Lunker', bass: 'European sea bass', latin: 'Dicentrarchus labrax',
-  legal: 'Over the 42 cm minimum, but back it goes.',
+  bestBy: w => `New best, by ${w}`, off: w => `${w} off your best`, next: (name, lb) => lb ? `Next: ${name}, ${lb} lb` : `Next: ${name}`, yourBest: w => `Your best: ${w}`,
+  goals: (n, all) => `Goals: ${n} of ${all}`, done: 'Done', todo: 'Not yet', top: 'Your biggest', away: w => `The one that got away: ${w}`,
   small: 'Under the 42 cm minimum. Back it goes.',
   weight: 'Weight', length: 'Length',
   card: { age: 'Age', years: n => `About ${n} years`, lure: 'Lure', spot: 'Caught at', when: 'When', hooked: 'Hooked at', fight: 'Fight', time: s => s < 60 ? `${Math.round(s)} seconds` : `${Math.floor(s / 60)} min ${Math.round(s % 60)} s` },
