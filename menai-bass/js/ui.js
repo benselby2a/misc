@@ -46,10 +46,10 @@ export function createUI(root) {
   <div class="middle">
     <button class="hint" hidden><span></span><i>${T.dismiss}</i></button>
     <div class="slot power" data-part="power" role="img" aria-label="${T.power.name}" hidden>${arc('needle-power', [[38, 62, 'good']])}<em></em></div>
-    <div class="slot interest" data-part="interest">${ICONS.fish}<div><p></p><div class="bar"><i></i></div></div></div>
+    <div class="slot interest" data-part="interest">${ICONS.fish}<div><p></p><div class="bar"><i></i></div><div class="far"><span></span><b></b></div></div></div>
     <div class="slot tension" data-part="tension" role="meter" aria-label="${T.line}" aria-valuemin="0" aria-valuemax="100">
       ${arc('needle-tension', [[13, 68, 'good'], [68.8, 85, 'warn'], [85.8, 100, 'bad']])}<em></em>
-      <div class="stamina"><span>${T.fish}</span><div class="bar"><i></i></div></div></div>
+      <div class="stamina"><span>${T.fish}</span><div class="bar"><i></i></div></div><span class="out"></span></div>
   </div>
   <div class="left">
     <div class="arrows" data-part="arrows" role="group" aria-label="${T.aimGroup}">
@@ -203,6 +203,9 @@ export function createUI(root) {
       set('int', n, () => { el.style.setProperty('--keen', n); el.classList.toggle('hot', n > .7); });
       set('adv', T.advice[advice] || (n > .7 ? T.keen : n > .08 ? T.interested : T.follow), s => text(el.querySelector('p'), s));
     },
+    // feet: how far the cast went, and what is left to wind
+    far(cast, left) { set('cast', cast, n => text($('.far span'), T.castOf(n))); set('left', left, n => text($('.far b'), T.toGo(n))); },
+    fishOut(left) { set('out', left, n => text($('.tension .out'), T.fishOut(n))); },
     setLure(l) {
       const id = idOf(l); if (l?.name) ui.lureName = l.name;
       $('.lurechip .pic').innerHTML = LURE_PICS[id]?.() || ''; text($('.lurechip .name'), l?.name || '');
@@ -243,7 +246,7 @@ export function createUI(root) {
         <p class="more">${w.kg} kg <i></i> ${n} cm</p>
         ${c.name && c.title ? `<p class="kind">${esc(c.title)}</p>` : ''}
         <p class="kind"><b>${T.bass}</b> <i>${T.latin}</i></p>
-        <dl class="facts">${[[T.card.age, c.age && T.card.years(c.age)], [T.card.lure, c.lure], [T.card.spot, c.spot], [T.card.when, c.tide], [T.card.hooked, c.hooked && `${Math.round(c.hooked)} m`], [T.card.fight, c.fight && T.card.time(c.fight)]]
+        <dl class="facts">${[[T.card.age, c.age && T.card.years(c.age)], [T.card.lure, c.lure], [T.card.spot, c.spot], [T.card.when, c.tide], [T.card.hooked, c.hooked && `${Math.round(c.hooked * 3.281)} ft`], [T.card.fight, c.fight && T.card.time(c.fight)]]
           .filter(r => r[1]).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
         ${!c.best && c.by < 0 && c.by > -1 ? `<p class="off">${T.off(lbText(-c.by))}</p>` : ''}${rankBar(c.rank)}
         ${n < MIN_CM ? `<p class="rule">${T.small}</p>` : ''}${c.fact ? `<p class="rule fact">${esc(c.fact)}</p>` : ''}

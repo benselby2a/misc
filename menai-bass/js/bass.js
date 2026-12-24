@@ -37,6 +37,7 @@ const FISH = [ null, null,        // two of the famous; then the good ones. The 
 const COUNT = 14, AREAS = [0, 0, 0, 1, 1, 1, 2, 2, 2];       // areas: 0 Church Island, 1 the Swellies, 2 the bridge
 const areaOf = x => x < -20 ? 0 : x < 23 ? 1 : 2;
 
+const SWEEP = .1;          // how much of the tide's speed carries the lure sideways: just enough to feel, without your having to turn after it
 export const lengthOf = w => .35 * Math.cbrt(w);
 export function weightText(w) {
   const oz = Math.round(w * 16), lb = Math.floor(oz / 16);
@@ -187,11 +188,11 @@ export class Water {
     }
     const ox = l.x, oz = l.z, flow = current(l.x, l.z, this.tide), d0 = Math.hypot(l.x - from.x, l.z - from.z) || .01;
     m.line = clamp((m.line ?? d0) - wind * dt - (twitch ? .22 : 0), .4, d0 + .5);
-    let nx = l.x + flow * .55 * dt, nz = l.z; const d1 = Math.hypot(nx - from.x, nz - from.z) || .01;
+    let nx = l.x + flow * SWEEP * dt, nz = l.z; const d1 = Math.hypot(nx - from.x, nz - from.z) || .01;
     if (d1 > m.line) { const k = Math.max(m.line, d1 - 3 * dt - (twitch ? .22 : 0)) / d1; nx = from.x + (nx - from.x) * k; nz = from.z + (nz - from.z) * k; }
     const side = twitch && l.id === 'surface' ? (m.tw = -(m.tw || 1)) * .1 : 0;      // walks the dog
     glide(l, nx - ox + side * -(oz - from.z) / d0, nz - oz + side * (ox - from.x) / d0, .1, .3);
-    const mx = (l.x - ox) / dt - flow * .55, mz = (l.z - oz) / dt, v = Math.min(3, Math.hypot(mx, mz));
+    const mx = (l.x - ox) / dt - flow * SWEEP, mz = (l.z - oz) / dt, v = Math.min(3, Math.hypot(mx, mz));
     l.speed += (v - l.speed) * Math.min(1, dt * 6);
     if (v > .08) l.h = wrap(l.h + wrap(Math.atan2(mz, mx) - l.h) * Math.min(1, dt * 7)); else if (m.t < .2) l.h = Math.atan2(from.z - l.z, from.x - l.x);
     // how deep

@@ -14,7 +14,7 @@ export function createView({ scene, camera }) {
   scene.add(ledge.group); ledge.group.traverse(m => m.layers.enable(1));
   const me = { x: 0, z: 0, yaw: 0 }, cam = { yaw: 0, pitch: -.1, fov: 60, kick: 0 }, look = { x: 0, y: 0, idle: 0 };
   const lures = {}, bass = new Map(), target = new THREE.Vector3(), tmp = new THREE.Vector3(), swayAt = new THREE.Vector3();
-  let lure = null, matFish = null, base = 60, aspect = 1, swing = 0, bend = 0, lean = 0, lift = 0, slack = .5, pose = 0, crouch = 0, knelt = false;
+  let lure = null, matFish = null, base = 60, aspect = 1, swing = 0, bend = 0, lean = 0, lift = 0, slack = .5, pose = 0, crouch = 0, knelt = false, facing = null;
   const low = new THREE.Vector3(), gone = new THREE.Vector3();
 
   const ring = new THREE.Mesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
@@ -84,7 +84,10 @@ export function createView({ scene, camera }) {
     let yaw = me.yaw, pitch = -.1, fov = base;
     if (s.follow) {
       const dx = s.follow.x - me.x, dz = s.follow.z - me.z, d = Math.hypot(dx, dz);
-      yaw = Math.atan2(-dx, -dz); pitch = -Math.atan2(LEDGE_Y + EYE - s.follow.y, d) + (aspect < 1 ? .03 : .05) - (s.mode === 'fight' && aspect < 1 ? .1 : 0);
+      yaw = Math.atan2(-dx, -dz);
+      // winding in, you and the rod stay facing along the cast, and turn only if the lure goes well off it
+      if (s.mode === 'retrieve' || s.mode === 'strike') { facing ??= yaw; const off = wrap(yaw - facing), most = Math.max(.1, Math.atan(1.2 / Math.max(d, 1))); if (Math.abs(off) > most) facing += off - Math.sign(off) * most; yaw = facing; } else facing = null;
+      pitch = -Math.atan2(LEDGE_Y + EYE - s.follow.y, d) + (aspect < 1 ? .03 : .05) - (s.mode === 'fight' && aspect < 1 ? .1 : 0);
       const wide = THREE.MathUtils.radToDeg(2 * Math.atan(3.6 / Math.max(d, 1)));
       fov = lerp(base, clamp(wide, 24, base), s.zoom * clamp(1 - Math.hypot(look.x, look.y) * 3));
     } else if (s.mode === 'title') { yaw += Math.sin(t * .05) * .35; pitch = -.03; }

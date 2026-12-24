@@ -91,6 +91,9 @@ export function createTackle({ scene, camera }) {
   put(buildRod(), rodMat, rig); put(buildGrip(), metal, grip); const rotor = put(buildRotor(), moving, grip), spool = put(buildSpool(), moving, grip), crank = put(buildCrank(), moving, grip), right = createHand('right'), left = createHand('left'), line = createLine(scene, FRONT);
   rotor.position.set(0, SPOOL_Y, 0); crank.position.copy(AXLE); grip.add(right, left); rig.add(grip); camera.add(rig);
   rig.traverse(m => { m.layers.set(1); m.frustumCulled = false; }); line.each(m => m.layers.set(1));
+  // the rod and hands are drawn as if nearer than anything else, so that they never sink into the rock at your feet. Not the line: that goes behind things
+  const front = new Set(); rig.traverse(m => { for (const x of [m.material].flat()) if (x) front.add(x); });
+  for (const m of front) extend(m, 'front', s => { s.vertexShader = s.vertexShader.replace(/}\s*$/, 'gl_Position.z = (gl_Position.z + gl_Position.w) * .08 - gl_Position.w; }'); });
 
   const tip = V(), lag = V(), lagV = V(), last = V(), dir = V(), to = V(), n = V(), side = V(), T = V(), P = V(), at = V(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ'), FWD = V(0, 0, -1), world = new THREE.Matrix4(), inverse = new THREE.Matrix4(), still = new THREE.Quaternion(), back1 = new THREE.Quaternion();
   const jolt = spring(260, 13), shoulder = spring(90, 12), elbow = V(), aim = V();

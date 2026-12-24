@@ -67,6 +67,7 @@ export const T = {
     build: 'Setting the scene', steps: { scenery: 'Filling the strait', tackle: 'Setting up your rod', fish: 'Letting the bass in', light: 'Waiting for the light' },
     size: (a, b) => `${(a / 1e6).toFixed(1)} of ${(b / 1e6).toFixed(1)} MB`, ready: 'Ready', slow: 'Still going. Your connection is slow', failed: 'Couldn’t load the game. Check your connection.', noGL: 'This needs 3D graphics, which your browser has turned off.', again: 'Try again',
   },
+  castOf: n => `Cast ${n} ft`, toGo: n => `${n} ft to go`, fishOut: n => n ? `Fish ${n} ft out` : 'Fish at the net',
   strengths: { draw: 'Attracts', set: 'Hooks', keep: 'Holds' }, outOf: (n, w) => `${w}: ${n} out of 5`,
   updating: 'New version. Back in a moment',
   menu: {
