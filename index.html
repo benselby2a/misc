@@ -15,43 +15,49 @@ h1{font:400 clamp(2.1rem,7vw,3.4rem)/1.15 'Tilt Neon','Trebuchet MS',sans-serif;
 .menu{display:grid;gap:22px;padding:22px;border:6px solid color-mix(in srgb,var(--rim) 80%,var(--sea));border-radius:44px;background:var(--pool);box-shadow:0 0 22px color-mix(in srgb,var(--rim) 35%,transparent),inset 0 0 26px color-mix(in srgb,var(--rim) 18%,transparent)}
 @media(min-width:720px){.menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.menu{padding:14px;border-radius:30px;gap:16px}}
-a.proj{display:flex;flex-direction:column;gap:8px;background:var(--card);color:var(--text);text-decoration:none;border:1px solid color-mix(in srgb,var(--accent) 70%,transparent);border-radius:10px;padding:20px;box-shadow:0 0 10px color-mix(in srgb,var(--accent) 25%,transparent);transition:transform .12s,box-shadow .12s}
+a.proj{position:relative;display:flex;flex-direction:column;gap:8px;background:var(--card);color:var(--text);text-decoration:none;border:1px solid color-mix(in srgb,var(--accent) 70%,transparent);border-radius:10px;padding:20px;box-shadow:0 0 10px color-mix(in srgb,var(--accent) 25%,transparent);transition:transform .12s,box-shadow .12s}
 a.proj:hover{transform:translateY(-3px);box-shadow:0 0 18px color-mix(in srgb,var(--accent) 60%,transparent)}
 a.proj:focus-visible{outline:4px solid var(--accent);outline-offset:4px}
 .kind{font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;color:var(--kind);font-weight:700}
 h2{margin:0;font-size:1.5rem}
 p{margin:0;line-height:1.5}
-.go{align-self:flex-start;margin-top:auto;border:2px solid currentColor;border-radius:999px;padding:.3em 1em .3em .5em;font-weight:700;display:flex;align-items:center;gap:8px}
-.go img{border-radius:6px}
+.go{align-self:flex-start;margin-top:auto;border:2px solid currentColor;border-radius:999px;padding:.3em 1em;font-weight:700}
+.icon{position:absolute;top:16px;right:16px;border-radius:12px}
+.kind,h2{padding-right:68px}
 @media(prefers-reduced-motion:reduce){a.proj{transition:none}}
 </style>
 <div class="wrap">
   <h1>Ben Selby's Projects</h1>
   <main class="menu">
     <a class="proj" href="bridgey/">
+      <img class="icon" src="bridgey/favicon.svg" alt="" width="56" height="56">
       <span class="kind">Stories</span><h2>Lord Bridgey</h2>
       <p>Animated picture-book stories from Old Sarum and Salisbury for ages 4 to 8, including the Christmas Clock in 3D.</p>
-      <span class="go"><img src="bridgey/favicon.svg" alt="" width="22" height="22">Open</span>
+      <span class="go">Open</span>
     </a>
     <a class="proj" href="scalextric-beaconsfield-5k/">
+      <img class="icon" src="scalextric-beaconsfield-5k/favicon.svg" alt="" width="56" height="56">
       <span class="kind">Map</span><h2>Beaconsfield 5K</h2>
       <p>A slot-car box-cover map of a 5,000 m Scalextric track through the streets of Beaconsfield.</p>
-      <span class="go"><img src="scalextric-beaconsfield-5k/favicon.svg" alt="" width="22" height="22">Open</span>
+      <span class="go">Open</span>
     </a>
     <a class="proj" href="https://benselby2a.github.io/gtahp9/">
+      <img class="icon" src="https://benselby2a.github.io/gtahp9/icons/favicon.svg" alt="" width="56" height="56">
       <span class="kind">Game</span><h2>GTA:Bucks</h2>
       <p>A driving game set around Beaconsfield.</p>
-      <span class="go"><img src="https://benselby2a.github.io/gtahp9/icons/favicon.svg" alt="" width="22" height="22">Open</span>
+      <span class="go">Open</span>
     </a>
     <a class="proj" href="https://benselby2a.github.io/ordnance/">
+      <img class="icon" src="https://benselby2a.github.io/ordnance/icons/apple-touch-icon.png?v=3" alt="" width="56" height="56">
       <span class="kind">Game</span><h2>Ordnance</h2>
       <p>Lay and fire a QF 6-pounder gun in a tutorial and campaign.</p>
-      <span class="go"><img src="https://benselby2a.github.io/ordnance/icons/favicon-32.png?v=3" alt="" width="22" height="22">Open</span>
+      <span class="go">Open</span>
     </a>
     <a class="proj" href="https://benselby2a.github.io/zombiechickens/">
+      <img class="icon" src="https://benselby2a.github.io/zombiechickens/assets/apple-touch-icon.png" alt="" width="56" height="56">
       <span class="kind">Game</span><h2>Zombie Chickens</h2>
       <p>An arcade game of undead poultry. Play it with your device sideways.</p>
-      <span class="go"><img src="https://benselby2a.github.io/zombiechickens/assets/favicon-48.png" alt="" width="22" height="22">Open</span>
+      <span class="go">Open</span>
     </a>
   </main>
 </div>
