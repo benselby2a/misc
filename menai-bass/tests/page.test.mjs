@@ -1,0 +1,19 @@
+// node tests/page.test.mjs : the real page with the real loop and real keys: start, aim, cast, wind, change lure and spot
+import assert from 'node:assert'; import { createRequire } from 'node:module'; import { serve, ARGS } from '../tools/shot.mjs';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const s = await serve(), b = await chromium.launch({ args: ARGS }), p = await b.newPage({ viewport: { width: 320, height: 240 } }), bad = [];
+p.on('pageerror', e => bad.push(e.message)); p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning' && !/GPU stall|GL Driver/i.test(m.text())) bad.push(m.text().slice(0, 300)); });
+p.on('response', r => { if (r.status() >= 400) bad.push(r.status() + ' ' + r.url()); });
+const until = (js, what) => p.waitForFunction(js, null, { timeout: 25000 }).catch(() => assert.fail(what));
+try {
+  await p.goto(`http://localhost:${s.address().port}/index.html?debug&q=0`); await until('window.ready', 'starts');
+  await p.getByRole('button', { name: /go fishing/i }).click(); await until('game.mode === "aim"', 'reaches aim'); await p.waitForTimeout(700);
+  const yaw = () => p.evaluate('view.cam.yaw'), y0 = await yaw(); await p.keyboard.down('ArrowLeft'); await p.waitForTimeout(1500); await p.keyboard.up('ArrowLeft'); await p.waitForTimeout(500); assert(await yaw() > y0 + .01, 'left arrow turns left');
+  await p.keyboard.press('l'); await p.locator('[data-id="metal"]').click(); await p.waitForTimeout(300);
+  await p.keyboard.press('p'); await p.locator('[data-id="bridge"]').click(); await until('view.me.x > 30', 'moves spot'); await p.waitForTimeout(800);
+  await p.keyboard.down('Space'); await p.waitForTimeout(700); await p.keyboard.up('Space'); await until('["cast","retrieve"].includes(game.mode)', 'casts');
+  await until('game.mode === "retrieve"', 'lands'); assert.equal(await p.evaluate('game.water.lure.id'), 'metal');
+  const far = 'Math.hypot(game.water.lure.x - view.me.x, game.water.lure.z - view.me.z)', d0 = await p.evaluate(far);
+  await p.keyboard.down('r'); await until(`game.mode !== 'retrieve' || ${far} < ${d0} - 1`, 'winds in'); await p.keyboard.up('r');
+  assert.deepEqual(bad, []); console.log('page: ok');
+} finally { await b.close(); s.close(); }

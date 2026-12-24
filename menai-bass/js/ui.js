@@ -1,0 +1,233 @@
+// The interface: title, readouts, control faces, cards and panels. It draws; js/input.js listens to the controls.
+import { T } from './text.js';
+import { ICONS, LURE_PICS, REEL } from './icons.js';
+
+const MIN_CM = 42, LUNKER = 8;
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const clamp01 = v => Math.min(1, Math.max(0, +v || 0));
+export function pounds(lb) {
+  const oz = Math.round(lb * 16);
+  return { lb: Math.floor(oz / 16), oz: oz % 16, kg: (lb * .45359237).toFixed(2) };
+}
+const lbText = lb => { const w = pounds(lb); return `${w.lb} lb ${w.oz} oz`; };
+const cm = len => Math.round(len < 3 ? len * 100 : len);       // metres in, but centimetres are understood too
+
+// a shallow arc, 0..1 from left to right, with coloured stretches and a needle
+const HALF = 39.46, ARC = 'M14 52A166.8 166.8 0 0 1 226 52';
+const arc = (id, parts) => `<svg class="arc" viewBox="0 0 240 62" aria-hidden="true"><path d="${ARC}" class="bed"/>
+  ${parts.map(([from, to, cls]) => `<path d="${ARC}" pathLength="100" class="${cls}" stroke-dasharray="0 ${from} ${to - from} 200"/>`).join('')}
+  <g id="${id}"><path d="M120 1V28" class="needleback"/><path d="M120 2V27" class="needle"/></g></svg>`;
+const point = (el, v) => el.setAttribute('transform', `rotate(${(-HALF + 2 * HALF * clamp01(v)).toFixed(2)} 120 180.8)`);
+
+const SHOW = {      // which parts are out in which mode
+  hud: 'aim cast retrieve fight land', bag: 'aim', arrows: 'aim', pad: 'aim', ring: 'aim',
+  reel: 'retrieve strike fight', twitch: 'retrieve', strike: 'retrieve strike', cue: 'strike',
+  interest: 'retrieve', tension: 'fight', power: 'aim',
+};
+
+export function createUI(root) {
+  const L = T.arrows, K = T.keys, ears = {};
+  const emit = (n, ...a) => (ears[n] || []).forEach(f => f(...a));
+  const icon = (name, words, cls = '', attr = `data-button="${name}"`) => `<button class="icon ${cls}" ${attr} aria-label="${words}" title="${words}">${ICONS[name]}</button>`;
+  root.innerHTML = `
+  <div class="edge" aria-hidden="true"></div>
+  <div class="hud" data-part="hud">
+    <button class="lurechip" data-part="bag" data-button="lures" aria-label="${T.changeLure}"><span class="pic"></span><span class="name"></span></button>
+    <div class="icons">
+      ${icon('spots', T.buttons.spots).replace('<button', '<button data-part="bag"')}${icon('log', T.buttons.log).replace('<button', '<button data-part="bag"')}
+      ${icon('sound', T.soundOn)}${icon('help', T.buttons.help, '', 'data-help')}
+    </div>
+  </div>
+  <div class="ring" data-part="ring" aria-live="off"></div>
+  <div class="message" role="status"><b></b><span></span></div>
+  <div class="cue" data-part="cue" role="alert"><b>${T.strikeNow}</b></div>
+  <div class="middle">
+    <button class="hint" hidden><span></span><i>${T.dismiss}</i></button>
+    <div class="slot power" data-part="power" role="img" aria-label="${T.power.name}" hidden>${arc('needle-power', [[38, 62, 'good']])}<em></em></div>
+    <div class="slot interest" data-part="interest">${ICONS.fish}<div><p></p><div class="bar"><i></i></div></div></div>
+    <div class="slot tension" data-part="tension" role="meter" aria-label="${T.line}" aria-valuemin="0" aria-valuemax="100">
+      ${arc('needle-tension', [[13, 68, 'good'], [68.8, 85, 'warn'], [85.8, 100, 'bad']])}<em></em>
+      <div class="stamina"><span>${T.fish}</span><div class="bar"><i></i></div></div></div>
+  </div>
+  <div class="left">
+    <div class="arrows" data-part="arrows" role="group" aria-label="${T.aimGroup}">
+      ${['up', 'left', 'right', 'down'].map(d => `<button data-ctl="${d}" class="go-${d}" aria-label="${L[d]}">${ICONS[d]}</button>`).join('')}</div>
+    <button class="round strike" data-part="strike" data-ctl="strike"><span>${T.strike}</span><kbd>${K.strike}</kbd></button>
+    <button class="round twitch" data-part="twitch" data-ctl="twitch"><span>${T.twitch}</span><kbd>${K.twitch}</kbd></button>
+  </div>
+  <div class="right">
+    <button class="pad" data-part="pad" data-ctl="pad" aria-label="${T.padName}"><i class="up">${ICONS.up}</i>
+      <span class="thumb"><b class="idle">${T.cast}</b><b class="flick">${T.castHeld}</b><kbd>${K.cast}</kbd></span><i class="down">${ICONS.down}</i></button>
+    <button class="reel" data-part="reel" data-ctl="reel" aria-label="${T.reelName}">${REEL}<span>${T.hold}</span><kbd>${K.reel}</kbd></button>
+  </div>
+  <div class="layer"></div>`;
+  const $ = q => root.querySelector(q), layer = $('.layer'), hint = $('.hint'), parts = [...root.querySelectorAll('[data-part]')];
+  const needles = { power: $('#needle-power'), tension: $('#needle-tension') };
+  const text = (el, s) => { if (el.textContent !== s) el.textContent = s; };
+  const last = {};
+  const set = (key, v, fn) => { if (last[key] !== v) { last[key] = v; fn(v); } };   // touch the page only when something changed
+  let mode = 'title', soundOn = true, panel = null, back = null, msgTimer = 0;
+  const under = [$('.hud'), $('.left'), $('.right'), $('.middle')];
+
+  // ---- hints: each once ever, one at a time ----
+  let seen = {}, waiting = [], hintKey = null, hintTimer = 0;
+  try { seen = JSON.parse(localStorage.getItem('menai-hints')) || {}; } catch { /* private browsing */ }
+  const byKeys = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const words = h => byKeys() ? h.keys : (root.dataset.motion && h.motion) || h.touch;
+  function showHint(s, key = null) {
+    clearTimeout(hintTimer); hintKey = key;
+    hint.hidden = !s;
+    if (s) { text(hint.firstElementChild, s); hintTimer = setTimeout(hideHint, key ? 14000 : 7000); }
+  }
+  function hideHint() {
+    clearTimeout(hintTimer); hint.hidden = true;
+    if (hintKey) { seen[hintKey] = 1; try { localStorage.setItem('menai-hints', JSON.stringify(seen)); } catch { /* as above */ } }
+    hintKey = null; setTimeout(nextHint, 900);
+  }
+  function nextHint() {
+    if (!hint.hidden || panel) return;
+    const key = waiting.shift();
+    if (key) { if (seen[key]) nextHint(); else showHint(words(T.hints[key]), key); }
+  }
+  const HINTS = { aim: ['aim', 'cast'], retrieve: ['wind', 'twitch'], fight: ['fight', 'lean'] };
+  hint.addEventListener('click', hideHint);
+
+  // ---- panels ----
+  function open(name, title, body, { wide } = {}) {
+    if (panel) close(true); else back = document.activeElement;
+    panel = name; root.dataset.modal = name;
+    layer.innerHTML = `<div class="scrim"><section class="panel ${name} ${wide ? 'wide' : ''}" role="dialog" tabindex="-1" aria-modal="true" aria-label="${title}">
+      <header><h2>${title}</h2><button class="icon" data-close aria-label="${T.close}">${ICONS.close}</button></header><div class="scroll" tabindex="-1">${body}</div></section></div>`;
+    under.forEach(e => { e.inert = true; });
+    layer.querySelector('.panel').focus({ preventScroll: true });
+    emit('panel', true);
+  }
+  function close(swapping) {
+    if (!panel) return;
+    panel = null; layer.innerHTML = '';
+    if (swapping === true) return;
+    delete root.dataset.modal; under.forEach(e => { e.inert = false; });
+    if (back?.isConnected && back.matches?.(':focus-visible')) back.focus({ preventScroll: true });
+    emit('panel', false); nextHint();
+  }
+  layer.addEventListener('click', e => { if (e.target.closest('[data-close]') || e.target.classList.contains('scrim')) close(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && panel) { e.preventDefault(); close(); } });
+  const choices = (list, current, row, name) => list.map(o => `<button class="choice ${o.id === current ? 'on' : ''}" data-id="${esc(o.id)}" ${o.id === current ? 'aria-current="true"' : ''}>${row(o)}</button>`).join('');
+  const choose = event => layer.querySelectorAll('[data-id]').forEach(b => { b.onclick = () => { const id = b.dataset.id; close(); emit(event, id); }; });
+  const idOf = v => v && typeof v === 'object' ? v.id : v;
+
+  function showHelp() {
+    const keys = byKeys(), list = keys ? T.helpKeys : T.helpTouch;
+    open('help', T.help, `<dl>${list.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><p>${T.helpSpots}</p><div class="safety"><h3>${T.helpReal}</h3><p>${T.safety}</p></div>`, { wide: true });
+  }
+  root.addEventListener('click', e => { if (e.target.closest('[data-help]')) showHelp(); });
+
+  const ui = {
+    on(n, fn) { (ears[n] ||= []).push(fn); return ui; },
+    get mode() { return mode; },
+    get open() { return !!panel; },
+    setMode(m) {
+      if (m === 'bite') m = 'strike';
+      const was = mode; mode = m; root.dataset.mode = m;
+      parts.forEach(p => p.classList.toggle('on', SHOW[p.dataset.part].split(' ').includes(m)));
+      if (m !== 'title') $('.title')?.remove();
+      if (m !== 'catch') $('.card')?.remove();
+      if (m !== 'fight') root.style.setProperty('--strain', 0);
+      if (m !== 'aim') ui.power(null);
+      if (m === was) return;
+      // a hint about something that is over is only in the way
+      if (hintKey && !(HINTS[m] || []).includes(hintKey)) { hint.hidden = true; clearTimeout(hintTimer); if (m !== 'strike') seen[hintKey] = 1; hintKey = null; }
+      waiting = (HINTS[m] || []).filter(k => !seen[k]);
+      if (waiting.length) setTimeout(nextHint, m === 'fight' ? 600 : 1200);
+    },
+    message(big, small = '', secs = 2.6) {
+      const el = $('.message'); clearTimeout(msgTimer);
+      if (!big && !small) return el.classList.remove('on');
+      text(el.firstElementChild, big || ''); text(el.lastElementChild, small || ''); el.classList.add('on');
+      if (secs) msgTimer = setTimeout(() => el.classList.remove('on'), secs * 1000);
+    },
+    hint(s) { showHint(s || ''); },
+    // a running word of advice in a fight, with nothing to dismiss
+    coach(s) { if (root.dataset.coach !== s) { root.dataset.coach = s; showHint(s || ''); hint.classList.toggle('coach', !!s); } },
+    forgetHints() { seen = {}; try { localStorage.removeItem('menai-hints'); } catch { /* fine */ } },
+    ringLabel(s, x, y) {          // x, y (optional): where the ring is on the screen, in CSS pixels
+      const el = $('.ring'); set('ring', s || '', v => { text(el, v); el.classList.toggle('empty', !v); });
+      if (x === undefined) return set('ringat', '', () => { el.style.transform = ''; el.classList.remove('free'); });
+      const w = root.clientWidth, h = root.clientHeight;
+      const px = Math.round(Math.min(w - 100, Math.max(100, x))), py = Math.round(Math.min(h - 60, Math.max(104, y)));
+      set('ringat', px + ',' + py, () => { el.classList.add('free'); el.style.transform = `translate(${px}px,${py}px) translate(-50%,-100%)`; });
+    },
+    power(v) {
+      const none = v === null || v === undefined, el = $('.power'); el.hidden = none;
+      if (none) return;
+      point(needles.power, v); text(el.querySelector('em'), v < .38 ? T.power.soft : v > .62 ? T.power.hard : T.power.good);
+    },
+    tension(v, stamina = 1) {
+      v = clamp01(v); point(needles.tension, v);
+      const zone = v < .13 ? 'slack' : v < .68 ? 'good' : v < .855 ? 'high' : 'over', el = $('.tension');
+      set('zone', zone, () => { el.dataset.zone = zone; text(el.querySelector('em'), T.tension[zone]); });
+      set('strain', Math.round(clamp01((v - .62) / .3) * 20) / 20, s => root.style.setProperty('--strain', s));
+      set('tens', Math.round(v * 20) * 5, n => el.setAttribute('aria-valuenow', n));
+      set('stam', Math.round(clamp01(stamina) * 100), n => { el.querySelector('.stamina i').style.transform = `scaleX(${n / 100})`; });
+    },
+    interest(v, advice) {
+      const el = $('.interest'), n = Math.round(clamp01(v) * 50) / 50;
+      set('int', n, () => { el.style.setProperty('--keen', n); el.classList.toggle('hot', n > .7); });
+      set('adv', T.advice[advice] || (n > .7 ? T.keen : n > .08 ? T.interested : T.follow), s => text(el.querySelector('p'), s));
+    },
+    setLure(l) {
+      const id = idOf(l); if (l?.name) ui.lureName = l.name;
+      $('.lurechip .pic').innerHTML = LURE_PICS[id]?.() || ''; text($('.lurechip .name'), l?.name || '');
+      $('.lurechip').setAttribute('aria-label', `${T.changeLure}${l?.name ? ': ' + l.name : ''}`);
+    },
+    setSound(on) {
+      soundOn = !!on; const b = $('[data-button=sound]'), s = on ? T.soundOn : T.soundOff;
+      b.innerHTML = on ? ICONS.sound : ICONS.mute; b.setAttribute('aria-label', s); b.title = s;
+    },
+    showLures(list, current) {
+      open('lures', T.lures, choices(list, idOf(current), l => `<span class="pic">${LURE_PICS[l.id]?.() || ''}</span><span class="words"><b>${esc(l.name)}</b><small>${esc(l.tip)}</small></span>`));
+      choose('lure');
+    },
+    showSpots(list, current) {
+      open('spots', T.spots, choices(list, idOf(current), s => `<span class="words"><b>${esc(s.name)}</b><small>${esc(s.about)}</small>${s.id === idOf(current) ? `<em>${T.here}</em>` : ''}</span>`));
+      choose('spot');
+    },
+    // { count, best, lunkers, last: [{ weight, length, name, lure, spot, when }] }; best is a catch or a weight
+    showLog(log = {}) {
+      const best = log.best?.weight ?? log.best, lastOnes = log.last || log.catches || [];
+      const stat = (v, s) => `<div><b>${v}</b><span>${s}</span></div>`;
+      open('log', T.log, `<div class="stats">${stat(log.count || 0, T.caught)}${stat(best ? lbText(best) : T.none, T.bestFish)}${stat(log.lunkers || 0, T.lunkers)}</div>
+        ${lastOnes.length ? `<h3>${T.last}</h3><ol>${lastOnes.map(c => `<li class="${c.weight >= LUNKER ? 'big' : ''}"><b>${lbText(c.weight)}</b><span>${c.length ? cm(c.length) + ' cm' : ''}</span>
+          <small>${[c.name, c.lure, c.spot, c.when].filter(Boolean).map(esc).join(', ')}</small></li>`).join('')}</ol>` : `<p class="empty">${T.empty}</p>`}`);
+    },
+    closePanel: () => close(),
+    showCatch(c) {
+      $('.card')?.remove(); if (!c) return;
+      const w = pounds(c.weight), n = cm(c.length), lunker = c.lunker ?? c.weight >= LUNKER;
+      layer.insertAdjacentHTML('beforeend', `<section class="card ${lunker ? 'lunker' : ''}" role="dialog" aria-label="${lbText(c.weight)}">
+        <div class="tags">${lunker ? `<strong>${T.lunkerTag}</strong>` : ''}${c.best ? `<span>${T.best}</span>` : ''}</div>
+        ${c.name || c.title ? `<h2>${esc(c.name || c.title)}</h2>` : ''}
+        <p class="weight"><b>${w.lb}</b> lb <b>${w.oz}</b> oz</p>
+        <p class="more">${w.kg} kg <i></i> ${n} cm</p>
+        <p class="kind">${T.bass}, <i>${T.latin}</i></p>
+        ${c.name && c.title ? `<p>${esc(c.title)}</p>` : ''}<p class="rule">${n >= MIN_CM ? T.legal : T.small}</p>
+        <button class="main" disabled>${T.put}</button></section>`);
+      const b = $('.card .main');
+      setTimeout(() => { b.disabled = false; if (b.isConnected && !panel && byKeys()) b.focus({ preventScroll: true }); }, 600);   // so a stray strike does not throw it straight back
+      b.onclick = () => { b.disabled = true; emit('release'); };
+    },
+    title({ onStart, time = 'dawn' } = {}) {
+      ui.setMode('title'); $('.title')?.remove();
+      const asks = typeof globalThis.DeviceMotionEvent?.requestPermission === 'function' && !byKeys();
+      layer.insertAdjacentHTML('beforeend', `<section class="title"><div class="name"><h1>${T.name}</h1><p>${T.strap}</p></div>
+        <div class="setup"><fieldset><legend>${T.when}</legend><div class="times">${T.times.map(t => `<label><input type="radio" name="time" value="${t.id}" ${t.id === time ? 'checked' : ''}>
+          <span>${ICONS[t.id]}<b>${t.name}</b><small>${t.tide}</small></span></label>`).join('')}</div></fieldset>
+        <button class="main go">${T.go}</button><p class="lunkerline">${T.lunker}</p>${asks ? `<p class="ask">${T.motion}</p>` : ''}</div></section>`);
+      const pick = () => $('.title input:checked').value;
+      root.querySelectorAll('.title input').forEach(i => { i.onchange = () => emit('time', pick()); });
+      $('.title .go').onclick = () => onStart?.({ time: pick() });      // runs inside the tap, so sound and motion can be asked for here
+    },
+  };
+  root.classList.add('ui'); ui.setMode('title'); ui.setSound(true); ui.tension(0, 1); ui.interest(0); ui.ringLabel('');
+  return ui;
+}

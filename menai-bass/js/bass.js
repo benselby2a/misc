@@ -1,0 +1,301 @@
+// The bass and the lure: where fish lie, how a lure swims, what makes one follow and hit. No three.js here; the fight is in fight.js.
+import { shore, depth, current, cover, clamp, lerp, smooth, wrap, ROCKS, WEED, BRIDGE, TIDE, bankZ } from './strait.js';
+import { Fight, glide, clear } from './fight.js';
+
+export const LURES = [
+  { id: 'surface', name: 'Surface walker', tip: 'Best at first and last light, over shallows and weed.', how: 'Wind slowly and twitch, so it walks from side to side. Then stop, and wait for it.' },
+  { id: 'minnow', name: 'Shallow minnow', tip: 'Good anywhere. Start with this one.', how: 'A steady, middling wind, with a short pause every few turns. Hits come on the pause.' },
+  { id: 'metal', name: 'Metal spoon', tip: 'Casts a long way and gets down deep. For hard tide and the bridge.', how: 'Let it sink a moment, then wind fast. Let it flutter down now and then.' },
+  { id: 'soft', name: 'Soft sandeel', tip: 'Comes through weed. The wary old ones like it.', how: 'Let it sink, then wind slowly with a twitch or two and a pause, so it hops along the bottom.' },
+];
+// speed: the band of winding that suits it (metres a second). base: how good steady winding in that band is. pause, twitch: what each adds.
+// hold: how long it can lie still and stay interesting. snag: chance a second of catching in weed. bang: how far off its landing frightens fish
+const WORK = {
+  surface: { speed: [.3, .85], base: .58, pause: .17, twitch: .25, hold: 2.6, snag: .03, bang: .8, time: { dawn: 1.3, midday: .65, evening: 1.2 }, deep: .8, cover: 1.1 },
+  minnow: { speed: [.55, 1.15], base: .65, pause: .25, twitch: .1, hold: 1.5, snag: .3, bang: .8, time: { dawn: 1, midday: .85, evening: 1 }, deep: 1, cover: 1 },
+  metal: { speed: [.95, 1.75], base: .72, pause: .2, twitch: .08, hold: 1.6, snag: .45, bang: 1.2, time: { dawn: .85, midday: 1, evening: 1.1 }, deep: 1.35, cover: .9 },
+  soft: { speed: [.25, .8], base: .6, pause: .16, twitch: .24, hold: 2.4, snag: .02, bang: .5, time: { dawn: .9, midday: 1.15, evening: .95 }, deep: 1.1, cover: 1.25 },
+};
+const KEEN = { notice: 1.05, near: 1.75, gain: .85, need: .27, needBig: .021 };
+const FISH = [        // the ones everybody on the Strait knows, and the good ones; the rest are ordinary
+  { w: 13.6, name: 'Old Telford', area: 2 }, { w: 10.7, name: 'The Ferryman', area: 2 },
+  { w: 8.5, area: 2 }, { w: 7.4, area: 1 }, { w: 6.4, area: 0 },
+];
+const COUNT = 14, AREAS = [0, 0, 0, 1, 1, 1, 2, 2, 2];       // areas: 0 Church Island, 1 the Swellies, 2 the bridge
+const areaOf = x => x < -20 ? 0 : x < 23 ? 1 : 2;
+
+export const lengthOf = w => .35 * Math.cbrt(w);
+export function weightText(w) {
+  const oz = Math.round(w * 16), lb = Math.floor(oz / 16);
+  return lb ? `${lb} lb ${oz % 16} oz` : `${oz} oz`;
+}
+
+// the places a bass would sit or feed on this tide. q: how good; big ones take the best
+export function lies(tide) {
+  const way = Math.sign(tide) || 1, out = [], add = (x, z, q, kind) => { if (clear(x, z, .5, 1.2) && x > -52) out.push({ x, z, q, kind, area: areaOf(x) }); };
+  for (const r of ROCKS) add(r.x + way * (r.r + 1), r.z, .5 + r.r * .3, 'rock');
+  const { x, near: z, pier: p } = BRIDGE;
+  add(x + way * (p.hx + 1), z - 2.2, 2.2, 'pier'); add(x + way * (p.hx + 1.3), z + .8, 2, 'pier');
+  add(x + way * 2.4, z - p.hz - 1, 1.8, 'pier'); add(x - way * 1.8, z - p.hz - 1.1, 1.4, 'pier');
+  for (const w of WEED) for (const a of [-2.3, -.8, 1.2]) add(w.x + Math.cos(a) * (w.r + .7), w.z + Math.sin(a) * (w.r + .7), .6, 'weed');
+  for (let x = -48; x < 64; x += 7) add(x, bankZ(x) + 4.5, .35, 'shallow');
+  return out;
+}
+
+export class Water {
+  constructor(rand, time = 'dawn') {
+    this.rand = rand; this.time = time in TIDE ? time : 'dawn'; this.tide = TIDE[this.time];
+    this.low = this.time !== 'midday';                  // low light: they feed in the shallows and at the top
+    this.lies = lies(this.tide); this.from = null;
+    this.lure = null; this.bite = null; this.fight = null; this.home = false; this.events = []; this.topIn = 4;
+    this.fish = [];
+    for (let id = 0; id < COUNT; id++) {
+      const big = FISH[id], w = big ? big.w + (rand() - .5) * .5 : lerp(1.5, 5.2, rand() ** 1.5);
+      const f = { id, w, len: lengthOf(w), x: 0, z: 0, y: 1, h: 0, speed: 0, turn: 0, state: 'hold', wait: 0, wary: 0, keen: 0, area: big ? big.area : AREAS[id - FISH.length] };
+      if (big?.name) f.name = big.name;
+      this.fish.push(f); this.choose(f); f.x = f.tx; f.z = f.tz; f.y = f.ty; f.h = this.upTide(); f.wait = rand() * 40;
+    }
+  }
+  say(type, o, w = 0) { this.events.push({ type, x: o.x, z: o.z, w }); if (this.events.length > 60) this.events.shift(); }
+  upTide() { return this.tide >= 0 ? Math.PI : 0; }
+
+  // ---- where fish go
+  choose(f) {
+    const r = this.rand, all = this.lies.filter(l => l.area === f.area && l !== f.lie), big = clamp((f.w - 4) / 4);
+    let sum = 0;
+    const score = all.map(l => {
+      let q = l.q ** (1 + big);
+      if (l.kind === 'shallow' || l.kind === 'weed') q *= (this.low ? 1.7 : .6) * (1 - .6 * big);
+      if (this.fish.some(o => o !== f && o.lie === l)) q *= .12;
+      sum += q; return q;
+    });
+    let pick = r() * sum, i = 0;
+    while (i < all.length - 1 && (pick -= score[i]) > 0) i++;
+    const l = f.lie = all[i], a = r() * 6.28, p = { x: l.x, z: l.z };
+    glide(p, Math.cos(a) * .5, Math.sin(a) * .5, .3, .8);
+    f.tx = p.x; f.tz = p.z; f.stuck = 0; f.state = 'cruise';
+    f.patrol = this.low && big < .5 && l.kind !== 'pier';
+    f.wait = f.patrol ? 5 + r() * 14 : 25 + r() * 50;
+    f.ty = clamp(depth(p.x, p.z) * (.4 + r() * .3) * (this.low ? .85 : 1.1), .3, 2.6);
+  }
+  flee(f, from, wary = 35) {
+    const a = Math.atan2(f.z - from.z, f.x - from.x) + (this.rand() - .5) * .8;
+    f.state = 'flee'; f.wait = 2.2; f.wary = wary; f.keen = 0; f.tx = f.x + Math.cos(a) * 8; f.tz = f.z + Math.sin(a) * 8;
+  }
+  turnAway(f, wary = 12) {
+    if (f.y < 1.2) this.say('swirl', f, f.w);
+    f.keen = 0; this.choose(f); f.wary = wary;
+  }
+  swim(f, dt, want, quick = 2.4) {
+    const dx = f.tx - f.x, dz = f.tz - f.z, d = Math.hypot(dx, dz), turn = d > .05 ? wrap(Math.atan2(dz, dx) - f.h) : 0;
+    f.turn = turn; f.h = wrap(f.h + clamp(turn, -quick * dt, quick * dt));
+    f.speed += (Math.min(want, d * 2.5) * (Math.abs(turn) > 1.2 ? .35 : 1) - f.speed) * Math.min(1, dt * 3);
+    const hit = glide(f, Math.cos(f.h) * f.speed * dt, Math.sin(f.h) * f.speed * dt, .25);
+    this.level(f, dt, f.ty);
+    return hit;
+  }
+  level(f, dt, y) { f.y = clamp(f.y + (y - f.y) * Math.min(1, dt * 1.3), .05, Math.max(.1, depth(f.x, f.z) - .15)); }
+
+  move(f, dt) {
+    f.wary = Math.max(0, f.wary - dt);
+    if (f.state === 'cruise') {
+      if (this.swim(f, dt, f.patrol ? .75 : .9)) f.stuck += dt;
+      if (Math.hypot(f.tx - f.x, f.tz - f.z) < .4) f.state = 'hold'; else if (f.stuck > 6) this.choose(f);
+    } else if (f.state === 'hold') {                    // nose to the tide, tail just going
+      const flow = Math.abs(current(f.x, f.z, this.tide)), sway = Math.sin(f.wait * .7 + f.id * 2);
+      f.turn = wrap(this.upTide() + sway * .2 - f.h); f.h = wrap(f.h + clamp(f.turn, -1.2 * dt, 1.2 * dt)); f.speed = .1 + flow * .8;
+      const mx = (f.tx + sway * .15 - f.x) * dt * .5, mz = (f.tz + Math.cos(f.wait * .5) * .15 - f.z) * dt * .5;
+      if (Math.abs(f.tx - f.x) + Math.abs(f.tz - f.z) < .2) { f.x += mx; f.z += mz; } else glide(f, mx, mz, .25);
+      this.level(f, dt, f.ty + sway * .06);
+      if ((f.wait -= dt) < 0) this.choose(f);
+    } else if (f.state === 'flee') {
+      this.swim(f, dt, 2.8, 6); if ((f.wait -= dt) < 0) { const w = f.wary; this.choose(f); f.wary = w; }
+    } else if (f.state === 'chase') {                   // after sandeels at the top
+      this.swim(f, dt, 1.9, 5); f.ty = .15;
+      if ((f.next -= dt) < 0) { const a = this.rand() * 6.28; f.next = .8 + this.rand() * .9; f.tx = f.x + Math.cos(a) * 2; f.tz = f.z + Math.sin(a) * 2;
+        this.say(this.rand() < .6 ? 'top' : 'swirl', f, f.w); }
+      if ((f.wait -= dt) < 0) this.choose(f);
+    }
+  }
+  showing(dt) {
+    if ((this.topIn -= dt) > 0) return;
+    const r = this.rand; this.topIn = this.low ? 8 + r() * 14 : 18 + r() * 20;
+    const at = this.from, near = this.fish.filter(f => (f.state === 'hold' || f.state === 'cruise') && !f.wary && (!at || r() < .15 || Math.hypot(f.x - at.x, f.z - at.z) < 34));
+    const f = near[Math.floor(r() * near.length)];
+    if (!f || f.w > 6 && r() < .5) return;
+    if (r() < .5) { f.state = 'chase'; f.wait = 4 + r() * 4; f.next = 0; f.tx = f.x; f.tz = f.z; } else { f.y = Math.min(f.y, .5); this.say(r() < .4 ? 'top' : 'swirl', f, f.w); }
+  }
+
+  // ---- the lure
+  cast(x, z, id = 'minnow') {
+    this.lift();
+    if (!(id in WORK)) id = 'minnow';
+    const p = { x: +x || 0, z: +z || 0 }; glide(p, 0, 0, .1, .5);
+    for (let i = 0; i < 20 && !clear(p.x, p.z, 0, .3); i++) p.z += .5;      // thrown ashore: into the nearest water out from there
+    this.home = false; this.held = { t: 0, still: 0, pausedAt: -9, ran: 0, run: 0, twitches: [], line: null, tugs: 0 };
+    this.lure = { id, x: p.x, z: p.z, y: .02, speed: 0, h: 0, action: .3, advice: 'good', caught: null };
+    const bang = WORK[id].bang;
+    for (const f of this.fish) {
+      if (!this.free(f)) continue;
+      const d = Math.hypot(f.x - p.x, f.z - p.z);
+      if (d < bang * (.9 + f.w * .05) && f.state !== 'chase') this.flee(f, p, 30);
+      else if (d < 2.8 && this.rand() < .5 * this.taste(f)) this.follow(f, .15);      // plop, and it turns to look
+    }
+  }
+  lift() {
+    if (this.fight) { const f = this.fight.fish; this.fight = null; if (f.state === 'hooked') this.flee(f, this.from || f, 60); }
+    if (this.bite) { this.flee(this.bite.fish, this.from || this.lure, 30); this.bite = null; }
+    for (const f of this.fish) if (f.state === 'follow') this.turnAway(f, 5);
+    this.lure = null; this.home = false;
+  }
+  swimLure(dt, wind, twitch, from) {
+    const l = this.lure, m = this.held, W = WORK[l.id], r = this.rand; m.t += dt;
+    if (twitch) { m.twitches.push(m.t); if (m.twitches.length > 12) m.twitches.shift(); }
+    if (l.caught) {
+      l.speed = 0;
+      if (twitch && (r() < .55 || ++m.tugs > 1)) { l.caught = null; m.tugs = 0; m.freed = m.t; }
+      else { l.action += (0 - l.action) * Math.min(1, dt * 2); l.advice = 'twitch'; return; }
+    }
+    const ox = l.x, oz = l.z, flow = current(l.x, l.z, this.tide), d0 = Math.hypot(l.x - from.x, l.z - from.z) || .01;
+    m.line = clamp((m.line ?? d0) - wind * dt - (twitch ? .22 : 0), .4, d0 + .5);
+    let nx = l.x + flow * .55 * dt, nz = l.z; const d1 = Math.hypot(nx - from.x, nz - from.z) || .01;
+    if (d1 > m.line) { const k = Math.max(m.line, d1 - 3 * dt - (twitch ? .22 : 0)) / d1; nx = from.x + (nx - from.x) * k; nz = from.z + (nz - from.z) * k; }
+    const side = twitch && l.id === 'surface' ? (m.tw = -(m.tw || 1)) * .1 : 0;      // walks the dog
+    glide(l, nx - ox + side * -(oz - from.z) / d0, nz - oz + side * (ox - from.x) / d0, .1, .3);
+    const mx = (l.x - ox) / dt - flow * .55, mz = (l.z - oz) / dt, v = Math.min(3, Math.hypot(mx, mz));
+    l.speed += (v - l.speed) * Math.min(1, dt * 6);
+    if (v > .08) l.h = wrap(l.h + wrap(Math.atan2(mz, mx) - l.h) * Math.min(1, dt * 7)); else if (m.t < .2) l.h = Math.atan2(from.z - l.z, from.x - l.x);
+    // how deep
+    const d = Math.hypot(l.x - from.x, l.z - from.z), bed = Math.max(.05, depth(l.x, l.z) - .08), s = l.speed;
+    if (l.id === 'surface') l.y = .02;
+    else if (l.id === 'minnow') l.y += ((.2 + .95 * clamp(s / .85)) - l.y) * Math.min(1, dt * (s > .2 ? 1.1 : .35));
+    else if (l.id === 'metal') l.y += Math.max(-.35, .75 * (1 - s / 1.15)) * dt;
+    else l.y += Math.max(-.2, .42 * (1 - s / .7)) * dt - (twitch ? .16 : 0);
+    l.y = clamp(l.y, .02, Math.min(bed, .35 + d * .4));
+    this.home = d < 1.4;
+    // what it can catch on
+    if (m.t - (m.freed ?? -9) > 2.5 && d > 3 && s > .1) {
+      const c = cover(l.x, l.z), low = l.y > bed - .12;
+      if (c.kind === 'weed' && c.d < -.2 && r() < W.snag * dt) l.caught = 'weed';
+      else if (l.id !== 'surface' && low && r() < dt * (c.kind !== 'weed' && c.d < 1.5 ? .22 : .025) * (l.id === 'soft' ? .5 : 1)) l.caught = 'rock';
+      if (l.caught) { m.tugs = 0; this.say('snag', l); }
+    }
+    this.work(dt, wind, W);
+  }
+  // how well is it being worked? The band of speed first, then the pauses and twitches that make it look alive
+  work(dt, wind, W) {
+    const l = this.lure, m = this.held, [lo, hi] = W.speed;
+    if (wind > .12) {
+      if (m.still > .25 && m.ran > .8) m.pausedAt = m.t;
+      if (m.still > .25) m.ran = 0;
+      m.still = 0; m.ran += dt; m.run += (wind - m.run) * Math.min(1, dt * (m.run ? 2.2 : 60));
+    } else m.still += dt;
+    const lively = m.twitches.filter(t => m.t - t < 3).length, sunk = m.t < 2.5 && !m.ran;
+    const pace = m.run < lo ? smooth(lo * .2, lo, m.run) : 1 - .8 * smooth(hi, hi * 1.9, m.run);
+    const paused = m.t - m.pausedAt < 4.5 || m.still > .3 && m.still < W.hold;
+    let a = pace * W.base + (paused ? W.pause * pace : 0) + (lively && lively < 7 ? W.twitch * Math.min(1, lively / 2) * (.4 + .6 * pace) : 0);
+    if (lively > 6) a *= .6;
+    if (m.still > W.hold) a *= Math.exp(-(m.still - W.hold) * .9);
+    if (sunk) a = Math.max(a, .3);
+    l.action = clamp(l.action + (a - l.action) * Math.min(1, dt * 1.8));
+    l.advice = sunk ? 'good' : m.still > W.hold || m.run < lo * .85 ? 'faster' : m.run > hi * 1.12 ? 'slower' : lively > 6 ? 'pause'
+      : m.ran > 4 && !paused ? 'pause' : W.twitch > .2 && !lively && l.action < .8 ? 'twitch' : 'good';
+  }
+
+  // ---- what the fish make of it
+  free(f) { return !f.wary && (f.state === 'hold' || f.state === 'cruise' || f.state === 'chase'); }
+  taste(f) {
+    const l = this.lure, W = WORK[l.id], deep = smooth(1.8, 3.2, depth(f.x, f.z));
+    return W.time[this.time] * lerp(1, W.deep, deep) * (f.lie?.kind === 'weed' ? W.cover : 1) / (1 + (f.w / 8.5) ** 2.5) * (f.state === 'chase' ? 1.8 : 1);
+  }
+  follow(f, keen) { f.state = 'follow'; f.keen = keen; f.tried = false; f.seen = this.held.pausedAt; this.say('follow', f, f.w); }
+  tempt(f, dt) {
+    const l = this.lure, m = this.held, r = this.rand;
+    if (f.state !== 'follow') {
+      if (l.caught || this.home || !this.free(f)) return;
+      const dy = f.y - l.y, d = Math.hypot(f.x - l.x, f.z - l.z, dy * (dy > 0 ? .7 : 1.3));
+      if (d > 7 || this.fish.filter(o => o.state === 'follow').length > 1) return;
+      const rate = KEEN.notice * this.taste(f) * (.25 + l.action) / (1 + (d / KEEN.near) ** 4);
+      if (r() < 1 - Math.exp(-rate * dt)) this.follow(f, .1 + r() * .15);
+      return;
+    }
+    const away = .35 + .75 * (1 - f.keen);
+    f.tx = l.x - Math.cos(l.h) * away; f.tz = l.z - Math.sin(l.h) * away; f.ty = l.y + .15 + .3 * (1 - f.keen);
+    const d = Math.hypot(f.x - l.x, f.z - l.z);
+    this.swim(f, dt, d > 2 ? 2.6 : l.speed + 1, 5);
+    const need = KEEN.need + KEEN.needBig * f.w;
+    f.keen += dt * (l.caught ? -.25 : l.action > need ? (l.action - need) * KEEN.gain * (d < 2.5 ? 1 : .2) : (l.action - need) * .5);
+    if (m.still > .35 && m.still < 1.2 && f.seen !== m.t - m.still && l.action > need && !f.stopped) { f.stopped = true; f.keen += .14; }
+    if (m.still === 0) f.stopped = false;
+    f.keen = Math.min(f.keen, 1.05);
+    const near = this.held.line ?? 9;
+    if (near < 5 && !f.tried) { f.tried = true; if (r() < f.keen * .7) f.keen = 1; }       // last chance, at your feet
+    if (f.keen <= 0 || this.home || d > 9) return this.turnAway(f, 9 + f.w);
+    if (f.keen >= 1 && d < 1.5 && !this.bite && !l.caught) {
+      f.state = 'bite'; f.y = l.y + .05;
+      this.bite = { fish: f, t: 0, window: Math.max(.9, 1.2 - f.w * .022) }; this.say('hit', l, f.w);
+    }
+  }
+  get interest() {
+    if (this.bite) return 1;
+    let best = 0; if (this.lure) for (const f of this.fish) if (f.state === 'follow') best = Math.max(best, f.keen);
+    return clamp(best);
+  }
+  // it felt the hooks and let go. It may come again
+  spat(f, again) {
+    this.bite = null; this.say('miss', this.lure || f, f.w);
+    if (this.rand() < again && this.lure && !this.home) { f.state = 'follow'; f.keen = .45; f.tried = false; } else this.flee(f, this.lure || f, 30);
+  }
+  strike() {
+    if (this.fight || !this.lure) return 'nothing';
+    const b = this.bite;
+    if (!b) {
+      const f = this.fish.filter(o => o.state === 'follow').sort((a, c) => c.keen - a.keen)[0];
+      if (!f || Math.hypot(f.x - this.lure.x, f.z - this.lure.z) > 3) return 'nothing';
+      this.spat(f, .55); return 'early';
+    }
+    const f = b.fish; f.state = 'hooked'; this.bite = null; this.lure = null; this.home = false;
+    for (const o of this.fish) if (o !== f && (o.state === 'follow' || this.free(o) && Math.hypot(o.x - f.x, o.z - f.z) < 2)) this.flee(o, f, 25);
+    this.fight = new Fight(f, this.from || { x: f.x, z: bankZ(f.x) + 2.3 }, this.rand, this.tide);
+    return 'hooked';
+  }
+  // out of the water and on to the mat; release() puts it back
+  land() {
+    if (!this.fight?.canLand) return null;
+    const f = this.fight.fish; this.fight = null; f.state = 'landed'; f.speed = 0; return f;
+  }
+  // the fight is over, however it ended. An ordinary fish that has been caught moves house, so another takes its place
+  release(f) {
+    const lost = this.fight?.fish === f && this.fight.result; if (this.fight?.fish === f) this.fight = null;
+    if (!f || !this.fish.includes(f)) return;
+    if (this.bite?.fish === f) this.bite = null;
+    if (!lost && this.from) { f.x = this.from.x; f.z = this.from.z; f.y = .3; glide(f, 0, 0, .25); }
+    if (!f.name && f.w < 6) {
+      const o = this.fish.filter(o => !o.name && o.w < 6 && o.area !== f.area && this.free(o)); const swap = o[Math.floor(this.rand() * o.length)];
+      if (swap) { [f.area, swap.area] = [swap.area, f.area]; this.choose(swap); }
+    }
+    this.flee(f, { x: f.x, z: f.z - 1 }, lost ? 70 : f.w > 6 ? 260 : 150);
+  }
+
+  update(dt, { wind = 0, twitch = false, from } = {}) {
+    dt = Math.min(+dt || 0, .25); if (!(dt > 0)) return;
+    if (from) this.from = { x: from.x, z: from.z };
+    wind = clamp(+wind || 0, 0, 2.5);
+    this.showing(dt);
+    for (let n = Math.ceil(dt / .051), i = 0; i < n; i++) this.step(dt / n, wind, twitch && i === 0);
+  }
+  step(dt, wind, twitch) {
+    for (const f of this.fish) if (f.state !== 'follow' && f.state !== 'bite' && f.state !== 'hooked' && f.state !== 'landed') this.move(f, dt);
+    const F = this.fight;
+    if (F) { F.update(dt, wind, this.from); this.events.push(...F.events); F.events.length = 0; }
+    if (!this.lure) return;
+    const at = this.from || { x: this.lure.x, z: bankZ(this.lure.x) + 2.3 };
+    this.swimLure(dt, wind, twitch, at);
+    for (const f of this.fish) if (this.lure) this.tempt(f, dt);
+    const b = this.bite;
+    if (b) {
+      const f = b.fish, l = this.lure; b.t += dt; f.tx = l.x; f.tz = l.z; f.ty = l.y; this.swim(f, dt, l.speed + 1, 6);
+      if (b.t > b.window) this.spat(f, .5);
+    }
+  }
+}

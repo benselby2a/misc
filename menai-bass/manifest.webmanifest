@@ -1,0 +1,17 @@
+{
+  "name": "Menai Bass",
+  "short_name": "Menai Bass",
+  "description": "Lure fishing for big sea bass from the rocks of the Menai Strait.",
+  "lang": "en-GB",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#0e1c24",
+  "theme_color": "#0e1c24",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

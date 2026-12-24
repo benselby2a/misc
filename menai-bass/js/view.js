@@ -1,0 +1,129 @@
+// The camera, and the things that move: lure, ring, line, the fish you can see in the water and the one on the mat.
+import * as THREE from '../lib/three.module.min.js';
+import { LEDGE_Y, EYE, TIP, clamp, lerp, wrap } from './strait.js';
+import { createBass } from './bassmodel.js';
+import { createLure } from './lures.js';
+import { createLedge } from './ledge.js';
+import { createTackle } from './tackle.js';
+
+const FAR = 45;      // fish are drawn within this many metres
+const PX = .0042;     // radians the view turns for each pixel dragged
+export function createView({ scene, camera }) {
+  const ledge = createLedge(), tackle = createTackle({ scene, camera });
+  scene.add(ledge.group); ledge.group.traverse(m => m.layers.enable(1));
+  const me = { x: 0, z: 0, yaw: 0 }, cam = { yaw: 0, pitch: -.1, fov: 60, kick: 0 }, look = { x: 0, y: 0, idle: 0 };
+  const lures = {}, bass = new Map(), target = new THREE.Vector3(), tmp = new THREE.Vector3(), swayAt = new THREE.Vector3();
+  let lure = null, matFish = null, base = 60, aspect = 1, swing = 0, bend = 0, lean = 0, lift = 0, slack = .5, pose = 0;
+
+  const ring = new THREE.Mesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, depthTest: false, uniforms: { col: { value: new THREE.Color() }, t: { value: 0 } },
+    vertexShader: 'varying vec2 p; void main(){ p = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: `varying vec2 p; uniform vec3 col; uniform float t; void main(){ float r = length(p), w = fwidth(r) * 1.3;
+      float a = (1. - smoothstep(.0, w, abs(r - .8) - .035)) * .95 + (1. - smoothstep(0., w, r - .09)) + .13 * step(r, .8);
+      float tick = min(abs(p.x), abs(p.y)); a += (1. - smoothstep(0., w, tick - .025)) * step(.5, r) * step(r, .98);
+      float q = fract(t * .5); a += .35 * (1. - q) * (1. - smoothstep(0., w, abs(r - .8 * q) - .015));
+      gl_FragColor = vec4(col, min(a, 1.)); }` }));
+  ring.position.y = .06; ring.renderOrder = 20; ring.layers.set(1); scene.add(ring);
+
+  function setLure(id) {
+    if (lure) lure.group.visible = false;
+    lure = lures[id] ||= (() => { const l = createLure(id); scene.add(l.group); return l; })(); lure.group.visible = true;
+  }
+  function resize(w, h) {
+    aspect = w / h; base = aspect < 1 ? 66 : 54; camera.aspect = aspect; camera.updateProjectionMatrix();
+  }
+  function stand(spot) {
+    Object.assign(me, { x: spot.x, z: spot.z, yaw: spot.yaw }); cam.yaw = spot.yaw; cam.pitch = -.12;
+    ledge.group.position.set(spot.x, LEDGE_Y, spot.z); ledge.group.rotation.y = spot.yaw; ledge.group.updateMatrixWorld(true); shade();
+  }
+  // the ledge is left out of the reflection (layer 1), but has to be in it for the moment when the shadows are drawn
+  let shading = 0;
+  function shade() { shading = 4; ledge.group.traverse(m => m.layers.enable(0)); }
+  // the water under the rod tip
+  function from(lean = 0) { const y = cam.yaw - lean * .35; return { x: me.x - Math.sin(y) * TIP, z: me.z - Math.cos(y) * TIP }; }
+
+  function showFish(water, dt) {
+    for (const f of water.fish) {
+      let b = bass.get(f.id);
+      const near = f !== matFish?.fish && f.y < 1.9 && Math.hypot(f.x - me.x, f.z - me.z) < FAR;
+      if (!near) { if (b) b.group.visible = false; continue; }
+      if (!b) { b = createBass(f.w); bass.set(f.id, b); scene.add(b.group); }
+      b.group.visible = true; b.group.position.set(f.x, -f.y, f.z);
+      const roll = f.state === 'hooked' ? clamp(1 - (water.fight?.stamina ?? 1) * 2.5) * 1.2 : 0;
+      b.group.rotation.set(roll, -f.h, 0, 'YXZ');
+      b.update(dt, { speed: f.speed || 0, turn: f.turn || 0, mouth: f.state === 'hooked' ? .5 : .08, limp: 0, flap: 0 });
+    }
+  }
+  function putOnMat(fish) {
+    const b = createBass(fish.w); matFish = { fish, b, t: 0, at: ledge.group.localToWorld(ledge.matPos.clone()) };
+    const wild = bass.get(fish.id); if (wild) wild.group.visible = false;
+    ledge.lay(b); b.group.getWorldPosition(matFish.at);
+  }
+  function clearMat() { if (matFish) { ledge.clear(); matFish.b.group.removeFromParent(); matFish.b.dispose(); matFish = null; } }
+
+  // s: { mode, ring {x,z,ok}|null, lure {x,y,z,h,speed,action,twitch}|null (y up), follow {x,y,z}|null, zoom, swing, bend, lean, lift, crank, slack, drag {x,y} }
+  function update(dt, t, s, water) {
+    if (shading && !--shading) ledge.group.traverse(m => m.layers.disable(0));
+    const k = r => 1 - Math.exp(-r * dt);
+    if (s.drag.x || s.drag.y) { look.x = clamp(look.x + s.drag.x * PX, -1.5, 1.5); look.y = clamp(look.y + s.drag.y * PX, -.6, .6); look.idle = 0; }
+    else if ((look.idle += dt) > 1.6 && s.mode !== 'title') { look.x *= 1 - k(1.8); look.y *= 1 - k(1.8); }
+    let yaw = me.yaw, pitch = -.1, fov = base;
+    if (s.follow) {
+      const dx = s.follow.x - me.x, dz = s.follow.z - me.z, d = Math.hypot(dx, dz);
+      yaw = Math.atan2(-dx, -dz); pitch = -Math.atan2(LEDGE_Y + EYE - s.follow.y, d) + (aspect < 1 ? .03 : .05);
+      const wide = THREE.MathUtils.radToDeg(2 * Math.atan(3.6 / Math.max(d, 1)));
+      fov = lerp(base, clamp(wide, 24, base), s.zoom * clamp(1 - Math.hypot(look.x, look.y) * 3));
+    } else if (s.mode === 'title') { yaw += Math.sin(t * .05) * .35; pitch = -.03; }
+    cam.yaw += wrap(yaw - cam.yaw) * k(s.follow ? 4 : 2.5); cam.pitch += (pitch - cam.pitch) * k(3.5); cam.fov += (fov - cam.fov) * k(2.2);
+    cam.kick *= 1 - k(7);
+    pose += ((matFish ? 1 : 0) - pose) * k(3.2);
+    camera.fov = lerp(cam.fov, 50, pose); camera.updateProjectionMatrix();
+    camera.rotation.set(cam.pitch + look.y + Math.sin(t * 1.1) * .0025 + cam.kick * .05, cam.yaw + look.x + Math.sin(t * .7) * .002, Math.sin(t * 43) * cam.kick * .012, 'YXZ');
+    camera.position.set(me.x, LEDGE_Y + EYE + Math.sin(t * .9) * .006, me.z);
+    if (matFish) lookAtMat(dt, t);
+    camera.updateMatrixWorld(true);
+
+    ring.visible = !!s.ring;
+    if (s.ring) {
+      ring.position.set(s.ring.x, .06, s.ring.z); const d = Math.hypot(s.ring.x - me.x, s.ring.z - me.z);
+      ring.scale.setScalar(.62 + d * .022); ring.rotation.y = cam.yaw; ring.material.uniforms.t.value = t;
+      ring.material.uniforms.col.value.set(s.ring.ok ? 0xffd79a : 0xff6a4d);
+    }
+    // the rod
+    const q = k(12); swing += (s.swing - swing) * k(22); bend += (s.bend - bend) * q; lean += (s.lean - lean) * k(7); lift += (s.lift - lift) * k(9); slack += (s.slack - slack) * k(5);
+    const fish = water?.fight?.fish;
+    if (fish) target.set(fish.x + Math.cos(fish.h) * fish.len * .45, Math.max(-fish.y, -2.5), fish.z + Math.sin(fish.h) * fish.len * .45);
+    else if (s.lure) target.set(s.lure.x, s.lure.y, s.lure.z);
+    else { // hanging from the tip, swinging a little
+      swayAt.lerp(tmp.copy(tackle.tip).add({ x: Math.sin(t * 1.7) * .03, y: -.55, z: Math.cos(t * 1.3) * .03 }), k(9)); target.copy(swayAt);
+    }
+    tackle.setVisible(pose < .4 && s.mode !== 'title');
+    tackle.update(dt, { swing, lift, lean, bend, crank: s.crank, target, slack, aspect, fovScale: Math.tan(camera.fov * Math.PI / 360) / Math.tan(base * Math.PI / 360) });
+    if (lure) {
+      lure.group.visible = s.mode !== 'title' && pose < .4; lure.group.position.copy(target);
+      const d = target.distanceTo(camera.position); lure.group.scale.setScalar(1 + clamp((d - 3) / 9) * .9);
+      const L = s.lure;
+      if (fish) lure.group.rotation.set(0, -fish.h, 0); else if (L) lure.group.rotation.set(0, -(L.h ?? 0), L.pitch || 0, 'YXZ'); else lure.group.rotation.set(0, cam.yaw, -1.35, 'YXZ');
+      if (lure.nose) lure.group.position.sub(tmp.copy(lure.nose).multiply(lure.group.scale).applyQuaternion(lure.group.quaternion));
+      lure.update(dt, { speed: L?.speed || 0, action: L?.action || 0, twitch: L?.twitch || 0, depth: L ? -L.y : -1 });
+    }
+    if (water) showFish(water, dt);
+  }
+  function lookAtMat(dt, t) {
+    const m = matFish, len = m.fish.len; m.t += dt;
+    const flap = Math.max(0, Math.sin(m.t * 1.3 - 1)) ** 12 + (m.t < .8 ? 1 - m.t / .8 : 0);
+    m.b.update(dt, { speed: 0, turn: 0, mouth: .25 + .2 * Math.sin(m.t * 2.1), limp: 1, flap });
+    // fit the fish across the frame, leaving room for the card: below it on a tall screen, to its right on a wide one
+    const tall = aspect < .9, half = Math.tan(camera.fov * Math.PI / 360), across = tall ? 2 * half : 2 * half * aspect;
+    const h = clamp(len * (tall ? 1.9 : 1.95) / across, .6, 1.7), yaw = me.yaw + ledge.matYaw, back = h * (tall ? .12 : .3);
+    const cx = Math.cos(yaw), sx = -Math.sin(yaw), bx = Math.sin(yaw), bz = Math.cos(yaw), along = tall ? 0 : h * half * aspect * .36;
+    const shift = tall ? h * half * .36 : 0;          // sideways along the mat, which is down the screen once the camera is rolled
+    tmp.set(m.at.x + bx * back + cx * (along + shift), m.at.y + h, m.at.z + bz * back + sx * (along + shift));
+    camera.position.lerp(tmp, pose);
+    camera.rotation.set(lerp(camera.rotation.x, -Math.atan2(h, back), pose), camera.rotation.y + wrap(yaw - camera.rotation.y) * pose, tall ? pose * Math.PI / 2 : 0, 'YXZ');
+  }
+  // where a place in the world is on the screen, in pixels
+  function screen(x, y, z) { tmp.set(x, y, z).project(camera); return [(tmp.x + 1) / 2 * innerWidth, (1 - tmp.y) / 2 * innerHeight]; }
+  return { shade, screen, tackle, me, cam, setLure, resize, stand, from, putOnMat, clearMat, update, kick: v => { cam.kick = v; },
+    get tip() { return tackle.tip; }, get settled() { return pose < .05; }, forget() { for (const b of bass.values()) { scene.remove(b.group); b.dispose(); } bass.clear(); } };
+}
