@@ -45,6 +45,7 @@ export function clear(x, z, gap = 0, bank = 0) {
   return !ROCKS.some(r => r.h >= 0 && Math.hypot(x - r.x, z - r.z) < r.r + gap);
 }
 
+export const LEAP = .72;    // seconds a thrashing fish is in the air first, for the drawing
 export const RIG = {
   limit: 10,          // lb: the line parts if held above this
   clutch: 6.2,        // lb: above this the reel gives line

@@ -10,6 +10,7 @@ import { createPlants } from './plants.js';
 import { createBridge } from './bridge.js';
 import { createIsland } from './island.js';
 import { createGrass } from './grass.js';
+import { createSpray } from './spray.js';
 import { TIDE } from './strait.js';
 
 export function buildScenery({ renderer, scene, camera, quality = 1 }) {
@@ -20,7 +21,7 @@ export function buildScenery({ renderer, scene, camera, quality = 1 }) {
   const sun = new THREE.DirectionalLight(0xffffff, 3), sky = createSky(renderer, scene), hemi = new THREE.HemisphereLight(); scene.add(sun, sun.target, hemi);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .2;
   Object.assign(sun.shadow.camera, { left: -100, right: 100, top: 60, bottom: -60, near: 10, far: 420 });
-  const water = createWater(renderer, scene, sky), parts = [];
+  const water = createWater(renderer, scene, sky), spray = createSpray(scene, water.foam), parts = [];
   createTerrain(renderer, scene); parts.push(createTrees(renderer, scene), createProps(renderer, scene), createPlants(renderer, scene), createBridge(renderer, scene), createIsland(renderer, scene), createGrass(scene, quality));
   let time = 'dawn', q = quality;
   const api = {
@@ -33,8 +34,8 @@ export function buildScenery({ renderer, scene, camera, quality = 1 }) {
     },
     setQuality(n) { const was = q; q = n; water.quality(n); for (const p of parts) p.quality?.(n); if (was !== n) api.setTime(time); },
     refreshShadows() { renderer.shadowMap.needsUpdate = true; },       // call after moving something large that stands still, such as your ledge
-    ripple: water.ripple, splash: water.splash,
-    update(dt, t) { shared.uTime.value = t; for (const p of parts) p.update?.(dt, t, camera); water.update(camera); },
+    ripple: water.ripple, splash(x, z, k = .5, way) { water.ripple(x, z, .5 + k * .5); if (k > .35) water.ripple(x + .1, z, k * .6); spray.splash(x, z, k, way); }, drip: spray.drip,
+    update(dt, t) { shared.uTime.value = t; for (const p of parts) p.update?.(dt, t, camera); spray.update(); water.update(camera); },
   };
   api.setQuality(q); api.setTime('dawn');
   return api;

@@ -1,4 +1,4 @@
-# Menai Bass: how the parts fit
+# Christmas Bass Challenge: how the parts fit
 
 First person 3D sea bass lure fishing from the rocks of the Menai Strait, North Wales, between Anglesey and the mainland. You stand on a rock ledge on the
 Anglesey side: Church Island and its tiny chapel (St Tysilio's) to the west, the Swellies' rocks in front, Telford's suspension bridge (1826) to the east, wooded banks
@@ -63,7 +63,7 @@ start-up, loop, camera, turn order. Checks everything together.
 
 `node tools/shot.mjs <page.html> <out.png> [w] [h] [js]` takes a screenshot (the page sets `window.ready = true`). Put trial pages in `trial/` (not committed).
 
-`js/ranks.js`: ranks, goals, and `angler(log)`, which sets how kind the water is (`ease`, `craft`, `lady`). A beginner's small fish come easily; a big bite is rare but possible for anybody; landing it takes skill. Also: `js/tutorial.js` (the first cast, step by step; its words are `T.teach`), `js/grass.js` (grass and thrift near you), `js/air.js` (haze, mist, texture baking), `js/view.js` (camera and everything that moves), `js/save.js` (logbook on the device), `js/gametext.js` (what the game says; the interface's words are in `text.js`),
+`js/ranks.js`: ranks, goals, and `angler(log)`, which sets how kind the water is (`ease`, `craft`, `lady`). A beginner's small fish come easily; a big bite is rare but possible for anybody; landing it takes skill. `js/menu.js`: the main menu, high scores and results. `js/daily.js`: the swim of the day. `js/board.js`: the score board from the browser's side; `js/boardrules.js`: what may go on it; `server/`: the board itself (tests/board.test.mjs). `js/bassdetail.js`: how each bass looks, by weight, id and name. `js/spray.js`: crowns, drops, mist and froth. Also: `js/tutorial.js` (the first cast, step by step; its words are `T.teach`), `js/grass.js` (grass and thrift near you), `js/air.js` (haze, mist, texture baking), `js/view.js` (camera and everything that moves), `js/save.js` (logbook on the device), `js/gametext.js` (what the game says; the interface's words are in `text.js`),
 `js/icons.js` (drawn icons), `js/modelkit.js` and `js/hands.js` (shared model parts; hands and sleeves).
 Notes: `water.update` runs the fight too; `water.land()` takes the beaten fish; `ledge.lay(bass)` puts it on the mat; mode `strike` runs while a fish has the lure.
 

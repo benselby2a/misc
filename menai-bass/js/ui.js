@@ -2,6 +2,7 @@
 import { T } from './text.js';
 import { ICONS, LURE_PICS, REEL } from './icons.js';
 import { MIN_CM, LUNKER } from './ranks.js';
+import { createMenu } from './menu.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const clamp01 = v => Math.min(1, Math.max(0, +v || 0));
@@ -34,10 +35,11 @@ export function createUI(root) {
   <div class="hud" data-part="hud">
     <button class="lurechip" data-part="bag" data-button="lures" aria-label="${T.changeLure}"><span class="pic"></span><span class="name"></span></button>
     <div class="icons">
-      ${icon('spots', T.buttons.spots).replace('<button', '<button data-part="bag"')}${icon('log', T.buttons.log).replace('<button', '<button data-part="bag"')}
+      ${icon('spots', T.buttons.spots).replace('<button', '<button data-part="bag"')}${icon('menu', T.buttons.menu).replace('<button', '<button data-part="bag"')}
       ${icon('sound', T.soundOn)}${icon('help', T.buttons.help, '', 'data-help')}
     </div>
   </div>
+  <div class="casts" hidden></div>
   <div class="ring" data-part="ring" aria-live="off"></div>
   <div class="message" role="status"><b></b><span></span></div>
   <div class="cue" data-part="cue" role="alert"><b>${T.strikeNow}</b></div>
@@ -98,15 +100,15 @@ export function createUI(root) {
   function open(name, title, body, { wide } = {}) {
     if (panel) close(true); else back = document.activeElement;
     panel = name; root.dataset.modal = name;
-    layer.innerHTML = `<div class="scrim"><section class="panel ${name} ${wide ? 'wide' : ''}" role="dialog" tabindex="-1" aria-modal="true" aria-label="${title}">
-      <header><h2>${title}</h2><button class="icon" data-close aria-label="${T.close}">${ICONS.close}</button></header><div class="scroll" tabindex="-1">${body}</div></section></div>`;
+    layer.insertAdjacentHTML('beforeend', `<div class="scrim"><section class="panel ${name} ${wide ? 'wide' : ''}" role="dialog" tabindex="-1" aria-modal="true" aria-label="${title}">
+      <header><h2>${title}</h2><button class="icon" data-close aria-label="${T.close}">${ICONS.close}</button></header><div class="scroll" tabindex="-1">${body}</div></section></div>`);
     under.forEach(e => { e.inert = true; });
     layer.querySelector('.panel').focus({ preventScroll: true });
     emit('panel', true);
   }
   function close(swapping) {
     if (!panel) return;
-    panel = null; layer.innerHTML = '';
+    panel = null; layer.querySelector('.scrim')?.remove();
     if (swapping === true) return;
     delete root.dataset.modal; under.forEach(e => { e.inert = false; });
     if (back?.isConnected && back.matches?.(':focus-visible')) back.focus({ preventScroll: true });
@@ -245,24 +247,15 @@ export function createUI(root) {
         ${n < MIN_CM ? `<p class="rule">${T.small}</p>` : ''}${c.fact ? `<p class="rule fact">${esc(c.fact)}</p>` : ''}
         <button class="main" disabled>${T.put}</button></section>`);
       const b = $('.card .main');
-      setTimeout(() => { b.disabled = false; if (b.isConnected && !panel && byKeys()) b.focus({ preventScroll: true }); }, lunker ? 2400 : 1500);   // so a stray strike does not throw it straight back
+      setTimeout(() => { b.disabled = false; if (b.isConnected && !panel && byKeys()) b.focus({ preventScroll: true }); }, lunker ? 3300 : 1700);   // so a stray strike does not throw it straight back
       const card = $('.card'), look = e => { if (!card.isConnected) return removeEventListener('pointerup', look); if (!panel && !b.disabled && !e.target.closest?.('.card, button')) card.classList.toggle('aside'); };
       addEventListener('pointerup', look);                        // tap the fish to see it without the card, and again to bring it back
       b.onclick = () => { b.disabled = true; emit('release'); };
     },
-    title({ onStart, time = 'dawn', again = false, best = 0, rank } = {}) {
-      ui.setMode('title'); $('.title')?.remove();
-      const asks = typeof globalThis.DeviceMotionEvent?.requestPermission === 'function' && !byKeys();
-      layer.insertAdjacentHTML('beforeend', `<section class="title"><div class="name"><h1>${T.name}</h1><p>${T.strap}</p></div>
-        <div class="setup"><fieldset><legend>${T.when}</legend><div class="times">${T.times.map(t => `<label><input type="radio" name="time" value="${t.id}" ${t.id === time ? 'checked' : ''}>
-          <span>${ICONS[t.id]}<b>${t.name}</b><small>${t.tide}</small></span></label>`).join('')}</div></fieldset>
-        <button class="main go">${T.go}</button>${again ? `<button class="how">${T.teach.again}</button>` : ''}${best ? `<div class="standing"><p>${T.yourBest(lbText(best))}</p>${rankBar(rank)}</div>` : `<p class="lunkerline">${T.lunker}</p>`}${asks ? `<p class="ask">${T.motion}</p>` : ''}</div></section>`);
-      const pick = () => $('.title input:checked').value;
-      root.querySelectorAll('.title input').forEach(i => { i.onchange = () => emit('time', pick()); });
-      if (again) $('.title .how').onclick = () => onStart?.({ time: pick(), teach: true });
-      $('.title .go').onclick = () => onStart?.({ time: pick() });      // runs inside the tap, so sound and motion can be asked for here
-    },
   };
+  ui.menu = createMenu({ root, layer: $('.layer'), emit, open, close, esc, lbText, rankBar, setMode: m => ui.setMode(m), byKeys });
+  // 'casts left' in the swim of the day, or null
+  ui.casts = n => { const el = $('.casts'); el.hidden = n === null; root.classList.toggle('daily', n !== null); if (n !== null) text(el, T.menu.casts(n)); };
   root.classList.add('ui'); ui.setMode('title'); ui.setSound(true); ui.tension(0, 1); ui.interest(0); ui.ringLabel('');
   return ui;
 }

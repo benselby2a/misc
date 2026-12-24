@@ -5,6 +5,7 @@ import { createView } from './view.js';
 import { createInput } from './input.js';
 import { createUI } from './ui.js';
 import { createSound } from './sound.js';
+import { createBoard } from './board.js';
 import { createGame } from './game.js';
 
 const canvas = document.getElementById('view'), root = document.getElementById('ui');
@@ -19,7 +20,7 @@ const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, 1, .05
 camera.layers.enable(1); scene.add(camera);
 const scenery = buildScenery({ renderer, scene, camera, quality });
 const view = createView({ scene, camera }), input = createInput({ canvas, root }), sound = createSound();
-const game = createGame({ view, input, ui, sound, scenery, camera });
+const game = createGame({ view, input, ui, sound, scenery, camera, board: createBoard() });
 
 function resize() {
   renderer.setPixelRatio(ratio); renderer.setSize(innerWidth, innerHeight, false); view.resize(innerWidth, innerHeight);
@@ -45,7 +46,8 @@ function frame(now) {
   const ms = now - last; last = now; judge(ms);
   const dt = Math.min(ms / 1000, .05); time += dt;
   game.update(dt, time); scenery.update(dt, time); renderer.render(scene, camera);
+  if (!window.ready) setTimeout(() => view.warm(renderer), 300);
   window.ready = true;
 }
 requestAnimationFrame(t => { last = t; frame(t); });
-if (query.has('debug')) Object.assign(window, { game, view, renderer, scenery, scene, camera, input, THREE });
+if (query.has('debug')) Object.assign(window, { game, view, renderer, scenery, scene, camera, input, THREE, menuOf: ui.menu });

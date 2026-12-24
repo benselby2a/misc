@@ -1,7 +1,7 @@
 // Every word the player reads in the interface. British, dry, brief. No emoji.
 export const T = {
-  name: 'Menai Bass',
-  strap: 'Lure fishing from the rocks, between Anglesey and the mainland',
+  name: 'Christmas Bass Challenge',
+  strap: 'Lure fishing from the rocks of the Menai Strait',
   when: 'When will you fish?',
   times: [
     { id: 'dawn', name: 'Dawn', tide: 'A good flood, running east' },
@@ -17,7 +17,7 @@ export const T = {
   padName: 'Cast: pull down, then flick up and let go',
   arrows: { up: 'Aim further out', down: 'Aim closer in', left: 'Aim left', right: 'Aim right' },
   aimGroup: 'Aim',
-  changeLure: 'Change lure', buttons: { spots: 'Move spot', log: 'Logbook', help: 'Help' },
+  changeLure: 'Change lure', buttons: { menu: 'Main menu', spots: 'Move spot', log: 'Logbook', help: 'Help' },
   soundOn: 'Sound is on', soundOff: 'Sound is off',
   keys: { cast: 'Space', twitch: 'T', strike: 'Enter', reel: 'R' },
   strikeNow: 'Strike!',
@@ -58,6 +58,20 @@ export const T = {
   helpSpots: 'Bass sit behind rocks, by the bridge pier and at the edges of weed, facing the tide. Cast past them and bring the lure by.',
   helpReal: 'For real',
   safety: 'Real tides in the Menai Strait are among the fiercest in Britain, and rocks cut off fast. Check tide times, wear a lifejacket and tell someone where you are. Check the current bass rules too: they change.',
+
+  lureNames: { surface: 'Surface walker', minnow: 'Shallow minnow', metal: 'Metal spoon', soft: 'Soft sandeel' }, spotNames: { church: 'Church Island', swellies: 'The Swellies', bridge: 'Under the Bridge' },
+  menu: {
+    name: 'Main menu', learn: 'How to fish', learnFirst: 'Learn to fish', scores: 'High scores', swim: 'Swim of the day', casts: n => n === 1 ? 'Last cast' : `${n} casts left`,
+    rule: n => `${n} casts. Biggest bass counts. Same water for everyone.`, left: (n, best) => `${n} ${n === 1 ? 'cast' : 'casts'} left${best ? `. Best so far: ${best}` : ''}`, over: best => best ? `Done for today: ${best}. See the board` : 'Done for today. New swim tomorrow',
+    skies: { dawn: { fair: 'Dawn, fair', mist: 'Dawn, in mist', showers: 'Dawn, showers about', still: 'Dawn, flat calm' }, midday: { fair: 'Midday, fair', showers: 'Midday, showers about', still: 'Midday, flat calm' }, evening: { fair: 'Evening, fair', showers: 'Evening, showers about', still: 'Evening, flat calm' } },
+    topDay: 'Best today', topAll: 'Best of all time', yourDay: 'Your best today', yourAll: 'Your best ever', nobody: 'Nobody on the board yet',
+    tabs: { day: 'Today', all: 'All time' }, yours: w => `Yours: ${w}`, yoursNone: 'You’re not on this one yet.', loading: 'Fetching the board', offline: 'The board can’t be reached. Your catches are kept, and go up when it can.',
+    dayRule: 'Today’s board is for the swim of the day, and starts again at midnight. All time takes any bass you land.', join: 'Go on the board',
+    nameTitle: 'Your name', nameWhy: 'Shown on the high score board, where anyone can see it. A nickname will do.', taken: 'Somebody already has that one. How about this?', badName: 'Try another name.', later: 'Not now',
+    done: 'That’s your twelve', blank: 'A blank', blankMore: 'It happens to everyone. There’s a new swim tomorrow.', placed: n => `${n === 1 ? 'Top of' : `Number ${n} on`} today’s board`, share: 'Share it', copied: 'Copied', back: 'Main menu', tomorrow: 'A new swim at midnight. You can go on fishing for the all-time board.',
+    shareText: o => `Christmas Bass Challenge, swim of the day: ${o.swim.name}. My best was ${Math.floor(Math.round(o.best * 16) / 16)} lb ${Math.round(o.best * 16) % 16} oz in ${o.swim.casts} casts. Beat that.`,
+    onBoard: { day: n => `Number ${n} today`, all: n => `Number ${n} of all time` },
+  },
 
   teach: {
     count: n => `Your first fish: ${n} of 6`, skip: 'Skip', again: 'Show me how to play', start: 'Start fishing',

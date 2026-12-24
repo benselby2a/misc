@@ -119,7 +119,7 @@ export class Water {
       this.level(f, dt, f.ty + sway * .06);
       if ((f.wait -= dt) < 0) this.choose(f);
     } else if (f.state === 'flee') {
-      this.swim(f, dt, 2.8, 6); if ((f.wait -= dt) < 0) { const w = f.wary; this.choose(f); f.wary = w; }
+      this.swim(f, dt, 2.8, 6); if ((f.wait -= dt) < 0) { const w = f.wary; this.choose(f); f.wary = w; if (f.next) { f.w = f.next; f.len = lengthOf(f.w); f.next = 0; f.changed = (f.changed || 0) + 1; } }
     } else if (f.state === 'chase') {                   // after sandeels at the top
       this.swim(f, dt, 1.9, 5); f.ty = .15;
       if ((f.next -= dt) < 0) { const a = this.rand() * 6.28; f.next = .8 + this.rand() * .9; f.tx = f.x + Math.cos(a) * 2; f.tz = f.z + Math.sin(a) * 2;
@@ -293,10 +293,9 @@ export class Water {
     const lost = this.fight?.fish === f && this.fight.result; if (this.fight?.fish === f) this.fight = null;
     if (!f || !this.fish.includes(f)) return;
     if (this.bite?.fish === f) this.bite = null;
-    if (!lost && this.from) { f.x = this.from.x; f.z = this.from.z; f.y = .3; glide(f, 0, 0, .25); }
+    if (!lost && this.from && Math.hypot(f.x - this.from.x, f.z - this.from.z) > 1.6) { f.x = this.from.x; f.z = this.from.z; f.y = .3; glide(f, 0, 0, .25); }
     if (!f.name && !lost && f.state === 'landed') {                         // another one moves in where it was
-      if (f.w < 6) f.w = this.ordinary(); else f.w = clamp(f.w + (this.rand() - .4) * 3, 6, 11.5);
-      f.len = lengthOf(f.w); f.changed = (f.changed || 0) + 1;
+      f.next = f.w < 6 ? this.ordinary() : clamp(f.w + (this.rand() - .4) * 3, 6, 11.5);      // once this one has swum off
     }
     if (!f.name && f.w < 6) {
       const o = this.fish.filter(o => !o.name && o.w < 6 && o.area !== f.area && this.free(o)); const swap = o[Math.floor(this.rand() * o.length)];

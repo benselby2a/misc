@@ -151,7 +151,7 @@ export function createWater(renderer, scene, sky) {
     }` });
   const drops = new THREE.Points(dg, dm); drops.frustumCulled = false; drops.layers.set(1); drops.renderOrder = 12; scene.add(drops);
   const ripple = (x, z, k = .5) => { old.unshift([x, z, shared.uTime.value, k]); if (old.length > RINGS) old.length = RINGS; };
-  return { mesh, ripple,
+  return { mesh, ripple, foam: U.uFoam,
     splash(x, z, k = .5) {
       ripple(x, z, .5 + k * .5); if (k > .35) ripple(x + .1, z, k * .6);
       const n = Math.round(10 + k * 90), t = shared.uTime.value; last = t;

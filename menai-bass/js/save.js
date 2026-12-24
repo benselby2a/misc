@@ -2,7 +2,7 @@
 import { GOALS, LUNKER } from './ranks.js';
 const KEY = 'menai-bass';
 const blank = () => ({ count: 0, best: 0, bestName: '', lunkers: 0, last: [], known: {}, lure: 'minnow', spot: 'church', tutored: false,
-  top: [], goals: {}, spots: {}, lures: {}, away: 0 });
+  daily: null, top: [], goals: {}, spots: {}, lures: {}, away: 0 });
 export function load() { try { return { ...blank(), ...JSON.parse(localStorage.getItem(KEY)) }; } catch { return blank(); } }
 export function store(log) { try { localStorage.setItem(KEY, JSON.stringify(log)); } catch { /* private browsing: play on without */ } }
 // the biggest you have hooked and lost. Returns true if this is it

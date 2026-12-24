@@ -1,6 +1,7 @@
 // The camera, and the things that move: lure, ring, line, the fish you can see in the water and the one on the mat.
 import * as THREE from '../lib/three.module.min.js';
-import { LEDGE_Y, EYE, TIP, clamp, lerp, wrap } from './strait.js';
+import { LEDGE_Y, EYE, TIP, clamp, lerp, smooth, wrap } from './strait.js';
+import { LEAP } from './fight.js';
 import { createBass } from './bassmodel.js';
 import { createLure } from './lures.js';
 import { createLedge } from './ledge.js';
@@ -13,7 +14,8 @@ export function createView({ scene, camera }) {
   scene.add(ledge.group); ledge.group.traverse(m => m.layers.enable(1));
   const me = { x: 0, z: 0, yaw: 0 }, cam = { yaw: 0, pitch: -.1, fov: 60, kick: 0 }, look = { x: 0, y: 0, idle: 0 };
   const lures = {}, bass = new Map(), target = new THREE.Vector3(), tmp = new THREE.Vector3(), swayAt = new THREE.Vector3();
-  let lure = null, matFish = null, base = 60, aspect = 1, swing = 0, bend = 0, lean = 0, lift = 0, slack = .5, pose = 0;
+  let lure = null, matFish = null, base = 60, aspect = 1, swing = 0, bend = 0, lean = 0, lift = 0, slack = .5, pose = 0, crouch = 0, knelt = false;
+  const low = new THREE.Vector3(), gone = new THREE.Vector3();
 
   const ring = new THREE.Mesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, depthTest: false, uniforms: { col: { value: new THREE.Color() }, t: { value: 0 } },
@@ -42,6 +44,16 @@ export function createView({ scene, camera }) {
   // the water under the rod tip
   function from(lean = 0) { const y = cam.yaw - lean * .35; return { x: me.x - Math.sin(y) * TIP, z: me.z - Math.cos(y) * TIP }; }
 
+  // out of the water when it thrashes: up in an arc, head shaking, then beating the surface. The rules only know that it is at the top
+  const flat = { y: 0, pitch: 0, roll: 0, out: false };
+  function leap(f, F) {
+    flat.y = -f.y; flat.pitch = flat.roll = 0; flat.out = false;
+    if (F?.fish !== f || F.mood !== 'thrash') return flat;
+    const t = F.toss - F.left, q = t / LEAP, high = .3 + f.len * .55;
+    if (q < 1) { flat.out = true; flat.y = lerp(-f.y, high, 4 * q * (1 - q)); flat.pitch = lerp(1.05, -.95, smooth(0, 1, q)); flat.roll = Math.sin(t * 21) * .55; }
+    else { flat.y = -f.y + .05 * Math.abs(Math.sin(t * 15)); flat.pitch = .3; flat.roll = Math.sin(t * 24) * .5; }
+    return flat;
+  }
   function showFish(water, dt) {
     for (const f of water.fish) {
       let b = bass.get(f.id);
@@ -49,9 +61,10 @@ export function createView({ scene, camera }) {
       if (!near) { if (b) b.group.visible = false; continue; }
       if (b && b.w !== f.w) { b.group.removeFromParent(); b.dispose(); b = null; }       // another fish has moved in
       if (!b) { b = createBass(f.w, { id: f.id + (f.changed || 0) * 31, name: f.name }); b.w = f.w; bass.set(f.id, b); scene.add(b.group); }
-      b.group.visible = true; b.group.position.set(f.x, -f.y, f.z);
+      const up = leap(f, water.fight);
+      b.group.visible = true; b.group.position.set(f.x, up.y, f.z);
       const roll = f.state === 'hooked' ? clamp(1 - (water.fight?.stamina ?? 1) * 2.5) * 1.2 : 0;
-      b.group.rotation.set(roll, -f.h, 0, 'YXZ');
+      b.group.rotation.set(roll + up.roll, -f.h, up.pitch, 'YXZ');
       b.update(dt, { speed: f.speed || 0, turn: f.turn || 0, mouth: f.state === 'hooked' ? .5 : .08, limp: 0, flap: 0 });
     }
   }
@@ -71,7 +84,7 @@ export function createView({ scene, camera }) {
     let yaw = me.yaw, pitch = -.1, fov = base;
     if (s.follow) {
       const dx = s.follow.x - me.x, dz = s.follow.z - me.z, d = Math.hypot(dx, dz);
-      yaw = Math.atan2(-dx, -dz); pitch = -Math.atan2(LEDGE_Y + EYE - s.follow.y, d) + (aspect < 1 ? .03 : .05);
+      yaw = Math.atan2(-dx, -dz); pitch = -Math.atan2(LEDGE_Y + EYE - s.follow.y, d) + (aspect < 1 ? .03 : .05) - (s.mode === 'fight' && aspect < 1 ? .1 : 0);
       const wide = THREE.MathUtils.radToDeg(2 * Math.atan(3.6 / Math.max(d, 1)));
       fov = lerp(base, clamp(wide, 24, base), s.zoom * clamp(1 - Math.hypot(look.x, look.y) * 3));
     } else if (s.mode === 'title') { yaw += Math.sin(t * .05) * .35; pitch = -.03; }
@@ -82,6 +95,14 @@ export function createView({ scene, camera }) {
     camera.rotation.set(cam.pitch + look.y + Math.sin(t * 1.1) * .0025 + cam.kick * .05, cam.yaw + look.x + Math.sin(t * .7) * .002, Math.sin(t * 43) * cam.kick * .012, 'YXZ');
     camera.position.set(me.x, LEDGE_Y + EYE + Math.sin(t * .9) * .006, me.z);
     if (matFish) lookAtMat(dt, t);
+    crouch += ((s.mode === 'release' ? 1 : 0) - crouch) * k(s.mode === 'release' ? 5 : 3.2);
+    if (crouch > .01 && !matFish) {                     // down by the water to see it go
+      if (s.mode === 'release') { if (!knelt) { knelt = true; const c = Math.sin(me.yaw), e = Math.cos(me.yaw); low.set(s.follow.x + c * 1.15, LEDGE_Y + .75, s.follow.z + e * 1.15); } gone.set(s.follow.x, s.follow.y, s.follow.z); }
+      tmp.set(low.x, low.y, low.z); camera.position.lerp(tmp, crouch);
+      const dx = gone.x - camera.position.x, dz = gone.z - camera.position.z, d = Math.hypot(dx, dz);
+      camera.rotation.x = lerp(camera.rotation.x, -Math.atan2(camera.position.y - gone.y, d) + (aspect < 1 ? .2 : .1), crouch); camera.rotation.y += wrap(Math.atan2(-dx, -dz) - camera.rotation.y) * crouch;
+    } else knelt = false;
+    if (s.mode !== 'release') knelt = false;
     camera.updateMatrixWorld(true);
 
     ring.visible = !!s.ring;
@@ -93,15 +114,15 @@ export function createView({ scene, camera }) {
     // the rod
     const q = k(12); swing += (s.swing - swing) * k(22); bend += (s.bend - bend) * q; lean += (s.lean - lean) * k(7); lift += (s.lift - lift) * k(9); slack += (s.slack - slack) * k(5);
     const fish = water?.fight?.fish;
-    if (fish) target.set(fish.x + Math.cos(fish.h) * fish.len * .45, Math.max(-fish.y, -2.5), fish.z + Math.sin(fish.h) * fish.len * .45);
+    if (fish) { const up = leap(fish, water.fight), n = fish.len * .45; target.set(fish.x + Math.cos(fish.h) * n * Math.cos(up.pitch), Math.max(up.y + Math.sin(up.pitch) * n, -2.5), fish.z + Math.sin(fish.h) * n * Math.cos(up.pitch)); }
     else if (s.lure) target.set(s.lure.x, s.lure.y, s.lure.z);
     else { // hanging from the tip, swinging a little
       swayAt.lerp(tmp.copy(tackle.tip).add({ x: Math.sin(t * 1.7) * .03, y: -.55, z: Math.cos(t * 1.3) * .03 }), k(9)); target.copy(swayAt);
     }
-    tackle.setVisible(pose < .4 && s.mode !== 'title');
+    const put = s.mode === 'title' || s.mode === 'release'; tackle.setVisible(pose < .4 && crouch < .3 && !put);
     tackle.update(dt, { swing, lift, lean, bend, crank: s.crank, target, slack, aspect, fovScale: Math.tan(camera.fov * Math.PI / 360) / Math.tan(base * Math.PI / 360) });
     if (lure) {
-      lure.group.visible = s.mode !== 'title' && pose < .4; lure.group.position.copy(target);
+      lure.group.visible = !put && pose < .4 && crouch < .3; lure.group.position.copy(target);
       const d = target.distanceTo(camera.position); lure.group.scale.setScalar(1 + clamp((d - 3) / 9) * .9);
       const L = s.lure;
       if (fish) lure.group.rotation.set(0, -fish.h, 0); else if (L) lure.group.rotation.set(0, -(L.h ?? 0), L.pitch || 0, 'YXZ'); else lure.group.rotation.set(0, cam.yaw, -1.35, 'YXZ');
@@ -120,12 +141,20 @@ export function createView({ scene, camera }) {
     const h = clamp(seen * (tall ? 2.5 : 1.95) / across, .6, tall ? 2.5 : 1.7), yaw = me.yaw + ledge.matYaw, back = h * (tall ? .12 : .3);
     const cx = Math.cos(yaw), sx = -Math.sin(yaw), bx = Math.sin(yaw), bz = Math.cos(yaw), along = tall ? 0 : h * half * aspect * .36;
     const shift = tall ? h * half * .52 : 0;          // sideways along the mat, which is down the screen once the camera is rolled
-    tmp.set(m.at.x + bx * back + cx * (along + shift), m.at.y + h, m.at.z + bz * back + sx * (along + shift));
+    // first close along its flank from the head, slowly for a lunker, then back to see it whole
+    const long = m.fish.w >= 8 ? 3 : 1.1, near = 1 - smooth(long * .62, long, m.t), run = lerp(-.3, m.fish.w >= 8 ? .16 : -.2, smooth(0, long * .85, m.t)) * len;
+    const H = lerp(h, clamp(len * .62, .3, .55), near), B = lerp(back, H * .55, near), A = lerp(along + shift, run, near);
+    tmp.set(m.at.x + bx * B + cx * A, m.at.y + H, m.at.z + bz * B + sx * A);
     camera.position.lerp(tmp, pose);
-    camera.rotation.set(lerp(camera.rotation.x, -Math.atan2(h, back), pose), camera.rotation.y + wrap(yaw - camera.rotation.y) * pose, tall ? pose * Math.PI / 2 : 0, 'YXZ');
+    camera.rotation.set(lerp(camera.rotation.x, -Math.atan2(H, B), pose), camera.rotation.y + wrap(yaw - camera.rotation.y) * pose, tall ? pose * Math.PI / 2 : 0, 'YXZ');
   }
   // where a place in the world is on the screen, in pixels
   function screen(x, y, z) { tmp.set(x, y, z).project(camera); return [(tmp.x + 1) / 2 * innerWidth, (1 - tmp.y) / 2 * innerHeight]; }
-  return { shade, screen, tackle, me, cam, setLure, resize, stand, from, putOnMat, clearMat, update, kick: v => { cam.kick = v; },
+  // the first bass takes a second to make, and its shaders longer: do it while the title is up, not when one swims by
+  function warm(renderer) {
+    const b = createBass(3); b.update(.016, { speed: 0, turn: 0, mouth: 0, limp: 1, flap: 0 }); b.group.position.set(me.x, -40, me.z); scene.add(b.group);
+    renderer.compile(scene, camera); b.group.removeFromParent(); b.dispose();
+  }
+  return { warm, shade, screen, tackle, me, cam, setLure, resize, stand, from, putOnMat, clearMat, update, kick: v => { cam.kick = v; },
     get tip() { return tackle.tip; }, get settled() { return pose < .05; }, forget() { for (const b of bass.values()) { scene.remove(b.group); b.dispose(); } bass.clear(); } };
 }

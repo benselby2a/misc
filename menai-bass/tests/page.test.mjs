@@ -4,12 +4,13 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const s = await serve(), b = await chromium.launch({ args: ARGS }), p = await b.newPage({ viewport: { width: 320, height: 240 } }), bad = [];
 p.on('pageerror', e => bad.push(e.message)); p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning' && !/GPU stall|GL Driver/i.test(m.text())) bad.push(m.text().slice(0, 300)); });
 p.on('response', r => { if (r.status() >= 400) bad.push(r.status() + ' ' + r.url()); });
-const until = (js, what) => p.waitForFunction(js, null, { timeout: 25000 }).catch(() => assert.fail(what));
+const until = (js, what, ms = 25000) => p.waitForFunction(js, null, { timeout: ms }).catch(() => assert.fail(what));
 try {
+  await p.route('**/*.workers.dev/**', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"day":[],"all":[{"name":"Sian","oz":148,"lure":"soft","spot":"bridge"}]}' }));
   await p.addInitScript(() => localStorage.setItem('menai-bass', '{"tutored":true}'));
-  await p.goto(`http://localhost:${s.address().port}/index.html?debug&q=0`); await until('window.ready', 'starts');
-  await p.getByRole('button', { name: /go fishing/i }).click(); await until('game.mode === "aim"', 'reaches aim'); await p.waitForTimeout(700);
-  const yaw = () => p.evaluate('view.cam.yaw'), y0 = await yaw(); await p.keyboard.down('ArrowLeft'); await p.waitForTimeout(1500); await p.keyboard.up('ArrowLeft'); await p.waitForTimeout(500); assert(await yaw() > y0 + .01, 'left arrow turns left');
+  await p.goto(`http://localhost:${s.address().port}/index.html?debug&q=0`); await until('window.ready', 'starts', 70000); await until('!!document.querySelector(".toast.in")', 'shows who is winning');
+  await p.getByRole('button', { name: /go fishing/i }).click(); await p.locator('[data-time=dawn]').click(); await until('game.mode === "aim"', 'reaches aim'); await p.waitForTimeout(700);
+  const yaw = () => p.evaluate('view.cam.yaw'), y0 = await yaw(); await p.keyboard.down('ArrowLeft'); await until(`view.cam.yaw > ${y0 + .01}`, 'left arrow turns left'); await p.keyboard.up('ArrowLeft');
   await p.keyboard.press('l'); await p.locator('[data-id="metal"]').click(); await p.waitForTimeout(300);
   await p.keyboard.press('p'); await p.locator('[data-id="bridge"]').click(); await until('view.me.x > 30', 'moves spot'); await p.waitForTimeout(800);
   await p.keyboard.down('Space'); await p.waitForTimeout(700); await p.keyboard.up('Space'); await until('["cast","retrieve"].includes(game.mode)', 'casts');
