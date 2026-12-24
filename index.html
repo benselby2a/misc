@@ -4,23 +4,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Ben Selby's Projects</title>
 <style>
-:root{color-scheme:dark;--text:#fff2dc;--accent:#ffd08a;--card:#101a5ed9;--glow:#101a5e80;--rim:#ffead0;
---sea:#1a33a0;
---pool:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27700%27%20height%3D%27420%27%3E%3Cfilter%20id%3D%27b%27%3E%3CfeGaussianBlur%20stdDeviation%3D%2714%27/%3E%3C/filter%3E%3Cg%20filter%3D%27url%28%23b%29%27%20fill%3D%27%23ffd9a0%27%20opacity%3D%27.55%27%3E%3Cellipse%20cx%3D%27110%27%20cy%3D%2790%27%20rx%3D%2780%27%20ry%3D%2722%27/%3E%3Cellipse%20cx%3D%27170%27%20cy%3D%2775%27%20rx%3D%2755%27%20ry%3D%2728%27/%3E%3Cellipse%20cx%3D%27480%27%20cy%3D%27210%27%20rx%3D%27110%27%20ry%3D%2724%27/%3E%3Cellipse%20cx%3D%27540%27%20cy%3D%27190%27%20rx%3D%2760%27%20ry%3D%2730%27/%3E%3Cellipse%20cx%3D%27230%27%20cy%3D%27340%27%20rx%3D%2790%27%20ry%3D%2720%27/%3E%3Cellipse%20cx%3D%27620%27%20cy%3D%27360%27%20rx%3D%2760%27%20ry%3D%2716%27/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(#a8260f,#e8561a 30%,#ff8c1f 55%,#e8561a 75%,#a8260f)}
-:root[data-season=winter]{--text:#f2f8ff;--accent:#ffb15c;--card:#0c1836e0;--glow:#0c183680;--rim:#f4f9ff;
---sea:#0e2547;
---pool:linear-gradient(#1c2660,#4a6fb0 30%,#b9d8ee 52%,#f08a3c 68%,#6d7fb8 82%,#27346e)}
+:root{color-scheme:dark;--text:#f3eadc;--accent:#eac590;--card:#2b335fe0;--glow:#2b335f66;--rim:#e3d6c3;
+--sea:#3d5080;
+--pool:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27700%27%20height%3D%27420%27%3E%3Cfilter%20id%3D%27b%27%3E%3CfeGaussianBlur%20stdDeviation%3D%2714%27/%3E%3C/filter%3E%3Cg%20filter%3D%27url%28%23b%29%27%20fill%3D%27%23ffd9a0%27%20opacity%3D%27.55%27%3E%3Cellipse%20cx%3D%27110%27%20cy%3D%2790%27%20rx%3D%2780%27%20ry%3D%2722%27/%3E%3Cellipse%20cx%3D%27170%27%20cy%3D%2775%27%20rx%3D%2755%27%20ry%3D%2728%27/%3E%3Cellipse%20cx%3D%27480%27%20cy%3D%27210%27%20rx%3D%27110%27%20ry%3D%2724%27/%3E%3Cellipse%20cx%3D%27540%27%20cy%3D%27190%27%20rx%3D%2760%27%20ry%3D%2730%27/%3E%3Cellipse%20cx%3D%27230%27%20cy%3D%27340%27%20rx%3D%2790%27%20ry%3D%2720%27/%3E%3Cellipse%20cx%3D%27620%27%20cy%3D%27360%27%20rx%3D%2760%27%20ry%3D%2716%27/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(#94584f,#bd7458 30%,#d59265 55%,#bd7458 75%,#94584f)}
+:root[data-season=winter]{--text:#e8eef5;--accent:#e3b488;--card:#26324ee0;--glow:#26324e66;--rim:#cdd6e0;
+--sea:#26354f;
+--pool:linear-gradient(#333c62,#5b7397 30%,#a9bfd0 52%,#c99a78 68%,#76809f 82%,#3d4668)}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:var(--sea);color:var(--text);font-family:'Trebuchet MS',system-ui,sans-serif;padding:28px max(16px,env(safe-area-inset-left,0px)) 40px}
 .wrap{position:relative;max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
 h1{font:italic 700 clamp(2rem,6vw,3rem) Georgia,serif;margin:0;text-shadow:0 3px 22px #0009}
 #season{font:inherit;font-weight:700;color:var(--text);background:var(--card);border:2px solid var(--rim);border-radius:999px;padding:.5em 1.1em;cursor:pointer}
-.menu{display:grid;gap:22px;padding:22px;border:14px solid var(--rim);border-radius:44px;background:var(--pool);box-shadow:inset 0 8px 30px #0006,0 18px 40px #0009}
+.menu{display:grid;gap:22px;padding:22px;border:14px solid var(--rim);border-radius:44px;background:var(--pool);box-shadow:inset 0 8px 30px #0003,0 18px 40px #0005}
 @media(min-width:720px){.menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.menu{padding:14px;border-width:10px;border-radius:30px;gap:16px}}
 a.proj{display:flex;flex-direction:column;gap:8px;background:var(--card);color:var(--text);text-decoration:none;border-radius:10px;padding:20px;box-shadow:0 0 18px 6px var(--glow);transition:transform .12s,box-shadow .12s}
-a.proj:hover{transform:translateY(-3px);box-shadow:0 0 30px 10px #ffd08a99}
+a.proj:hover{transform:translateY(-3px);box-shadow:0 0 30px 10px #eac59066}
 a.proj:focus-visible,#season:focus-visible{outline:4px solid var(--accent);outline-offset:4px}
 .kind{font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);font-weight:700}
 h2{margin:0;font-size:1.5rem}
