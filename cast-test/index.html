@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Casting test</title>
+<style>
+  * { box-sizing: border-box; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0d2233; color: #fff;
+    font: 16px/1.4 -apple-system, system-ui, sans-serif; touch-action: none; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+  #top { position: fixed; left: 0; right: 0; top: env(safe-area-inset-top); padding: 14px; text-align: center; pointer-events: none; }
+  #msg { font-size: 22px; font-weight: 700; }
+  #sub { opacity: .85; }
+  #bottom { position: fixed; left: 0; right: 0; bottom: env(safe-area-inset-bottom); padding: 14px; font-size: 14px; }
+  #readings { font-variant-numeric: tabular-nums; text-align: center; margin-bottom: 8px; }
+  label { display: flex; gap: 10px; align-items: center; }
+  input { flex: 1; touch-action: none; }
+  #start { position: fixed; left: 50%; top: 55%; transform: translate(-50%,-50%); font: 700 20px system-ui;
+    padding: 18px 30px; border: 0; border-radius: 40px; background: #ffd34d; color: #222; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="top"><div id="msg">Casting test</div><div id="sub">Hold the phone upright, like a rod handle. Keep a good grip.</div></div>
+<button id="start">Start fishing</button>
+<div id="bottom">
+  <div id="readings">Rod – · Speed – · Best cast –</div>
+  <label>Flick needed <input id="need" type="range" min="60" max="400" value="150"><span id="needv">150</span></label>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const msg = $('msg'), sub = $('sub'), canvas = $('c'), g = canvas.getContext('2d');
+let angle = 0;          // rod, degrees from upright: + is back over your shoulder, - is forward
+let speed = 0;          // how fast the phone is turning, degrees a second
+let holding = false, maxBack = 0, peak = 0, peakAt = 0, lastAngle = 0;
+let gotAngle = false, gotSpeed = false, started = false, best = 0, flight = null, audio = null;
+
+function say(a, b) { msg.textContent = a; sub.textContent = b; }
+
+$('need').oninput = e => $('needv').textContent = e.target.value;
+
+$('start').onclick = async () => {
+  try {
+    audio = new (window.AudioContext || window.webkitAudioContext)();
+    for (const E of [window.DeviceMotionEvent, window.DeviceOrientationEvent]) {
+      if (E && typeof E.requestPermission === 'function' && await E.requestPermission() !== 'granted') {
+        say('Motion access refused', 'Close this tab, open the page again and tap Allow.');
+        return;
+      }
+    }
+  } catch (err) { say('Could not ask for motion access', String(err.message || err)); return; }
+  addEventListener('deviceorientation', e => {
+    if (e.beta === null) return;
+    gotAngle = true;
+    angle = e.beta - 90;
+  });
+  addEventListener('devicemotion', e => {
+    const r = e.rotationRate;
+    if (!r || r.alpha === null) return;
+    gotSpeed = true;
+    // the size of the turn, whichever way round the browser names the axes
+    speed = Math.hypot(r.alpha, r.beta, r.gamma);
+    track();
+  });
+  started = true;
+  $('start').remove();
+  say('Thumb on the screen', 'Tip back, flick forward, then lift your thumb.');
+  navigator.wakeLock?.request('screen').catch(() => {});
+  setTimeout(() => { if (!gotAngle || !gotSpeed) say('No motion readings', 'Open this on an iPhone in Safari.'); }, 2000);
+};
+
+function track() {
+  const forward = angle < lastAngle;
+  lastAngle = angle;
+  if (!holding) return;
+  maxBack = Math.max(maxBack, angle);
+  const now = performance.now();
+  if (now - peakAt > 700) peak = 0;          // an old flick does not count
+  if (forward && speed > peak) { peak = speed; peakAt = now; }
+}
+
+canvas.addEventListener('pointerdown', e => {
+  if (!started || flight) return;
+  canvas.setPointerCapture(e.pointerId);
+  holding = true; maxBack = angle; peak = 0; peakAt = performance.now(); lastAngle = angle;
+  say('Holding the line', 'Tip back, flick forward, let go.');
+});
+canvas.addEventListener('pointercancel', () => { holding = false; });
+canvas.addEventListener('pointerup', () => {
+  if (!holding) return;
+  holding = false;
+  const need = +$('need').value;
+  if (performance.now() - peakAt > 700 || peak < need)
+    return say('No cast', `Flick harder. Best turn ${Math.round(peak)}, needed ${need}.`);
+  if (maxBack < 10) return say('No cast', 'Tip the rod back further first.');
+  const power = Math.min(1, (peak - need) / 500);
+  let dist = 8 + power * 32, height = 1, verdict = 'Lovely cast';
+  if (angle > 10) { dist *= .5; height = 2.2; verdict = 'Too early: high and short'; }
+  else if (angle < -50) { dist *= .3; height = .25; verdict = 'Too late: slapped the water'; }
+  flight = { t: 0, dist, height, verdict, peak, release: angle, last: performance.now() };
+  say('…', '');
+  noise(.45, 2500, .12);
+});
+
+function noise(secs, freq, vol) {
+  if (!audio) return;
+  const buf = audio.createBuffer(1, audio.sampleRate * secs, audio.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / d.length);
+  const src = audio.createBufferSource(), f = audio.createBiquadFilter(), v = audio.createGain();
+  src.buffer = buf; f.type = 'bandpass'; f.frequency.value = freq; v.gain.value = vol * 3;
+  src.connect(f).connect(v).connect(audio.destination); src.start();
+}
+
+let landed = null;      // metres out, where the float sits
+function draw(now) {
+  const w = innerWidth, h = innerHeight, k = devicePixelRatio || 1;
+  if (canvas.width !== w * k || canvas.height !== h * k) { canvas.width = w * k; canvas.height = h * k; }
+  g.setTransform(k, 0, 0, k, 0, 0);
+  const water = h * .66, px = w * .12, m = (w * .84) / 40;
+  g.fillStyle = '#7fc4e8'; g.fillRect(0, 0, w, water);
+  g.fillStyle = '#1d5c80'; g.fillRect(0, water, w, h - water);
+  g.fillStyle = '#5b8c3a'; g.fillRect(0, water - 10, px + 10, h);
+  g.font = '12px system-ui'; g.fillStyle = '#cfe9f7'; g.textAlign = 'center';
+  for (let d = 10; d <= 40; d += 10) { g.fillRect(px + d * m, water, 1, 8); g.fillText(d + ' m', px + d * m - 6, water + 22); }
+  // the rod follows the phone; forward is to the right
+  const a = Math.max(-80, Math.min(80, angle)) * Math.PI / 180;
+  const hx = px, hy = water - 50, len = Math.min(110, h * .16);
+  const tx = hx - Math.sin(a) * len, ty = hy - Math.cos(a) * len;
+  g.strokeStyle = '#222'; g.lineWidth = 4; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(hx, hy); g.lineTo(tx, ty); g.stroke();
+  g.lineWidth = 8; g.beginPath(); g.moveTo(px - 4, water - 10); g.lineTo(px, hy); g.stroke();
+  g.beginPath(); g.arc(px, hy - 22, 11, 0, 7); g.fillStyle = '#222'; g.fill();
+
+  let fx = null, fy = null;
+  if (flight) {
+    flight.t = Math.min(1, flight.t + (now - flight.last) / 900); flight.last = now;
+    const t = flight.t;
+    fx = tx + (px + flight.dist * m - tx) * t;
+    fy = ty + (water - ty) * t - Math.sin(Math.PI * t) * h * .12 * flight.height;
+    if (t === 1) {
+      landed = flight.dist; best = Math.max(best, flight.dist);
+      say(`${flight.verdict}: ${flight.dist.toFixed(1)} m`,
+        `Flick ${Math.round(flight.peak)} · let go at ${Math.round(flight.release)}°`);
+      noise(.25, 700, .3);
+      flight = null;
+    }
+  } else if (landed !== null && !holding) { fx = px + landed * m; fy = water + Math.sin(now / 300) * 2; }
+  if (fx !== null) {
+    g.strokeStyle = '#fff9'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(tx, ty); g.quadraticCurveTo((tx + fx) / 2, Math.max(ty, fy) + 20, fx, fy); g.stroke();
+    g.fillStyle = '#e8442e'; g.beginPath(); g.arc(fx, fy, 5, 0, 7); g.fill();
+  }
+  $('readings').textContent = `Rod ${gotAngle ? Math.round(angle) + '°' : '–'} · Speed ${gotSpeed ? Math.round(speed) : '–'} · Best cast ${best ? best.toFixed(1) + ' m' : '–'}`;
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
