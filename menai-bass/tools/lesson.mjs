@@ -16,7 +16,7 @@ try {
       const [x, y] = await mid(i % 2 && i > 1 ? '.go-up' : e[0] > 0 ? '.go-right' : '.go-left'); await p.mouse.move(x, y); await p.mouse.down(); await p.evaluate('run(4)'); await p.mouse.up(); await p.evaluate('run(12)'); }
     else if (st === 'cast') { const [x, y] = await mid('.pad'); await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x, y + 50, { steps: 5 }); await p.mouse.move(x, y - 70, { steps: 4 }); await p.mouse.up(); await p.evaluate('run(60)'); }
     else if (st === 'wind' || st === 'fight') { const [x, y] = await mid('.reel'); await p.mouse.move(x, y); await p.mouse.down(); await p.waitForTimeout(700); console.log(st, 'wind', await p.evaluate('input.wind.toFixed(2)')); await p.evaluate(`(() => { const now = game.lesson.step; for (let i = 0; i < 600 && game.lesson.step === now && document.getElementById('ui').dataset.fight !== 'stop'; i++) run(1); })()`); await p.mouse.up(); await p.evaluate('run(20)'); }
-    else if (st === 'twitch' || st === 'strike') { await p.evaluate('run(25)'); const [x, y] = await mid('.' + st + '.round'); await p.mouse.click(x, y); await p.evaluate('run(30)'); }
+    else if (st === 'twitch' || st === 'strike') { await p.evaluate('run(25)'); const [x, y] = await mid(st === 'twitch' ? '.twitch.to-left' : '.strike.round'); await p.mouse.click(x, y); await p.evaluate('run(30)'); }
     else if (st === 'catch') { await p.getByRole('button', { name: /put it back/i }).click(); await p.evaluate('run(110)'); }
     else if (st === 'done') await p.locator('.teach .main').click();
   }
