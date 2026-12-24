@@ -126,6 +126,14 @@ export class Water {
     if (r() < .5) { f.state = 'chase'; f.wait = 4 + r() * 4; f.next = 0; f.tx = f.x; f.tz = f.z; } else { f.y = Math.min(f.y, .5); this.say(r() < .4 ? 'top' : 'swirl', f, f.w); }
   }
 
+  // for the tutorial: a small bass takes the lure now, and holds on until you strike
+  offer() {
+    const l = this.lure; if (!l || this.bite || this.fight) return;
+    const f = this.fish.filter(f => f.state !== 'landed' && !f.name).reduce((a, b) => Math.abs(b.w - 2.4) < Math.abs(a.w - 2.4) ? b : a);
+    Object.assign(f, { x: l.x, z: l.z, y: l.y + .05, state: 'bite', speed: 0 });
+    this.bite = { fish: f, t: 0, window: Infinity }; this.say('hit', l, f.w);
+  }
+
   // ---- the lure
   cast(x, z, id = 'minnow') {
     this.lift();

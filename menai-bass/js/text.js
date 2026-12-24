@@ -31,9 +31,10 @@ export const T = {
   lures: 'Lures', spots: 'Move spot', close: 'Close', chosen: 'In use', here: 'You are here', dismiss: 'Got it',
 
   put: 'Put it back', best: 'New best', lunkerTag: 'Lunker', bass: 'European sea bass', latin: 'Dicentrarchus labrax',
-  legal: 'Over the 42 cm minimum. It goes back all the same.',
-  small: 'Under the 42 cm minimum. Back it goes, to grow.',
+  legal: 'Over the 42 cm minimum, but back it goes.',
+  small: 'Under the 42 cm minimum. Back it goes.',
   weight: 'Weight', length: 'Length',
+  card: { age: 'Age', years: n => `About ${n} years`, lure: 'Lure', spot: 'Caught at', when: 'When', hooked: 'Hooked at', fight: 'Fight', time: s => s < 60 ? `${Math.round(s)} seconds` : `${Math.floor(s / 60)} min ${Math.round(s % 60)} s` },
 
   log: 'Logbook', caught: 'Bass caught', bestFish: 'Best', lunkers: 'Lunkers', last: 'Last catches',
   empty: 'Nothing yet. The tide will turn.', none: '–',
@@ -56,6 +57,23 @@ export const T = {
   helpSpots: 'Bass sit behind rocks, by the bridge pier and at the edges of weed, facing the tide. Cast past them and bring the lure by.',
   helpReal: 'For real',
   safety: 'Real tides in the Menai Strait are among the fiercest in Britain, and rocks cut off fast. Check tide times, wear a lifejacket and tell someone where you are. Check the current bass rules too: they change.',
+
+  teach: {
+    count: n => `Your first fish: ${n} of 6`, skip: 'Skip', again: 'Show me how to play', start: 'Start fishing',
+    steps: {
+      aim: { title: 'Aim', touch: 'Use the arrows to move the ring to the marker, beside the rock.', keys: 'Use the arrow keys to move the ring to the marker, beside the rock.' },
+      cast: { title: 'Cast', motion: 'Hold your thumb on Cast. Tip the phone back, flick it forward and lift your thumb.', touch: 'Put your thumb on Cast, pull down, then flick up and let go.', keys: 'Hold Space, and let go when the needle is in the green.' },
+      wind: { title: 'Wind', touch: 'Turn the handle round and round with your thumb, or hold the middle.', keys: 'Hold R to wind the lure in.' },
+      twitch: { title: 'Twitch', touch: 'Stop winding and tap Twitch. It makes the lure look hurt.', keys: 'Stop winding and press T. It makes the lure look hurt.' },
+      strike: { title: 'A bass has it. Strike!', motion: 'Jerk the phone up, or tap Strike.', touch: 'Tap Strike.', keys: 'Press Space.' },
+      fight: { title: 'Fish on', touch: 'Keep winding while the needle is in the green.', keys: 'Hold R while the needle is in the green.' },
+      catch: { title: '', touch: '', keys: '' },
+      done: { title: 'That’s all there is to it', touch: 'Cast beside rocks, weed and the bridge, and vary how you wind. Big ones can break you, so let them run. Now find a lunker: 8 lb or more.', keys: 'Cast beside rocks, weed and the bridge, and vary how you wind. Big ones can break you, so let them run. Now find a lunker: 8 lb or more.' },
+    },
+    fight: { wind: 'Wind it in', stop: 'Stop winding', left: 'It’s going right. Lean left', right: 'It’s going left. Lean right', snag: 'It’s in the rocks. Lean it out' },
+    stop: { touch: 'Let go of the handle until it calms down.', keys: 'Let go of R until it calms down.' },
+    lean: { motion: 'Drag sideways across the water, or tilt the phone.', touch: 'Drag sideways across the water.', keys: 'Hold A for left, D for right.' },
+  },
 
   // first time only, one at a time. { touch, motion (phone whose sensor works), keys }
   hints: {

@@ -9,7 +9,7 @@ const tag = `${dir}/${w}-${spot}-${time}`;
 const shot = async n => { await p.evaluate('draw()'); await p.screenshot({ path: `${tag}-${n}.png`, timeout: 60000 }); console.log(n, await p.evaluate('game.mode + " " + renderer.info.render.triangles')); };
 const kill = setTimeout(() => { console.log('took too long'); process.exit(1); }, 100000);
 try {
-  await p.addInitScript(sp => localStorage.setItem('menai-bass', JSON.stringify({ spot: sp })), spot);
+  await p.addInitScript(sp => localStorage.setItem('menai-bass', JSON.stringify({ spot: sp, tutored: true })), spot);
   await p.goto(`http://localhost:${s.address().port}/index.html?debug&q=${mobile ? 1 : 2}`); await p.waitForFunction('window.ready', null, { timeout: 90000 });
   await p.evaluate(`hold = true; T = 100; draw = () => { scenery.update(.016, T); renderer.render(scene, camera); };
     step = (sec, each) => { for (let i = 0; i < sec * 30; i++) { if (each && each() === false) return i; game.update(1/30, T += 1/30); if (sec < 5 && i % 15 === 0) scenery.update(.2, T); } };`);

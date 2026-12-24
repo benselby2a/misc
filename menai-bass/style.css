@@ -133,3 +133,34 @@ kbd { display: none; font: 600 11px/1 ui-monospace, Menlo, monospace; opacity: .
 #curtain { position: fixed; inset: 0; background: #05090b; opacity: 0; pointer-events: none; transition: opacity .36s; z-index: 5; }
 #curtain.on { opacity: 1; }
 .hint.coach i { display: none; } .hint.coach { text-align: center; font-weight: 600; }
+
+/* the tutorial: one card at the top, and the one control you need stands out */
+.teach { position: absolute; top: calc(var(--t) + 58px); left: 50%; width: min(370px, calc(100% - 28px)); margin-left: calc(min(370px, 100% - 28px) / -2); padding: 11px 18px 15px; border-radius: 22px; background: rgba(9,26,35,.88); box-shadow: inset 0 0 0 1.5px var(--warm), 0 8px 34px rgba(4,14,20,.4); animation: rise .35s ease-out; z-index: 2; }
+.teach[hidden], .here[hidden], [data-teach=catch] .teach { display: none; } .teach button { pointer-events: auto; }
+.teach header { display: flex; justify-content: space-between; align-items: center; } .teach small { color: var(--warm); font-size: 14px; font-weight: 650; } .teach header button { min-height: 36px; padding: 0 2px 0 24px !important; font-size: 14px !important; color: var(--soft) !important; } .teach header button:empty { display: none; }
+.teach h2 { font-size: 23px; line-height: 1.15; } .teach p { margin-top: 4px !important; font-size: 17px; line-height: 1.35; } .teach .main { margin-top: 14px !important; } .teach .main[hidden] { display: none; }
+.say { display: flex; align-items: center; gap: 18px; } .phone { display: none; flex: none; width: 30px; height: 56px; margin: 4px 6px; border: 3px solid var(--ink); border-radius: 8px; background: rgba(242,179,94,.5); }
+.tilting[data-teach=cast] .phone { display: block; animation: castphone 2.4s infinite; } .tilting[data-teach=strike] .phone { display: block; animation: jerk 1s infinite; }
+@keyframes castphone { 0%, 12% { transform: none; } 45%, 55% { transform: rotate(-38deg); } 68%, 100% { transform: rotate(34deg); } }
+@keyframes jerk { 0%, 40% { transform: rotate(18deg); } 58%, 80% { transform: translateY(-9px) rotate(-16deg); } }
+[data-teach] :is(.message, .interest, .hint, .cue b, .lurechip, .hud [data-part=bag]) { display: none !important; }
+[data-teach=aim] .pad, [data-teach=cast] .arrows, [data-teach=wind] :is(.strike, .twitch), [data-teach=twitch] :is(.strike, .reel), [data-teach=strike] .reel, [data-teach=fight][data-fight=stop] .reel { opacity: .22 !important; }
+[data-teach=aim] .pad, [data-teach=wind] :is(.strike, .twitch), [data-teach=twitch] .strike { pointer-events: none !important; }
+[data-teach=aim] .arrows button, [data-teach=cast] .pad, [data-teach=wind] .reel, [data-teach=twitch] .twitch, [data-teach=fight][data-fight=wind] .reel { animation: glow 1.3s infinite; }
+@keyframes glow { 0% { box-shadow: 0 0 0 2px var(--warm), 0 0 0 0 rgba(242,179,94,.6); } 100% { box-shadow: 0 0 0 2px var(--warm), 0 0 0 20px rgba(242,179,94,0); } }
+/* a ghostly thumb shows the movement */
+[data-teach=cast]:not([data-casting]):not(.tilting) .pad::after, [data-teach=wind] .reel:not(.held)::after { content: ''; position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; border-radius: 50%; background: rgba(255,255,255,.5); box-shadow: 0 0 0 2px #fff; pointer-events: none; z-index: 2; }
+[data-teach=cast]:not([data-casting]):not(.tilting) .pad::after { animation: flickthumb 2s infinite; } [data-teach=wind] .reel:not(.held)::after { animation: windthumb 1.5s linear infinite; }
+@keyframes flickthumb { 0%, 10% { transform: none; opacity: 0; } 20% { transform: none; opacity: 1; } 58% { transform: translateY(48px); opacity: 1; } 72% { transform: translateY(-58px); opacity: 1; } 84%, 100% { transform: translateY(-84px); opacity: 0; } }
+@keyframes windthumb { from { transform: rotate(0deg) translateY(-62px); } to { transform: rotate(360deg) translateY(-62px); } }
+.here { position: absolute; left: -22px; top: -50px; width: 44px; height: 44px; color: var(--warm); filter: drop-shadow(0 1px 4px rgba(4,14,20,.9)); } .here svg { width: 44px; height: 44px; animation: bob .8s ease-in-out infinite alternate; stroke-width: 3.4; } @keyframes bob { to { transform: translateY(-10px); } }
+.how { display: block; width: 100%; min-height: 46px; margin-top: 8px !important; border-radius: 23px; background: rgba(9,22,30,.6) !important; box-shadow: inset 0 0 0 1px var(--edge); font-size: 16px !important; font-weight: 650 !important; } .choice .work { margin-top: 3px; color: var(--ink); }
+@media (min-width: 700px) and (max-height: 560px) { .teach { top: var(--t); } .teach h2 { font-size: 20px; } .teach p { font-size: 16px; } .title .how { min-height: 40px; } }
+
+/* the catch card's details */
+.card .kind b { color: var(--ink); font-weight: 650; } .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin: 10px 0 9px !important; border-radius: 14px; overflow: hidden; }
+.facts div { padding: 7px 4px 8px; background: rgba(245,241,232,.09); } .facts dt { font-size: 12px; color: var(--soft); } .facts dd { margin: 0; font-size: 14px; line-height: 1.2; font-weight: 650; text-wrap: balance; }
+.card { padding-top: 14px; padding-bottom: 16px; } .card .fact { margin-top: 5px !important; color: var(--ink); }
+@media (max-height: 800px) { .card .fact { display: none; } }
+@media (max-width: 699px) { .card { padding: 12px 18px 14px; } .card .weight b { font-size: 46px; } .card .tags > * { margin-bottom: 4px; } .card .main { margin-top: 10px !important; min-height: 50px; } }
+@media (min-width: 700px) and (max-height: 560px) { .card { width: 340px; padding: 10px 16px 12px; } .card .weight b { font-size: 40px; } .facts { margin: 6px 0 !important; } .facts div { padding: 4px 3px 5px; } .card h2 { font-size: 19px; margin: 0; } }

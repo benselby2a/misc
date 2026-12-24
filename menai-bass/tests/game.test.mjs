@@ -11,11 +11,25 @@ const view = { me, tip: { x: 0, y: 3, z: 0 }, stand(s) { Object.assign(me, { x: 
   from: () => ({ x: me.x - Math.sin(me.yaw) * 2.4, z: me.z - Math.cos(me.yaw) * 2.4 }) };
 const input = { ...bag(), aim: { x: 0, y: 0 }, wind: 0, crank: 0, lean: 0, tilt: 0, power: null, takeLook: () => ({ x: 0, y: 0 }), setMode: noop, askMotion: noop };
 let start; const ui = { ...bag(), title: o => { start = o.onStart; }, showCatch: c => calls.push(c) };
-for (const k of ['coach', 'message', 'setMode', 'hint', 'tension', 'interest', 'power', 'ringLabel', 'setLure', 'showLures', 'showSpots', 'showLog', 'setSound', 'closePanel']) ui[k] = noop;
+for (const k of ['coach', 'teach', 'teachLine', 'here', 'message', 'setMode', 'hint', 'tension', 'interest', 'power', 'ringLabel', 'setLure', 'showLures', 'showSpots', 'showLog', 'setSound', 'closePanel']) ui[k] = noop;
 const sound = { start: noop, setTime: noop, play: noop, reel: noop, drag: noop, mute: noop }, scenery = { setTime: noop, ripple: noop, splash: noop };
 const g = createGame({ view, input, ui, sound, scenery, camera: {} });
 let t = 0; const step = () => { g.update(1 / 30, t += 1 / 30); while (later.length) later.shift()(); };
 step(); assert.equal(g.mode, 'title'); start({ time: 'dawn' }); step(); assert.equal(g.mode, 'aim');
+// the first cast is the tutorial: do as it says, clumsily
+const steps = []; assert(g.lesson.on); input.fire('flick', { power: .9 }); assert.equal(g.mode, 'aim', 'no casting before you have aimed');
+for (let i = 0; i < 30 * 240 && g.lesson.on; i++) {
+  const st = g.lesson.step; if (steps.at(-1) !== st) steps.push(st); input.wind = 0; input.aim = { x: 0, y: 0 };
+  if (st === 'aim' && i > 30) { const m = g.lesson.mark, x = m.x - me.x, z = m.z - me.z; g.aim({ yaw: Math.atan2(-x, -z) + .03, dist: Math.hypot(x, z) }); }
+  if (st === 'cast' && g.mode === 'aim') input.fire('flick', { power: .95 });
+  if (st === 'wind' || st === 'fight') input.wind = 2.5;
+  if (st === 'twitch' && i % 50 === 0) input.fire('twitch');
+  if (st === 'strike' && g.water.bite.t > 6) input.fire('strike');
+  if (st === 'catch' && g.mode === 'catch') ui.fire('release');
+  if (st === 'done') ui.fire('skip');
+  step();
+}
+assert.deepEqual(steps, ['aim', 'cast', 'wind', 'twitch', 'strike', 'fight', 'catch', 'done']); assert(g.log.tutored && g.log.count === 1); g.log.count = 0; calls.length = 0;
 const seen = new Set(); let caught = 0, lost = 0;
 for (let i = 0; i < 30 * 60 * 40 && caught < 4; i++) {
   const m = g.mode, w = g.water; seen.add(m); input.wind = input.lean = 0;

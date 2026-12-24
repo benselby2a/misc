@@ -1,6 +1,6 @@
 // What you have caught, kept on this device.
 const KEY = 'menai-bass';
-const blank = () => ({ count: 0, best: 0, bestName: '', lunkers: 0, last: [], known: {}, lure: 'minnow', spot: 'church', hints: {} });
+const blank = () => ({ count: 0, best: 0, bestName: '', lunkers: 0, last: [], known: {}, lure: 'minnow', spot: 'church', tutored: false });
 export function load() { try { return { ...blank(), ...JSON.parse(localStorage.getItem(KEY)) }; } catch { return blank(); } }
 export function store(log) { try { localStorage.setItem(KEY, JSON.stringify(log)); } catch { /* private browsing: play on without */ } }
 export const LUNKER = 8, MIN_CM = 42;

@@ -60,6 +60,8 @@ export function createUI(root) {
       <span class="thumb"><b class="idle">${T.cast}</b><b class="flick">${T.castHeld}</b><kbd>${K.cast}</kbd></span><i class="down">${ICONS.down}</i></button>
     <button class="reel" data-part="reel" data-ctl="reel" aria-label="${T.reelName}">${REEL}<span>${T.hold}</span><kbd>${K.reel}</kbd></button>
   </div>
+  <div class="here" aria-hidden="true" hidden>${ICONS.down}</div>
+  <section class="teach" role="status" hidden><header><small></small><button data-skip></button></header><div class="say"><i class="phone" aria-hidden="true"></i><div><h2></h2><p></p></div></div><button class="main" data-skip>${T.teach.start}</button></section>
   <div class="layer"></div>`;
   const $ = q => root.querySelector(q), layer = $('.layer'), hint = $('.hint'), parts = [...root.querySelectorAll('[data-part]')];
   const needles = { power: $('#needle-power'), tension: $('#needle-tension') };
@@ -85,7 +87,7 @@ export function createUI(root) {
     hintKey = null; setTimeout(nextHint, 900);
   }
   function nextHint() {
-    if (!hint.hidden || panel) return;
+    if (!hint.hidden || panel || root.dataset.teach) return;
     const key = waiting.shift();
     if (key) { if (seen[key]) nextHint(); else showHint(words(T.hints[key]), key); }
   }
@@ -118,9 +120,13 @@ export function createUI(root) {
 
   function showHelp() {
     const keys = byKeys(), list = keys ? T.helpKeys : T.helpTouch;
-    open('help', T.help, `<dl>${list.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><p>${T.helpSpots}</p><div class="safety"><h3>${T.helpReal}</h3><p>${T.safety}</p></div>`, { wide: true });
+    open('help', T.help, `<dl>${list.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>${mode === 'aim' ? `<button class="how" data-teach-me>${T.teach.again}</button>` : ''}<p>${T.helpSpots}</p><div class="safety"><h3>${T.helpReal}</h3><p>${T.safety}</p></div>`, { wide: true });
   }
-  root.addEventListener('click', e => { if (e.target.closest('[data-help]')) showHelp(); });
+  root.addEventListener('click', e => {
+    if (e.target.closest('[data-help]')) showHelp();
+    if (e.target.closest('[data-skip]')) emit('skip');
+    if (e.target.closest('[data-teach-me]')) emit('teach');
+  });
 
   const ui = {
     on(n, fn) { (ears[n] ||= []).push(fn); return ui; },
@@ -141,12 +147,30 @@ export function createUI(root) {
       if (waiting.length) setTimeout(nextHint, m === 'fight' ? 600 : 1200);
     },
     message(big, small = '', secs = 2.6) {
+      if (root.dataset.teach) big = small = '';
       const el = $('.message'); clearTimeout(msgTimer);
       if (!big && !small) return el.classList.remove('on');
       text(el.firstElementChild, big || ''); text(el.lastElementChild, small || ''); el.classList.add('on');
       if (secs) msgTimer = setTimeout(() => el.classList.remove('on'), secs * 1000);
     },
-    hint(s) { showHint(s || ''); },
+    hint(s) { if (!root.dataset.teach || !s) showHint(s || ''); },
+    // the tutorial's card. step: a key of T.teach.steps, or null to put it away
+    teach(step, n) {
+      const el = $('.teach'), was = root.dataset.teach; el.hidden = !step; ui.here(null);
+      if (!step) { delete root.dataset.teach; if (was) for (const m of Object.values(HINTS)) for (const k of m) seen[k] = 1; try { localStorage.setItem('menai-hints', JSON.stringify(seen)); } catch { /* fine */ } return; }
+      root.dataset.teach = step; hint.hidden = true; ui.message('');
+      const s = T.teach.steps[step], last = step === 'done';
+      text(el.querySelector('small'), last ? '' : T.teach.count(Math.min(n, 6))); text(el.querySelector('header button'), last ? '' : T.teach.skip);
+      text(el.querySelector('h2'), s.title); text(el.querySelector('p'), words(s)); el.querySelector('.main').hidden = !last;
+      root.classList.toggle('tilting', !byKeys() && !!root.dataset.motion && !!s.motion);
+      el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+    },
+    // during the fight the words follow the fish. key: a key of T.teach.fight; how: also say how to lean
+    teachLine(key, how) {
+      const f = T.teach.fight[key], el = $('.teach'); root.dataset.fight = key;
+      text(el.querySelector('h2'), f); text(el.querySelector('p'), words(key === 'wind' ? T.teach.steps.fight : key === 'stop' ? T.teach.stop : T.teach.lean));
+    },
+    here(at) { const el = $('.here'); el.hidden = !at; if (at) el.style.transform = `translate(${Math.round(Math.min(root.clientWidth - 26, Math.max(26, at[0])))}px,${Math.round(at[1])}px)`; },
     // a running word of advice in a fight, with nothing to dismiss
     coach(s) { if (root.dataset.coach !== s) { root.dataset.coach = s; showHint(s || ''); hint.classList.toggle('coach', !!s); } },
     forgetHints() { seen = {}; try { localStorage.removeItem('menai-hints'); } catch { /* fine */ } },
@@ -185,7 +209,7 @@ export function createUI(root) {
       b.innerHTML = on ? ICONS.sound : ICONS.mute; b.setAttribute('aria-label', s); b.title = s;
     },
     showLures(list, current) {
-      open('lures', T.lures, choices(list, idOf(current), l => `<span class="pic">${LURE_PICS[l.id]?.() || ''}</span><span class="words"><b>${esc(l.name)}</b><small>${esc(l.tip)}</small></span>`));
+      open('lures', T.lures, choices(list, idOf(current), l => `<span class="pic">${LURE_PICS[l.id]?.() || ''}</span><span class="words"><b>${esc(l.name)}</b><small>${esc(l.tip)}</small><small class="work">${esc(l.how || '')}</small></span>`));
       choose('lure');
     },
     showSpots(list, current) {
@@ -209,22 +233,26 @@ export function createUI(root) {
         ${c.name || c.title ? `<h2>${esc(c.name || c.title)}</h2>` : ''}
         <p class="weight"><b>${w.lb}</b> lb <b>${w.oz}</b> oz</p>
         <p class="more">${w.kg} kg <i></i> ${n} cm</p>
-        <p class="kind">${T.bass}, <i>${T.latin}</i></p>
-        ${c.name && c.title ? `<p>${esc(c.title)}</p>` : ''}<p class="rule">${n >= MIN_CM ? T.legal : T.small}</p>
+        ${c.name && c.title ? `<p class="kind">${esc(c.title)}</p>` : ''}
+        <p class="kind"><b>${T.bass}</b> <i>${T.latin}</i></p>
+        <dl class="facts">${[[T.card.age, c.age && T.card.years(c.age)], [T.card.lure, c.lure], [T.card.spot, c.spot], [T.card.when, c.tide], [T.card.hooked, c.hooked && `${Math.round(c.hooked)} m`], [T.card.fight, c.fight && T.card.time(c.fight)]]
+          .filter(r => r[1]).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+        <p class="rule">${n >= MIN_CM ? T.legal : T.small}</p>${c.fact ? `<p class="rule fact">${esc(c.fact)}</p>` : ''}
         <button class="main" disabled>${T.put}</button></section>`);
       const b = $('.card .main');
       setTimeout(() => { b.disabled = false; if (b.isConnected && !panel && byKeys()) b.focus({ preventScroll: true }); }, 600);   // so a stray strike does not throw it straight back
       b.onclick = () => { b.disabled = true; emit('release'); };
     },
-    title({ onStart, time = 'dawn' } = {}) {
+    title({ onStart, time = 'dawn', again = false } = {}) {
       ui.setMode('title'); $('.title')?.remove();
       const asks = typeof globalThis.DeviceMotionEvent?.requestPermission === 'function' && !byKeys();
       layer.insertAdjacentHTML('beforeend', `<section class="title"><div class="name"><h1>${T.name}</h1><p>${T.strap}</p></div>
         <div class="setup"><fieldset><legend>${T.when}</legend><div class="times">${T.times.map(t => `<label><input type="radio" name="time" value="${t.id}" ${t.id === time ? 'checked' : ''}>
           <span>${ICONS[t.id]}<b>${t.name}</b><small>${t.tide}</small></span></label>`).join('')}</div></fieldset>
-        <button class="main go">${T.go}</button><p class="lunkerline">${T.lunker}</p>${asks ? `<p class="ask">${T.motion}</p>` : ''}</div></section>`);
+        <button class="main go">${T.go}</button>${again ? `<button class="how">${T.teach.again}</button>` : ''}<p class="lunkerline">${T.lunker}</p>${asks ? `<p class="ask">${T.motion}</p>` : ''}</div></section>`);
       const pick = () => $('.title input:checked').value;
       root.querySelectorAll('.title input').forEach(i => { i.onchange = () => emit('time', pick()); });
+      if (again) $('.title .how').onclick = () => onStart?.({ time: pick(), teach: true });
       $('.title .go').onclick = () => onStart?.({ time: pick() });      // runs inside the tap, so sound and motion can be asked for here
     },
   };

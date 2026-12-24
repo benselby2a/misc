@@ -6,6 +6,7 @@ p.on('pageerror', e => bad.push(e.message)); p.on('console', m => { if (m.type()
 p.on('response', r => { if (r.status() >= 400) bad.push(r.status() + ' ' + r.url()); });
 const until = (js, what) => p.waitForFunction(js, null, { timeout: 25000 }).catch(() => assert.fail(what));
 try {
+  await p.addInitScript(() => localStorage.setItem('menai-bass', '{"tutored":true}'));
   await p.goto(`http://localhost:${s.address().port}/index.html?debug&q=0`); await until('window.ready', 'starts');
   await p.getByRole('button', { name: /go fishing/i }).click(); await until('game.mode === "aim"', 'reaches aim'); await p.waitForTimeout(700);
   const yaw = () => p.evaluate('view.cam.yaw'), y0 = await yaw(); await p.keyboard.down('ArrowLeft'); await p.waitForTimeout(1500); await p.keyboard.up('ArrowLeft'); await p.waitForTimeout(500); assert(await yaw() > y0 + .01, 'left arrow turns left');

@@ -115,9 +115,9 @@ export function createView({ scene, camera }) {
     m.b.update(dt, { speed: 0, turn: 0, mouth: .25 + .2 * Math.sin(m.t * 2.1), limp: 1, flap });
     // fit the fish across the frame, leaving room for the card: below it on a tall screen, to its right on a wide one
     const tall = aspect < .9, half = Math.tan(camera.fov * Math.PI / 360), across = tall ? 2 * half : 2 * half * aspect;
-    const h = clamp(len * (tall ? 1.9 : 1.95) / across, .6, 1.7), yaw = me.yaw + ledge.matYaw, back = h * (tall ? .12 : .3);
+    const h = clamp(len * (tall ? 2.5 : 1.95) / across, .6, tall ? 2.5 : 1.7), yaw = me.yaw + ledge.matYaw, back = h * (tall ? .12 : .3);
     const cx = Math.cos(yaw), sx = -Math.sin(yaw), bx = Math.sin(yaw), bz = Math.cos(yaw), along = tall ? 0 : h * half * aspect * .36;
-    const shift = tall ? h * half * .36 : 0;          // sideways along the mat, which is down the screen once the camera is rolled
+    const shift = tall ? h * half * .52 : 0;          // sideways along the mat, which is down the screen once the camera is rolled
     tmp.set(m.at.x + bx * back + cx * (along + shift), m.at.y + h, m.at.z + bz * back + sx * (along + shift));
     camera.position.lerp(tmp, pose);
     camera.rotation.set(lerp(camera.rotation.x, -Math.atan2(h, back), pose), camera.rotation.y + wrap(yaw - camera.rotation.y) * pose, tall ? pose * Math.PI / 2 : 0, 'YXZ');
