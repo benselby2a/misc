@@ -4,12 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Ben Selby's Projects</title>
 <style>
-:root{color-scheme:dark;--text:#f3eadc;--accent:#eac590;--card:#2b335fe0;--glow:#2b335f66;--rim:#e3d6c3;
---sea:#3d5080;
---pool:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27700%27%20height%3D%27420%27%3E%3Cfilter%20id%3D%27b%27%3E%3CfeGaussianBlur%20stdDeviation%3D%2714%27/%3E%3C/filter%3E%3Cg%20filter%3D%27url%28%23b%29%27%20fill%3D%27%23ffd9a0%27%20opacity%3D%27.55%27%3E%3Cellipse%20cx%3D%27110%27%20cy%3D%2790%27%20rx%3D%2780%27%20ry%3D%2722%27/%3E%3Cellipse%20cx%3D%27170%27%20cy%3D%2775%27%20rx%3D%2755%27%20ry%3D%2728%27/%3E%3Cellipse%20cx%3D%27480%27%20cy%3D%27210%27%20rx%3D%27110%27%20ry%3D%2724%27/%3E%3Cellipse%20cx%3D%27540%27%20cy%3D%27190%27%20rx%3D%2760%27%20ry%3D%2730%27/%3E%3Cellipse%20cx%3D%27230%27%20cy%3D%27340%27%20rx%3D%2790%27%20ry%3D%2720%27/%3E%3Cellipse%20cx%3D%27620%27%20cy%3D%27360%27%20rx%3D%2760%27%20ry%3D%2716%27/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(#94584f,#bd7458 30%,#d59265 55%,#bd7458 75%,#94584f)}
-:root[data-season=winter]{--text:#e8eef5;--accent:#e3b488;--card:#26324ee0;--glow:#26324e66;--rim:#cdd6e0;
---sea:#26354f;
---pool:linear-gradient(#333c62,#5b7397 30%,#a9bfd0 52%,#c99a78 68%,#76809f 82%,#3d4668)}
+:root{color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:var(--sea);color:var(--text);font-family:'Trebuchet MS',system-ui,sans-serif;padding:28px max(16px,env(safe-area-inset-left,0px)) 40px}
 .wrap{position:relative;max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
@@ -27,6 +22,15 @@ h2{margin:0;font-size:1.5rem}
 p{margin:0;line-height:1.5}
 .go{align-self:flex-start;margin-top:auto;border:2px solid currentColor;border-radius:999px;padding:.3em 1em;font-weight:700}
 @media(prefers-reduced-motion:reduce){a.proj{transition:none}}
+@font-face{font-family:'Tilt Neon';src:url(tilt-neon.woff2) format('woff2');font-display:swap}
+:root,:root[data-season]{--text:#fff;--card:#0a0c2ee6}
+:root{--accent:#00d9ff;--rim:#ff6a00;--sea:#05061a;--pool:linear-gradient(#0a0c2e,#111447)}
+:root[data-season=winter]{--accent:#ff6a00;--rim:#00d9ff;--sea:#03040f;--pool:linear-gradient(#07122e,#0b1f4a);--card:#061030e6}
+h1{font:400 clamp(2.1rem,7vw,3.4rem)/1.15 'Tilt Neon','Trebuchet MS',sans-serif;text-shadow:0 0 8px var(--rim),0 0 26px var(--rim)}
+.menu{box-shadow:0 0 14px var(--rim),0 0 44px color-mix(in srgb,var(--rim) 60%,transparent),inset 0 0 30px color-mix(in srgb,var(--rim) 40%,transparent)}
+a.proj{border:2px solid var(--accent);box-shadow:0 0 10px color-mix(in srgb,var(--accent) 60%,transparent),inset 0 0 14px color-mix(in srgb,var(--accent) 20%,transparent)}
+a.proj:hover{box-shadow:0 0 24px var(--accent)}
+#season{box-shadow:0 0 12px var(--rim)}
 </style>
 <script>
 /* A saved choice wins; otherwise November to February is winter. */
