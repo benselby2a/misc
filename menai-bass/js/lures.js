@@ -2,7 +2,7 @@
 import * as THREE from '../lib/three.module.min.js';
 import { murk } from './murk.js';
 import { clamp, lerp, mulberry, smooth } from './strait.js';
-import { canvasTexture, dataTexture, extend, join, normalTexture, Parts, partsMaterial, place, sheet, tube, V } from './modelkit.js';
+import { BUMP, CLIMB, canvasTexture, extend, join, normalTexture, Parts, partsMaterial, place, sheet, tube, V } from './modelkit.js';
 
 const STEEL = { color: 0x9aa0a4, rough: .22, metal: 1 }, DARK = { color: 0x4a4d50, rough: .28, metal: 1 };
 const ring = (parts, r, wire, look, m) => parts.add(new THREE.TorusGeometry(r, wire, 6, 18), look, m);
@@ -22,8 +22,8 @@ function hook(parts, at, { size = .022, gap = .0088, wire = .00062, arms = 3, fe
 }
 const split = (parts, x, y, z = 0, r = .0026, turn = 0) => { ring(parts, r, .00036, STEEL, place(x, y, z, 0, turn, 0)); ring(parts, r, .00036, STEEL, place(x, y, z + .0006, 0, turn, .8)); };
 // eyes with depth: a printed disc under a clear dome is close enough to one glossy dome
-const eyeLook = r => (x, y, z) => { const q = Math.hypot(x, y) / r; return new THREE.Color(q < .52 ? 0x050607 : q < .60 ? 0xd9a93a : q < .92 ? 0xd6cf9e : 0x33362f); };
-function eyes(parts, x, y, z, r, tilt = 0) { for (const s of [1, -1]) parts.add(sheet(18, 9, (u, v) => { const a = -u * Math.PI * 2, q = r * v; return [q * Math.cos(a), q * Math.sin(a), r * .42 * Math.sqrt(1 - v * v * .98)]; }), { color: eyeLook(r), rough: .05 }, place(x, y, s * z, s < 0 ? Math.PI : 0, s * tilt * (s < 0 ? -1 : 1), 0)); }
+const eyeLook = r => (x, y, z) => { const q = Math.hypot(x, y) / r, a = Math.atan2(y, x), c = new THREE.Color(q < .47 ? 0x030404 : q < .55 ? 0xc98a1e : q < .86 ? 0xa8924e : 0x101211); return q > .5 && q < .86 ? c.multiplyScalar(1.05 - .6 * smooth(.6, .88, q) + .16 * Math.sin(a * 13 + q * 9)) : c; };
+function eyes(parts, x, y, z, r, tilt = 0) { for (const s of [1, -1]) parts.add(sheet(28, 16, (u, v) => { const a = -u * Math.PI * 2, q = r * v; return [q * Math.cos(a), q * Math.sin(a), r * .42 * Math.sqrt(1 - v * v * .98)]; }), { color: eyeLook(r), rough: .05 }, place(x, y, s * z, s < 0 ? Math.PI : 0, s * tilt * (s < 0 ? -1 : 1), 0)); }
 
 // a hard lure's shell. shape(t) -> [mid height, half height, half width]; paint(ctx, w, h): left to right is nose to tail, top is the back
 function shell(L, shape, nu = 44, nv = 26) {
@@ -34,11 +34,29 @@ const fixOut = g => { const p = g.attributes.position, n = g.attributes.normal, 
 const blend = (g, w, h, stops) => { const m = g.createLinearGradient(0, 0, 0, h); stops.forEach(([t, c]) => m.addColorStop(t, c)); g.fillStyle = m; g.fillRect(0, 0, w, h); };
 // a net of printed scales, fading out towards the belly
 function scales(g, w, h, y0, y1, size, dark, light) { let row = 0; for (let y = y0 * h; y < y1 * h; y += size * .5, row++) for (let x = (row & 1) * size * .5; x < w * .93; x += size) { if (x < w * .2) continue; const fade = 1 - (y / h - y0) / (y1 - y0);
-  g.strokeStyle = `rgba(${dark},${.85 * fade})`; g.lineWidth = 1; g.beginPath(); g.arc(x, y, size * .52, -1.3, 1.3); g.stroke(); g.fillStyle = `rgba(${light},${.34 * fade})`; g.fill(); } }
+  g.strokeStyle = `rgba(${dark},${.35 * fade})`; g.lineWidth = 1; g.beginPath(); g.arc(x, y, size * .52, -1.3, 1.3); g.stroke(); g.fillStyle = `rgba(${light},${.16 * fade})`; g.fill(); } }
 const gillMark = (g, x, h, c) => { g.strokeStyle = c; g.lineWidth = 3; g.beginPath(); g.ellipse(x - 26, h * .5, 30, h * .23, 0, -1.25, 1.25); g.stroke(); };
 const speck = (g, w, h, n, seed, fn) => { const r = mulberry(seed); for (let i = 0; i < n; i++) fn(r() * w, r() * h, r()); };
-// moulded plastic under lacquer: foil flashes through the paint
-const lacquer = (map, o) => murk(new THREE.MeshPhysicalMaterial({ map, roughness: .3, metalness: .35, clearcoat: 1, clearcoatRoughness: .04, iridescence: .5, iridescenceIOR: 1.5, iridescenceThicknessRange: [200, 460], ...o }));
+// moulded plastic under lacquer: scales pressed into it, and foil behind the paint whose facets each flash their own colour as the lure turns.
+// size: scales along and round; foil: how strong; flat: no scales
+const holo = (mat, { size = [58, 26], foil = 1, press = 1 } = {}) => extend(mat, 'holo' + [size, foil, press], s => {
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${CLIMB}
+      vec3 h32(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973)); q += dot(q, q.yxz + 33.33); return fract((q.xxy + q.yzz) * q.zyx); }`)
+    .replace('#include <color_fragment>', `#include <color_fragment>
+      vec2 net = vMapUv * vec2(${size.map(v => v.toFixed(1)).join()}); net.x += .5 * mod(floor(net.y), 2.); vec2 way = fract(net) - vec2(.18, .5); vec3 mine = h32(floor(net)), wide = h32(floor(vMapUv * vec2(26., 9.) + vec2(vMapUv.y * 7., 0.)));
+      float see = clamp(1.5 - 2.6 * length(fwidth(vMapUv * vec2(${size.map(v => v.toFixed(1)).join()}))), 0., 1.) * ${press.toFixed(2)} * smoothstep(.17, .24, vMapUv.x) * (1. - smoothstep(.90, .96, vMapUv.x)), r = length(way * vec2(.95, 1.25)), lip = smoothstep(.40, .56, r) * (1. - smoothstep(.56, .70, r));
+      vec2 sx = dFdx(vMapUv) * vec2(${size.map(v => v.toFixed(1)).join()}), sy = dFdy(vMapUv) * vec2(${size.map(v => v.toFixed(1)).join()}); climb += see * vec2(dot(way, sx), dot(way, sy)) * (-.00050 + .0009 * lip);
+      diffuseColor.rgb *= 1. - .40 * see * lip * smoothstep(.12, .5, vMapUv.y); float flank = smoothstep(.10, .38, vMapUv.y) * (1. - smoothstep(.70, .90, vMapUv.y)) * smoothstep(.06, .2, vMapUv.x);`)
+    .replace('#include <normal_fragment_maps>', BUMP)
+    .replace('#include <aomap_fragment>', `#include <aomap_fragment>
+      { vec3 E = normalize(vViewPosition), n1 = normalize(normal + .34 * (mix(wide, mine, see * .6) - .5)); float turn = dot(n1, E); vec3 hue = .55 + .45 * cos(6.283 * (turn * 2.6 + wide.x * .7 + vMapUv.x * 1.5 + vec3(0., .33, .67)));
+        vec3 around = reflectedLight.indirectSpecular + reflectedLight.indirectDiffuse * .5; reflectedLight.indirectSpecular += dot(around, vec3(.333)) * hue * flank * ${(foil * .85).toFixed(2)} * (.35 + 1.1 * mine.y * mine.y);
+        #if NUM_DIR_LIGHTS > 0
+          vec3 H = normalize(E + directionalLights[0].direction); reflectedLight.directSpecular += directionalLights[0].color * (.25 + hue) * flank * ${foil.toFixed(2)} * (pow(max(dot(n1, H), 0.), 50.) * .30 + pow(max(dot(n1, H), 0.), 500.) * .9);
+        #endif
+      }`);
+});
+const lacquer = (map, o, h) => holo(murk(new THREE.MeshPhysicalMaterial({ map, roughness: .3, metalness: .35, clearcoat: 1, clearcoatRoughness: .04, ...o })), h);
 
 const MAKE = {
   surface() {      // a cigar that walks from side to side: mullet colours, feathered tail
@@ -61,7 +79,7 @@ const MAKE = {
     const map = canvasTexture(1024, 256, (g, w, h) => {
       blend(g, w, h, [[0, '#0d1b12'], [.13, '#24462c'], [.27, '#5f8a4d'], [.37, '#b7cdb0'], [.6, '#dfe6e4'], [.84, '#f0ece0'], [1, '#e9d9bf']]);
       scales(g, w, h, .06, .8, 15, '20,40,30', '235,255,245'); const r = mulberry(8); for (let i = 0; i < 9; i++) { const x = w * (.28 + i * .072); g.fillStyle = 'rgba(14,30,20,.42)'; g.beginPath(); g.ellipse(x + r() * 8, h * .2, 7 + r() * 6, h * (.15 + r() * .06), .15, 0, 7); g.fill(); }
-      const m = g.createLinearGradient(0, h * .66, 0, h); m.addColorStop(0, 'rgba(226,104,30,0)'); m.addColorStop(1, 'rgba(222,92,24,.95)'); g.fillStyle = m; g.fillRect(w * .04, 0, w * .32, h); gillMark(g, w * .2, h, 'rgba(18,30,22,.6)'); g.fillStyle = 'rgba(12,16,14,.75)'; g.beginPath(); g.arc(w * .235, h * .45, 9, 0, 7); g.fill();
+      const m = g.createLinearGradient(0, h * .66, 0, h); m.addColorStop(0, 'rgba(226,104,30,0)'); m.addColorStop(1, 'rgba(222,92,24,.95)'); g.fillStyle = m; g.beginPath(); g.ellipse(w * .17, h, w * .17, h * .5, 0, 0, 7); g.fill(); gillMark(g, w * .2, h, 'rgba(18,30,22,.6)'); g.fillStyle = 'rgba(12,16,14,.75)'; g.beginPath(); g.arc(w * .235, h * .45, 9, 0, 7); g.fill();
     });
     const b = new Parts(); eyes(b, L / 2 - .0125, .002, .0046, .0037, .3); ring(b, .0016, .00048, STEEL, place(L / 2 + .0012, .0006, 0));
     const belly = [.024, -.022]; for (const x of belly) { ring(b, .0016, .00048, STEEL, place(x, x > 0 ? -.0098 : -.0088, 0, 0, Math.PI / 2, 0)); split(b, x, x > 0 ? -.0132 : -.0120); } ring(b, .0016, .00048, STEEL, place(-L / 2 - .001, .0012, 0)); split(b, -L / 2 - .0042, .0008, 0, .0024, Math.PI / 2);
@@ -75,9 +93,9 @@ const MAKE = {
       m.rotation.x = .38 * a * w; m.rotation.y = .13 * a * Math.sin(o.phase - .9) + (o.dart = (o.dart || 0) * Math.exp(-dt * 5) + (s.twitch ? .55 * (Math.random() < .5 ? -1 : 1) : 0)); m.position.z = -.004 * a * w; m.rotation.z += ((s.speed > .05 ? -.16 * a : .10) - m.rotation.z) * (1 - Math.exp(-dt * 3)); } };
   },
   metal() {        // a cast spoon, hammered, blue over silver
-    const L = .118, W = 512, H = 192, hgt = new Float32Array(W * H), r = mulberry(12), dents = Array.from({ length: 330 }, () => [r() * W, r() * H, 11 + r() * 9]);
+    const L = .118, W = 512, H = 112, hgt = new Float32Array(W * H), r = mulberry(12), dents = Array.from({ length: 190 }, () => [r() * W, r() * H, 9 + r() * 8]);
     hgt.fill(0); for (const [x, y, q] of dents) for (let j = Math.max(0, y - q | 0); j < Math.min(H, y + q); j++) for (let i = Math.max(0, x - q | 0); i < Math.min(W, x + q); i++) { const d = Math.hypot(i - x, j - y) / q; if (d < 1) hgt[j * W + i] = Math.min(hgt[j * W + i], -(1 - d * d) * q * .20); }
-    const normal = normalTexture(hgt, W, H, .85), map = canvasTexture(W, H, (g, w, h) => { blend(g, w, h, [[0, '#103a63'], [.2, '#2b6c9d'], [.36, '#a9c5d3'], [.5, '#eef1f0'], [1, '#e6e7e4']]); g.lineWidth = 1; speck(g, w, h, 240, 5, (x, y, q) => { g.strokeStyle = q > .5 ? 'rgba(255,255,255,.35)' : 'rgba(40,46,52,.3)'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 10 + q * 26, y + (q - .5) * 12); g.stroke(); }); });
+    const normal = normalTexture(hgt, W, H, .80), map = canvasTexture(W, H, (g, w, h) => { blend(g, w, h, [[0, '#103a63'], [.2, '#2b6c9d'], [.36, '#8fb0c2'], [.5, '#cfd3d3'], [1, '#c4c7c6']]); g.lineWidth = 1; speck(g, w, h, 150, 5, (x, y, q) => { g.strokeStyle = q > .5 ? 'rgba(255,255,255,.16)' : 'rgba(40,46,52,.16)'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 8 + q * 20, y + (q - .5) * 7); g.stroke(); }); });
     const wide = t => .0125 * Math.sin(Math.PI * Math.pow(t, .80)) ** .72 + .0016 * (t > .02 && t < .98 ? 1 : 0), line = t => .0105 * Math.sin((t - .06) * Math.PI * 1.85) * (1 - .15 * t);
     const face = s => sheet(48, 16, (u, v) => { const t = clamp(.5 - .5 * Math.cos(Math.PI * u), .001, .999), q = v * 2 - 1; return [L * (.5 - t), -q * wide(t), line(t) + .0052 * q * q * Math.sin(Math.PI * t) + s * .0011 * Math.sqrt(1 - q * q * .98)]; }, { uv: (u, v) => [.5 - .5 * Math.cos(Math.PI * u), s > 0 ? v : v] });
     const front = face(1), back = face(-1); { const n = front.attributes.normal, k = n.count >> 1; const [bad] = [n.getZ(k) < 0 ? front : back], a = bad.index.array, m = bad.attributes.normal; for (let i = 0; i < a.length; i += 3) { const t = a[i]; a[i] = a[i + 1]; a[i + 1] = t; } for (let i = 0; i < m.count; i++) m.setXYZ(i, -m.getX(i), -m.getY(i), -m.getZ(i)); }
@@ -97,7 +115,7 @@ const MAKE = {
     });
     const uTail = { value: new THREE.Vector4() }, bend = 'uniform vec4 uTail;', move = `{ float s = clamp((.03 - position.x) / .104, 0., 1.), w = s * s; float a = uTail.y * w * sin(uTail.x - s * 2.6);
       transformed.z += .017 * a; float r = 1.1 * uTail.y * smoothstep(.75, 1., s) * sin(uTail.x - 3.5); transformed.z += r * (-.066 - position.x) * .8; transformed.y -= w * uTail.z * .012; }`;
-    const body = shell(L, shape, 60, 20), rubber = murk(new THREE.MeshPhysicalMaterial({ map, roughness: .32, metalness: .05, clearcoat: .7, clearcoatRoughness: .2, sheen: .4, sheenColor: new THREE.Color(.7, .8, .7), transparent: true, opacity: .95 }), { vertex: move, head: bend, uniforms: { uTail }, glow: .8 });
+    const body = shell(L, shape, 60, 20), rubber = murk(new THREE.MeshPhysicalMaterial({ map, roughness: .32, metalness: .05, clearcoat: .7, clearcoatRoughness: .2, sheen: .4, sheenColor: new THREE.Color(.7, .8, .7), transparent: true, opacity: .95 }), { vertex: move, head: bend, uniforms: { uTail }, glow: .8 }); holo(rubber, { size: [150, 60], foil: .35, press: 0 });
     const b = new Parts(); eyes(b, L / 2 - .0125, .0014, .0040, .0027, .28); ring(b, .0016, .00055, STEEL, place(L / 2 + .0008, .0036, 0));
     b.add(tube([[L / 2 - .001, .003, 0], [L / 2 - .008, .001, 0]], .0006, { seg: 6 }), DARK);
     // the hook's bend shows below the belly; its point lies along the back, out of the weed
@@ -114,12 +132,13 @@ export function createLure(id) {
   for (const [geo, mat] of made.shells) { add(geo, mat); used.push(mat); }
   add(made.fixed.build(), metal);
   const hooks = made.hooks.map(([parts, x, y, rest, z = 0]) => { const p = new THREE.Group(); p.position.set(x, y, z); p.rotation.z = rest; add(parts.build(), metal, p); body.add(p); return { p, rest, v: 0, a: 0 }; });
-  const o = { t: 0 };
+  const o = { t: 0 }; let hang = 0;
   return { group, length: made.L, nose: V(made.L / 2 + .003, 0, 0),
     update(dt, { speed = 0, action = 0, twitch = false, depth = 0 } = {}) {
       dt = Math.min(dt, .05); o.t += dt; made.act(o, dt, { speed, action: clamp(action), twitch, depth }, body);
       for (const h of hooks) {   // trebles trail and rattle about a little
         const want = lerp(0, h.rest < -.5 ? -.1 : -.75, clamp(speed)) + .22 * body.rotation.x + .3 * body.rotation.y; h.v += ((want - h.a) * 160 - h.v * 9) * dt; h.a += h.v * dt; h.p.rotation.z = h.rest + h.a; h.p.rotation.x = -.5 * body.rotation.x + .3 * h.a; }
+      hang += ((depth < -.3 ? 1 : 0) - hang) * (1 - Math.exp(-dt * 3)); body.rotation.x += hang * (.9 * Math.sin(o.t * .8) + .35 * Math.sin(o.t * 1.9 + 1));      // hung from the rod it turns this way and that
     },
     dispose() { group.traverse(m => m.geometry?.dispose()); for (const m of used) { m.map?.dispose(); m.normalMap?.dispose(); m.dispose(); } },
   };

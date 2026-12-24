@@ -1,15 +1,16 @@
 // The rod, reel, line and hands in front of the camera. The rod bends in its shader along a curve worked out here once a frame.
 import * as THREE from '../lib/three.module.min.js';
-import { murk, shared } from './murk.js';
 import { clamp, lerp, mulberry, smooth } from './strait.js';
 import { cushion, extend, lathe, noise, Parts, partsMaterial, place, tube, V } from './modelkit.js';
 import { createHand } from './hands.js';
+import { createLine } from './line.js';
+import { caps, shaded } from './handlook.js';
 
 const START = .105, REACH = 2.02, N = 24;     // the blank runs from START to REACH in front of the reel's foot; bent as N straight bits
 const BUTT_R = .0058, TIP_R = .00085, blank = t => lerp(BUTT_R, TIP_R, t ** .82);
 const GUIDES = [[.20, .0120], [.36, .0086], [.50, .0062], [.62, .0046], [.72, .0036], [.81, .0030], [.89, .0027], [.95, .0025]];   // how far along, ring size
 const SPOOL_Y = -.069, AXLE = V(-.020, SPOOL_Y - .001, .010), ARM = .047, KNOB_X = -.054;   // the reel: its spindle's height, the handle's axle, its throw
-const ALLOY = { color: 0x8d9398, rough: .26, metal: 1 }, BLACK = { color: 0x17191b, rough: .32, metal: .75 }, GUN = { color: 0x34393d, rough: .24, metal: .95 }, BRONZE = { color: 0x9a6b35, rough: .22, metal: 1 }, EVA = { color: 0x1b1d1e, rough: .92 };
+const ALLOY = { color: 0x8d9398, rough: .26, metal: 1 }, BLACK = { color: 0x17191b, rough: .32, metal: .75 }, GUN = { color: 0x4b5258, rough: .30, metal: 1 }, BRONZE = { color: 0x9a6b35, rough: .22, metal: 1 }, EVA = { color: 0x1b1d1e, rough: .92 };
 const along = [Math.PI / 2, 0, 0];           // lathes stand on y; this lays them along the rod, +y to the rear
 
 function buildRod() {
@@ -30,12 +31,16 @@ function buildRod() {
 function buildGrip() {   // the handle, the reel's foot and its body: everything that never moves
   const p = new Parts(), r = mulberry(6), n = noise(9), n2 = noise(14);
   // worn cork behind, foam in front, a skeleton seat between
-  const cork = (x, y, z) => { const a = Math.atan2(x, z), g = n(a * 5 + 30, y * 900) + n2(a * 11 + 60, y * 1900) * .8, dark = n2(a * 7 + 20, y * 1300) > .74 ? .5 : 1, grime = lerp(1, .74, smooth(.1, .02, y - .05) * .6 + .3 * Math.max(0, n(a * 2 + 9, y * 60))); const c = new THREE.Color(.60, .385, .20).multiplyScalar((.88 + g * .09) * dark * grime); return c; };
+  // rings of cork glued end to end, each its own shade, pitted, and dark with handling where the hand goes
+  const cork = (x, y, z) => { const a = Math.atan2(x, z), row = Math.floor(y / .0127), tone = .90 + .11 * n(row * 7.3, 3.5), glue = Math.abs(y / .0127 - Math.round(y / .0127)) < .035 ? .74 : 1, pit = n2(a * 5 + row * 9, y * 420) * .7 + n(a * 11 + 30, y * 900) * .5, dark = 1 - .55 * smooth(.42, .72, pit), grain = 1 + .06 * n(a * 14 + 60, y * 1500), grime = lerp(1, .66, clamp(smooth(.095, .060, y) * .7 + .35 * n(a * 2 + 9, y * 60) + .15)); return new THREE.Color(.50, .305, .150).multiplyScalar(tone * glue * dark * grain * grime); };
   // split: a short cork, bare blank, and a cork and foam butt
-  const grips = (a, b, r0, r1) => { const prof = [[.0062, a - .002], [r0 - .0015, a - .0015], [r0, a]]; for (let i = 0; i <= 26; i++) { const t = i / 26; prof.push([lerp(r0, r1, smooth(0, 1, t)) - .0006 * Math.sin(t * 3.14), lerp(a, b, t)]); } prof.push([r1 - .001, b + .0015], [.0062, b + .002]); return lathe(prof, 28); };
+  const grips = (a, b, r0, r1) => { const prof = [[.0062, a - .002], [r0 - .0015, a - .0015], [r0, a]]; for (let i = 0; i <= 46; i++) { const t = i / 46; prof.push([lerp(r0, r1, smooth(0, 1, t)) - .0006 * Math.sin(t * 3.14), lerp(a, b, t)]); } prof.push([r1 - .001, b + .0015], [.0062, b + .002]); return lathe(prof, 28); };
   p.add(grips(.0640, .108, .0125, .0098), { color: cork, rough: .82 }, place(0, 0, 0, ...along)); p.add(grips(.190, .222, .0095, .0122), { color: cork, rough: .82 }, place(0, 0, 0, ...along));
   p.add(lathe([[.0068, .10], [.0068, .195]], 14), { color: 0x14171a, rough: .2, metal: .3 }, place(0, 0, 0, ...along)); for (const [a, b] of [[.110, .114], [.184, .188]]) p.add(lathe([[.0068, a - .0005], [.0078, a], [.0078, b], [.0068, b + .0005]], 20), BRONZE, place(0, 0, 0, ...along));
-  p.add(lathe([[.0118, .2235], [.0128, .225], [.0128, .238], [.0110, .243], [0, .244]], 24), EVA, place(0, 0, 0, ...along));
+  // the butt: a ring of alloy, a ribbed rubber cap, and a turned plate let into its end
+  p.add(lathe([[.0116, .2225], [.0128, .2230], [.0128, .2248], [.0116, .2252]], 32), ALLOY, place(0, 0, 0, ...along));
+  { const cap = [[.0118, .2250]]; for (let i = 0; i < 4; i++) cap.push([.0129, .2256 + i * .0032], [.0129, .2278 + i * .0032], [.0122, .2282 + i * .0032]); cap.push([.0128, .2386], [.0124, .2412], [.0110, .2428], [.0088, .2431]); p.add(lathe(cap, 32), { color: 0x17191a, rough: .78 }, place(0, 0, 0, ...along)); }
+  p.add(lathe([[.0088, .2431], [.0086, .2425], [.0066, .2424], [.0062, .2430], [.0024, .2430], [.0020, .2422], [0, .2422]], 32), { color: 0x6d7378, rough: .34, metal: 1 }, place(0, 0, 0, ...along)); p.add(lathe([[.0090, .2428], [.0089, .2434], [.0084, .2434], [.0083, .2426]], 32), BRONZE, place(0, 0, 0, ...along));
   p.add(lathe([[.0126, .0555], [.0136, .057], [.0136, .061], [.0126, .0625]], 28), BRONZE, place(0, 0, 0, ...along));
   p.add(lathe([[.0098, -.066], [.0112, -.060], [.0116, -.045], [.0114, 0], [.0116, .045], [.0124, .056]], 28), { color: 0x1c1f22, rough: .38, metal: .1 }, place(0, 0, 0, ...along));
   const foam = [[.0060, -.108], [.0074, -.106]]; for (let i = 0; i <= 12; i++) { const t = i / 12; foam.push([lerp(.0080, .0112, smooth(0, 1, t)) + .0006 * Math.sin(t * 9), lerp(-.104, -.071, t)]); } foam.push([.0104, -.069]);
@@ -47,11 +52,15 @@ function buildGrip() {   // the handle, the reel's foot and its body: everything
   for (const s of [-1, 1]) { p.add(lathe([[.0150, 0], [.0148, .0012], [.0125, .0022], [.0085, .0024], [.0080, .0040], [0, .0042]], 30), BLACK, place(s * .0128, SPOOL_Y - .001, .010, 0, 0, -s * Math.PI / 2)); p.add(lathe([[.0152, -.0004], [.0156, .0004], [.0152, .0012]], 30), BRONZE, place(s * .0128, SPOOL_Y - .001, .010, 0, 0, -s * Math.PI / 2));
     for (let i = 0; i < 3; i++) p.add(lathe([[.0014, 0], [.0014, .0006], [0, .0006]], 8), ALLOY, place(s * .0150, SPOOL_Y - .001 + .0112 * Math.cos(i * 2.09 + .5), .010 + .0112 * Math.sin(i * 2.09 + .5), 0, 0, -s * Math.PI / 2)); }
   p.add(lathe([[.0085, 0], [.0075, .010], [.0050, .013], [0, .0135]], 20), BLACK, place(0, SPOOL_Y, .032, ...along)); p.add(lathe([[.0170, -.0175], [.0190, -.0165], [.0190, -.0135], [.0150, -.0095], [.0125, -.004]], 32), GUN, place(0, SPOOL_Y, 0, ...along));
+  return p.build();
+}
+function buildSpool() {   // on its own, for it turns when a fish takes line, and rides in and out as line is wound on
+  const p = new Parts();
   // spool: lipped and drilled, with braid wound on it
-  const s = (pts, look, seg = 40) => p.add(lathe(pts, seg), look, place(0, SPOOL_Y, 0, ...along)), braid = [[.0165, -.0605]]; for (let i = 0; i <= 26; i++) braid.push([.0208 + .00022 * (i % 2) + .0004 * Math.sin(i * .5), lerp(-.0600, -.0425, i / 26)]); braid.push([.0165, -.0420]);
+  const s = (pts, look, seg = 40) => p.add(lathe(pts, seg), look, place(0, 0, 0, ...along)), braid = [[.0165, -.0605]]; for (let i = 0; i <= 26; i++) braid.push([.0208 + .00022 * (i % 2) + .0004 * Math.sin(i * .5), lerp(-.0600, -.0425, i / 26)]); braid.push([.0165, -.0420]);
   s([[.0165, -.0660], [.0226, -.0655], [.0234, -.0640], [.0230, -.0622], [.0195, -.0605]], ALLOY); s([[.0238, -.0648], [.0239, -.0640], [.0236, -.0632]], BRONZE); s(braid, { color: (x, y) => new THREE.Color(0x7c8a4a).multiplyScalar(.75 + .35 * (Math.floor(y * 3000) & 1)), rough: .5 }, 40);
-  s([[.0200, -.0420], [.0228, -.0412], [.0228, -.0290], [.0205, -.0285]], ALLOY); for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; p.add(lathe([[.0024, 0], [.0024, .0001], [0, .0001]], 12), { color: 0x050607, rough: .9 }, place(Math.cos(a) * .0228, SPOOL_Y + Math.sin(a) * .0228, -.0355, 0, 0, a - Math.PI / 2)); }
-  s([[0, -.0770], [.0060, -.0768], [.0098, -.0755], [.0104, -.0735], [.0104, -.0695], [.0150, -.0675], [.0168, -.0658]], BLACK); s([[.0104, -.0728], [.0109, -.0722], [.0109, -.0712], [.0104, -.0706]], BRONZE); p.add(cushion(.017, .0036, .006, .0016, 3), ALLOY, place(0, SPOOL_Y, -.0768));
+  s([[.0200, -.0420], [.0228, -.0412], [.0228, -.0290], [.0205, -.0285]], ALLOY); for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; p.add(lathe([[.0024, 0], [.0024, .0001], [0, .0001]], 12), { color: 0x050607, rough: .9 }, place(Math.cos(a) * .0228, Math.sin(a) * .0228, -.0355, 0, 0, a - Math.PI / 2)); }
+  s([[0, -.0770], [.0060, -.0768], [.0098, -.0755], [.0104, -.0735], [.0104, -.0695], [.0150, -.0675], [.0168, -.0658]], BLACK); s([[.0104, -.0728], [.0109, -.0722], [.0109, -.0712], [.0104, -.0706]], BRONZE); p.add(cushion(.017, .0036, .006, .0016, 3), ALLOY, place(0, 0, -.0768));
   return p.build();
 }
 function buildRotor() {   // the cup, its two arms, the bail wire and line roller; the axle is z
@@ -68,54 +77,50 @@ function buildCrank() {   // the handle: axle along x, the arm up +y
   return p.build();
 }
 
-const FRONT = GUIDES.length + 3, FAR = 30;    // points of line from the reel to the tip, then from the tip to the lure
-function buildLine() {
-  const n = FRONT + FAR, a = new Float32Array(n * 4), idx = []; for (let i = 0; i < n; i++) { a.set([i, -1, i, 1], i * 4); if (i < n - 1) idx.push(i * 2, i * 2 + 1, i * 2 + 3, i * 2, i * 2 + 3, i * 2 + 2); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('aAt', new THREE.BufferAttribute(a, 2)); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 6), 3)); g.setIndex(idx);
-  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uPts: { value: Array.from({ length: FRONT }, () => V()) }, uTo: { value: V() }, uSag: { value: 0 }, uView: { value: new THREE.Vector3(800, 400, 1) }, uColor: { value: new THREE.Color(.80, .84, .70) }, uSunCol: shared.uSunCol },
-    vertexShader: `attribute vec2 aAt; uniform vec3 uPts[${FRONT}]; uniform vec3 uTo, uView; uniform float uSag; varying float vSide; varying float vFade; varying float vFar;
-      vec3 spot(float i) { if (i < ${FRONT}. - .5) return uPts[int(i)];
-        float t = clamp((i - ${FRONT - 1}.) / ${FAR}., 0., 1.); t = 1. - pow(1. - t, 1.35); vec3 a = uPts[${FRONT - 1}], p = mix(a, uTo, t);
-        float straight = p.y; p.y -= uSag * 4. * t * (1. - t); p.y = max(p.y, min(straight, .006)); return p; }
-      void main() { vec3 p = spot(aAt.x); vec4 c = projectionMatrix * viewMatrix * vec4(p, 1.);
-        vec4 a = projectionMatrix * viewMatrix * vec4(spot(max(aAt.x - 1., 0.)), 1.), b = projectionMatrix * viewMatrix * vec4(spot(aAt.x + 1.), 1.);
-        vec2 d = (b.xy / max(b.w, .01) - a.xy / max(a.w, .01)) * uView.xy; d = length(d) < 1e-5 ? vec2(0., 1.) : normalize(d);
-        float wide = 1.2 + 1. / uView.z; vFar = c.w; vSide = aAt.y; vFade = wide / 1.2;
-        c.xy += vec2(-d.y, d.x) * aAt.y * wide / uView.xy * c.w; gl_Position = c; }`,
-    fragmentShader: `uniform vec3 uColor, uSunCol; varying float vSide; varying float vFade; varying float vFar;
-      void main() { float a = 1. - smoothstep(2. - vFade - .25, 1., abs(vSide)); vec3 lit = uColor * (.30 + .55 * uSunCol); gl_FragColor = vec4(lit, a * mix(.9, .62, smoothstep(3., 30., vFar)));
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }` });
-  const m = new THREE.Mesh(g, mat), size = new THREE.Vector2(); m.frustumCulled = false; m.renderOrder = 5;
-  m.onBeforeRender = r => { r.getSize(size); mat.uniforms.uView.value.set(size.x, size.y, r.getPixelRatio()); mat.uniformsNeedUpdate = true; };
-  return m;
-}
+const FRONT = GUIDES.length + 3;              // points of line from the reel to the tip
+// a spring that settles: kicked, it swings a little and stops
+const spring = (stiff, damp) => ({ x: 0, v: 0, step(dt) { for (let k = 0; k < 3; k++) { this.v += (-stiff * this.x - damp * this.v) * dt / 3; this.x += this.v * dt / 3; } return this.x; } });
 
 export function createTackle({ scene, camera }) {
   const rig = new THREE.Group(), grip = new THREE.Group(), uCurve = { value: Array.from({ length: N + 2 }, () => V()) }, uUp = { value: V(0, 1, 0) };
-  const metal = partsMaterial(), rodMat = partsMaterial({ clearcoat: .9 }, { uniforms: { uCurve, uUp }, head: `uniform vec3 uCurve[${N + 2}]; uniform vec3 uUp;`, vertex: `{
+  const metal = shaded(partsMaterial(), [0, 0, 0, 1]), moving = shaded(partsMaterial(), [1, 0, 0, 1]), rodMat = partsMaterial({ clearcoat: .9 }, { uniforms: { uCurve, uUp }, head: `uniform vec3 uCurve[${N + 2}]; uniform vec3 uUp;`, vertex: `{
     float t = clamp(-position.z / ${(REACH - START).toFixed(4)}, 0., 1.) * ${N}., i = min(floor(t), ${N - 1}.), f = t - i; int k = int(i);
     vec3 a = uCurve[k], b = uCurve[k + 1], T0 = normalize(b - uCurve[max(k - 1, 0)]), T1 = normalize(uCurve[k + 2] - a), T = normalize(mix(T0, T1, f)), S = normalize(cross(T, uUp)), U = cross(S, T);
     transformed = mix(a, b, f) + S * position.x + U * position.y; vNormal = normalize(normalMatrix * (S * objectNormal.x + U * objectNormal.y - T * objectNormal.z)); }` });
   const put = (geo, mat, to) => { const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; to.add(m); return m; };
-  put(buildRod(), rodMat, rig); put(buildGrip(), metal, grip); const rotor = put(buildRotor(), metal, grip), crank = put(buildCrank(), metal, grip), right = createHand('right'), left = createHand('left'), line = buildLine();
-  rotor.position.set(0, SPOOL_Y, 0); crank.position.copy(AXLE); grip.add(right, left); rig.add(grip); camera.add(rig); scene.add(line);
-  for (const g of [rig, line]) g.traverse(m => { m.layers.set(1); m.frustumCulled = false; });
+  put(buildRod(), rodMat, rig); put(buildGrip(), metal, grip); const rotor = put(buildRotor(), moving, grip), spool = put(buildSpool(), moving, grip), crank = put(buildCrank(), moving, grip), right = createHand('right'), left = createHand('left'), line = createLine(scene, FRONT);
+  rotor.position.set(0, SPOOL_Y, 0); crank.position.copy(AXLE); grip.add(right, left); rig.add(grip); camera.add(rig);
+  rig.traverse(m => { m.layers.set(1); m.frustumCulled = false; }); line.each(m => m.layers.set(1));
 
-  const tip = V(), lag = V(), lagV = V(), last = V(), dir = V(), to = V(), n = V(), side = V(), T = V(), P = V(), at = V(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ'), FWD = V(0, 0, -1), world = new THREE.Matrix4(), inverse = new THREE.Matrix4();
+  const tip = V(), lag = V(), lagV = V(), last = V(), dir = V(), to = V(), n = V(), side = V(), T = V(), P = V(), at = V(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ'), FWD = V(0, 0, -1), world = new THREE.Matrix4(), inverse = new THREE.Matrix4(), still = new THREE.Quaternion(), back1 = new THREE.Quaternion();
+  const jolt = spring(260, 13), shoulder = spring(90, 12), elbow = V(), aim = V();
+  // the shapes that shade the others (js/handlook.js), in their own places
+  const SHAPES = [[V(0, 0, -.25), V(0, 0, .24), .012, grip], [V(0, SPOOL_Y, -.07), V(0, SPOOL_Y, .03), .026, grip], [V(.016, -.002, -.04), V(.022, -.002, .05), .026, grip], [V(-.035, .012, .005), V(-.060, .002, .11), .027, left]];
+  // the forearm runs from the wrist to an elbow that hardly moves, whatever the hand is doing
+  function forearm(hand, move, calm) {
+    hand.updateMatrix(); elbow.copy(hand.arm.position).addScaledVector(hand.reach, .30).add(move).applyQuaternion(grip.quaternion).add(grip.position);          // where it would be if it were fixed to the rod
+    aim.copy(hand.arm.position).addScaledVector(hand.reach, .30).add(move).applyQuaternion(still).add(rest); elbow.lerp(aim, calm);
+    elbow.sub(grip.position).applyQuaternion(back1).sub(hand.position).applyQuaternion(q.copy(hand.quaternion).invert()).sub(hand.arm.position).normalize(); hand.arm.quaternion.setFromUnitVectors(hand.reach, elbow);
+    const w = Math.abs(hand.arm.quaternion.w), most = .955; if (w < most) hand.arm.quaternion.slerp(q.identity(), 1 - Math.acos(most) / Math.acos(w));      // no wrist bends further than this
+  }
+  let now = 0, load = 0, shake = 0, spun = 0, rest = V();
   let swing = 0, lift = 0, lean = 0, bend = 0, fresh = true, leftAway = 0, twist = 0;
   return {
     tip,
     update(dt, s) {
       dt = Math.min(dt, .1); const ease = k => fresh ? 1 : 1 - Math.exp(-dt * k), f = s.fovScale || 1, aspect = s.aspect || camera.aspect, base = Math.tan(camera.fov * Math.PI / 360) / f;
       swing += (clamp(s.swing || 0) - swing) * ease(26); lift += (clamp(s.lift || 0, -1, 1) - lift) * ease(12); lean += (clamp(s.lean || 0, -1, 1) - lean) * ease(9); bend += (clamp(s.bend || 0) - bend) * ease(14);
+      // a bite jerks at the hands; a fish shaking its head shakes the rod; holding a heavy fish makes the arms strain
+      now += dt; const jerk = dt && !fresh ? (bend - load) / dt : 0; load = bend; if (jerk > .8) { const hit = Math.min(jerk - .8, 5) * dt; jolt.v += hit * 80; shoulder.v += hit * 45; } jolt.step(dt); shoulder.step(dt); shake += ((s.shake ? +s.shake : 0) - shake) * ease(9);
+      const strain = smooth(.25, .9, bend), breath = Math.sin(now * 1.55) * (1 - .5 * strain), quiver = strain * (Math.sin(now * 53) + Math.sin(now * 71 + 1)) * .5, nod = Math.sin(now * 39 + 1.3 * Math.sin(now * 7)) * shake;
       // where the reel's foot sits and where the tip points, as fractions of the screen, so it looks alike on every shape of screen
       const wide = base * aspect, tall = smooth(1.1, .55, aspect), z = -lerp(.47, .56, tall), hx = clamp(lerp(.40, .30, tall) * wide * -z, .055, .23), hy = -lerp(.52, .50, tall) * base * -z;
       const far = -z + REACH, tx = lerp(.10, .13, tall) * wide * far, ty = -.13 * base * far;
       dir.set(tx - hx, ty - hy, -REACH).normalize(); const yaw = Math.atan2(-dir.x, -dir.z), pitch = Math.asin(dir.y), back = smooth(0, 1, swing);
-      e.set(pitch + .50 * lift + 2.15 * swing, yaw - .55 * lean - .22 * Math.sin(swing * Math.PI), -.10 * lean - .12 * swing); grip.quaternion.setFromEuler(e);
+      rest.set(hx, hy, z); still.setFromEuler(e.set(pitch, yaw, 0));
+      e.set(pitch + .50 * lift + 2.15 * swing - .10 * jolt.x + .0022 * breath + .0012 * quiver - .012 * nod, yaw - .55 * lean + .016 * nod - .22 * Math.sin(swing * Math.PI), -.10 * lean - .12 * swing + .05 * jolt.x); grip.quaternion.setFromEuler(e);
       grip.position.set(hx + .05 * lean * (1 - tall * .5) + .03 * back, hy + .05 * lift + .13 * back * (1 - .35 * back), z + .10 * Math.max(0, lift) * .4 + .20 * back);
+      grip.position.x += .0016 * nod; grip.position.y += .0011 * breath + .0003 * quiver - .012 * shoulder.x - .004 * strain; grip.position.z += .012 * strain - .016 * shoulder.x; back1.copy(grip.quaternion).invert();
       dir.copy(FWD).applyQuaternion(grip.quaternion); uUp.value.set(0, 1, 0).applyQuaternion(grip.quaternion);
       // the tip lags behind quick moves, then springs
       at.copy(dir).multiplyScalar(REACH).add(grip.position); if (fresh) last.copy(at); for (let k = 0, h = dt / 3; k < 3; k++) { P.lerpVectors(last, at, (k + 1) / 3); lagV.addScaledVector(lag, -h * 260).multiplyScalar(Math.exp(-h * 9)); lag.addScaledVector(lagV, h); }
@@ -124,21 +129,27 @@ export function createTackle({ scene, camera }) {
       rig.scale.set(f, f, 1); rig.updateMatrix(); camera.updateWorldMatrix(true, false); world.copy(camera.matrixWorld).multiply(rig.matrix);
       inverse.copy(camera.matrixWorld).invert(); to.copy(s.target || tip).applyMatrix4(inverse); to.x /= f; to.y /= f; to.sub(at).normalize();
       const open = Math.acos(clamp(to.dot(dir), -1, 1)); n.copy(to).addScaledVector(dir, -to.dot(dir)); if (n.lengthSq() > 1e-8) n.normalize(); else n.set(0, -1, 0);
-      side.copy(n).multiplyScalar(Math.min(open * .92, 1.75) * bend ** .8); side.y -= .035 * (1 - swing); side.addScaledVector(lag, 1.25); const most = side.length(); if (most > 1e-5) n.copy(side).divideScalar(most); n.addScaledVector(dir, -n.dot(dir)).normalize();
-      const C = uCurve.value, L = REACH - START; P.copy(dir).multiplyScalar(START).add(grip.position); C[0].copy(P);
-      for (let i = 1; i <= N + 1; i++) { const a = Math.min(most, 1.9) * ((i - .5) / N) ** 1.9; T.copy(dir).multiplyScalar(Math.cos(a)).addScaledVector(n, Math.sin(a)); P.addScaledVector(T, L / N); C[i].copy(P); }
+      side.copy(n).multiplyScalar(Math.min(open * .92, 1.75) * bend ** .8); side.y -= .035 * (1 - swing); side.addScaledVector(lag, 1.25); 
+      // the rod is alive under load: tail beats, and shakes of the head; and a lure winding makes the tip tremble
+      if (bend > .015 && !fresh) { const beat = .020 * smooth(.15, .5, bend) * Math.sin(now * 17 + Math.sin(now * 2.3) * 2) + .10 * nod * (.35 + bend) + .0035 * smooth(.02, .06, bend) * (1 - smooth(.12, .3, bend)) * Math.sin(now * 74); side.addScaledVector(n, beat * .8); T.crossVectors(dir, n); side.addScaledVector(T, beat); }
+      const most = side.length(); if (most > 1e-5) n.copy(side).divideScalar(most); n.addScaledVector(dir, -n.dot(dir)).normalize();
+      const C = uCurve.value, L = REACH - START; P.copy(dir).multiplyScalar(START).add(grip.position); C[0].copy(P); const curl = lerp(2.5, 1.65, smooth(.1, 1.1, most));      // a light load bends only the tip, a heavy one the whole rod
+      for (let i = 1; i <= N + 1; i++) { const a = Math.min(most, 1.9) * ((i - .5) / N) ** curl; T.copy(dir).multiplyScalar(Math.cos(a)).addScaledVector(n, Math.sin(a)); P.addScaledVector(T, L / N); C[i].copy(P); }
       // the reel turns; the left hand keeps hold of the knob, and lets go for a cast
-      const turn = s.crank || 0; crank.rotation.x = -turn; rotor.rotation.z = turn * 5.2 % (Math.PI * 2) + .9; leftAway += ((swing > .04 ? 1 : 0) - leftAway) * ease(swing > .04 ? 14 : 5);
-      left.position.set(KNOB_X, AXLE.y + ARM * Math.cos(turn) - .20 * leftAway, AXLE.z - ARM * Math.sin(turn) + .10 * leftAway); left.rotation.set(-.10 * Math.sin(turn + .6), 0, .06 * Math.cos(turn)); left.visible = leftAway < .97;
+      const turn = s.crank || 0; crank.rotation.x = -turn; rotor.rotation.z = turn * 5.2 % (Math.PI * 2) + .9; spun += dt * (s.giving ? (s.giving === true ? 1 : s.giving) * (15 + 6 * Math.sin(now * 9)) : 0); spool.position.set(0, SPOOL_Y, .0035 * Math.sin(turn * .83)); spool.rotation.z = -spun; leftAway += ((swing > .04 ? 1 : 0) - leftAway) * ease(swing > .04 ? 14 : 5);
+      const cy = Math.cos(turn), sy = Math.sin(turn); left.position.set(KNOB_X, AXLE.y + ARM * cy - .20 * leftAway, AXLE.z - ARM * sy + .10 * leftAway); left.rotation.set(-.13 * Math.sin(turn + .6), .035 * sy, .07 * cy); left.visible = leftAway < .97;
+      forearm(left, n.set(KNOB_X - .010 * bend, AXLE.y + ARM * cy * .22 - .20 * leftAway + .0015 * breath, AXLE.z - ARM * sy * .34 + .10 * leftAway), .5 * (1 - back)); forearm(right, n.set(.006 * strain, -.008 * strain - .02 * shoulder.x + .0012 * breath, 0), .5 * (1 - back));
       grip.updateMatrix();
       // line: up from the roller through every ring, then away
-      const pts = line.material.uniforms.uPts.value, ring = (t, drop, out) => { const k = t * N, i = Math.min(N - 1, Math.floor(k)); T.subVectors(C[i + 1], C[i]).normalize(); side.crossVectors(T, uUp.value).normalize(); n.crossVectors(side, T); out.lerpVectors(C[i], C[i + 1], k - i).addScaledVector(n, -drop); };
+      const pts = line.points, ring = (t, drop, out) => { const k = t * N, i = Math.min(N - 1, Math.floor(k)); T.subVectors(C[i + 1], C[i]).normalize(); side.crossVectors(T, uUp.value).normalize(); n.crossVectors(side, T); out.lerpVectors(C[i], C[i + 1], k - i).addScaledVector(n, -drop); };
       const spin = rotor.rotation.z; pts[0].set(.027 * Math.cos(spin) - .002 * Math.sin(spin), SPOOL_Y + .027 * Math.sin(spin), -.068).applyMatrix4(grip.matrix); GUIDES.forEach(([t, r], i) => ring(t, blank(t) + r * 1.75, pts[i + 2])); pts[1].lerpVectors(pts[0], pts[2], .5); ring(1, .002, pts[FRONT - 1]);
-      for (const p of pts) p.applyMatrix4(world); tip.copy(pts[FRONT - 1]); const far3 = s.target ? tip.distanceTo(s.target) : 0; line.material.uniforms.uTo.value.copy(s.target || tip); line.material.uniforms.uSag.value = clamp(s.slack || 0) * (.12 + far3 * .16);
+      for (const p of pts) p.applyMatrix4(world); tip.copy(pts[FRONT - 1]); line.update(dt, s.target || tip, clamp(s.slack || 0), bend, fresh);
+      SHAPES.forEach(([a, b, r, on], i) => { const seen = on !== left || left.visible; if (on === left) { left.updateMatrix(); P.copy(a).applyMatrix4(left.matrix); T.copy(b).applyMatrix4(left.matrix); } else { P.copy(a); T.copy(b); }
+        P.applyMatrix4(grip.matrix).applyMatrix4(rig.matrix); T.applyMatrix4(grip.matrix).applyMatrix4(rig.matrix); caps.uCapA.value[i].set(P.x, P.y, seen ? P.z : 9, r * f); caps.uCapB.value[i].set(T.x, T.y, seen ? T.z : 9.1, 0); });
       fresh = false;
     },
-    setVisible(b) { rig.visible = line.visible = b; if (!b) fresh = true; },
-    lineColor: line.material.uniforms.uColor.value,
-    dispose() { camera.remove(rig); scene.remove(line); for (const g of [rig, line]) g.traverse(m => m.geometry?.dispose()); metal.dispose(); rodMat.dispose(); line.material.dispose(); },
+    setVisible(b) { rig.visible = b; line.setVisible(b); if (!b) fresh = true; },
+    lineColor: line.color,
+    dispose() { camera.remove(rig); line.dispose(); rig.traverse(m => { m.geometry?.dispose(); m.material?.dispose(); }); },
   };
 }

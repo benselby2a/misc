@@ -231,6 +231,8 @@ export function createUI(root) {
           <small>${[c.name, c.lure, c.spot, c.when].filter(Boolean).map(esc).join(', ')}</small></li>`).join('')}</ol>` : `<p class="empty">${T.empty}</p>`}`);
     },
     closePanel: () => close(),
+    // the picture of it is ready to send
+    canPost() { const b = $('.card .post'); if (b) b.hidden = false; },
     showCatch(c) {
       $('.card')?.remove(); if (!c) return;
       const w = pounds(c.weight), n = cm(c.length), lunker = c.lunker ?? c.weight >= LUNKER;
@@ -245,7 +247,8 @@ export function createUI(root) {
           .filter(r => r[1]).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
         ${!c.best && c.by < 0 && c.by > -1 ? `<p class="off">${T.off(lbText(-c.by))}</p>` : ''}${rankBar(c.rank)}
         ${n < MIN_CM ? `<p class="rule">${T.small}</p>` : ''}${c.fact ? `<p class="rule fact">${esc(c.fact)}</p>` : ''}
-        <button class="main" disabled>${T.put}</button></section>`);
+        <div class="pair"><button class="how post" data-post hidden>${ICONS.share}<span>${T.post.button}</span></button><button class="main" disabled>${T.put}</button></div></section>`);
+      $('.card .post').onclick = e => emit('post', e.currentTarget);
       const b = $('.card .main');
       setTimeout(() => { b.disabled = false; if (b.isConnected && !panel && byKeys()) b.focus({ preventScroll: true }); }, lunker ? 3300 : 1700);   // so a stray strike does not throw it straight back
       const card = $('.card'), look = e => { if (!card.isConnected) return removeEventListener('pointerup', look); if (!panel && !b.disabled && !e.target.closest?.('.card, button')) card.classList.toggle('aside'); };

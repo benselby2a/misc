@@ -120,7 +120,7 @@ export function createView({ scene, camera }) {
       swayAt.lerp(tmp.copy(tackle.tip).add({ x: Math.sin(t * 1.7) * .03, y: -.55, z: Math.cos(t * 1.3) * .03 }), k(9)); target.copy(swayAt);
     }
     const put = s.mode === 'title' || s.mode === 'release'; tackle.setVisible(pose < .4 && crouch < .3 && !put);
-    tackle.update(dt, { swing, lift, lean, bend, crank: s.crank, target, slack, aspect, fovScale: Math.tan(camera.fov * Math.PI / 360) / Math.tan(base * Math.PI / 360) });
+    tackle.update(dt, { giving: !!water?.fight?.giving, shake: water?.fight?.mood === 'thrash', swing, lift, lean, bend, crank: s.crank, target, slack, aspect, fovScale: Math.tan(camera.fov * Math.PI / 360) / Math.tan(base * Math.PI / 360) });
     if (lure) {
       lure.group.visible = !put && pose < .4 && crouch < .3; lure.group.position.copy(target);
       const d = target.distanceTo(camera.position); lure.group.scale.setScalar(1 + clamp((d - 3) / 9) * .9);
@@ -148,6 +148,18 @@ export function createView({ scene, camera }) {
     camera.position.lerp(tmp, pose);
     camera.rotation.set(lerp(camera.rotation.x, -Math.atan2(H, B), pose), camera.rotation.y + wrap(yaw - camera.rotation.y) * pose, tall ? pose * Math.PI / 2 : 0, 'YXZ');
   }
+  // aims a camera of its own at the fish on the mat, whole, for a picture: the fish runs down it in the upper part, with room for words below
+  const lens = new THREE.PerspectiveCamera(40, .8, .02, 60);
+  function photograph(renderer, w, h) {
+    const m = matFish, len = m.fish.len, half = Math.tan(20 * Math.PI / 180), H = clamp(len * 1.85, .7, 2.2) / (2 * half), yaw = me.yaw + ledge.matYaw, cx = Math.cos(yaw), sx = -Math.sin(yaw), A = H * half * .24;
+    lens.aspect = w / h; lens.updateProjectionMatrix(); lens.position.set(m.at.x + cx * A, m.at.y + H, m.at.z + sx * A); lens.rotation.set(-Math.PI / 2, yaw, Math.PI / 2, 'YXZ'); lens.layers.mask = camera.layers.mask; lens.updateMatrixWorld();
+    m.b.update(.016, { speed: 0, turn: 0, mouth: .2, limp: 1, flap: 0 });
+    const size = renderer.getSize(new THREE.Vector2()), ratio = renderer.getPixelRatio(), out = document.createElement('canvas'); out.width = w; out.height = h; tackle.setVisible(false);
+    const light = renderer.toneMappingExposure; renderer.toneMappingExposure *= 1.4;
+    try { renderer.setPixelRatio(1); renderer.setSize(w, h, false); renderer.render(scene, lens); out.getContext('2d').drawImage(renderer.domElement, 0, 0); }
+    finally { renderer.toneMappingExposure = light; tackle.setVisible(!pose); renderer.setPixelRatio(ratio); renderer.setSize(size.x, size.y, false); renderer.render(scene, camera); }
+    return out;
+  }
   // where a place in the world is on the screen, in pixels
   function screen(x, y, z) { tmp.set(x, y, z).project(camera); return [(tmp.x + 1) / 2 * innerWidth, (1 - tmp.y) / 2 * innerHeight]; }
   // the first bass takes a second to make, and its shaders longer: do it while the title is up, not when one swims by
@@ -155,6 +167,6 @@ export function createView({ scene, camera }) {
     const b = createBass(3); b.update(.016, { speed: 0, turn: 0, mouth: 0, limp: 1, flap: 0 }); b.group.position.set(me.x, -40, me.z); scene.add(b.group);
     renderer.compile(scene, camera); b.group.removeFromParent(); b.dispose();
   }
-  return { warm, shade, screen, tackle, me, cam, setLure, resize, stand, from, putOnMat, clearMat, update, kick: v => { cam.kick = v; },
+  return { warm, photograph, shade, screen, tackle, me, cam, setLure, resize, stand, from, putOnMat, clearMat, update, kick: v => { cam.kick = v; },
     get tip() { return tackle.tip; }, get settled() { return pose < .05; }, forget() { for (const b of bass.values()) { scene.remove(b.group); b.dispose(); } bass.clear(); } };
 }

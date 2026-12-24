@@ -60,6 +60,8 @@ export const T = {
   safety: 'Real tides in the Menai Strait are among the fiercest in Britain, and rocks cut off fast. Check tide times, wear a lifejacket and tell someone where you are. Check the current bass rules too: they change.',
 
   lureNames: { surface: 'Surface walker', minnow: 'Shallow minnow', metal: 'Metal spoon', soft: 'Soft sandeel' }, spotNames: { church: 'Church Island', swellies: 'The Swellies', bridge: 'Under the Bridge' },
+  post: { button: 'Post my fish', saved: 'Picture saved', play: 'Fish for yours', dare: 'Swim of the day. Beat that', words: c => `${c.lb} lb ${c.oz} oz bass${c.spot ? `, ${c.spot}` : ''}.${c.daily ? ' My swim of the day.' : ''} Beat that.` },
+  updating: 'New version. Back in a moment',
   menu: {
     name: 'Main menu', learn: 'How to fish', learnFirst: 'Learn to fish', scores: 'High scores', swim: 'Swim of the day', casts: n => n === 1 ? 'Last cast' : `${n} casts left`,
     rule: n => `${n} casts. Biggest bass counts. Same water for everyone.`, left: (n, best) => `${n} ${n === 1 ? 'cast' : 'casts'} left${best ? `. Best so far: ${best}` : ''}`, over: best => best ? `Done for today: ${best}. See the board` : 'Done for today. New swim tomorrow',

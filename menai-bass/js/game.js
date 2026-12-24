@@ -7,6 +7,7 @@ import { LUNKER, angler, progress } from './ranks.js';
 import { today, swimOf, dayOf, ANGLER } from './daily.js';
 import { cleanName, isRude } from './boardrules.js';
 import { T } from './text.js';
+import { createPostcard } from './postcard.js';
 import { GAME } from './gametext.js';
 import { createTutorial, SPOT, LURE } from './tutorial.js';
 
@@ -22,7 +23,7 @@ function ageOf(len) {
   return Math.max(2, Math.round(lerp(a[1], b[1], (len - a[0]) / (b[0] - a[0]))));
 }
 
-export function createGame({ view, input, ui, sound, scenery, board }) {
+export function createGame({ view, input, ui, sound, scenery, board, photo }) {
   const log = load(), rand = mulberry(Date.now() | 0);
   let mode = 'title', water = null, spot = SPOTS.find(s => s.id === log.spot) || SPOTS[0], lureId = log.lure in REACH ? log.lure : 'minnow';
   let aim = { yaw: 0, dist: 18 }, since = 0, back = 0, flight = null, twitch = 0, twitchNow = false, strikeNow = false, struck = 0, caught = null, paused = false, drawn = false, neat = .5, wake = 0, told = 0, shown = 0, hud = 0;
@@ -80,8 +81,15 @@ export function createGame({ view, input, ui, sound, scenery, board }) {
     const known = caught.name, { best, by, goals } = record(log, caught, spot.name, lureId), lunker = caught.w >= LUNKER;
     view.putOnMat(caught); say('', ''); go('catch');
     ui.showCatch({ weight: caught.w, length: caught.len, title: GAME.title(caught.w), best, by, goals: goals.map(id => GAME.goals[id][0]), rank: rankWords(), lunker, name: known,
-      lure: LURES.find(l => l.id === lureId).name, spot: spot.name, time: water.time, tide: GAME.tide[water.time], hooked: hookedAt, fight: bout, age: ageOf(caught.len), fact: GAME.facts[(log.count - 1) % GAME.facts.length] }); if (lunker) sound.play('fanfare', .8); else sound.play('click', .5);
+      lure: LURES.find(l => l.id === lureId).name, spot: spot.name, time: water.time, tide: GAME.tide[water.time], hooked: hookedAt, fight: bout, age: ageOf(caught.len), fact: GAME.facts[(log.count - 1) % GAME.facts.length] }); snap(lunker, best); if (lunker) sound.play('fanfare', .8); else sound.play('click', .5);
   }
+  // its picture, once the card is up and the camera has settled, so that making it is not felt
+  const card = photo && createPostcard(photo);
+  function snap(lunker, best) {
+    if (!card) return; const f = caught, oz = Math.round(f.w * 16); card.forget();
+    setTimeout(async () => { if (mode === 'catch' && caught === f && await card.make({ lb: Math.floor(oz / 16), oz: oz % 16, kg: (f.w * .45359).toFixed(2), cm: Math.round(f.len * 100), name: f.name, lure: T.lureNames[lureId], spot: spot.name, tide: GAME.tide[water.time], best, lunker, daily: !!daily })) ui.canPost(); }, lunker ? 3400 : 1500);
+  }
+  ui.on('post', b => card.post().then(r => { if (r === 'saved') b.lastElementChild.textContent = T.post.saved; }));
   const rankWords = () => { const p = progress(log.best); return { name: GAME.ranks[p.rank], next: GAME.ranks[p.rank + 1], at: p.next, part: p.part }; };
   function putBack() {
     if (mode !== 'catch') return;

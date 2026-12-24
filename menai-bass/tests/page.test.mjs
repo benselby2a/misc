@@ -8,7 +8,8 @@ const until = (js, what, ms = 25000) => p.waitForFunction(js, null, { timeout: m
 try {
   await p.route('**/*.workers.dev/**', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"day":[],"all":[{"name":"Sian","oz":148,"lure":"soft","spot":"bridge"}]}' }));
   await p.addInitScript(() => localStorage.setItem('menai-bass', '{"tutored":true}'));
-  await p.goto(`http://localhost:${s.address().port}/index.html?debug&q=0`); await until('window.ready', 'starts', 70000); await until('!!document.querySelector(".toast.in")', 'shows who is winning');
+  await p.goto(`http://localhost:${s.address().port}/index.html?debug&q=0`); await until('window.ready', 'starts', 70000); await p.evaluate('window.blind = true');        // one real frame has been drawn: no need to go on drawing
+  await until('!!document.querySelector(".toast.in")', 'shows who is winning');
   await p.getByRole('button', { name: /go fishing/i }).click(); await p.locator('[data-time=dawn]').click(); await until('game.mode === "aim"', 'reaches aim'); await p.waitForTimeout(700);
   const yaw = () => p.evaluate('view.cam.yaw'), y0 = await yaw(); await p.keyboard.down('ArrowLeft'); await until(`view.cam.yaw > ${y0 + .01}`, 'left arrow turns left'); await p.keyboard.up('ArrowLeft');
   await p.keyboard.press('l'); await p.locator('[data-id="metal"]').click(); await p.waitForTimeout(300);

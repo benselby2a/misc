@@ -7,6 +7,8 @@ import { createUI } from './ui.js';
 import { createSound } from './sound.js';
 import { createBoard } from './board.js';
 import { createGame } from './game.js';
+import { createUpdates, CHECK } from './update.js';
+import { T } from './text.js';
 
 const canvas = document.getElementById('view'), root = document.getElementById('ui');
 const query = new URLSearchParams(location.search), ui = createUI(root);
@@ -20,7 +22,7 @@ const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, 1, .05
 camera.layers.enable(1); scene.add(camera);
 const scenery = buildScenery({ renderer, scene, camera, quality });
 const view = createView({ scene, camera }), input = createInput({ canvas, root }), sound = createSound();
-const game = createGame({ view, input, ui, sound, scenery, camera, board: createBoard() });
+const game = createGame({ view, input, ui, sound, scenery, camera, board: createBoard(), photo: (w, h) => view.photograph(renderer, w, h) });
 
 function resize() {
   renderer.setPixelRatio(ratio); renderer.setSize(innerWidth, innerHeight, false); view.resize(innerWidth, innerHeight);
@@ -45,9 +47,18 @@ function frame(now) {
   if (window.hold) { last = now; return; }        // tools/play.mjs steps the game itself
   const ms = now - last; last = now; judge(ms);
   const dt = Math.min(ms / 1000, .05); time += dt;
-  game.update(dt, time); scenery.update(dt, time); renderer.render(scene, camera);
+  game.update(dt, time); if (window.blind) return;               // tests that look at nothing
+  scenery.update(dt, time); renderer.render(scene, camera);
   if (!window.ready) setTimeout(() => view.warm(renderer), 300);
   window.ready = true;
 }
 requestAnimationFrame(t => { last = t; frame(t); });
-if (query.has('debug')) Object.assign(window, { game, view, renderer, scenery, scene, camera, input, THREE, menuOf: ui.menu });
+// a new version: at once from the menu or while the phone is away, and between casts if you have been fishing for a while. Never in the lesson,
+// with a panel open (you may be typing your name) or with a fish on. Casts used and fish caught are already saved
+const updates = createUpdates({
+  free: late => !root.dataset.modal && !game.lesson.on && (game.mode === 'title' || (game.mode === 'aim' && (late || document.hidden))),
+  go() { if (game.mode !== 'title') ui.message(T.updating); setTimeout(() => location.reload(), document.hidden || game.mode === 'title' ? 0 : 1400); },
+});
+setTimeout(updates.look, CHECK.first); setInterval(updates.look, CHECK.every); setInterval(updates.step, 1000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) updates.step(); else updates.look(); });
+if (query.has('debug')) Object.assign(window, { game, view, renderer, scenery, scene, camera, input, THREE, menuOf: ui.menu, updates });

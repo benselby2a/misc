@@ -11,6 +11,12 @@ export function extend(mat, key, edit) {
   mat.customProgramCacheKey = () => name.call(mat) + '|' + key;
   return mat;
 }
+// bumps that stay smooth from pixel to pixel: add slopes to `climb` (the height's change across one pixel, right and up) in place of a height map.
+// RIDGE(v, slope): v is a varying, slope how the height changes with it. BUMP goes where <normal_fragment_maps> is
+export const CLIMB = 'vec2 climb = vec2(0.);\n#define RIDGE(v, slope) climb += (slope) * vec2(dFdx(v), dFdy(v))';
+export const BUMP = `#include <normal_fragment_maps>
+  { vec3 dx = dFdx(-vViewPosition), dy = dFdy(-vViewPosition), r1 = cross(dy, normal), r2 = cross(normal, dx); float det = dot(dx, r1);
+    normal = normalize(abs(det) * normal - sign(det) * (climb.x * r1 + climb.y * r2)); }`;
 // one material for joined parts: colour, roughness and metal come from the vertices; `grain` adds woven cloth
 export function partsMaterial(opts = {}, murkOpts = {}) {
   const { clearcoat, ...rest } = opts, Kind = clearcoat ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial;
