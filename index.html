@@ -13,7 +13,7 @@ h1{font:italic 700 clamp(2rem,6vw,3rem) Georgia,serif;margin:0;text-shadow:0 3px
 #season{font:inherit;font-weight:700;color:var(--text);background:var(--card);border:2px solid var(--rim);border-radius:999px;padding:.5em 1.1em;cursor:pointer}
 .menu{display:grid;gap:22px;padding:22px;border:14px solid var(--rim);border-radius:44px;background:var(--pool);box-shadow:inset 0 8px 30px #0003,0 18px 40px #0005}
 @media(min-width:720px){.menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:480px){.menu{padding:14px;border-width:10px;border-radius:30px;gap:16px}}
+@media(max-width:480px){.menu{padding:14px;border-radius:30px;gap:16px}}
 a.proj{display:flex;flex-direction:column;gap:8px;background:var(--card);color:var(--text);text-decoration:none;border-radius:10px;padding:20px;box-shadow:0 0 18px 6px var(--glow);transition:transform .12s,box-shadow .12s}
 a.proj:hover{transform:translateY(-3px);box-shadow:0 0 30px 10px #eac59066}
 a.proj:focus-visible,#season:focus-visible{outline:4px solid var(--accent);outline-offset:4px}
@@ -23,14 +23,14 @@ p{margin:0;line-height:1.5}
 .go{align-self:flex-start;margin-top:auto;border:2px solid currentColor;border-radius:999px;padding:.3em 1em;font-weight:700}
 @media(prefers-reduced-motion:reduce){a.proj{transition:none}}
 @font-face{font-family:'Tilt Neon';src:url(tilt-neon.woff2) format('woff2');font-display:swap}
-:root,:root[data-season]{--text:#fff;--card:#0a0c2ee6}
+:root,:root[data-season]{--text:#eef0f6;--card:#0a0c2ee6}
 :root{--accent:#00d9ff;--rim:#ff6a00;--sea:#05061a;--pool:linear-gradient(#0a0c2e,#111447)}
 :root[data-season=winter]{--accent:#ff6a00;--rim:#00d9ff;--sea:#03040f;--pool:linear-gradient(#07122e,#0b1f4a);--card:#061030e6}
-h1{font:400 clamp(2.1rem,7vw,3.4rem)/1.15 'Tilt Neon','Trebuchet MS',sans-serif;text-shadow:0 0 8px var(--rim),0 0 26px var(--rim)}
-.menu{box-shadow:0 0 14px var(--rim),0 0 44px color-mix(in srgb,var(--rim) 60%,transparent),inset 0 0 30px color-mix(in srgb,var(--rim) 40%,transparent)}
-a.proj{border:2px solid var(--accent);box-shadow:0 0 10px color-mix(in srgb,var(--accent) 60%,transparent),inset 0 0 14px color-mix(in srgb,var(--accent) 20%,transparent)}
-a.proj:hover{box-shadow:0 0 24px var(--accent)}
-#season{box-shadow:0 0 12px var(--rim)}
+h1{font:400 clamp(2.1rem,7vw,3.4rem)/1.15 'Tilt Neon','Trebuchet MS',sans-serif;text-shadow:0 0 12px color-mix(in srgb,var(--rim) 60%,transparent)}
+.menu{border-width:6px;border-color:color-mix(in srgb,var(--rim) 80%,var(--sea));box-shadow:0 0 22px color-mix(in srgb,var(--rim) 35%,transparent),inset 0 0 26px color-mix(in srgb,var(--rim) 18%,transparent)}
+a.proj{border:1px solid color-mix(in srgb,var(--accent) 70%,transparent);box-shadow:0 0 10px color-mix(in srgb,var(--accent) 25%,transparent)}
+a.proj:hover{box-shadow:0 0 18px color-mix(in srgb,var(--accent) 60%,transparent)}
+#season{box-shadow:0 0 10px color-mix(in srgb,var(--rim) 35%,transparent)}
 </style>
 <script>
 /* A saved choice wins; otherwise November to February is winter. */
