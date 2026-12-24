@@ -77,3 +77,6 @@ The game restarts itself for a new version (`js/update.js`). It only notices one
 
 ## Checking
 `node tests/run.mjs` runs everything, one line each (`quick`: no browser; `lesson`: the tutorial too; or name them). Set `window.blind = true` in a browser check once a frame has been drawn: nothing more is drawn and it goes several times faster. Never print `lib/`, `js/sleevedata.js` or `js/version.js`.
+
+## Loading
+`js/loader.js` is what the page starts: it downloads every file in `js/version.js` with real progress, then starts `js/main.js`, which says when each part is being made (`step`). New files are picked up by `tools/stamp.mjs`; `groupOf` puts them under a heading.

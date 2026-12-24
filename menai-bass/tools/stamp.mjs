@@ -6,7 +6,8 @@ export function stamp() {
   const list = ['index.html', 'style.css', 'manifest.webmanifest', ...['js', 'lib'].flatMap(d => fs.readdirSync(path.join(root, d), { recursive: true }).map(f => `${d}/${f}`))].filter(f => f !== 'js/version.js' && fs.statSync(path.join(root, f)).isFile()).sort();
   const files = Object.fromEntries(list.map(f => [f, createHash('sha256').update(fs.readFileSync(path.join(root, f))).digest('hex').slice(0, 16)]));
   const build = createHash('sha256').update(JSON.stringify(files)).digest('hex').slice(0, 12);
-  return `// Written by tools/stamp.mjs. Don't edit by hand.\nexport const BUILD = '${build}';\nexport const FILES = ${JSON.stringify(files, null, 1)};\n`;
+  const sizes = Object.fromEntries(list.map(f => [f, fs.statSync(path.join(root, f)).size]));
+  return `// Written by tools/stamp.mjs. Don't edit by hand.\nexport const BUILD = '${build}';\nexport const FILES = ${JSON.stringify(files, null, 1)};\nexport const SIZES = ${JSON.stringify(sizes)};      // bytes, for the loading screen\n`;
 }
 export const fresh = () => fs.existsSync(out) && fs.readFileSync(out, 'utf8') === stamp();
 if (process.argv[1] === import.meta.filename) {

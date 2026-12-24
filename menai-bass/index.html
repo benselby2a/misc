@@ -19,7 +19,11 @@
 <body>
 <canvas id="view" aria-label="The Menai Strait, seen from a rock ledge"></canvas>
 <div id="ui"></div>
+<div id="loading" role="status" aria-live="off">
+  <div class="inner"><img src="favicon.svg" alt="" width="104" height="104"><h1>Christmas Bass Challenge</h1>
+    <div class="bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><i></i></div><p class="now"><span>Starting</span><b>0%</b></p><ul></ul><button hidden>Try again</button></div>
+</div>
 <noscript>Christmas Bass Challenge needs JavaScript.</noscript>
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/loader.js"></script>
 </body>
 </html>

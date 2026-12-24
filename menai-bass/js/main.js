@@ -18,9 +18,13 @@ catch { ui.message('This needs 3D graphics', 'Your browser has WebGL turned off,
 const phone = matchMedia('(pointer: coarse)').matches;
 let quality = query.has('q') ? +query.get('q') : phone ? 1 : 2, ratio = Math.min(devicePixelRatio || 1, 2);
 
+// the loading screen says what is being made; each step lets it be drawn first
+const step = window.loading?.step || (async () => {});
+await step('scenery');
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, 1, .05, 1500);
 camera.layers.enable(1); scene.add(camera);
 const scenery = buildScenery({ renderer, scene, camera, quality });
+await step('tackle');
 const view = createView({ scene, camera }), input = createInput({ canvas, root }), sound = createSound();
 const game = createGame({ view, input, ui, sound, scenery, camera, board: createBoard(), photo: (w, h) => view.photograph(renderer, w, h) });
 
@@ -49,10 +53,11 @@ function frame(now) {
   const dt = Math.min(ms / 1000, .05); time += dt;
   game.update(dt, time); if (window.blind) return;               // tests that look at nothing
   scenery.update(dt, time); renderer.render(scene, camera);
-  if (!window.ready) setTimeout(() => view.warm(renderer), 300);
   window.ready = true;
 }
-requestAnimationFrame(t => { last = t; frame(t); });
+await step('fish'); view.warm(renderer);
+await step('light');
+requestAnimationFrame(t => { last = t; frame(t); window.loading?.done(); });
 // a new version: at once from the menu or while the phone is away, and between casts if you have been fishing for a while. Never in the lesson,
 // with a panel open (you may be typing your name) or with a fish on. Casts used and fish caught are already saved
 const updates = createUpdates({

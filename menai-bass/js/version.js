@@ -1,7 +1,7 @@
 // Written by tools/stamp.mjs. Don't edit by hand.
-export const BUILD = '055dc7b29ebf';
+export const BUILD = '25dedf864230';
 export const FILES = {
- "index.html": "892f550691b65cfa",
+ "index.html": "399592bc07b870e0",
  "js/air.js": "a5d3dd82c33b80d4",
  "js/bass.js": "45c0de09ae0dfd2e",
  "js/bassdetail.js": "2d510650015860c8",
@@ -22,8 +22,9 @@ export const FILES = {
  "js/island.js": "027f2639d207a0b7",
  "js/ledge.js": "aa03f18cfb9d99a3",
  "js/line.js": "edc52088a4578543",
+ "js/loader.js": "1977b98e476f8d84",
  "js/lures.js": "bc1cbde9c8d52390",
- "js/main.js": "f46ed82f486c9b5c",
+ "js/main.js": "4ee8cb86e1b7a12f",
  "js/menu.js": "aedd07458c4bc702",
  "js/mirror.js": "130f555ed316af42",
  "js/modelkit.js": "4eb3f22c729b2b72",
@@ -43,7 +44,7 @@ export const FILES = {
  "js/strait.js": "5fd539c6534a90a8",
  "js/tackle.js": "80175e8b4d774fb2",
  "js/terrain.js": "c7eee86660895dc3",
- "js/text.js": "ee589cc46aeb6600",
+ "js/text.js": "574536d559eda3e2",
  "js/tidemap.js": "c77287aa751e1bd0",
  "js/trees.js": "d08b95056bc453e1",
  "js/tutorial.js": "9c8b1512ba173caf",
@@ -57,5 +58,6 @@ export const FILES = {
  "lib/three.core.min.js": "61ba0df005b05991",
  "lib/three.module.min.js": "e2b5ee6bccd38fd6",
  "manifest.webmanifest": "aa73c5791a5074ae",
- "style.css": "b18ef6d083e24313"
+ "style.css": "d38293945a33a255"
 };
+export const SIZES = {"index.html":1511,"js/air.js":10337,"js/bass.js":23264,"js/bassdetail.js":24289,"js/bassmodel.js":15091,"js/bassskin.js":16640,"js/board.js":3330,"js/boardrules.js":1408,"js/bridge.js":10972,"js/daily.js":1466,"js/fight.js":10127,"js/game.js":21238,"js/gametext.js":4137,"js/grass.js":3551,"js/handlook.js":11579,"js/hands.js":11940,"js/icons.js":5810,"js/input.js":19435,"js/island.js":8250,"js/ledge.js":25233,"js/line.js":8114,"js/loader.js":3984,"js/lures.js":22091,"js/main.js":3972,"js/menu.js":7730,"js/mirror.js":3112,"js/modelkit.js":12934,"js/murk.js":3528,"js/plants.js":14141,"js/postcard.js":3660,"js/props.js":14354,"js/ranks.js":1941,"js/save.js":1835,"js/scenery.js":3160,"js/shallows.js":5211,"js/sky.js":8175,"js/sleeve.js":5029,"js/sleevedata.js":37417,"js/sound.js":13823,"js/spray.js":8117,"js/strait.js":6346,"js/tackle.js":22093,"js/terrain.js":12995,"js/text.js":11007,"js/tidemap.js":9021,"js/trees.js":14455,"js/tutorial.js":2693,"js/ui.js":20290,"js/update.js":3035,"js/view.js":14162,"js/water.js":2837,"js/watershader.js":7268,"js/waterwaves.js":3146,"lib/three-LICENSE":1081,"lib/three.core.min.js":381124,"lib/three.module.min.js":338908,"manifest.webmanifest":622,"style.css":37020};      // bytes, for the loading screen
