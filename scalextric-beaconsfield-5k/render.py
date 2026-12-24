@@ -21,7 +21,8 @@ def basemap():
             if lay==0:out.append(f'<polyline points="{pts}" stroke="#1f5a22" stroke-opacity=".45" stroke-width="{wd+2.5}"/>')
             else:out.append(f'<polyline points="{pts}" stroke="#efe8cf" stroke-opacity="{.8 if big else .62}" stroke-width="{wd}"/>')
     out.append('</g>');return "".join(out)
-a('''<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+a('''<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Beaconsfield Speedway – 5K from Wattleton Road</title>
 <meta name="claude:search" content="A full-screen slot-car style race track map of a 5 km running route, with red and white kerbs, crash barriers, kilometre markers, a start/finish gantry and two toy cars lapping the circuit. Styled like a retro rally-set box lid. Also known as a route map poster or toy race track layout.">
 <link href="https://fonts.googleapis.com/css2?family=Michroma&display=swap" rel="stylesheet">
