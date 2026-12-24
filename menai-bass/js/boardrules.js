@@ -1,7 +1,7 @@
 // What may go on the high score board. The game cleans a name with this before sending; the server (server/) checks with the same file.
 export const NAME_MAX = 14, MOST = 19.6 * 16;
 const BAD = ['fuck', 'shit', 'cunt', 'nigg', 'bitch', 'whore', 'slut', 'twat', 'wank', 'paedo', 'rapist'];
-const LURES = ['surface', 'minnow', 'metal', 'soft'], SPOTS = ['church', 'swellies', 'bridge'];
+const LURES = ['shad', 'surface', 'minnow', 'metal', 'soft'], SPOTS = ['church', 'swellies', 'bridge'];
 export const cleanName = s => String(s ?? '').normalize('NFC').replace(/[^\p{L}\p{N} '.-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX).trim();
 export function isRude(name) {
   const flat = name.toLowerCase().replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's').replace(/[^a-z]/g, '');

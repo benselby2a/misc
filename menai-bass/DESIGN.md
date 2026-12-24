@@ -71,3 +71,9 @@ Tests: `node tests/fish.test.mjs`, `node tests/game.test.mjs`, `node tests/input
 
 ## Updates
 The game restarts itself for a new version (`js/update.js`). It only notices one if `js/version.js` has changed, so run `node tools/stamp.mjs` before every commit; `tests/update.test.mjs` fails if you forget.
+
+## Lures and famous fish
+`LURES` in `js/bass.js` gives each lure `draw`, `set` and `keep` out of 5 (9 in all); the bars on the lure list are these, and `POWER` and `grip` in `js/fight.js` are what they do. `FAMOUS` holds the named fish, all over 10 lb: two are about on any trip, Big Ben now and then.
+
+## Checking
+`node tests/run.mjs` runs everything, one line each (`quick`: no browser; `lesson`: the tutorial too; or name them). Set `window.blind = true` in a browser check once a frame has been drawn: nothing more is drawn and it goes several times faster. Never print `lib/`, `js/sleevedata.js` or `js/version.js`.

@@ -60,7 +60,7 @@ export function createView({ scene, camera }) {
       const near = f !== matFish?.fish && f.y < 1.9 && Math.hypot(f.x - me.x, f.z - me.z) < FAR;
       if (!near) { if (b) b.group.visible = false; continue; }
       if (b && b.w !== f.w) { b.group.removeFromParent(); b.dispose(); b = null; }       // another fish has moved in
-      if (!b) { b = createBass(f.w, { id: f.id + (f.changed || 0) * 31, name: f.name }); b.w = f.w; bass.set(f.id, b); scene.add(b.group); }
+      if (!b) { b = createBass(f.w, { id: f.face ?? f.id + (f.changed || 0) * 31, name: f.name }); b.w = f.w; bass.set(f.id, b); scene.add(b.group); }
       const up = leap(f, water.fight);
       b.group.visible = true; b.group.position.set(f.x, up.y, f.z);
       const roll = f.state === 'hooked' ? clamp(1 - (water.fight?.stamina ?? 1) * 2.5) * 1.2 : 0;
@@ -69,7 +69,7 @@ export function createView({ scene, camera }) {
     }
   }
   function putOnMat(fish) {
-    const b = createBass(fish.w, { id: fish.id + (fish.changed || 0) * 31, name: fish.name }); matFish = { fish, b, t: 0, at: ledge.group.localToWorld(ledge.matPos.clone()) };
+    const b = createBass(fish.w, { id: fish.face ?? fish.id + (fish.changed || 0) * 31, name: fish.name }); matFish = { fish, b, t: 0, at: ledge.group.localToWorld(ledge.matPos.clone()) };
     const wild = bass.get(fish.id); if (wild) wild.group.visible = false;
     ledge.lay(b); b.group.getWorldPosition(matFish.at);
   }

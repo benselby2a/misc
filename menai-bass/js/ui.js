@@ -213,7 +213,7 @@ export function createUI(root) {
       b.innerHTML = on ? ICONS.sound : ICONS.mute; b.setAttribute('aria-label', s); b.title = s;
     },
     showLures(list, current) {
-      open('lures', T.lures, choices(list, idOf(current), l => `<span class="pic">${LURE_PICS[l.id]?.() || ''}</span><span class="words"><b>${esc(l.name)}</b><small>${esc(l.tip)}</small><small class="work">${esc(l.how || '')}</small></span>`));
+      open('lures', T.lures, choices(list, idOf(current), l => `<span class="pic">${LURE_PICS[l.id]?.() || ''}</span><span class="words"><b>${esc(l.name)}</b><small>${esc(l.tip)}</small><span class="bars">${Object.entries(T.strengths).map(([k, n]) => `<span role="img" aria-label="${T.outOf(l[k], n)}"><i>${n}</i><u>${'<s></s>'.repeat(l[k])}${'<s class="no"></s>'.repeat(5 - l[k])}</u></span>`).join('')}</span><small class="work">${esc(l.how || '')}</small></span>`));
       choose('lure');
     },
     showSpots(list, current) {

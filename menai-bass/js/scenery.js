@@ -33,7 +33,7 @@ export function buildScenery({ renderer, scene, camera, quality = 1 }) {
       scene.fog.color.copy(k.hor).lerp(k.mid, .3); scene.fog.density = Math.sqrt(k.haze) * .08; for (const p of parts) p.set?.(k, TIDE[t], t); renderer.shadowMap.needsUpdate = true;
     },
     setQuality(n) { const was = q; q = n; water.quality(n); for (const p of parts) p.quality?.(n); if (was !== n) api.setTime(time); },
-    refreshShadows() { renderer.shadowMap.needsUpdate = true; },       // call after moving something large that stands still, such as your ledge
+    refreshShadows() { renderer.shadowMap.needsUpdate = true; water.measure(); },       // call after moving something large that stands still, such as your ledge
     ripple: water.ripple, splash(x, z, k = .5, way) { water.ripple(x, z, .5 + k * .5); if (k > .35) water.ripple(x + .1, z, k * .6); spray.splash(x, z, k, way); }, drip: spray.drip,
     update(dt, t) { shared.uTime.value = t; for (const p of parts) p.update?.(dt, t, camera); spray.update(); water.update(camera); },
   };

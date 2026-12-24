@@ -21,6 +21,8 @@ const hook = (x, y) => `<g fill="none" stroke="#c9d3d6" stroke-width="1.3" strok
 const eye = (x, y, r = 2.6) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#f2c869"/><circle cx="${x}" cy="${y}" r="${r * .5}" fill="#0f1b20"/>`;
 const lure = (id, stops, body) => `<svg class="lurepic" viewBox="0 0 110 44" aria-hidden="true"><defs><linearGradient id="lg-${id}" x2="0" y2="1">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient></defs>${body(`url(#lg-${id})`)}</svg>`;
 export const LURE_PICS = {
+  shad: () => lure('shad', [[0, '#2f5f63'], [.42, '#8fc0b4'], [.62, '#f0f1e6'], [1, '#ffffff']], f =>
+    `<path d="M58 11c2-6 8-7 11-2" stroke="#c9d3d6" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M20 18c14-4 28-6 38-7" stroke="#c9d3d6" stroke-width="1.2" fill="none" opacity=".5"/><path d="M6 21C12 11 28 9 44 11c20 2 34 6 46 9 4-1 8-6 13-7 4 5 4 15-1 20-4-2-8-7-13-7-14 3-30 8-48 8C22 34 10 30 6 21Z" fill="${f}"/><path d="M6 21c3-5 8-8 15-9 2 6 2 13-1 19-7-2-12-5-14-10Z" fill="#d8dedb" opacity=".75"/><circle cx="24" cy="9.500" r="2.400" fill="none" stroke="#c9d3d6" stroke-width="1.4"/><path d="M34 21c16 0 34 1 52 1" stroke="#2f5f63" stroke-width="1.6" fill="none" opacity=".45"/>${eye(15, 19, 3.2)}`),
   surface: () => lure('surface', [[0, '#7c8f97'], [.4, '#e9e4d6'], [1, '#fffdf6']], f =>
     `${hook(38, 27)}${hook(88, 25)}<path d="M6 19c4-8 18-10 40-9 26 1 46 4 56 9-10 6-30 9-56 9-22 0-36-2-40-9Z" fill="${f}"/><path d="M6 19c4-8 18-10 40-9 26 1 46 4 56 9-22-5-70-6-96 0Z" fill="#4e6670" opacity=".6"/><path d="M27 12c3 4 3 11 0 15" stroke="#c0533b" stroke-width="2.2" fill="none"/>${eye(17, 17)}`),
   minnow: () => lure('minnow', [[0, '#25505c'], [.38, '#6fa3a4'], [.6, '#e6efe9'], [1, '#f7faf5']], f =>

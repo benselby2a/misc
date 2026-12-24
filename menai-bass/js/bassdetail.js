@@ -33,10 +33,10 @@ export function lookOf(lb, id = 0, name = '') {
   if (r() < .22) spot(.60 + r() * .16, .24 + r() * .3, .0062 / Math.cbrt(Math.max(lb, 1) / 3), 2);
   const nicks = Math.floor(r() * (1.2 + big * 4.5)); for (let i = 0; i < nicks && i < 5; i++) nick([0, 0, 2, 3, 1][Math.floor(r() * 5)], .12 + r() * .76, .02 + r() * .04, .08 + r() * .2);
   if (!name && r() < .05 + .22 * big) { const s = .36 + r() * .3, v = .34 + r() * .3; look.scar.set(s, v, s + .03 + r() * .05, v + wob(.1)); }
-  if (name === 'Old Telford') {
+  if (name === 'Terrible Trevor') {
     look.back = rgb(24, 27, 23); look.upper = rgb(60, 64, 52); look.flank = rgb(178, 176, 160); look.scar.set(.385, .50, .60, .36); look.wear.y = 1; look.wear.x = .05; look.nicks = [V4(0, .80, .045, .42), V4(0, .93, .05, .30), V4(2, .55, .05, .28), V4(1, .70, .06, .3)]; look.form.x += .04;
-  } else if (name === 'The Ferryman') { look.scale.z = .85; look.flank = rgb(196, 189, 160); look.upper = rgb(108, 104, 74); look.nicks = [V4(1, .47, .135, .92), V4(0, .22, .03, .16)]; look.scar.set(0, 0, 0, 0);
-  } else if (name === 'The Grey Lady') {
+  } else if (name === 'Tall Paul') { look.scale.z = .85; look.flank = rgb(196, 189, 160); look.upper = rgb(108, 104, 74); look.nicks = [V4(1, .47, .135, .92), V4(0, .22, .03, .16)]; look.scar.set(0, 0, 0, 0);
+  } else if (name === 'Big Ben') {
     look.back = rgb(112, 122, 124); look.upper = rgb(164, 172, 173); look.flank = rgb(232, 235, 235); look.belly = rgb(248, 247, 243); look.scale.z = .04; look.scale.w = 0; look.form.y = .34; look.form.x = .17; look.form.z = .34; look.parts.z = .10; look.wear.w = 1; look.wear.x = .02; look.fin = rgb(236, 238, 234); look.scar.set(0, 0, 0, 0);
   }
   while (look.spots.length < 5) look.spots.push(V4(0, 0, 0, 0)); while (look.nicks.length < 5) look.nicks.push(V4(-9, 0, 1, 0));

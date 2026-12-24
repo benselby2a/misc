@@ -1,4 +1,4 @@
-// The four lures, close up. Nose along +x, true size (12 to 15 cm). Each moves as its real one does.
+// The five lures, close up. Nose along +x, true size (12 to 15 cm). Each moves as its real one does.
 import * as THREE from '../lib/three.module.min.js';
 import { murk } from './murk.js';
 import { clamp, lerp, mulberry, smooth } from './strait.js';
@@ -105,10 +105,11 @@ const MAKE = {
       o.phase = (o.phase || 0) + dt * (3 + 17 * clamp(s.speed, 0, 1.6)); o.over = (o.over || 0) + dt * 9 * smooth(1.0, 1.5, s.speed) + (s.twitch ? .9 : 0);     // swings, and spins right over when hurried
       const a = .25 + .75 * clamp(s.speed * 1.3); m.rotation.x = 1.0 * a * Math.sin(o.phase) + o.over; m.rotation.y = .30 * a * Math.cos(o.phase * .98); m.position.z = .007 * a * Math.sin(o.phase + .6); m.rotation.z = lerp(-.5, -.04, clamp(s.speed * 2)) + .06 * a * Math.cos(o.phase); } };
   },
-  soft() {         // a sandeel in soft plastic on a weighted single hook, its paddle tail wagging
-    const L = .148, shape = t => { const nose = Math.pow(clamp(t / .16), .55), thin = lerp(1, .22, smooth(.40, .86, t)), foot = smooth(.86, .93, t) * Math.sqrt(clamp((1 - t) / .03)); return [.0004 - .0030 * smooth(.84, 1, t), .0083 * nose * thin + .0066 * foot, .0056 * nose * thin * (1 - .55 * smooth(.84, .93, t)) * (t > .97 ? Math.sqrt((1 - t) / .03) : 1)]; };
+  shad: () => MAKE.soft(true),      // the same, short and deep, on a lead head with its point up through its back
+  soft(fat) {         // a sandeel in soft plastic on a weighted single hook, its paddle tail wagging
+    const L = fat ? .118 : .148, tall = fat ? 1.62 : 1, broad = fat ? 1.5 : 1, shape = t => { const nose = Math.pow(clamp(t / .16), .55), thin = lerp(1, .22, smooth(.40, .86, t)), foot = smooth(.86, .93, t) * Math.sqrt(clamp((1 - t) / .03)); return [.0004 - .0030 * smooth(.84, 1, t), .0083 * tall * nose * thin + (fat ? .0092 : .0066) * foot, .0056 * broad * nose * thin * (1 - .55 * smooth(.84, .93, t)) * (t > .97 ? Math.sqrt((1 - t) / .03) : 1)]; };
     const map = canvasTexture(1024, 256, (g, w, h) => {
-      blend(g, w, h, [[0, '#2f3a26'], [.14, '#4f5f38'], [.3, '#8e9a6c'], [.42, '#ccd0b4'], [.6, '#dcdccf'], [1, '#eee9df']]);
+      blend(g, w, h, fat ? [[0, '#16353c'], [.16, '#2d6468'], [.32, '#7fb3a8'], [.43, '#d6e2d6'], [.62, '#eeeee4'], [1, '#fbf8ee']] : [[0, '#2f3a26'], [.14, '#4f5f38'], [.3, '#8e9a6c'], [.42, '#ccd0b4'], [.6, '#dcdccf'], [1, '#eee9df']]);
       speck(g, w, h, 900, 7, (x, y, r) => { g.fillStyle = r < .3 ? 'rgba(20,26,18,.55)' : r < .65 ? 'rgba(255,255,255,.75)' : r < .85 ? 'rgba(150,220,235,.6)' : 'rgba(245,200,225,.55)'; g.fillRect(x, y, 1.5 + r * 2.5, 1.5 + (r * 7 % 1) * 2); });
       g.strokeStyle = 'rgba(60,72,46,.6)'; g.lineWidth = 2; g.beginPath(); g.moveTo(w * .16, h * .43); g.lineTo(w * .86, h * .47); g.stroke(); gillMark(g, w * .15, h, 'rgba(50,60,44,.5)');
       for (let x = w * .45; x < w * .85; x += 11) { g.strokeStyle = 'rgba(40,50,34,.16)'; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 5, h); g.stroke(); }
@@ -116,11 +117,16 @@ const MAKE = {
     const uTail = { value: new THREE.Vector4() }, bend = 'uniform vec4 uTail;', move = `{ float s = clamp((.03 - position.x) / .104, 0., 1.), w = s * s; float a = uTail.y * w * sin(uTail.x - s * 2.6);
       transformed.z += .017 * a; float r = 1.1 * uTail.y * smoothstep(.75, 1., s) * sin(uTail.x - 3.5); transformed.z += r * (-.066 - position.x) * .8; transformed.y -= w * uTail.z * .012; }`;
     const body = shell(L, shape, 60, 20), rubber = murk(new THREE.MeshPhysicalMaterial({ map, roughness: .32, metalness: .05, clearcoat: .7, clearcoatRoughness: .2, sheen: .4, sheenColor: new THREE.Color(.7, .8, .7), transparent: true, opacity: .95 }), { vertex: move, head: bend, uniforms: { uTail }, glow: .8 }); holo(rubber, { size: [150, 60], foil: .35, press: 0 });
-    const b = new Parts(); eyes(b, L / 2 - .0125, .0014, .0040, .0027, .28); ring(b, .0016, .00055, STEEL, place(L / 2 + .0008, .0036, 0));
+    const b = new Parts(); eyes(b, L / 2 - .0125, .0014, fat ? .0066 : .0040, fat ? .0036 : .0027, .28); ring(b, .0016, .00055, STEEL, place(L / 2 + .0008, .0036, 0));
     b.add(tube([[L / 2 - .001, .003, 0], [L / 2 - .008, .001, 0]], .0006, { seg: 6 }), DARK);
+    if (fat) {      // the hook stands up out of its back
+      b.add(tube([[.020, .010, 0], [.004, .0118, 0], [-.012, .0150, 0], [-.020, .0205, 0], [-.0175, .0268, 0], [-.008, .0275, 0], [.001, .0245, 0]], t => .0010 * (t > .88 ? Math.max(.15, (1 - t) / .12) : 1), { seg: 7, smooth: 40, up: V(0, 0, 1) }), DARK);
+      ring(b, .0020, .0006, STEEL, place(L / 2 - .016, .0135, 0));
+    } else {
     // the hook's bend shows below the belly; its point lies along the back, out of the weed
     b.add(tube([[.030, -.0068, 0], [.012, -.0100, 0], [-.002, -.0118, 0], [-.012, -.0092, 0], [-.0165, -.001, 0], [-.012, .0066, 0], [-.002, .0086, 0], [.008, .0090, 0]], t => .00085 * (t > .88 ? Math.max(.15, (1 - t) / .12) : 1), { seg: 7, smooth: 40, up: V(0, 0, 1) }), DARK);
     b.add(tube([[.038, -.0064, 0], [.030, -.0092, 0], [.018, -.0100, 0], [.010, -.0092, 0]], t => .0032 * Math.sin(Math.PI * clamp(t, .03, .97)) ** .6, { seg: 12, smooth: 16 }), { color: 0x54575a, rough: .42, metal: .9 });
+    }
     return { L, shells: [[fixOut(body), rubber]], fixed: b, hooks: [], act(o, dt, s, m) {
       o.phase = (o.phase || 0) + dt * (5 + 26 * clamp(s.speed, 0, 1.5)); o.hop = (o.hop || 0) * Math.exp(-dt * 3.5) + (s.twitch ? .55 : 0);
       uTail.value.set(o.phase, .22 + .78 * clamp(s.speed * 1.5 + o.hop), o.hop, 0); m.rotation.x = .16 * clamp(s.speed * 1.4) * Math.sin(o.phase + 1); m.rotation.y = .05 * Math.sin(o.phase + 2.4) * clamp(s.speed * 2); m.rotation.z += (lerp(-.42, .02, clamp(s.speed * 2)) + o.hop - m.rotation.z) * (1 - Math.exp(-dt * 6)); } };

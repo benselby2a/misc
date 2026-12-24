@@ -11,7 +11,7 @@ import { createPostcard } from './postcard.js';
 import { GAME } from './gametext.js';
 import { createTutorial, SPOT, LURE } from './tutorial.js';
 
-const NEAR = 6, REACH = { metal: 40, minnow: 34, surface: 32, soft: 30 };
+const NEAR = 6, REACH = { shad: 33, metal: 40, minnow: 34, surface: 32, soft: 30 };
 const PER_TURN = .62;                    // metres of line for one turn of the handle
 const TURN = .42, REEL_OUT = 9;          // aiming: radians a second, metres a second
 const GOOD = .13;                        // how far off .5 a flick can be and still land on the ring
@@ -25,7 +25,7 @@ function ageOf(len) {
 
 export function createGame({ view, input, ui, sound, scenery, board, photo }) {
   const log = load(), rand = mulberry(Date.now() | 0);
-  let mode = 'title', water = null, spot = SPOTS.find(s => s.id === log.spot) || SPOTS[0], lureId = log.lure in REACH ? log.lure : 'minnow';
+  let mode = 'title', water = null, spot = SPOTS.find(s => s.id === log.spot) || SPOTS[0], lureId = log.lure in REACH ? log.lure : 'shad';
   let aim = { yaw: 0, dist: 18 }, since = 0, back = 0, flight = null, twitch = 0, twitchNow = false, strikeNow = false, struck = 0, caught = null, paused = false, drawn = false, neat = .5, wake = 0, told = 0, shown = 0, hud = 0;
   const say = ui.message, pan = x => clamp((x - view.me.x) / 25, -1, 1);
 
@@ -66,8 +66,8 @@ export function createGame({ view, input, ui, sound, scenery, board, photo }) {
     if (mode !== 'strike' && (mode !== 'retrieve' || since < .4)) return;
     struck = 1; view.kick(.6); sound.play('strike', .6);
     const f = water.bite?.fish, r = water.strike();
-    if (r === 'hooked') { sound.play('splash', .8, pan(f.x)); scenery.splash(f.x, f.z, .6); say(GAME.on, ''); hookedAt = Math.hypot(f.x - view.me.x, f.z - view.me.z); go('fight'); }
-    else { if (mode === 'strike') go('retrieve'); if (r === 'early') say(GAME.early, GAME.earlyMore); else twitchNow = true; }
+    if (r === 'hooked') { sound.play('splash', .8, pan(f.x)); scenery.splash(f.x, f.z, .6); say(f.name || GAME.on, f.name ? GAME.famous : ''); hookedAt = Math.hypot(f.x - view.me.x, f.z - view.me.z); go('fight'); }
+    else { if (mode === 'strike') go('retrieve'); if (r === 'early') say(GAME.early, GAME.earlyMore); else if (r === 'slipped') say(GAME.slipped, GAME.slippedMore); else twitchNow = true; }
   }
   let bout = 0, hookedAt = 0, freed = false, down = false;
   function lost(why) { const f = water.fight.fish; water.release(f); const most = gotAway(log, f.w); say(GAME.lost[why][0], f.w > 4 ? GAME.away(f.w, most) + ' ' + GAME.lost[why][1] : GAME.lost[why][1], f.w > 4 ? 3.4 : 2.6); sound.play(why === 'snapped' ? 'snap' : 'slurp', .8); view.kick(.5); go('lost'); }

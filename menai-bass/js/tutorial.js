@@ -3,7 +3,7 @@ import { ROCKS } from './strait.js';
 
 const ROCK = ROCKS[0], MARK = { x: ROCK.x - 2.5, z: ROCK.z - 1.6 }, NEAR = 1.1;   // the ring has to come this close to the mark
 const STEPS = ['aim', 'cast', 'wind', 'twitch', 'strike', 'fight', 'catch', 'done'];
-export const SPOT = 'swellies', LURE = 'minnow';
+export const SPOT = 'swellies', LURE = 'shad';
 
 export function createTutorial({ ui, onEnd }) {
   let step = null, wound = 0, wait = 0, turned = false;

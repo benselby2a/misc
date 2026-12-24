@@ -15,9 +15,9 @@ export function progress(best) {
 const size = o => Object.keys(o || {}).length;
 export const GOALS = [
   { id: 'first', done: l => l.count >= 1 }, { id: 'legal', done: (l, f) => f.len * 100 >= MIN_CM }, { id: 'five', done: l => l.count >= 5 },
-  { id: 'spots', done: l => size(l.spots) >= 3 }, { id: 'lures', done: l => size(l.lures) >= 4 }, { id: 'proper', done: l => l.best >= 5 },
+  { id: 'spots', done: l => size(l.spots) >= 3 }, { id: 'lures', done: l => size(l.lures) >= 5 }, { id: 'proper', done: l => l.best >= 5 },
   { id: 'lunker', done: l => l.lunkers >= 1 }, { id: 'fifty', done: l => l.count >= 50 }, { id: 'double', done: l => l.best >= 10 },
-  { id: 'ferryman', done: l => l.known['The Ferryman'] }, { id: 'telford', done: l => l.known['Old Telford'] }, { id: 'lady', done: l => l.known['The Grey Lady'] },
+  ...['Cheeky Charlie', 'Jumping Jojo', 'Tall Paul', 'Mighty Jude', 'Terrible Trevor', 'Fierce Louise', 'Big Ben'].map(n => ({ id: n.split(' ')[1].toLowerCase(), done: l => l.known[n] })),
 ];
 
 // what the water makes of you. ease: 1 for a beginner, gone after ten fish; it only ever helps with small ones.

@@ -2,15 +2,21 @@
 import { shore, depth, current, cover, clamp, lerp, smooth, wrap, ROCKS, WEED, BRIDGE, TIDE, bankZ } from './strait.js';
 import { Fight, glide, clear } from './fight.js';
 
+// draw: how far off it turns a head, and how fast it wins one over. set: how surely a strike goes home. keep: how well it stays in. Each out of 5, 9 in all
 export const LURES = [
-  { id: 'surface', name: 'Surface walker', tip: 'Best at first and last light, over shallows and weed.', how: 'Wind slowly and twitch, so it walks from side to side. Then stop, and wait for it.' },
-  { id: 'minnow', name: 'Shallow minnow', tip: 'Good anywhere. Start with this one.', how: 'A steady, middling wind, with a short pause every few turns. Hits come on the pause.' },
-  { id: 'metal', name: 'Metal spoon', tip: 'Casts a long way and gets down deep. For hard tide and the bridge.', how: 'Let it sink a moment, then wind fast. Let it flutter down now and then.' },
-  { id: 'soft', name: 'Soft sandeel', tip: 'Comes through weed. The wary old ones like it.', how: 'Let it sink, then wind slowly with a twitch or two and a pause, so it hops along the bottom.' },
+  { id: 'shad', name: 'Paddletail shad', draw: 3, set: 3, keep: 3, tip: 'A good all-rounder.', how: 'A steady wind does it. Pause or twitch now and then, and they hit as it drops.' },
+  { id: 'surface', name: 'Surface walker', draw: 5, set: 2, keep: 2, tip: 'Noisy. Best in low light.', how: 'Wind slowly and twitch, so it walks from side to side. Then stop, and wait for it.' },
+  { id: 'minnow', name: 'Shallow minnow', draw: 2, set: 5, keep: 2, tip: 'Sharp, but easily shaken off.', how: 'A steady, middling wind, with a short pause every few turns. Hits come on the pause.' },
+  { id: 'metal', name: 'Metal spoon', draw: 4, set: 3, keep: 2, tip: 'Casts far and sinks deep.', how: 'Let it sink a moment, then wind fast. Let it flutter down now and then.' },
+  { id: 'soft', name: 'Soft sandeel', draw: 2, set: 2, keep: 5, tip: 'Stays put. Slips through weed.', how: 'Let it sink, then wind slowly with a twitch or two and a pause, so it hops along the bottom.' },
 ];
 // speed: the band of winding that suits it (metres a second). base: how good steady winding in that band is. pause, twitch: what each adds.
 // hold: how long it can lie still and stay interesting. snag: chance a second of catching in weed. bang: how far off its landing frightens fish
+// what it takes, on top of how each is worked (WORK), for the bites to come out in the order the bars promise: tests/fish.test.mjs checks
+const PULL = { shad: 1, surface: 1.6, minnow: .75, metal: 2.4, soft: .22 };
+const POWER = Object.fromEntries(LURES.map(l => [l.id, { draw: PULL[l.id], window: 1 + .15 * (l.set - 3), slip: [0, .3, .2, .09, .04, 0][l.set] }]));
 const WORK = {
+  shad: { speed: [.45, 1.2], base: .64, pause: .22, twitch: .15, hold: 1.9, snag: .12, bang: .7, time: { dawn: 1, midday: .95, evening: 1 }, deep: 1.05, cover: 1 },
   surface: { speed: [.3, .85], base: .58, pause: .17, twitch: .25, hold: 2.6, snag: .03, bang: .8, time: { dawn: 1.3, midday: .65, evening: 1.2 }, deep: .8, cover: 1.1 },
   minnow: { speed: [.55, 1.15], base: .65, pause: .25, twitch: .1, hold: 1.5, snag: .3, bang: .8, time: { dawn: 1, midday: .85, evening: 1 }, deep: 1, cover: 1 },
   metal: { speed: [.95, 1.75], base: .72, pause: .2, twitch: .08, hold: 1.6, snag: .45, bang: 1.2, time: { dawn: .85, midday: 1, evening: 1.1 }, deep: 1.35, cover: .9 },
@@ -19,11 +25,15 @@ const WORK = {
 const KEEN = { notice: 1.05, near: 1.75, gain: .85 };
 // how well the lure must be worked before a bass of this weight wants it: anything will do for a small one, the big ones have seen it all
 export const needs = (w, ease = 0) => .26 + .017 * Math.min(w, 5) + .3 * smooth(5, 8.5, w) + .017 * Math.max(0, w - 9) - (w < 5 ? .1 * ease : 0);
-const FISH = [        // the ones everybody on the Strait knows, and the good ones; the rest are ordinary
-  { w: 13.6, name: 'Old Telford', area: 2, likes: 'soft' }, { w: 10.7, name: 'The Ferryman', area: 2, likes: 'metal' },
+// the ones everybody on the Strait knows. One of the first three and one of the next are about on any trip; the last, the biggest, only sometimes and in low light
+export const FAMOUS = [
+  { w: 10.4, name: 'Cheeky Charlie', area: 2, likes: 'shad' }, { w: 11.2, name: 'Jumping Jojo', area: 1, likes: 'minnow' }, { w: 12, name: 'Tall Paul', area: 2, likes: 'metal' },
+  { w: 13.2, name: 'Mighty Jude', area: 2, likes: 'soft' }, { w: 14, name: 'Terrible Trevor', area: 2, likes: 'metal' }, { w: 15.2, name: 'Fierce Louise', area: 1, likes: 'surface' },
+  { w: 18, name: 'Big Ben', area: 1, likes: 'surface', by: 1.5 },
+].map((f, i) => ({ ...f, face: 101 + i * 13 }));
+const FISH = [ null, null,        // two of the famous; then the good ones. The rest are ordinary
   { w: 9, area: 2, by: 1.2 }, { w: 7.8, area: 1, by: 1.8 }, { w: 6.8, area: 0, by: 1.6 },      // by: how far either way it may be
 ];
-const LADY = { w: 18, name: 'The Grey Lady', area: 1, likes: 'surface', by: 1.5 };      // only sometimes there, and only in low light
 const COUNT = 14, AREAS = [0, 0, 0, 1, 1, 1, 2, 2, 2];       // areas: 0 Church Island, 1 the Swellies, 2 the bridge
 const areaOf = x => x < -20 ? 0 : x < 23 ? 1 : 2;
 
@@ -53,15 +63,15 @@ export class Water {
     this.low = this.time !== 'midday';                  // low light: they feed in the shallows and at the top
     this.lies = lies(this.tide); this.from = null;
     this.lure = null; this.bite = null; this.fight = null; this.home = false; this.events = []; this.topIn = 4;
-    this.fish = [];
+    const here = [FAMOUS[3 + Math.floor(rand() * 3)], FAMOUS[Math.floor(rand() * 3)]], BEN = FAMOUS[6]; this.fish = [];
     for (let id = 0; id < COUNT; id++) {
-      const big = FISH[id], w = big ? big.w + (rand() * 2 - 1) * (big.by || .35) : this.ordinary();
+      const big = here[id] || FISH[id], w = big ? big.w + (rand() * 2 - 1) * (big.by || .35) : this.ordinary();
       const f = { id, w, len: lengthOf(w), x: 0, z: 0, y: 1, h: 0, speed: 0, turn: 0, state: 'hold', wait: 0, wary: 0, keen: 0, area: big ? big.area : AREAS[id - FISH.length] };
-      if (big?.name) { f.name = big.name; f.likes = big.likes; }
+      if (big?.name) { f.name = big.name; f.likes = big.likes; f.face = big.face; }
       this.fish.push(f); this.choose(f); f.x = f.tx; f.z = f.tz; f.y = f.ty; f.h = this.upTide(); f.wait = rand() * 40;
     }
     if (this.low && rand() < lady) {
-      const w = LADY.w + (rand() * 2 - 1) * LADY.by, f = { ...this.fish[0], id: COUNT, w, len: lengthOf(w), area: LADY.area, name: LADY.name, likes: LADY.likes, lie: null };
+      const w = BEN.w + (rand() * 2 - 1) * BEN.by, f = { ...this.fish[0], id: COUNT, w, len: lengthOf(w), area: BEN.area, name: BEN.name, likes: BEN.likes, face: BEN.face, lie: null };
       this.fish.push(f); this.choose(f); f.x = f.tx; f.z = f.tz; f.y = f.ty; f.wait = 30;
     }
   }
@@ -189,7 +199,7 @@ export class Water {
     if (l.id === 'surface') l.y = .02;
     else if (l.id === 'minnow') l.y += ((.2 + .95 * clamp(s / .85)) - l.y) * Math.min(1, dt * (s > .2 ? 1.1 : .35));
     else if (l.id === 'metal') l.y += Math.max(-.35, .75 * (1 - s / 1.15)) * dt;
-    else l.y += Math.max(-.2, .42 * (1 - s / .7)) * dt - (twitch ? .16 : 0);
+    else l.y += Math.max(-.2, .42 * (1 - s / (l.id === 'shad' ? .95 : .7))) * dt - (twitch ? .16 : 0);
     l.y = clamp(l.y, .02, Math.min(bed, .35 + d * .4));
     this.home = d < 1.4;
     // what it can catch on
@@ -236,7 +246,7 @@ export class Water {
       if (l.caught || this.home || !this.free(f)) return;
       const dy = f.y - l.y, d = Math.hypot(f.x - l.x, f.z - l.z, dy * (dy > 0 ? .7 : 1.3));
       if (d > 7 || this.fish.filter(o => o.state === 'follow').length > 1) return;
-      const rate = KEEN.notice * this.taste(f) * (.25 + l.action) / (1 + (d / (KEEN.near + (f.w < 5 ? 1.6 * this.ease : 0))) ** 4);
+      const rate = KEEN.notice * POWER[l.id].draw * this.taste(f) * (.25 + l.action) / (1 + (d / (KEEN.near + (f.w < 5 ? 1.6 * this.ease : 0))) ** 4);
       if (r() < 1 - Math.exp(-rate * dt)) this.follow(f, .1 + r() * .15);
       return;
     }
@@ -245,7 +255,7 @@ export class Water {
     const d = Math.hypot(f.x - l.x, f.z - l.z);
     this.swim(f, dt, d > 2 ? 2.6 : l.speed + 1, 5);
     const need = needs(f.w, this.ease) - (f.rash ? .32 : 0); f.top = Math.max(f.top || 0, f.keen);
-    f.keen += dt * (l.caught ? -.25 : l.action > need ? (l.action - need) * KEEN.gain * (d < 2.5 ? 1 : .2) : (l.action - need) * .5);
+    f.keen += dt * (l.caught ? -.25 : l.action > need ? (l.action - need) * KEEN.gain * Math.sqrt(POWER[l.id].draw) * (d < 2.5 ? 1 : .2) : (l.action - need) * .5);
     if (m.still > .35 && m.still < 1.2 && f.seen !== m.t - m.still && l.action > need && !f.stopped) { f.stopped = true; f.keen += .14; }
     if (m.still === 0) f.stopped = false;
     f.keen = Math.min(f.keen, 1.05);
@@ -257,7 +267,7 @@ export class Water {
     }
     if (f.keen >= 1 && d < 1.5 && !this.bite && !l.caught) {
       f.state = 'bite'; f.y = l.y + .05;
-      this.bite = { fish: f, t: 0, window: Math.max(.9, 1.2 - f.w * .022) + (f.w < 5 ? .8 * this.ease : 0) }; this.say('hit', l, f.w);
+      this.bite = { fish: f, t: 0, window: Math.max(.9, 1.2 - f.w * .022) * POWER[l.id].window + (f.w < 5 ? .8 * this.ease : 0) }; this.say('hit', l, f.w);
     }
   }
   get interest() {
@@ -278,9 +288,10 @@ export class Water {
       if (!f || Math.hypot(f.x - this.lure.x, f.z - this.lure.z) > 3) return 'nothing';
       this.spat(f, .55); return 'early';
     }
-    const f = b.fish; f.state = 'hooked'; this.bite = null; this.lure = null; this.home = false;
+    const f = b.fish, kind = LURES.find(l => l.id === this.lure.id); if (this.rand() < POWER[kind.id].slip * (1 - this.ease)) { this.spat(f, .8); this.events.pop(); return 'slipped'; }
+    f.state = 'hooked'; this.bite = null; this.lure = null; this.home = false;
     for (const o of this.fish) if (o !== f && (o.state === 'follow' || this.free(o) && Math.hypot(o.x - f.x, o.z - f.z) < 2)) this.flee(o, f, 25);
-    this.fight = new Fight(f, this.from || { x: f.x, z: bankZ(f.x) + 2.3 }, this.rand, this.tide, f.w < 5 ? this.ease : 0);
+    this.fight = new Fight(f, this.from || { x: f.x, z: bankZ(f.x) + 2.3 }, this.rand, this.tide, f.w < 5 ? this.ease : 0, kind.keep);
     return 'hooked';
   }
   // out of the water and on to the mat; release() puts it back

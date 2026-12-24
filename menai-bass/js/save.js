@@ -1,7 +1,7 @@
 // What you have caught, kept on this device.
 import { GOALS, LUNKER } from './ranks.js';
 const KEY = 'menai-bass';
-const blank = () => ({ count: 0, best: 0, bestName: '', lunkers: 0, last: [], known: {}, lure: 'minnow', spot: 'church', tutored: false,
+const blank = () => ({ count: 0, best: 0, bestName: '', lunkers: 0, last: [], known: {}, lure: 'shad', spot: 'church', tutored: false,
   daily: null, top: [], goals: {}, spots: {}, lures: {}, away: 0 });
 export function load() { try { return { ...blank(), ...JSON.parse(localStorage.getItem(KEY)) }; } catch { return blank(); } }
 export function store(log) { try { localStorage.setItem(KEY, JSON.stringify(log)); } catch { /* private browsing: play on without */ } }

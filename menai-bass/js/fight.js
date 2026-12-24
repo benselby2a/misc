@@ -59,7 +59,8 @@ export const RIG = {
 
 export class Fight {
   // `from` is the water below the rod tip
-  constructor(fish, from, rand, tide = 0, ease = 0) {
+  constructor(fish, from, rand, tide = 0, ease = 0, keep = 3) {
+    this.grip = [0, .45, .65, 1, 1.7, 3][keep] || 1;                   // how well the lure's hooks stay in, 1 for the all-rounder
     this.ease = ease;                                   // a beginner's line and hook hold longer
     Object.assign(this, { fish, from: { x: from.x, z: from.z }, rand, tide, tension: 2, limit: RIG.limit, stamina: 1, lean: 0, snagged: null, result: null,
       mood: 'run', left: 0, t: 0, giving: false, side: 0, want: 0, vx: 0, vz: 0, strain: 0, slack: 0, stuck: 0, shake: 0, events: [] });
@@ -138,10 +139,10 @@ export class Fight {
     this.strain = this.tension > R.limit ? this.strain + dt : Math.max(0, this.strain - dt * .5);
     if (this.strain > R.snapAfter + this.ease * .6) return this.end('snapped');
     this.slack = this.tension < .2 ? this.slack + dt : 0;
-    if (this.slack > R.slackAfter + this.ease * 1.5 && r() < .6 * dt) return this.end('threw');
+    if (this.slack > (R.slackAfter + this.ease * 1.5) * this.grip && r() < .6 * dt) return this.end('threw');
     if (this.mood === 'thrash' && this.toss - this.left > .5) {      // ease off while it shakes its head at the top; half a second's grace
       const hard = clamp(this.tension / R.limit * 2 - 1) + clamp(wind - .6) * 1.1;
-      if (r() < dt * (.01 + .32 / Math.max(1, f.w) + (1.3 + 1.2 * smooth(5, 9, f.w)) * hard * Math.min(1.2, .3 + f.w * .09))) return this.end('threw');
+      if (r() < dt / this.grip * (.01 + .32 / Math.max(1, f.w) + (1.3 + 1.2 * smooth(5, 9, f.w)) * hard * Math.min(1.2, .3 + f.w * .09))) return this.end('threw');
     }
     const c = cover(f.x, f.z), was = this.snagged;
     this.snagged = c.d < (c.kind === 'weed' ? -.5 : .22) ? c.kind : null;
