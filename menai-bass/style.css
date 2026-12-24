@@ -215,3 +215,10 @@ kbd { display: none; font: 600 11px/1 ui-monospace, Menlo, monospace; opacity: .
 @media (prefers-reduced-motion: reduce) { #loading img { animation: none; } }
 
 .far { display: flex; justify-content: space-between; gap: 10px; margin-top: 6px; font-size: 14px; line-height: 1.2; color: var(--soft); font-variant-numeric: tabular-nums; } .far b { color: var(--ink); font-weight: 650; } .tension .out { display: block; margin-top: 5px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.twitches { width: 156px; height: 74px; } .round.twitch { position: absolute; left: 0; bottom: 0; width: 74px; height: 74px; font-size: 13px !important; gap: 0; } .round.twitch.to-right { left: 80px; } .round.twitch svg { width: 28px; height: 28px; margin-bottom: -3px; } .round.strike { left: 0; bottom: 84px; }
+[data-snag=left] .twitch.to-left, [data-snag=right] .twitch.to-right { background: var(--warm) !important; color: #1c1a14; animation: glow 1s infinite; } .interest .what { display: block; font-size: 12.5px; color: var(--soft); margin: -3px 0 4px; }
+[data-mode=strike] .round.strike { bottom: 6px; }
+
+.icon.home { width: 58px; border-radius: 22px; align-content: center; gap: 1px; } .icon.home svg { width: 19px; height: 19px; } .icon.home span { font-size: 11px; line-height: 1; font-weight: 650; }
+[data-teach] .icon.home { display: none !important; }

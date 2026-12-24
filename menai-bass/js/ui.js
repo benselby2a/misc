@@ -35,7 +35,7 @@ export function createUI(root) {
   <div class="hud" data-part="hud">
     <button class="lurechip" data-part="bag" data-button="lures" aria-label="${T.changeLure}"><span class="pic"></span><span class="name"></span></button>
     <div class="icons">
-      ${icon('spots', T.buttons.spots).replace('<button', '<button data-part="bag"')}${icon('menu', T.buttons.menu).replace('<button', '<button data-part="bag"')}
+      ${icon('spots', T.buttons.spots).replace('<button', '<button data-part="bag"')}${icon('menu', T.buttons.menu, 'home').replace('</button>', `<span>${T.buttons.home}</span></button>`)}
       ${icon('sound', T.soundOn)}${icon('help', T.buttons.help, '', 'data-help')}
     </div>
   </div>
@@ -46,7 +46,7 @@ export function createUI(root) {
   <div class="middle">
     <button class="hint" hidden><span></span><i>${T.dismiss}</i></button>
     <div class="slot power" data-part="power" role="img" aria-label="${T.power.name}" hidden>${arc('needle-power', [[38, 62, 'good']])}<em></em></div>
-    <div class="slot interest" data-part="interest">${ICONS.fish}<div><p></p><div class="bar"><i></i></div><div class="far"><span></span><b></b></div></div></div>
+    <div class="slot interest" data-part="interest">${ICONS.fish}<div><p></p><small class="what">${T.interestName}</small><div class="bar"><i></i></div><div class="far"><span></span><b></b></div></div></div>
     <div class="slot tension" data-part="tension" role="meter" aria-label="${T.line}" aria-valuemin="0" aria-valuemax="100">
       ${arc('needle-tension', [[13, 68, 'good'], [68.8, 85, 'warn'], [85.8, 100, 'bad']])}<em></em>
       <div class="stamina"><span>${T.fish}</span><div class="bar"><i></i></div></div><span class="out"></span></div>
@@ -55,7 +55,7 @@ export function createUI(root) {
     <div class="arrows" data-part="arrows" role="group" aria-label="${T.aimGroup}">
       ${['up', 'left', 'right', 'down'].map(d => `<button data-ctl="${d}" class="go-${d}" aria-label="${L[d]}">${ICONS[d]}</button>`).join('')}</div>
     <button class="round strike" data-part="strike" data-ctl="strike"><span>${T.strike}</span><kbd>${K.strike}</kbd></button>
-    <button class="round twitch" data-part="twitch" data-ctl="twitch"><span>${T.twitch}</span><kbd>${K.twitch}</kbd></button>
+    <div class="twitches" data-part="twitch" role="group" aria-label="${T.twitch}">${['left', 'right'].map(d => `<button class="round twitch to-${d}" data-ctl="twitch-${d}" aria-label="${T.twitchTo[d]}">${ICONS[d]}<span>${T.twitch}</span></button>`).join('')}</div>
   </div>
   <div class="right">
     <button class="pad" data-part="pad" data-ctl="pad" aria-label="${T.padName}"><i class="up">${ICONS.up}</i>
@@ -201,11 +201,13 @@ export function createUI(root) {
     interest(v, advice) {
       const el = $('.interest'), n = Math.round(clamp01(v) * 50) / 50;
       set('int', n, () => { el.style.setProperty('--keen', n); el.classList.toggle('hot', n > .7); });
-      set('adv', T.advice[advice] || (n > .7 ? T.keen : n > .08 ? T.interested : T.follow), s => text(el.querySelector('p'), s));
+      set('adv', advice && advice !== 'good' ? T.advice[advice] : n > .7 ? T.keen : n > .08 ? T.interested : T.advice.good, s => text(el.querySelector('p'), s));
     },
     // feet: how far the cast went, and what is left to wind
     far(cast, left) { set('cast', cast, n => text($('.far span'), T.castOf(n))); set('left', left, n => text($('.far b'), T.toGo(n))); },
     fishOut(left) { set('out', left, n => text($('.tension .out'), T.fishOut(n))); },
+    // which way to twitch to get off a snag: -1 left, 1 right, 0 not snagged
+    snag(way) { set('snag', way || 0, v => { root.dataset.snag = v < 0 ? 'left' : v > 0 ? 'right' : ''; }); },
     setLure(l) {
       const id = idOf(l); if (l?.name) ui.lureName = l.name;
       $('.lurechip .pic').innerHTML = LURE_PICS[id]?.() || ''; text($('.lurechip .name'), l?.name || '');

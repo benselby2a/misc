@@ -48,6 +48,7 @@ function session(seed, spot, time, id, casts, { style = id, aim = 'lies', skill 
     const sink = style === 'steady' ? 0 : id === 'metal' ? 1.8 : id === 'soft' ? 2.2 : .5;
     while (W.lure && !W.home && t < 120) {
       t += dt; let twitch = W.lure.caught && t % .8 < dt; if (t > nextTw) { twitch = true; nextTw = t + tw * (.7 + rand() * .6); }
+      if (W.lure.caught && twitch) twitch = W.lure.side;
       step({ wind: t < sink || (t - sink) % (on + off) > on ? 0 : v, twitch });
       if (W.bite) { if (hit !== W.bite) { hit = W.bite; out.hits++; react = rand() < .06 ? 1.6 : .35 + rand() * .45; } if ((react -= dt) < 0 && W.bite) { const s = W.strike(); assert(s === 'hooked' || s === 'slipped', s); hit = null; } }
     }
@@ -90,7 +91,7 @@ assert(all.big > .04 && all.big < .16, 'lunkers: ' + all.big); assert(fresh.perH
 // a beginner's first ten fish come easily; the big ones want skill; the biggest of all can be had, by somebody good who keeps at it
 const many = (name, n, casts, id, o, time) => row(name, Array.from({ length: n }, (_, i) => session(2000 + i * 7, SPOTS[o.at ?? i % 3], time || TIMES[i % 3], id, casts, o)));
 const first = many('beginner', 12, 12, 'minnow', { style: 'steady', aim: 'about', neat: .3, who: { ease: 1, craft: 0 } });
-const dull = many('steady, bridge', 8, 14, 'minnow', { style: 'steady', neat: .3, at: 2 }), sharp = many('skilled, bridge', 8, 14, 'soft', { neat: 1, at: 2 });
+const dull = many('steady, bridge', 24, 14, 'minnow', { style: 'steady', neat: .3, at: 2 }), sharp = many('skilled, bridge', 24, 14, 'soft', { neat: 1, at: 2 });
 const ladies = Array.from({ length: 10 }, (_, i) => session(5000 + i, SPOTS[1], i % 2 ? 'dawn' : 'evening', 'surface', 14, { neat: 1, who: { craft: 1, lady: 1 } })).flatMap(s => s.fights).filter(f => f.w > 16);
 if (show) console.log('Big Ben hooked', ladies.length, 'landed', ladies.filter(f => f.end === 'landed').length);
 assert(first.wait < 85 && first.landed > .8, `a beginner waits ${first.wait}, lands ${first.landed}`); assert(sharp.big > dull.big * 1.8, `big ones: skilled ${sharp.big}, dull ${dull.big}`); assert(ladies.length > 0, 'nobody can hook the Big Ben');
@@ -103,6 +104,15 @@ for (const k of ['swirl', 'jump', 'miss', 'hit', 'follow', 'run', 'snag', 'shake
   const by = {}; for (const id of IDS) { const S = [0, 1, 2].flatMap(k => SPOTS.flatMap(p => TIMES.map(t => session(k * 31 + p.x * 3 + t.length, p, t, id, 6)))), F = S.flatMap(s => s.fights); by[id] = { bites: sum(S, s => s.hits), set: F.length / sum(S, s => s.hits), lost: F.filter(f => f.end === 'threw').length / F.length }; }
   if (show) console.log(JSON.stringify(by)); const most = (k, d) => IDS.slice().sort((a, b) => d * (by[b][k] - by[a][k]))[0];
   assert.equal(most('bites', 1), 'surface'); assert.equal(most('set', 1), 'minnow'); assert.equal(most('lost', -1), 'soft'); assert(by.shad.bites > by.minnow.bites && by.shad.bites > by.soft.bites, 'the sandeel or minnow draws more than the shad');
+}
+
+// ---- the line caught round a rock: the right way frees it in a few twitches, the wrong way does not
+for (const way of [1, -1]) {
+  const s = SPOTS[1], from = tipOf(s), rock = { x: 1.5, z: 33 }, near = { x: 6.5, z: 19, r: 1.5 }, a = Math.atan2(near.z - from.z, near.x - from.x) + .03 * way, W = new Water(mulberry(4), 'midday'); for (const f of W.fish) f.wary = 1e9;
+  W.cast(from.x + Math.cos(a) * 24, from.z + Math.sin(a) * 24, 'shad', 1); let t = 0, n = 0; while (W.lure.caught !== 'line' && t < 30) { W.update(.05, { wind: 1, from }); t += .05; } assert.equal(W.lure.caught, 'line', 'never caught round the rock');
+  const x = W.lure.x, z = W.lure.z; for (let i = 0; i < 20; i++) W.update(.05, { wind: 1.5, from }); assert(Math.hypot(W.lure.x - x, W.lure.z - z) < .01, 'winds in through a rock'); const side = W.lure.side;
+  for (let i = 0; i < 2; i++) W.update(.05, { twitch: -side, from }); assert.equal(W.lure.caught, 'line'); while (W.lure.caught && n < 9) { W.update(.05, { twitch: side, from }); n++; } assert(!W.lure.caught && n <= 5, 'twitches to get free: ' + n);
+  t = 0; while (!W.home && t < 90) { if (W.lure.caught) W.update(.05, { twitch: W.lure.side, from }); W.update(.05, { wind: 1.2, from }); t += .05; } assert(W.home, 'freed but never home');
 }
 
 // ---- fights, by weight
@@ -143,7 +153,7 @@ for (const time of TIMES) {
       else if (q < .025) W.release(F ? F.fish : W.fish[Math.floor(rand() * 14)]); if (W.bite && rand() < .2) W.strike();
       if (W.fight) { W.fight.lean = rand() * 6 - 3; W.land(); }
       W.update(rand() * .1, { wind: rand() * 3, twitch: rand() < .1, from });
-      if (W.lure) { inWater(W.lure, 'lure'); assert(W.lure.action >= 0 && W.lure.action <= 1 && ['slower', 'faster', 'pause', 'twitch', 'good'].includes(W.lure.advice)); }
+      if (W.lure) { inWater(W.lure, 'lure'); assert(W.lure.action >= 0 && W.lure.action <= 1 && ['slower', 'faster', 'pause', 'twitch', 'good', 'snagLeft', 'snagRight'].includes(W.lure.advice)); }
       W.fish.forEach(f => inWater(f, 'fish')); assert(W.interest >= 0 && W.interest <= 1);
     }
     assert(W.events.length <= 80); }
@@ -157,7 +167,7 @@ for (const time of TIMES) {
 }
 { // from behind the pier, back round it
   const W = new Water(mulberry(4), 'dawn'), from = tipOf(SPOTS[2]); W.cast(BRIDGE.x + 5, BRIDGE.near + 4.5, 'metal'); W.fish.length = 0;
-  let t = 0; while (!W.home && t < 90) { W.update(.05, { wind: 1.2, twitch: !!W.lure.caught, from }); inWater(W.lure, 'lure'); t += .05; } assert(W.home, 'lure stuck behind the pier');
+  let t = 0; while (!W.home && t < 90) { W.update(.05, { wind: 1.2, twitch: W.lure.caught ? W.lure.side : 0, from }); inWater(W.lure, 'lure'); t += .05; } assert(W.home, 'lure stuck behind the pier');
 }
 assert.equal(weightText(1.99999), '2 lb 0 oz'); assert.equal(weightText(.5), '8 oz'); assert.equal(weightText(8.5), '8 lb 8 oz');
 console.log('fish: ok');

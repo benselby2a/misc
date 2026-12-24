@@ -1,84 +1,14 @@
 // The rock you stand on, and what lies on it: a wet mat with its rule, the landing net, a tackle bag, a flask. Origin: the top of the rock
 // where your feet are, looking along -z.
 import * as THREE from '../lib/three.module.min.js';
+import { MAT, buildRock, height } from './ledgerock.js';
 import { murk } from './murk.js';
-import { clamp, lerp, mulberry, smooth } from './strait.js';
-import { ball, canvasTexture, cushion, dataTexture, extend, lathe, noise, normalTexture, Parts, partsMaterial, place, sheet, tube, V } from './modelkit.js';
+import { createShoreLife, createWeed } from './shorelife.js';
+import { lerp, mulberry, smooth } from './strait.js';
+import { ball, canvasTexture, cushion, lathe, noise, normalTexture, Parts, partsMaterial, place, sheet, tube, V } from './modelkit.js';
 
-const CX = .02, CZ = -.38, RX = 1.95, RZ = 1.42, DROP = 2.1, SPAN = 5;       // the slab's middle, half sizes, depth, and metres its picture covers
-const MAT = { x: .04, z: -.62, w: 1.16, d: .47, yaw: .045, h: .013 };
 export const RULE = { nose: -.52, z: .165 };     // on the mat: where 0 is, and how far down the rule lies
 const n1 = noise(2), n2 = noise(13), n3 = noise(29);
-const fbm = (x, z) => n1(x, z) + .5 * n2(x * 2.1, z * 2.1) + .25 * n3(x * 4.3, z * 4.3);
-const rim = a => { let r = 1 + .055 * Math.sin(a * 2 + .7) + .05 * Math.sin(a * 3 + 2.1) + .035 * Math.sin(a * 7 + 1) + .04 * n1(Math.cos(a) * 3 + 9, Math.sin(a) * 3 + 9); const c = Math.abs(Math.cos(a)) ** 5 + Math.abs(Math.sin(a)) ** 5; return r * c ** (-1 / 5) * .94; };
-// cracks: distance to a few wandering joints in the rock, metres
-const JOINTS = [[-1.9, -1.05, 2.2, -.12, .10, 1], [-.9, .9, -.62, -1.9, .07, 2], [1.15, -2.0, 1.42, 1.1, .08, 3], [-1.9, .42, 1.3, .62, .07, 4]].map(([x0, z0, x1, z1, w, s]) => ({ x0, z0, dx: x1 - x0, dz: z1 - z0, l: Math.hypot(x1 - x0, z1 - z0), w, s }));
-function crack(x, z, quick) { let best = 9, side = 0; for (const j of JOINTS) { const t = ((x - j.x0) * j.dx + (z - j.z0) * j.dz) / (j.l * j.l), raw = ((x - j.x0) * j.dz - (z - j.z0) * j.dx) / j.l; if (quick && Math.abs(raw) > .3) continue; const o = raw + j.w * n1(t * 9 + j.s * 11, j.s * 5) + .02 * n2(t * 40, j.s * 9), d = Math.abs(o) + (t < 0 || t > 1 ? .3 : 0) + .012 * smooth(.2, .8, n3(t * 6 + 7, j.s * 3)); if (d < best) { best = d; side = Math.sign(o) * j.s; } } return [best, side]; }
-const flat = (x, z) => smooth(.15, .55, Math.max(Math.abs(x - MAT.x) / .9, Math.abs(z - MAT.z) / .55) - .55);      // level under the mat
-function height(x, z) { const [d, s] = crack(x, z), k = flat(x, z), feet = smooth(.12, .5, Math.hypot(x, z)); return (.030 * fbm(x * 1.6 + 5, z * 1.6) + .010 * n3(x * 7, z * 7)) * k * feet + .008 * (Math.sin(s * 2.4)) * k * feet - .034 * Math.exp(-((d / .011) ** 2)) * (.25 + .75 * k); }
-
-function rockTextures() {
-  const N = 1024, col = new Uint8Array(N * N * 4), r = mulberry(41), lich = [];
-  for (let i = 0; i < 150; i++) { const a = r() * 6.28, q = Math.sqrt(r()), big = r() ** 3; lich.push({ x: CX + Math.cos(a) * q * 2, z: CZ + Math.sin(a) * q * 1.6, r: .012 + big * .085, k: r(), p: r() * 60 }); }
-  const cell = .25, near = new Map(); lich.forEach(l => { for (let i = Math.floor((l.x - l.r * 1.4) / cell); i <= (l.x + l.r * 1.4) / cell; i++) for (let j = Math.floor((l.z - l.r * 1.4) / cell); j <= (l.z + l.r * 1.4) / cell; j++) { const k = i * 97 + j; (near.get(k) || near.set(k, []).get(k)).push(l); } });
-  const mix = (p, q, t) => { for (let i = 0; i < 3; i++) p[i] += (q[i] - p[i]) * t; };
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const x = CX + (i / N - .5) * SPAN, z = CZ - (j / N - .5) * SPAN, a = fbm(x * 2.2, z * 2.2), b = n2(x * 13, z * 13), c = n3(x * 47, z * 47), e = n1(x * 110, z * 110), [d] = crack(x, z, true);
-    // schist: grey-green, banded, rusty where water sits
-    const band = Math.sin((x * .5 + z * 1.9) * 26 + a * 3 + b * 1.2), p = [98 + a * 13 + b * 9 + band * 6, 98 + a * 12 + b * 9 + band * 6, 91 + a * 9 + b * 8 + band * 5]; let rough = .74 + .08 * b;
-    mix(p, [122, 94, 64], .38 * smooth(.25, 1, n1(x * 1.7 + 20, z * 1.7 + 8) + .3 * b)); mix(p, [172, 170, 158], .55 * smooth(.80, .95, Math.abs(Math.sin((x * 1.4 - z * .55) * 2.3 + a * .9 + b * .10))** 24));   // quartz veins
-    const sp = 1 + c * .14 + e * .13; for (let k = 0; k < 3; k++) p[k] *= sp;
-    // wet hollows: darker and shiny
-    const wet = smooth(-.05, .55, -fbm(x * 1.6 + 5, z * 1.6) * .8 + .25 * b - .1 + .5 * smooth(.95, .5, Math.hypot((x - MAT.x) / .95, (z - MAT.z) / .6))); for (let k = 0; k < 3; k++) p[k] *= 1 - .42 * wet; rough = lerp(rough, .20 + .1 * c * .5, wet);
-    for (const l of near.get(Math.floor(x / cell) * 97 + Math.floor(z / cell)) || []) { const dx = x - l.x, dz = z - l.z, an = Math.atan2(dz, dx), q = Math.hypot(dx, dz) / (l.r * (1 + .22 * n1(an * 2.2 + l.p, 3) + .16 * n2(an * 6 + l.p, 5))); if (q < 1.05) { const on = smooth(1.03, .93, q) * (.55 + .45 * smooth(-.5, .2, c + b * .6)) * (l.r > .05 ? lerp(.45, 1, smooth(.3, .75, q)) : 1), tone = l.k < .36 ? [176, 128, 42] : l.k < .5 ? [186, 156, 74] : l.k < .86 ? [150, 158, 142] : [52, 54, 50], w = 1 + .16 * e + .1 * c; mix(p, [tone[0] * w, tone[1] * w, tone[2] * w], on * (l.k < .5 ? .85 : .62)); rough = lerp(rough, .92, on); } }
-    if (d < .2) { const cr = Math.exp(-((d / .010) ** 2)), edge = Math.exp(-((d / .045) ** 2)); for (let k = 0; k < 3; k++) p[k] *= 1 - .80 * cr - .14 * edge; mix(p, [52, 60, 30], .4 * edge * smooth(-.1, .5, b + a * .4)); }
-    const q = (j * N + i) * 4; col[q] = clamp(p[0], 0, 255); col[q + 1] = clamp(p[1], 0, 255); col[q + 2] = clamp(p[2], 0, 255); col[q + 3] = clamp(rough) * 255;
-  }
-  // close grain, repeating every 60 cm: height in alpha, for the shader to darken pits with
-  const M = 512, h = new Float32Array(M * M), g = (x, y, f) => noise0[f](x * f * 8 / M, y * f * 8 / M), noise0 = {}; for (const f of [1, 2, 4, 8, 16]) noise0[f] = noise(70 + f, f * 8); const noise32 = noise(107, 256);
-  for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) { const a = g(x, y, 4), b = g(x, y, 8), c = g(x, y, 16), e = noise32(x * .5, y * .5), chip = Math.abs(g(x, y, 2) + .35 * b);
-    h[y * M + x] = g(x, y, 1) * 1.6 + g(x, y, 2) * 1.3 + a * 1.2 + b * .9 + c * .62 + e * .5 + (Math.floor((g(x, y, 2) + .5 * a) * 3.2 + .12 * c) * .38) - .9 * smooth(.09, 0, chip) * smooth(-.2, .5, g(x, y, 1)) - 1.4 * smooth(.42, .8, c * .7 + e * .5); }
-  const fine = normalTexture(h, M, M, .85, { wrap: true }), D = fine.image.data; for (let i = 0; i < h.length; i++) D[i * 4 + 3] = clamp(.62 + h[i] * .085) * 255; fine.anisotropy = 8;
-  return { map: dataTexture(col, N, N, { srgb: true }), fine };
-}
-function buildRock() {
-  const A = 120, TOP = 34, SIDE = 20, pos = [], uv = [], idx = [], shade = [], r = V();
-  const edge = a => [CX + Math.cos(a) * RX * rim(a), CZ + Math.sin(a) * RZ * rim(a)];
-  for (let k = 0; k <= TOP + SIDE; k++) for (let i = 0; i <= A; i++) {
-    const a = i / A * Math.PI * 2, [ex, ez] = edge(a);
-    if (k <= TOP) { const t = (k / TOP) ** .85, x = lerp(CX, ex, t), z = lerp(CZ, ez, t); r.set(x, height(x, z) * (1 - .5 * smooth(.9, 1, t)) - .05 * smooth(.93, 1, t) ** 2, z); uv.push((x - CX) / SPAN + .5, .5 - (z - CZ) / SPAN); shade.push(1); }
-    else { const d = (k - TOP) / SIDE, y = -.05 - d ** 1.15 * DROP, cx = Math.cos(a), cz = Math.sin(a), step = Math.floor((-y + .15 * n1(a * 3, 4)) / .36), ledgey = .10 * (n2(a * 5 + step * 7.3, step * 3.1)) + .07 * n1(a * 9 + 3, y * 4) + .035 * n3(a * 26, y * 11), out = .05 * smooth(0, .06, d) + ledgey * smooth(0, .12, d) + .30 * d ** 1.4;
-      r.set(ex + cx * out, y, ez + cz * out * .8); const o = -y * .8; uv.push((ex + cx * o - CX) / SPAN + .5, .5 - (ez + cz * o - CZ) / SPAN); shade.push(lerp(.9, .62, smooth(0, .25, d))); }
-    pos.push(r.x, r.y, r.z); if (k < TOP + SIDE && i < A) { const p = k * (A + 1) + i, q = p + A + 1; idx.push(p, q + 1, q, p, p + 1, q + 1); }
-  }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('aShade', new THREE.Float32BufferAttribute(shade, 1)); g.setIndex(idx); g.computeVertexNormals();
-  const n = g.attributes.normal; for (let k = 0; k <= TOP + SIDE; k++) { const p = k * (A + 1), q = p + A; r.set(n.getX(p) + n.getX(q), n.getY(p) + n.getY(q), n.getZ(p) + n.getZ(q)).normalize(); if (!k) r.set(0, 1, 0); n.setXYZ(p, r.x, r.y, r.z); n.setXYZ(q, r.x, r.y, r.z); } for (let i = 0; i <= A; i++) n.setXYZ(i, 0, 1, 0);
-  const { map, fine } = rockTextures(); fine.repeat.set(SPAN / .6, SPAN / .6); fine.wrapS = fine.wrapT = THREE.RepeatWrapping;
-  const mat = extend(murk(new THREE.MeshStandardMaterial({ map, normalMap: fine, normalScale: new THREE.Vector2(1, 1), roughness: 1, metalness: 0 })), 'rock', s => {
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aShade; varying float vShade;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvShade = aShade;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vShade; float rockRough;').replace('#include <map_fragment>', `
-      vec4 big = texture2D(map, vMapUv); float pit = texture2D(normalMap, vNormalMapUv).a, pit2 = texture2D(normalMap, vNormalMapUv * .23 + .37).a;
-      diffuseColor.rgb *= big.rgb * mix(.45, 1.30, pit) * mix(.72, 1.22, pit2) * vShade; rockRough = big.a + (pit - .6) * .25;
-      // the tide's mark: black and wet, then green, barnacles at the line
-      float y = vMurkPos.y + (pit2 - .6) * .35, tide = smoothstep(.62, .22, y), slime = smoothstep(.30, .02, y);
-      diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.42, .43, .40), tide); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.045, .055, .018) * (.5 + pit), slime * .7);
-      float speck = texture2D(normalMap, vNormalMapUv * 3.7).a, shell = smoothstep(.66, .76, speck) * smoothstep(.5, .7, pit2) * smoothstep(.05, .18, y) * smoothstep(.55, .38, y); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.42, .41, .36), shell * .7); rockRough = mix(rockRough, .24 + .25 * pit, tide);`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(rockRough, .1, 1.);')
-      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(mix(nonPerturbedNormal, normal, mix(.45, 1., smoothstep(.2, .6, rockRough))));');
-  });
-  return new THREE.Mesh(g, mat);
-}
-// bladder wrack hanging off the sides at the water's edge
-function buildWeed() {
-  const r = mulberry(88), p = new Parts(), one = new THREE.Color();
-  for (let i = 0; i < 190; i++) {
-    const a = r() * Math.PI * 2, k = rim(a), bx = CX + Math.cos(a) * RX * k, bz = CZ + Math.sin(a) * RZ * k, top = -.60 - r() * .55, n = 5 + Math.floor(r() * 4), tone = [0x2e2f12, 0x3b3414, 0x262b10, 0x463818][Math.floor(r() * 4)];
-    for (let j = 0; j < n; j++) { const l = .22 + r() * .38, w = .008 + r() * .010, sx = (r() - .5) * .22, turn = a + (r() - .5) * 1.4, o = .13 + r() * .06, c = Math.cos(a), s = Math.sin(a), tx = -Math.sin(turn), tz = Math.cos(turn);
-      p.add(sheet(1, 5, (u, v) => { const wd = w * (1 - .55 * v) * (1 + .35 * Math.sin(v * 19 + i)), out = o + .10 * Math.sin(v * 2.4) + .05 * v; return [bx + c * out + -s * (sx + v * .06 * Math.sin(i + j)) + tx * (u - .5) * 2 * wd, top - l * v * (1 - .25 * v) + .003 * Math.cos((u - .5) * 6), bz + s * out + c * (sx + v * .06 * Math.sin(i + j)) + tz * (u - .5) * 2 * wd]; }), { color: one.set(tone).clone(), rough: .28 });
-      if (j % 2) for (const f of [.45, .72]) p.add(new THREE.OctahedronGeometry(.0085 + r() * .003), { color: one.set(0x4d4a1c).clone(), rough: .25 }, [bx + c * (o + .10 * Math.sin(f * 2.4) + .05 * f) - s * sx + tx * w * .4, top - l * f * (1 - .25 * f), bz + s * (o + .10 * Math.sin(f * 2.4) + .05 * f) + c * sx + tz * w * .4]); }
-  }
-  const m = new THREE.Mesh(p.build(), partsMaterial({ side: THREE.DoubleSide }, { glow: .12 })); return m;
-}
 function buildMat() {
   const { w, d, h } = MAT, W = 2048, H = Math.round(W * d / w), px = W / w, X = m => (m + w / 2) * px, Y = m => (m + d / 2) * px, g0 = RULE.nose, y0 = RULE.z;
   const map = canvasTexture(W, H, (c) => {
@@ -140,11 +70,11 @@ function shadowPatch(list) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); const m = new THREE.Mesh(g, mat); m.renderOrder = -2; return m;
 }
 export function createLedge() {
-  const group = new THREE.Group(), rock = buildRock(), weed = buildWeed(), mat = buildMat(), props = new THREE.Mesh(buildProps(), partsMaterial()), net = buildNetting();
-  for (const m of [rock, mat, props, net]) { m.castShadow = m !== rock; m.receiveShadow = true; }
+  const group = new THREE.Group(), rock = buildRock(), weed = createWeed(), life = createShoreLife(), mat = buildMat(), props = new THREE.Mesh(buildProps(), partsMaterial()), net = buildNetting();
+  for (const m of [rock, mat, props, net, life]) { m.castShadow = m !== rock; m.receiveShadow = true; }
   const under = shadowPatch([[MAT.x, MAT.z, MAT.w * 1.12, MAT.d * 1.28, MAT.yaw], [.98, -1.22, .74, .52, -.42], [.63, -1.17, .16, .16, 0], [-.02, -1.12, .36, .27, .22], [-1.42, -.16, .74, .60, 1.12], [-1.11, -.81, .95, .075, 1.12]]);
   const contact = shadowPatch([[0, 0, 1, .34, 0, 0, true]]); contact.visible = false; contact.material.opacity = .8;
-  group.add(rock, weed, mat, props, net, under, contact);
+  group.add(rock, weed, life, mat, props, net, under, contact);
   const matPos = V(MAT.x, MAT.h, MAT.z), matYaw = MAT.yaw, turn = new THREE.Quaternion(), flatOut = new THREE.Matrix4();
   return { group, matPos, matYaw,
     // puts a bass (from createBass) on its side on the mat, its nose to the rule's 0, back away from you. Adds it to the ledge

@@ -1,38 +1,43 @@
-// The woods on both banks: oak, ash and Scots pine, grown by rule from a trunk, limbs and sprays of leaves drawn on canvas.
+// The woods on both banks in winter: bare oak, ash, beech and birch, a few brown leaves held on, and Scots pine, all rimed and
+// with snow on their upper sides. Grown by rule from a trunk, limbs and sprays of twigs or needles drawn on canvas.
 // Close trees are full; those over the water are made of fewer, larger sprays.
 import * as THREE from '../lib/three.module.min.js';
 import { Shape, dress, fbm } from './air.js';
 import { ISLAND, SPOTS, bankZ, clamp, farZ, islandDist, mulberry } from './strait.js';
 import { land } from './terrain.js';
+import { frosted } from './frost.js';
 
-const S = 1024, TINT = [[1, 1, 1], [1.12, 1.06, .9], [.92, 1.02, 1.12], [.8, .92, 1.1], [1.05, 1.02, .85], [.78, .90, .82], [1.15, 1.18, 1.05]];     // oak, oak, ash, pine, bush, beech, birch
+const S = 1024, TINT = [[.92, .93, .88], [1.0, .95, .84], [.90, .95, .98], [.8, .92, 1.1], [.95, .90, .76], [1.06, .95, .80], [.98, .90, .92]];     // oak, oak, ash, pine, bush, beech, birch
 function atlas(renderer) {
   const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d', { willReadFrequently: true }), r = mulberry(11), R = (a, b) => a + (b - a) * r();
   const leaf = (x, y, a, l, w, col, lobes) => { g.save(); g.translate(x, y); g.rotate(a); g.scale(1, R(.45, 1)); g.fillStyle = col; g.beginPath(); g.moveTo(0, 0);
     if (lobes) { for (let k = 1; k <= 7; k++) g.lineTo(l * k / 7, w * Math.sin(k / 7 * 2.9) * (k % 2 ? 1 : .68)); for (let k = 6; k >= 0; k--) g.lineTo(l * k / 7, -w * Math.sin(k / 7 * 2.9) * (k % 2 ? 1 : .68)); }
     else { g.quadraticCurveTo(l * .5, w * 1.7, l, 0); g.quadraticCurveTo(l * .5, -w * 1.7, 0, 0); }
-    g.fill(); g.strokeStyle = 'rgba(190,200,120,.28)'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, 0); g.lineTo(l * .9, 0); g.stroke(); g.restore(); };
-  const green = (k, warm) => { const v = k * R(.95, 1.4); return `rgb(${(58 + warm * 20) * v | 0},${86 * v | 0},${(38 - warm * 8) * v | 0})`; };
+    g.fill(); g.strokeStyle = 'rgba(190,160,110,.28)'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, 0); g.lineTo(l * .9, 0); g.stroke(); g.restore(); };
   // a spray: twigs fanning from the middle, leaves in three layers, the back ones dark
   const spray = (ox, oy, draw) => { g.save(); g.beginPath(); g.rect(ox, oy, 512, 512); g.clip(); g.translate(ox + 256, oy + 256); draw(); g.restore(); };
   const twigs = (n, len, put) => { const out = []; for (let i = 0; i < n; i++) { let a = i / n * 6.283 + R(-.4, .4), x = R(-30, 30), y = R(-30, 30); const L = len * R(.55, 1); g.strokeStyle = `rgba(62,52,40,1)`; g.lineWidth = 3.4; g.beginPath(); g.moveTo(x, y);
     for (let k = 0; k < 9; k++) { a += R(-.32, .32); x += Math.cos(a) * L / 9; y += Math.sin(a) * L / 9; g.lineTo(x, y); out.push([x, y, a, k / 9]); } g.stroke(); } for (let layer = 0; layer < 3; layer++) for (const t of out) put(t, layer); };
-  spray(0, 0, () => twigs(13, 225, ([x, y, a, k], l) => { for (let i = 0; i < 4; i++) leaf(x + R(-13, 13), y + R(-13, 13), a + R(-1.3, 1.3), R(22, 34), R(8, 11), green([.52, .8, 1.08][l], R(0, .7)), true); }));
-  spray(512, 0, () => twigs(12, 222, ([x, y, a], l) => { if (r() < .45) return; const b = a + R(-1.1, 1.1), L = R(46, 66); for (let i = 1; i <= 5; i++) for (const s of [-1, 1]) leaf(x + Math.cos(b) * L * i / 5, y + Math.sin(b) * L * i / 5, b + s * R(.7, 1.1), R(17, 24), 4.6, green([.55, .85, 1.12][l], R(.1, .8)), false); }));
+  // a bare spray: one bough forking again and again from the middle of its lower edge into fine twigs. held: how many brown leaves still hang on
+  const bare = (tone, held) => { const ends = [], fork = (x, y, a, L, w, n) => { const v = R(.8, 1.2) * (1.25 - w * .06); g.strokeStyle = `rgb(${tone[0] * v | 0},${tone[1] * v | 0},${tone[2] * v | 0})`; g.lineWidth = Math.max(w, 1.25); g.beginPath(); g.moveTo(x, y); const kids = [];
+      for (let k = 0; k < 5; k++) { a += R(-.16, .16); x += Math.cos(a) * L / 5; y += Math.sin(a) * L / 5; g.lineTo(x, y); if (k) kids.push([x, y, a]); } g.stroke(); if (n > 0) for (const [i, q] of kids.entries()) if (r() < .60) fork(q[0], q[1], q[2] + (i % 2 ? 1 : -1) * R(.35, .85), L * R(.5, .74), w * .6, n - 1); if (n > 0) fork(x, y, a, L * .7, w * .7, n - 1); else ends.push([x, y, a]); };
+    for (let i = -2; i < 3; i++) fork(R(-24, 24), -246, Math.PI / 2 + i * .34 + R(-.1, .1), R(120, 158), 5, 3);
+    for (const [x, y, a] of ends) if (r() < held) { const v = R(.7, 1.25); leaf(x, y, a + R(-1, 1), R(13, 22), R(5, 7), `rgb(${122 * v | 0},${80 * v | 0},${46 * v | 0})`, true); } };
+  spray(0, 0, () => bare([84, 77, 64], .16)); spray(512, 0, () => bare([88, 81, 73], 0));
   spray(0, 512, () => twigs(15, 205, ([x, y, a, k], l) => { if (k < .2) return; for (let i = 0; i < 26; i++) { const b = a + R(-1.25, 1.25), L = R(20, 36), v = [.45, .72, 1][l] * R(.75, 1.2); g.strokeStyle = `rgb(${62 * v | 0},${80 * v | 0},${58 * v | 0})`; g.lineWidth = 1.7; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(b) * L, y + Math.sin(b) * L); g.stroke(); } }));
   for (let y = 0; y < 512; y += 2) for (let x = 0; x < 512; x += 4) { const pine = x >= 256, q = x % 256, n = fbm(q * .055, y * .011, pine ? 5 : 1, 4), f = Math.abs(2 * fbm(q * .09, y * .016, 9, 3) - 1), v = (.45 + .9 * n) * (.45 + .75 * Math.min(1, f * 4));
     g.fillStyle = pine ? `rgb(${128 * v | 0},${86 * v | 0},${60 * v | 0})` : `rgb(${92 * v | 0},${86 * v | 0},${74 * v | 0})`; g.fillRect(512 + x, 512 + y, 4, 2); }
   // clear pixels take the leaves' colour, so that the edges do not go dark far off
   const d = g.getImageData(0, 0, S, S).data, px = new Uint8Array(d.buffer.slice(0));
-  for (let i = 0; i < px.length; i += 4) if (px[i + 3] < 30) { const y = (i / 4 / S | 0) >= 512; px[i] = y ? 44 : 62; px[i + 1] = y ? 58 : 74; px[i + 2] = y ? 42 : 36; }
+  for (let i = 0; i < px.length; i += 4) if (px[i + 3] < 30) { const y = (i / 4 / S | 0) >= 512; px[i] = y ? 44 : 82; px[i + 1] = y ? 58 : 75; px[i + 2] = y ? 42 : 64; }
   const t = new THREE.DataTexture(px, S, S); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true; return t;
 }
-const CELL = { bush: [.004, .004, .496, .496], beech: [.504, .004, .996, .496], birch: [.504, .004, .996, .496], oak: [.004, .004, .496, .496], ash: [.504, .004, .996, .496], pine: [.004, .504, .496, .996] }, BARK = [.505, .505, .745, .995], PINEBARK = [.755, .505, .995, .995];
+const CELL = { bush: [.004, .004, .496, .496], beech: [.004, .004, .496, .496], birch: [.504, .004, .996, .496], oak: [.004, .004, .496, .496], ash: [.504, .004, .996, .496], pine: [.004, .504, .496, .996] }, BARK = [.505, .505, .745, .995], PINEBARK = [.755, .505, .995, .995];
 
 // one tree. full 0..1: how much there is of it
 function grow(kind, full, seed) {
   const bush = kind === 'bush', r = mulberry(seed), R = (a, b) => a + (b - a) * r(), s = new Shape(), pine = kind === 'pine', birch = kind === 'birch', H = { bush: 4, pine: 15, ash: 14, oak: 11.5, beech: 15, birch: 12.5 }[kind] * (1 + .12 * Math.sin(seed)), lobes = [];
-  const bark = p => { const k = (full < .5 ? .5 : 1) * (.55 + .45 * clamp(p[1] / H * 1.4)); return pine && p[1] > H * .45 ? [1.25 * k, .95 * k, .8 * k] : [k, k, k]; }, sides = full > .6 ? 7 : full > .3 ? 4 : 3, uv = pine ? PINEBARK : BARK;
+  const bark = p => { const k = (full < .5 ? .5 : 1) * (.55 + .45 * clamp(p[1] / H * 1.4)); return pine && p[1] > H * .45 ? [1.14 * k, .95 * k, .84 * k] : [k, k, k]; }, sides = full > .6 ? 7 : full > .3 ? 4 : 3, uv = pine ? PINEBARK : BARK;
   if (bush) for (let i = 0; i < 9; i++) { const a = i * 2.4, d = .55 * Math.sqrt(i); lobes.push([Math.cos(a) * d, 1.1 + 1.7 * r() * (1 - i / 14), Math.sin(a) * d, R(.9, 1.4), R(.8, 1.2)]); }
   const lx = R(-.6, .6), lz = R(-.6, .6), top = H * { pine: .86, ash: .72, birch: .86, beech: .6 }[kind] || H * .5, tr = birch ? .14 : pine ? .24 : kind === 'ash' ? .26 : .36, at = k => [lx * k + .18 * Math.sin(k * 5 + seed), top * k, lz * k + .16 * Math.sin(k * 4)];
   if (!bush) s.tube([[0, -.6, 0, tr * 1.7], [0, .15, 0, tr * 1.25], ...[.16, .4, .7, 1].map(k => [...at(k), tr * (1.02 - .72 * k)])], sides, bark, uv);
@@ -46,16 +51,18 @@ function grow(kind, full, seed) {
   }
   if (!pine && !bush) { const t = at(1); lobes.push([t[0], H - 1.6, t[2], 1.9, 1.5]); if (kind === 'oak') lobes.push([t[0] + 1, H - 2.8, t[2] - .8, 2.2, 1.6]); }
   let cx = 0, cy = 0, cz = 0; for (const l of lobes) { cx += l[0]; cy += l[1]; cz += l[2]; } cx /= lobes.length; cy /= lobes.length; cz /= lobes.length;
-  const cards = Math.round((bush ? 90 : pine ? 150 : 215) * full), size = (pine ? .92 : 1.15) / Math.pow(full, .42), c = CELL[kind], reach = Math.max(...lobes.map(l => Math.hypot(l[0] - cx, l[1] - cy, l[2] - cz) + l[3] * .8));
-  const X = new THREE.Vector3(), Y = new THREE.Vector3(), N = new THREE.Vector3(), Q = new THREE.Vector3();
+  const cards = Math.round((bush ? 90 : pine ? 150 : full < .5 ? 350 : 230) * full), size = (pine ? .92 : full < .5 ? .92 : 1.1) / Math.pow(full, .42), c = CELL[kind], reach = Math.max(...lobes.map(l => Math.hypot(l[0] - cx, l[1] - cy, l[2] - cz) + l[3] * .8));
+  const X = new THREE.Vector3(), Y = new THREE.Vector3(), N = new THREE.Vector3(), Q = new THREE.Vector3(), Z = new THREE.Vector3();
   for (let i = 0; i < cards; i++) {
     const l = lobes[i % lobes.length]; let dx, dy, dz, d; do { dx = R(-1, 1); dy = R(-1, 1); dz = R(-1, 1); d = Math.hypot(dx, dy, dz); } while (d > 1 || d < .35 || (dy < -.45 && r() < .7));
     const px = l[0] + dx * l[3], py = l[1] + dy * l[4], pz = l[2] + dz * l[3];
     N.set(dx * .9 + R(-.6, .6), dy * .8 + R(-.2, .9), dz * .9 + R(-.6, .6)).normalize(); if (pine) N.y += .8, N.normalize();
-    X.set(R(-1, 1), R(-1, 1) * .5, R(-1, 1)).cross(N).normalize(); Y.crossVectors(N, X); const h = size * R(.72, 1.25);
-    const deep = Math.hypot(px - cx, py - cy, pz - cz) / reach, base = clamp(.10 + .72 * deep * deep + .24 * dy + .34 * (py - cy) / (H * .3), .10, 1.35) * R(.85, 1.12), warm = R(-.07, .09);
-    const quad = s.count; for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const qx = px + X.x * u * h + Y.x * v * h, qy = py + X.y * u * h + Y.y * v * h, qz = pz + X.z * u * h + Y.z * v * h;
-      Q.set((qx - l[0]) / l[3] * .55 + (qx - cx) / reach * .8, (qy - l[1]) / l[4] * .55 + (qy - cy) / reach * .8 + .25, (qz - l[2]) / l[3] * .55 + (qz - cz) / reach * .8).normalize();
+    if (pine) { X.set(R(-1, 1), R(-1, 1) * .5, R(-1, 1)).cross(N).normalize(); Y.crossVectors(N, X); }
+    else { Y.set((px - cx) / reach + dx * .6 + R(-.4, .4), .55 + (py - cy) / reach + dy * .4 + R(-.2, .3), (pz - cz) / reach + dz * .6 + R(-.4, .4)).normalize(); X.set(R(-1, 1), R(-.3, .3), R(-1, 1)).cross(Y).normalize(); }      // twigs grow outwards and up
+    const h = size * R(.72, 1.25);
+    const deep = Math.hypot(px - cx, py - cy, pz - cz) / reach, base = pine ? clamp(.10 + .72 * deep * deep + .24 * dy + .34 * (py - cy) / (H * .3), .10, 1.35) * R(.85, 1.12) : (.28 + .28 * deep + .32 * clamp(py / H)) * R(.8, 1.15), warm = R(-.07, .09);
+    const quad = s.count; for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const h2 = pine ? h : h * 1.18, u2 = pine ? u : u * .68, qx = px + X.x * u2 * h + Y.x * v * h2, qy = py + X.y * u2 * h + Y.y * v * h2, qz = pz + X.z * u2 * h + Y.z * v * h2;
+      Q.set((qx - l[0]) / l[3] * .55 + (qx - cx) / reach * .8, (qy - l[1]) / l[4] * .55 + (qy - cy) / reach * .8 + .25, (qz - l[2]) / l[3] * .55 + (qz - cz) / reach * .8).normalize(); if (!pine) Q.multiplyScalar(.45).add(Z.set(0, .62, 0)).normalize();      // twigs catch light from all round
       s.v(qx, qy, qz, Q.x, Q.y, Q.z, u < 0 ? c[0] : c[2], v < 0 ? c[1] : c[3], [base * (1 + warm), base, base * (1 - warm)]); }
     s.i.push(quad, quad + 1, quad + 2, quad, quad + 2, quad + 3);
   }
@@ -63,9 +70,9 @@ function grow(kind, full, seed) {
 }
 
 export function createTrees(renderer, scene) {
-  const map = atlas(renderer), mat = dress(new THREE.MeshLambertMaterial({ map, vertexColors: true, side: THREE.DoubleSide, alphaTest: .42, alphaToCoverage: true }), { glow: .55, sway: .006, soft: true,
+  const map = atlas(renderer), mat = frosted(dress(new THREE.MeshLambertMaterial({ map, vertexColors: true, side: THREE.DoubleSide, alphaTest: .42, alphaToCoverage: true }), { glow: .28, sway: .005, soft: true,
     alpha: `if (vMapUv.x < .5 || vMapUv.y < .5) { vec2 mx = dFdx(vMapUv) * ${S}., my = dFdy(vMapUv) * ${S}.; float mip = max(0., .5 * log2(max(dot(mx, mx), dot(my, my)) + 1e-6));
-      vec3 fn = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))); diffuseColor.a *= (1. + mip * .30) * smoothstep(.04, .34, abs(dot(fn, normalize(vViewPosition)))); }` });
+      vec3 fn = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))); diffuseColor.a *= (1. + mip * (vMapUv.y < .5 ? .26 : .30)) * smoothstep(.04, .34, abs(dot(fn, normalize(vViewPosition)))); }` }), { snow: .82, frost: .075, edge: .52, scale: 1.6, by: 'vMapUv.y < .5 ? .15 : vMapUv.x < .5 ? 1. : .5' });
   const kinds = ['oak', 'oak', 'ash', 'pine', 'bush', 'beech', 'birch'], full = [.85, .27, .1], protos = full.map((f, l) => kinds.map((k, i) => grow(k, f, 31 + i * 7 + l * 0)));
   const r = mulberry(5), lots = new Map(), M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), E = new THREE.Euler(), Z = new THREE.Vector3(), col = new THREE.Color(), blobs = [];
   const add = (lot, lod, kind, x, z, size, layer = 0, sink = .1) => { const id = [lot, lod, kind, layer].join(); if (!lots.has(id)) lots.set(id, { lod, kind, layer, list: [] });

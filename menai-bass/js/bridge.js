@@ -2,12 +2,13 @@
 // Also what stands far off to the west: the Britannia Bridge, and the islet of Gored Goch with its white cottage.
 import * as THREE from '../lib/three.module.min.js';
 import { Shape, dress, fbm, noise } from './air.js';
+import { frosted } from './frost.js';
 import { BRIDGE as B, clamp } from './strait.js';
 import { detailTexture, shoreMaterial } from './terrain.js';
 
 // coursed stone, laid out by where it is in the world. row, block: metres
-export function stoneMaterial(renderer, { row = .43, block = .98, rubble = 0, sea = 1 } = {}) {
-  return dress(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92 }), { uniforms: { tDet: { value: detailTexture(renderer) } },
+export function stoneMaterial(renderer, { row = .43, block = .98, rubble = 0, sea = 1, lying } = {}) {
+  return frosted(dress(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92 }), { uniforms: { tDet: { value: detailTexture(renderer) } },
     fragHead: 'uniform sampler2D tDet; float hh(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }',
     surf: `vec3 P = vMurkPos; bool side = abs(wn.x) > abs(wn.z); vec2 q = abs(wn.y) > .8 ? P.xz : vec2(side ? P.z : P.x, P.y); vec4 a = texture2D(tDet, q * .061), b = texture2D(tDet, q * .37), c = texture2D(tDet, q * 1.7);
       q += (b.rg - .5) * ${(.05 + rubble * .28).toFixed(3)}; float ry = q.y / ${row.toFixed(3)}, r0 = floor(ry), bx = q.x / ${block.toFixed(3)} * (.8 + .4 * hh(vec2(r0, 3.))) + hh(vec2(r0, 7.)) * 5.; vec2 f = vec2(fract(bx), fract(ry)), id = vec2(floor(bx), r0);
@@ -17,7 +18,7 @@ export function stoneMaterial(renderer, { row = .43, block = .98, rubble = 0, se
       col = mix(col, vec3(.10, .115, .055), smoothstep(.56, .74, a.r * .6 + b.r * .4) * .35); float rg = .92;
       ${sea ? `float h = P.y + (a.r - .5) * .9; float wet = 1. - smoothstep(.3, .9, h), wd = 1. - smoothstep(.05, .5, h + (b.g - .5) * .4); col = mix(col * mix(1., .38, wet), mix(vec3(.018, .016, .006), vec3(.075, .058, .018), c.g), wd); rg = mix(rg, .35, wet);
       float ba = smoothstep(.4, .9, h) * (1. - smoothstep(1., 1.6, h)) * c.b; col = mix(col, vec3(.33, .31, .27), ba * .6);` : ''}
-      diffuseColor.rgb = col * diffuseColor.rgb;`, rough: 'roughnessFactor = clamp(rg + (c.a - .5) * .2, .1, 1.);' });
+      diffuseColor.rgb = col * diffuseColor.rgb;`, rough: 'roughnessFactor = clamp(rg + (c.a - .5) * .2, .1, 1.);' }), lying || { snow: .95, frost: .13, edge: .42 });
 }
 
 // a wall pierced by round-headed openings. put(u, y, w) places a point; w0, w1: its two faces
@@ -53,7 +54,7 @@ function menai(renderer, scene) {
   const from = B.near - 54, to = B.far + 54; for (const x of [-3.05, -2.6, 2.6, 3.05]) for (const o of [0, .62]) for (let z = from; z < to; z += 3) beam(X + x, z, z + 3, z => chain(z) - o, .06, .13, iron);
   for (let z = B.near + 1.5; z < B.far; z += 1.5) for (const x of [-2.82, 2.82]) { const a = deck(z), b = chain(z); if (b - a > .5) m.box(X + x - .045, a, z - .045, X + x + .045, b, z + .045, iron); }
   for (let z = B.near; z <= B.far; z += 1.5) for (const x of [-W, W]) m.box(X + x - .03, deck(z), z - .03, X + x + .03, deck(z) + 1.35, z + .03, pale);
-  const metal = new THREE.Mesh(m.build(), dress(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .55, metalness: .1, side: THREE.DoubleSide }))); metal.castShadow = metal.receiveShadow = true; scene.add(metal);
+  const metal = new THREE.Mesh(m.build(), frosted(dress(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .55, metalness: .1, side: THREE.DoubleSide })), { snow: .95, frost: .12, edge: .42 })); metal.castShadow = metal.receiveShadow = true; scene.add(metal);
 }
 
 function distance(renderer, scene) {
@@ -68,7 +69,7 @@ function distance(renderer, scene) {
     for (const e of [-1, 1]) { s.quad([x + e * l, y + h, z + w * e], [x + e * l, y + h, z - w * e], [x + e * l, r - .05, z], [x + e * l, r - .05, z], white); s.box(x + e * (l - .4) - .35, r - .6, z - .3, x + e * (l - .4) + .35, r + .9, z + .3, white); }
     for (let i = -1; i <= 1; i++) for (const e of [-1, 1]) s.box(x + i * l * .55 - .35, y + .8, z + e * w - .04, x + i * l * .55 + .35, y + 1.8, z + e * w + .04, [.04, .045, .05]); };
   house(G.x, G.z, 4.6, 2.3, 2.9); house(G.x - 8, G.z + 1, 2.6, 1.9, 2.2); s.box(G.x + 7, .4, G.z - 1.2, G.x + 9.6, 5.4, G.z + 1.4, white, .92, .92);
-  const m = new THREE.Mesh(s.build(), dress(new THREE.MeshLambertMaterial({ vertexColors: true }))); m.frustumCulled = false; scene.add(m);
+  const m = new THREE.Mesh(s.build(), frosted(dress(new THREE.MeshLambertMaterial({ vertexColors: true })), { snow: .9 })); m.frustumCulled = false; scene.add(m);
   const g = new Shape(), N = 40, L = 9; for (let i = 0; i <= N; i++) for (let j = 0; j <= L; j++) { const a = i % N / N * 6.283, t = j / L, r = 17 * (.75 + .5 * noise(Math.cos(a) * 1.5 + 5, Math.sin(a) * 1.5 + 5)), x = Math.cos(a) * r * t, z = Math.sin(a) * r * .6 * t; g.v(G.x + x, 1.9 * (1 - t ** 4) * (.8 + .5 * fbm(x * .4, 0, z * .4, 3)) - t ** 6 * .6, G.z + z, 0, 1, 0); }
   for (let i = 0; i < N; i++) for (let j = 0; j < L; j++) { const p = i * (L + 1) + j; g.i.push(p, p + L + 1, p + 1, p + 1, p + L + 1, p + L + 2); } scene.add(new THREE.Mesh(g.build(true), shoreMaterial(renderer, { turf: true })));
 }

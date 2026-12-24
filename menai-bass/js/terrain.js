@@ -2,6 +2,9 @@
 // shoreMaterial() is the look of everything at the tide's edge: weed, wet rock, barnacles, lichen, then turf, by height.
 import * as THREE from '../lib/three.module.min.js';
 import { Shape, NOISE, bake, dress, fbm, noise } from './air.js';
+import { DIP, DOWN, ROCK, rockPictures } from './rock.js';
+import { winter } from './frost.js';
+import { HIGH, SNOW } from './lying.js';
 import { ISLAND, SPOTS, bankZ, clamp, farZ, ground, islandDist, shore, smooth } from './strait.js';
 
 // r: broad mottle, g: broken rock (height), b: barnacles and grit, a: fine grain
@@ -13,42 +16,46 @@ void main() { vec2 w = vec2(tfbm(v * 4., 4.), tfbm(v * 4. + 17., 4.)) - .5;
   float g = plate + crack * .28 + rid(v * 6. + w, 6.) * .26 + tfbm(v * 40., 40.) * .16;
   float barn = (1. - smoothstep(.12, .42, b.x)) * step(.42, b.z) * smoothstep(.40, .56, tfbm(v * 9. + 3., 9.));
   gl_FragColor = vec4(tfbm(v * 5. + w * 1.4, 5.), g, barn, tfbm(v * 72., 72.)); }`;
-// how steeply g (rg here) and the grain (ba) rise across it
-const SLOPE = `uniform sampler2D t; vec2 at(vec2 o) { return texture2D(t, v + o / 1024.).ga; }
-void main() { vec2 x = at(vec2(1., 0.)) - at(vec2(-1., 0.)), y = at(vec2(0., 1.)) - at(vec2(0., -1.)); gl_FragColor = vec4(x.x, y.x, x.y, y.y) * 512. / 60. * .5 + .5; }`;
-let detail = null, slope = null;
+let detail = null;
 export function detailTexture(renderer) {
   const o = { mips: true, aniso: Math.min(8, renderer.capabilities.getMaxAnisotropy()) };
-  detail ||= bake(renderer, 1024, 1024, DETAIL, {}, o).texture; slope ||= bake(renderer, 1024, 1024, SLOPE, { t: { value: detail } }, o).texture; return detail;
+  detail ||= bake(renderer, 1024, 1024, DETAIL, {}, o).texture; return detail;
 }
 
+// tri: for rock that stands up in the water or on the shore, which needs its pictures from three sides; the ground makes do with two
 export function shoreMaterial(renderer, { turf = false, tri = false } = {}) {
-  const T = tri ? `vec4 tx(vec3 p, vec3 w, float s) { return texture2D(tDet, p.zy * s) * w.x + texture2D(tDet, p.xz * s + .3) * w.y + texture2D(tDet, p.xy * s + .6) * w.z; }
-    vec3 rise(vec3 p, vec3 w, float s, vec2 k) { vec4 a = (texture2D(tSlope, p.zy * s) - .5) * w.x, b = (texture2D(tSlope, p.xz * s + .3) - .5) * w.y, c = (texture2D(tSlope, p.xy * s + .6) - .5) * w.z;
-      return s * 120. * (k.x * vec3(b.x + c.x, a.y + c.y, a.x + b.y) + k.y * vec3(b.z + c.z, a.w + c.w, a.z + b.w)); }`
-    : `vec4 tx(vec3 p, vec3 w, float s) { return texture2D(tDet, p.xz * s); }
-    vec3 rise(vec3 p, vec3 w, float s, vec2 k) { vec4 b = texture2D(tSlope, p.xz * s) - .5; return s * 120. * (k.x * vec3(b.x, 0., b.y) + k.y * vec3(b.z, 0., b.w)); }`;
+  const k = tri ? '' : '2';
   return dress(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 }), {
-    uniforms: { tDet: { value: detailTexture(renderer) }, tSlope: { value: slope } }, fragHead: `uniform sampler2D tDet, tSlope; ${T}`,
-    surf: `vec3 P = vMurkPos, tw = pow(abs(wn), vec3(4.)); tw /= tw.x + tw.y + tw.z; float far = distance(P, cameraPosition), nr = 1. - smoothstep(14., 60., far);
-      vec4 a = tx(P, tw, .057), b = tx(P, tw, .29), c = tx(P, tw, 1.31), e = tx(P, tw, .0113); vec3 tint = diffuseColor.rgb;
-      float h = P.y + (a.r - .5) * .8 + (b.r - .5) * .35, rg = .82; vec3 rb = rise(P, tw, .29, vec2(.078, .004)), rc = rise(P, tw, 1.31, vec2(.020, .004)), steep = rb + rc;
-      float face = smoothstep(.2, .85, b.g * .55 + c.g * .45);
-      vec3 col = mix(vec3(.044, .042, .038), vec3(.165, .155, .138), face) * (.72 + .55 * a.r) * mix(vec3(1.), vec3(1.10, .98, .84), smoothstep(.45, .7, e.r + a.a * .2));
-      col *= mix(.45, 1.1, smoothstep(.12, .5, b.g)) ;                                              // dark in the cracks
-      float li = smoothstep(.52, .66, a.r * .6 + c.r * .45) * smoothstep(.7, 1.3, h); col = mix(col, vec3(.33, .33, .28) * (.7 + .5 * c.g), li * .35);
-      float och = smoothstep(.60, .70, b.r) * smoothstep(.55, .9, h) * (1. - smoothstep(1.3, 2.1, h)); col = mix(col, vec3(.30, .19, .045), och * .5);
-      float bz = smoothstep(.12, .4, h) * (1. - smoothstep(.62, 1.0, h)); float barn = bz * smoothstep(.15, .6, mix(b.b, c.b, .7 * nr) + .22 * (1. - nr)); col = mix(col, vec3(.36, .335, .29) * (.65 + .5 * c.a), barn * .75); steep += rc * barn * .5;
-      float wet = 1. - smoothstep(.22, .62, h + (c.r - .5) * .2);
-      float wr = (1. - smoothstep(.05, .42, h - (b.g - .5) * .5)) * smoothstep(.34, .46, b.r * .6 + a.r * .4 + .06);         // wrack
-      vec3 wc = mix(vec3(.020, .016, .006), vec3(.105, .074, .022), smoothstep(.3, .85, c.g * .75 + c.a * .3)); col = mix(col * mix(1., .42, wet), wc, wr); steep += rc * wr * 1.2;
-      rg = mix(rg, .50, wet); rg = mix(rg, .48, wr * wet); rg = mix(rg, max(rg, .62), far / (far + 14.));
-      ${turf ? `float tf = smoothstep(.72, 1.12, h + (b.g - .5) * .3) * smoothstep(.62, .86, wn.y + b.r * .12);
-      vec3 gr = mix(vec3(.050, .066, .018), vec3(.088, .102, .030), smoothstep(.3, .7, a.r * .5 + c.a * .5)); gr = mix(gr, vec3(.112, .095, .045), smoothstep(.5, .72, e.r * .4 + b.r * .6) * .7); gr *= .62 + .75 * c.g * nr + .35 * (1. - nr);
-      col = mix(col, gr * tint, tf); rg = mix(rg, .95, tf); steep = mix(steep, rc * .3 + rb * .06, tf);
-      if (P.y < 0.) { float sand = smoothstep(.45, .6, a.r); col = mix(col, vec3(.13, .115, .08) * (.7 + .5 * c.a), sand * .6) * mix(1., .28, smoothstep(-.1, -1.6, P.y)); }` : 'col *= tint;'}
+    uniforms: { tDet: { value: detailTexture(renderer) }, ...rockPictures(renderer), uSnow: winter.uSnow }, fragHead: `uniform sampler2D tDet; ${ROCK} ${SNOW}`,
+    surf: `vec3 P = vMurkPos; float far = distance(P, cameraPosition), nr = 1. - smoothstep(16., 55., far);
+      vec4 a = texture2D(tDet, P.xz * .057 + P.y * .031), e = texture2D(tDet, P.xz * .0113), m = texture2D(tDet, P.xz * .23 + P.y * .17); vec3 tint = diffuseColor.rgb;
+      vec3 q = BED * P, nb = BED * wn, w = rockW(nb); q.y += (a.r - .5) * .9;
+      vec3 c = rockH${k}(q, w, .80), b = rockH2(q, w, ${turf ? '.23' : '.17'}), sc = rockN${k}(q, w, .80), sb = rockN2(q, w, ${turf ? '.23' : '.17'}), steep = sb * ${turf ? '.6' : '.55'} + sc * (.75 * nr + .15);
+      float h = P.y + (a.r - .5) * .55 + (b.x - .45) * .30, up = smoothstep(.1, .8, wn.y), cut = 1. - w.y, rg = .86;
+      // the stone itself: silver grey to grey green, the beds each a little different, rust where water seeps, white quartz
+      vec3 col = mix(vec3(.070, .074, .066), vec3(.200, .202, .182), smoothstep(.12, .72, c.x * .55 + b.x * .45)) * (.70 + .60 * a.r);
+      col *= mix(vec3(1.), vec3(1.16, .96, .74), smoothstep(.44, .68, e.r * .5 + m.r * .5) * .8); col *= .72 + .55 * c.y;
+      float vein = q.y * .62 + (m.r - .5) * .55 + (b.x - .45) * .10, vd = abs(fract(vein) - .5); col = mix(col, vec3(.46, .45, .42) * (.8 + .4 * c.y), (1. - smoothstep(.0, .030, vd - .018 * smoothstep(.45, .7, a.g + m.g * .4))) * smoothstep(.40, .60, m.r) * .75);
+      col *= mix(.55, 1.05, smoothstep(.10, .36, c.x)) * mix(.72, 1.05, smoothstep(.12, .40, b.x));                     // dark in the cracks and under the beds
+      // dry and pale above the tide, with lichens; then the black band; barnacles; weed
+      float dry = smoothstep(.62, 1.0, h); col *= mix(1., 1.08, dry);
+      float crust = c.y * .5 + m.r * .5, pale = smoothstep(.50, .56, m.r * .62 + a.r * .22 + c.y * .16) * dry; col = mix(col, mix(vec3(.36, .37, .33), vec3(.24, .27, .19), smoothstep(.45, .6, e.r * .4 + a.r * .6)) * (.55 + .75 * c.y), pale * .5);
+      float och = smoothstep(.58, .62, m.g * .26 + a.b * .06 + m.r * .22 + b.x * .16 + c.y * .22 + c.x * .12) * smoothstep(.68, .95, h) * (1. - smoothstep(1.7, 2.6, h)); col = mix(col, vec3(.29, .165, .030) * (.45 + .95 * c.y), och * .74);
+      float blk = smoothstep(.36, .56, h + (m.r - .5) * .22) * (1. - smoothstep(.66, .88, h - (m.r - .5) * .35)); col = mix(col, vec3(.026, .027, .025) * (.7 + .8 * c.y), blk * smoothstep(.30, .52, m.r * .7 + c.x * .3 + .06) * .86); rg = mix(rg, .62, blk);
+      float bz = smoothstep(.10, .30, h) * (1. - smoothstep(.44, .66, h)), barn = bz * smoothstep(.36, .50, m.r + (b.x - .45) * .3) * mix(.45, .25 + .75 * smoothstep(.12, .6, c.z), nr); col = mix(col, vec3(.300, .285, .245) * (.6 + .6 * c.y), barn * .8);
+      float wet = 1. - smoothstep(.18, .46, h); col *= mix(1., .40, wet * (1. - barn * .5)); rg = mix(rg, .30, wet); rg = mix(rg, .8, barn);
+      float wr = (1. - smoothstep(.10, .30, h)) * smoothstep(.42, .54, m.r * .6 + a.r * .25 + c.y * .15), green = (1. - smoothstep(.10, .24, h)) * smoothstep(.56, .64, m.r * .5 + e.r * .2 + a.r * .3) * (1. - wr);
+      col = mix(col, mix(vec3(.016, .014, .005), vec3(.095, .068, .020), smoothstep(.25, .8, c.y)), wr * .92); col = mix(col, vec3(.050, .088, .012) * (.5 + .9 * c.y), green * .7 * smoothstep(-.35, -.05, P.y)); steep *= 1. - .5 * wr; rg = mix(rg, .34, wr);
+      rg = mix(rg, max(rg, .60), far / (far + 16.)); steep = steep * BED;
+      ${turf ? `float tf = smoothstep(.88, 1.02, h + (b.x - .45) * .3 + (c.y - .5) * .30) * smoothstep(.76, .86, wn.y + (m.r - .5) * .2 + (c.y - .5) * .1 + .04);
+      vec3 gr = mix(vec3(.070, .068, .030), vec3(.128, .116, .058), smoothstep(.3, .7, a.r * .5 + c.y * .5)); gr = mix(gr, vec3(.165, .130, .070), smoothstep(.5, .72, e.r * .4 + m.r * .6) * .7); gr *= .55 + (.55 * c.y + .35 * c.x) * nr + .42 * (1. - nr);
+      col = mix(col, gr * tint, tf); rg = mix(rg, .95, tf); steep *= 1. - .82 * tf;
+      if (P.y < 0.) { float sand = max(smoothstep(.45, .6, a.r), smoothstep(-.15, -.9, P.y) * .85) * 1.4; col = mix(col, vec3(.095, .088, .062) * (.7 + .5 * c.y), min(sand * .7, 1.)) * mix(.85, .20, smoothstep(-.1, -1.6, P.y)); }` : 'col *= tint;'}
+      // snow: deep on the turf with the grass coming through, on rock only where it is level, in the hollows and the lee
+      float want = smoothstep(${HIGH.toFixed(2)}, ${(HIGH + .20).toFixed(2)}, P.y + (a.r - .5) * .25 + (b.x - .45) * .15) * ${turf ? 'mix(smoothstep(.62, .95, wn.y) * .72, smoothstep(.50, .92, wn.y) * .80, tf)' : 'smoothstep(.62, .94, wn.y) * .84'};
+      float lie = lying(want - (c.x - .42) * .38 - (b.x - .45) * .35, a.r * .6 + m.r * .4, c.y); lie *= step(${HIGH.toFixed(2)}, P.y); col = mix(col, SNOWY * (.74 + .16 * c.y + .14 * a.r + .10 * b.x), lie * .96); rg = mix(rg, .84, lie); steep *= 1. - .80 * lie;
       diffuseColor.rgb = col;`,
-    rough: 'roughnessFactor = clamp(rg + (c.a - .5) * .2, .12, 1.);',
+    rough: 'roughnessFactor = clamp(rg + (c.y - .5) * .2, .12, 1.);',
     bump: 'steep -= wn * dot(steep, wn); normal = normalize((viewMatrix * vec4(normalize(wn - steep), 0.)).xyz);',
   });
 }
@@ -63,11 +70,13 @@ function bank(shape, xs, ts, edge, dir, lift, tint) {
 const range = (a, b, step) => { const n = Math.round((b - a) / step); return Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n); };
 const nearSpot = (x, z) => Math.min(...SPOTS.map(s => Math.hypot(x - s.x, z - s.z)));
 
-// broken ledges on the foreshore, on top of strait.js's ground: nothing under your own feet
+// broken ledges on the foreshore, on top of strait.js's ground: the edges of beds that lean, stepping down to the water. Nothing under your own feet
 export function crag(x, z) {
   const s = shore(x, z), b = -s; if (b < -4 || b > 9 || z > 60) return 0;
-  const r = 1 - Math.abs(2 * fbm(x * .22 + z * .07, 3, z * .34, 4) - 1), step = Math.floor(noise(x * .16, 7, z * .3) * 4) / 4;
-  return (r * .55 + step * .5 - .42) * smooth(-3, .4, b) * (1 - smooth(4, 8, b)) * smooth(2.4, 6, nearSpot(x, z));
+  const r = 1 - Math.abs(2 * fbm(x * .22 + z * .07, 3, z * .34, 4) - 1), step = Math.floor(noise(x * .16, 7, z * .3) * 4) / 4, k = smooth(-3, .4, b) * (1 - smooth(4, 8, b)) * smooth(2.4, 6, nearSpot(x, z));
+  if (!k) return 0;
+  const y = (r * .55 + step * .5 - .42) * k, g = ground(x, z) + y, w = (x * DOWN[0] + z * DOWN[1]) * DIP + .5 * fbm(x * .5, 6, z * .5, 3), T = .30, t = (g + w) / T, n = Math.floor(t), lift = (n + smooth(.55, .95, t - n)) * T - w;
+  return y + (lift - g) * k * .85;
 }
 // the ground made up to the back and sides of the slab you stand on
 function berth(x, z, y) {
@@ -79,11 +88,11 @@ export const land = (x, z) => berth(x, z, ground(x, z) + crag(x, z));
 
 export function createTerrain(renderer, scene) {
   const mat = shoreMaterial(renderer, { turf: true }), out = [];
-  const put = (s, layer = 0) => { const g = s.build(true), m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.layers.set(layer); scene.add(m); out.push(m); return m; };
+  const put = (s, layer = 0) => { const g = s.build(true), m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.userData.rock = true; m.layers.set(layer); scene.add(m); out.push(m); return m; };
   const wood = (x, z, y) => { const n = fbm(x * .05, 0, z * .05, 3), k = z > 75 ? .55 + .7 * n : .45 + .9 * n; return [k * 1.02, k, k * .92]; };
-  const nearT = [-62, -48, -37, -28, -21, -16, -12.5, -10, -8, -6.6, -5.4, -4.4, -3.6, -2.9, -2.3, -1.8, -1.35, -.95, -.6, -.3, 0, .3, .7, 1.2, 1.9, 2.8, 4, 6, 9, 13, 18, 26, 38];
+  const nearT = [-62, -48, -37, -28, -21, -16, -12.5, -10, -8, -6.6, -5.6, -4.8, -4.1, -3.5, -3, -2.6, -2.25, -1.95, -1.65, -1.4, -1.15, -.92, -.7, -.5, -.3, -.1, .1, .35, .7, 1.2, 1.9, 2.8, 4, 6, 9, 13, 18, 26, 38];
   // the near bank in three lengths, then coarser away to either side
-  for (const [a, b, st] of [[-108, -45, .85], [-45, 14, .6], [14, 84, .7]]) { const s = new Shape(); bank(s, range(a, b, st), nearT, bankZ, 1, land, wood); put(s); }
+  for (const [a, b, st] of [[-108, -45, .85], [-45, 14, .6], [14, 84, .7]]) { const s = new Shape(), xs = range(a, b, st).flatMap((x, i, all) => { const n = all[i + 1], d = Math.min(...SPOTS.map(p => Math.abs(x - p.x))); return n === undefined ? [x] : d < 13 ? [x, (x + n) / 2] : [x]; }); bank(s, xs, nearT, bankZ, 1, land, wood); put(s); }
   { const s = new Shape(), ts = [-70, -45, -28, -16, -9, -4, -1.5, 0, 2, 6, 14, 40]; for (const [a, b] of [[-900, -108], [84, 900]]) bank(s, range(a, b, 6), ts, bankZ, 1, ground, wood); put(s); }
   // the bed, out of reach of the light: a plain floor, dipping under the island's own mesh
   { const s = new Shape(); bank(s, range(-160, 120, 5), range(20, 134, 6), () => 0, 1, (x, z) => { const d = islandDist(x, z); return d < 5 ? -5.6 : ground(x, z); }, () => [1, 1, 1]); put(s, 1);

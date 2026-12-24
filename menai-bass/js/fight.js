@@ -63,7 +63,7 @@ export class Fight {
     this.grip = [0, .45, .65, 1, 1.7, 3][keep] || 1;                   // how well the lure's hooks stay in, 1 for the all-rounder
     this.ease = ease;                                   // a beginner's line and hook hold longer
     Object.assign(this, { fish, from: { x: from.x, z: from.z }, rand, tide, tension: 2, limit: RIG.limit, stamina: 1, lean: 0, snagged: null, result: null,
-      mood: 'run', left: 0, t: 0, giving: false, side: 0, want: 0, vx: 0, vz: 0, strain: 0, slack: 0, stuck: 0, shake: 0, events: [] });
+      mood: 'run', left: 0, t: 0, giving: false, side: 0, want: 0, vx: 0, vz: 0, strain: 0, slack: 0, stuck: 0, shake: 0, dives: 0, diving: false, veer: .4, events: [] });
     this.dist = Math.hypot(fish.x - from.x, fish.z - from.z);
     this.line = Math.max(.6, this.dist - .5);
     this.pull = 2.05 * fish.w ** .66;                    // lb, fresh
@@ -72,12 +72,14 @@ export class Fight {
   }
   say(type) { const f = this.fish; this.events.push({ type, x: f.x, z: f.z, w: f.w }); }
   get canLand() { return !this.result && !this.snagged && this.dist < RIG.land && this.stamina < RIG.tired; }
+  // seeing you, or the bank, it turns and bores for the bottom. A big fish has more than one of these in it
+  dive() { this.dives++; this.pick('run'); this.diving = true; this.left = .9 + this.rand() * .5; this.want = Math.atan2(this.fish.z - this.from.z, this.fish.x - this.from.x) + (this.rand() - .5) * 1.8; this.say('dive'); }
   pick(mood) {
     const f = this.fish, r = this.rand, away = Math.atan2(f.z - this.from.z, f.x - this.from.x);
-    this.mood = mood; this.shake = 0;
+    this.mood = mood; this.shake = 0; this.diving = false; this.veer = (r() < .5 ? -1 : 1) * (.25 + r() * .5);
     if (mood === 'thrash') { this.left = this.toss = 1.2 + r() * .7; this.say('jump'); return; }
-    if (mood === 'rest') { this.left = 1.1 + r() * 1.6; this.want = away + (r() - .5) * 2; if (r() < .5) { this.shake = .8; this.say('shake'); } return; }
-    this.left = 1.3 + r() * (1.2 + Math.min(2, f.w * .2));
+    if (mood === 'rest') { this.left = 1.1 + r() * 1.6; this.want = away + (r() - .5) * 2; if (this.stamina < .3 && r() < .45) this.say('roll'); else if (r() < .65) { this.shake = .7 + r() * .6; this.say('shake'); } return; }
+    this.left = 1.3 + r() * (1.2 + Math.min(2, f.w * .2)) + (this.t < .1 ? .8 : 0);        // the first run is the long one
     const down = this.tide >= 0 ? 0 : Math.PI;          // which way the tide goes
     this.want = away + wrap(down - away) * r() * .7 * Math.min(1, Math.abs(this.tide) + .3) + (r() - .5) * 1.4;
     if (r() < .3 + f.w * .02) {                         // they know where the rocks and weed are
@@ -89,7 +91,8 @@ export class Fight {
     const r = this.rand();
     if (this.mood !== 'rest') return 'rest';
     if (this.stamina < .1) return 'rest';
-    return this.fish.y < 1.5 && r < .28 ? 'thrash' : this.stamina > .16 ? 'run' : 'rest';
+    return this.fish.y < 1.5 && r < clamp(.38 - this.fish.w * .015, .14, .36) ?       // small ones jump, big ones bore deep
+      'thrash' : this.stamina > .16 ? 'run' : 'rest';
   }
   update(dt, wind = 0, from) {
     if (this.result || !(dt > 0)) return;
@@ -101,10 +104,11 @@ export class Fight {
     const f = this.fish, r = this.rand, R = RIG; this.t += dt;
     if ((this.left -= dt) < 0) this.pick(this.next());
     let ux = f.x - this.from.x, uz = f.z - this.from.z; const d = this.dist = Math.hypot(ux, uz) || .01; ux /= d; uz /= d;
-    if (d < 2.8 && this.stamina > R.tired && this.mood === 'rest') { this.pick('run'); this.want = Math.atan2(uz, ux) + (r() - .5) * 1.6; }   // sees you and goes again
+    if (d < 3.2 && this.mood === 'rest' && this.t > 3 && (this.stamina > R.tired || this.stamina > .12 && this.dives < f.w / 5)) this.dive();
     // the line
     this.shake = Math.max(0, this.shake - dt);
-    const jolt = (this.shake ? .9 : this.mood === 'thrash' ? 1.3 : 0) * Math.sin(this.t * 26) * Math.min(1, f.w / 7);
+    // what you feel up the rod: slow thumps of the head from a big one, a quick rattle from a small one
+    const beat = 30 / (1 + f.w * .06), jolt = (this.shake ? 1.1 : this.mood === 'thrash' ? 1.3 : 0) * Math.sin(this.t * beat) * Math.min(1, .25 + f.w / 9);
     const load = Math.max(0, (d - this.line) * R.stiff);
     this.tension += ((load ? Math.max(0, load + jolt) : 0) - this.tension) * Math.min(1, dt * 14);
     this.giving = load > R.clutch;
@@ -112,7 +116,9 @@ export class Fight {
     if (this.mood === 'thrash' && wind < .3 && load > 2.5) this.line += 1.2 * dt;       // stop winding and the rod drops to it
     this.line = clamp(this.line - wind * dt, .6, d + .8);
     // the fish: its own pull, the line's, and yours sideways
-    const go = this.mood === 'run' ? .3 + .7 * this.stamina : this.mood === 'thrash' ? .3 : .12 + .25 * this.stamina;
+    // a run comes in surges, not one steady pull, and bends one way as it goes; at rest it circles, a little wider each time it is let
+    const surge = 1 + .2 * Math.sin(this.t * (5.2 - Math.min(2.6, f.w * .17))) + .1 * Math.sin(this.t * 1.9 + f.w); this.want = wrap(this.want + this.veer * dt * (this.mood === 'rest' ? 1.5 : this.mood === 'run' ? .8 : 0));
+    const go = this.mood === 'run' ? (.3 + .7 * this.stamina) * surge * (this.diving ? 1.3 : 1) : this.mood === 'thrash' ? .3 : .12 + .25 * this.stamina;
     const drag = this.pull / this.top, tight = clamp(this.tension / 3), pull = this.pull * go;
     this.side = this.mood === 'run' ? Math.sin(wrap(this.want - Math.atan2(uz, ux))) : 0;    // + it is going right, as you see it
     const against = Math.max(0, -this.lean * this.side) * tight;
@@ -127,8 +133,8 @@ export class Fight {
     f.speed = Math.hypot(this.vx, this.vz);
     const face = this.stamina < .15 && this.tension > .5 ? Math.atan2(-uz, -ux) : this.want;
     f.turn = wrap(face - f.h); f.h = wrap(f.h + clamp(f.turn, -5 * dt, 5 * dt));
-    const deep = Math.max(.1, depth(f.x, f.z) - .15), y = this.mood === 'thrash' ? .04 : this.stamina < .25 ? .12 : (this.mood === 'run' ? .5 + 1.6 * this.stamina : .4 + .6 * this.stamina);
-    f.y = clamp(f.y + (y - f.y) * Math.min(1, dt * (this.mood === 'thrash' ? 5 : 1.2)), .03, deep);
+    const deep = Math.max(.1, depth(f.x, f.z) - .15), y = this.mood === 'thrash' ? .04 : this.stamina < .25 && !this.diving ? .12 : (this.mood === 'run' ? (this.diving ? 2.2 : .5 + 1.2 * this.stamina + f.w * .06) : .4 + .6 * this.stamina);
+    f.y = clamp(f.y + (y - f.y) * Math.min(1, dt * (this.mood === 'thrash' ? 5 : this.diving ? 3 : 1.2)), .03, deep);
     // it tires against the line, and faster when you turn it
     const work = Math.min(1.25, this.tension / 5) * (1 + against * .5) * (this.mood === 'rest' ? .7 : 1);
     this.stamina = Math.max(0, this.stamina - dt * (.005 + .27 * work / Math.max(1, f.w) ** 1.5));

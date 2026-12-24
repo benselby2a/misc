@@ -15,7 +15,7 @@ export function createView({ scene, camera }) {
   const me = { x: 0, z: 0, yaw: 0 }, cam = { yaw: 0, pitch: -.1, fov: 60, kick: 0 }, look = { x: 0, y: 0, idle: 0 };
   const lures = {}, bass = new Map(), target = new THREE.Vector3(), tmp = new THREE.Vector3(), swayAt = new THREE.Vector3();
   let lure = null, matFish = null, base = 60, aspect = 1, swing = 0, bend = 0, lean = 0, lift = 0, slack = .5, pose = 0, crouch = 0, knelt = false, facing = null;
-  const low = new THREE.Vector3(), gone = new THREE.Vector3();
+  const tint = new THREE.Color(0xffa63d), low = new THREE.Vector3(), gone = new THREE.Vector3();
 
   const ring = new THREE.Mesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, depthTest: false, uniforms: { col: { value: new THREE.Color() }, t: { value: 0 } },
@@ -26,6 +26,13 @@ export function createView({ scene, camera }) {
       float q = fract(t * .5); a += .35 * (1. - q) * (1. - smoothstep(0., w, abs(r - .8 * q) - .015));
       gl_FragColor = vec4(col, min(a, 1.)); }` }));
   ring.position.y = .06; ring.renderOrder = 20; ring.layers.set(1); scene.add(ring);
+
+  // where the lure, or a hooked fish, is: a faint circle on the surface above it that spreads and fades, warmer as a fish takes interest
+  const mark = new THREE.Mesh(ring.geometry, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, uniforms: { col: { value: new THREE.Color() }, t: { value: 0 }, a: { value: 1 } }, vertexShader: ring.material.vertexShader,
+    fragmentShader: `varying vec2 p; uniform vec3 col; uniform float t, a; void main() { float r = length(p), w = fwidth(r) * 1.4, k = fract(t * .55);
+      float on = (1. - smoothstep(0., w, abs(r - .42) - .03)) * .8 + (1. - smoothstep(0., w, abs(r - .42 - .55 * k) - .012)) * .7 * (1. - k) + (1. - smoothstep(0., w, r - .07)) * .9; gl_FragColor = vec4(col, min(on, 1.) * a); }` }));
+  mark.position.y = .05; mark.renderOrder = 19; mark.layers.set(1); mark.visible = false; scene.add(mark);
 
   function setLure(id) {
     if (lure) lure.group.visible = false;
@@ -63,7 +70,7 @@ export function createView({ scene, camera }) {
       if (!b) { b = createBass(f.w, { id: f.face ?? f.id + (f.changed || 0) * 31, name: f.name }); b.w = f.w; bass.set(f.id, b); scene.add(b.group); }
       const up = leap(f, water.fight);
       b.group.visible = true; b.group.position.set(f.x, up.y, f.z);
-      const roll = f.state === 'hooked' ? clamp(1 - (water.fight?.stamina ?? 1) * 2.5) * 1.2 : 0;
+      const F = f.state === 'hooked' ? water.fight : null, roll = F ? clamp(1 - F.stamina * 2.5) * (1 + .45 * Math.sin(F.t * 2.3)) : 0;      // beaten, it lies over and rights itself
       b.group.rotation.set(roll + up.roll, -f.h, up.pitch, 'YXZ');
       b.update(dt, { speed: f.speed || 0, turn: f.turn || 0, mouth: f.state === 'hooked' ? .5 : .08, limp: 0, flap: 0 });
     }
@@ -85,10 +92,12 @@ export function createView({ scene, camera }) {
     if (s.follow) {
       const dx = s.follow.x - me.x, dz = s.follow.z - me.z, d = Math.hypot(dx, dz);
       yaw = Math.atan2(-dx, -dz);
-      // winding in, you and the rod stay facing along the cast, and turn only if the lure goes well off it
-      if (s.mode === 'retrieve' || s.mode === 'strike') { facing ??= yaw; const off = wrap(yaw - facing), most = Math.max(.1, Math.atan(1.2 / Math.max(d, 1))); if (Math.abs(off) > most) facing += off - Math.sign(off) * most; yaw = facing; } else facing = null;
-      pitch = -Math.atan2(LEDGE_Y + EYE - s.follow.y, d) + (aspect < 1 ? .03 : .05) - (s.mode === 'fight' && aspect < 1 ? .1 : 0);
+      // winding in, you turn slowly after the lure as the tide carries it, and never let it get far off to one side
+      const winding = s.mode === 'retrieve' || s.mode === 'strike';
+      if (winding) { facing ??= yaw; const most = Math.max(.12, Math.atan(1.2 / Math.max(d, 1))); facing += wrap(yaw - facing) * k(.5); const off = wrap(yaw - facing); if (Math.abs(off) > most) facing += off - Math.sign(off) * most; yaw = facing; } else facing = null;
+      pitch = -Math.atan2(LEDGE_Y + EYE - s.follow.y, d) + (winding ? 0 : aspect < 1 ? .03 : .05) - (s.mode === 'fight' && aspect < 1 ? .1 : 0);
       const wide = THREE.MathUtils.radToDeg(2 * Math.atan(3.6 / Math.max(d, 1)));
+      if (winding) pitch -= Math.atan(Math.tan(cam.fov * Math.PI / 360) * (aspect < 1 ? .2 : .12));       // the lure above the rod's tip, so the line runs out to it
       fov = lerp(base, clamp(wide, 24, base), s.zoom * clamp(1 - Math.hypot(look.x, look.y) * 3));
     } else if (s.mode === 'title') { yaw += Math.sin(t * .05) * .35; pitch = -.03; }
     cam.yaw += wrap(yaw - cam.yaw) * k(s.follow ? 4 : 2.5); cam.pitch += (pitch - cam.pitch) * k(3.5); cam.fov += (fov - cam.fov) * k(2.2);
@@ -114,6 +123,8 @@ export function createView({ scene, camera }) {
       ring.scale.setScalar(.62 + d * .022); ring.rotation.y = cam.yaw; ring.material.uniforms.t.value = t;
       ring.material.uniforms.col.value.set(s.ring.ok ? 0xffd79a : 0xff6a4d);
     }
+    mark.visible = !!s.mark;
+    if (s.mark) { const d = Math.hypot(s.mark.x - me.x, s.mark.z - me.z), u = mark.material.uniforms; mark.position.set(s.mark.x, .05, s.mark.z); mark.scale.setScalar((.35 + d * .028) * Math.max(.45, Math.tan(camera.fov * Math.PI / 360) / Math.tan(base * Math.PI / 360))); u.t.value = t; u.a.value = s.mark.a; u.col.value.set(0xffffff).lerp(tint, s.mark.warm); }
     // the rod
     const q = k(12); swing += (s.swing - swing) * k(22); bend += (s.bend - bend) * q; lean += (s.lean - lean) * k(7); lift += (s.lift - lift) * k(9); slack += (s.slack - slack) * k(5);
     const fish = water?.fight?.fish;

@@ -40,7 +40,9 @@ export function createInput({ canvas, root }) {
     const now = performance.now(); if (!STRIKING.includes(mode) || now - strikeAt < 600) return;
     strikeAt = now; mark('strike', true); setTimeout(() => mark('strike', false), 160); emit('strike');
   }
-  function twitch() { if (mode === 'retrieve') { mark('twitch', true); setTimeout(() => mark('twitch', false), 120); emit('twitch'); } }
+  // way: -1 left, 1 right, nothing for a flick of the phone, which could be either
+  function twitch(way) { if (mode !== 'retrieve') return; const c = way && 'twitch-' + (way < 0 ? 'left' : 'right'); if (c) { mark(c, true); setTimeout(() => mark(c, false), 120); } emit('twitch', way); }
+  const wayOf = c => (c === 'twitch-left' ? -1 : 1);
 
   // ---- cast ----
   function beginCast(kind, id) {
@@ -141,7 +143,7 @@ export function createInput({ canvas, root }) {
     fingers.set(e.pointerId, f);
     if (c in dirs) press(c);
     else if (c === 'strike') strike();
-    else if (c === 'twitch') twitch();
+    else if (c.startsWith('twitch')) twitch(wayOf(c));
     else if (c === 'pad') { beginCast('pad', e.pointerId); if (cast) { cast.y0 = cast.low = y; cast.path.push({ y, t: e.timeStamp }); } }
     else if (c === 'reel') {
       const b = ctl('reel').getBoundingClientRect(), r = Math.hypot(x - b.x - b.width / 2, y - b.y - b.height / 2);
@@ -188,7 +190,7 @@ export function createInput({ canvas, root }) {
     const b = e.target.closest('[data-button]'), c = e.target.closest('[data-ctl]')?.dataset.ctl;
     if (b) emit('button', b.dataset.button);
     if (c && e.detail === 0) {
-      if (c in dirs) { press(c); release(c); } else if (c === 'strike') strike(); else if (c === 'twitch') twitch();
+      if (c in dirs) { press(c); release(c); } else if (c === 'strike') strike(); else if (c.startsWith('twitch')) twitch(wayOf(c));
       else if (c === 'reel') { steadyClick = !steadyClick; mark('reel', steadyClick); }
       else if (c === 'pad' && mode === 'aim') { beginCast('button', 'button'); endCast(.5); }
     }
@@ -204,6 +206,7 @@ export function createInput({ canvas, root }) {
     if (!known) return; e.preventDefault();
     if (e.repeat || keys.has(k)) return; keys.add(k);
     if (KEYS[k] && mode === 'aim') press(KEYS[k]);
+    if (mode === 'retrieve' && (KEYS[k] === 'left' || KEYS[k] === 'right')) twitch(KEYS[k] === 'left' ? -1 : 1);
     if (k === 'Space') { if (mode === 'aim') { beginCast('key', 'key'); wentBack(); } else if (mode === 'strike') strike(); }
     if (k === 'Enter') strike();
     if (k === 'KeyT') twitch();

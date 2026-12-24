@@ -7,20 +7,21 @@ export const air = {
   uHor: { value: new THREE.Color() }, uMid: { value: new THREE.Color() }, uTop: { value: new THREE.Color() },
   uGlow: { value: new THREE.Color() },               // the glow round the sun
   uHaze: { value: .0006 },                           // how much a metre of air hides
-  uMist: { value: new THREE.Vector2(0, 1.5) },       // mist lying on the water: thickness, height
+  uMist: { value: new THREE.Vector4(0, 1.5, 0, 0) }, // mist lying on the water: thickness, height, how far it has drifted, how patchy
 };
 export const AIR = `
-uniform vec3 uHor, uMid, uTop, uGlow; uniform float uHaze; uniform vec2 uMist;
+uniform vec3 uHor, uMid, uTop, uGlow; uniform float uHaze; uniform vec4 uMist;
 vec3 skyBase(vec3 d, vec3 sun) {
   float y = max(d.y, 0.), s = max(dot(d, sun), 0.);
-  vec3 c = mix(uHor, uMid, 1. - exp(-y * 5.));
-  c = mix(c, uTop, 1. - exp(-y * y * 3.4));
   float g = dot(normalize(d.xz + 1e-4), normalize(sun.xz)) * .5 + .5;
-  return c * mix(.62, 1.1, mix(1., g, exp(-y * 2.5))) + uGlow * pow(s, 7.) * .55 * exp(-y * 1.6);
+  vec3 c = mix(mix(mix(uHor, uMid, .72) * 1.18, uHor, g * g * g * g), uMid, 1. - exp(-y * 5.));      // warm under the sun, cooler round the back
+  c = mix(c, uTop, 1. - exp(-y * y * 3.4));
+  return c * mix(.66, 1.1, mix(1., g, exp(-y * 2.5))) + uGlow * pow(s, 9.) * .5 * exp(-y * 2.4);
 }
 vec3 hazed(vec3 col, vec3 p, vec3 eye, vec3 sun) {
   vec3 v = p - eye; float l = length(v), dy = v.y; vec3 d = v / l;
   float e0 = exp(-max(eye.y, 0.) / uMist.y), m = abs(dy) > .02 ? uMist.y * (e0 - exp(-max(p.y, 0.) / uMist.y)) * l / dy : e0 * l;
+  m *= 1. + uMist.w / (1. + l * l * 2e-5) * (.62 * sin(p.x * .021 + uMist.z + 1.6 * sin(p.z * .017 - uMist.z * .6)) + .38 * sin(p.x * .055 - uMist.z * 1.7 + p.y * .2));
   float k = 1. - exp(-(l * uHaze + max(m, 0.) * uMist.x));
   return mix(col, skyBase(normalize(vec3(d.x, max(d.y, .035), d.z)), sun), k);
 }`;
@@ -53,6 +54,8 @@ export function bake(renderer, w, h, frag, uniforms = {}, opts = {}) {
 // murk() and haze. o.surf: GLSL once the colour is known (diffuseColor, vMurkPos, wn = world normal); o.rough; o.bump (normal);
 // o.alpha; o.last (outgoingLight); o.soft: leaves keep the normal they were given, whichever side you see
 export function dress(mat, o = {}) {
+  // leaves with soft edges must not leave holes in the picture that the page behind shows through
+  if (mat.alphaToCoverage) Object.assign(mat, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor });
   murk(mat, { ...o, uniforms: { ...o.uniforms, ...air } });
   const first = mat.onBeforeCompile;
   mat.onBeforeCompile = (s, r) => {
@@ -65,7 +68,7 @@ export function dress(mat, o = {}) {
     if (o.alpha) f = f.replace('#include <alphatest_fragment>', `${o.alpha}\n#include <alphatest_fragment>`);
     if (o.last) f = f.replace('#include <opaque_fragment>', `${o.last}\n#include <opaque_fragment>`);
     s.fragmentShader = f.replace('#include <fog_fragment>', '')
-      .replace('#include <tonemapping_fragment>', 'gl_FragColor.rgb = hazed(gl_FragColor.rgb, vMurkPos, cameraPosition, uSun);\n#include <tonemapping_fragment>');
+      .replace('#include <tonemapping_fragment>', 'gl_FragColor.rgb = hazed(clamp(gl_FragColor.rgb, 0., 60.), vMurkPos, cameraPosition, uSun);\n#include <tonemapping_fragment>');
     s.vertexShader = s.vertexShader.replace('#include <fog_vertex>', '');
   };
   const key = mat.customProgramCacheKey;

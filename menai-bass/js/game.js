@@ -4,7 +4,7 @@ import { Water, LURES } from './bass.js';
 import { load, store, record, gotAway } from './save.js';
 import { LEAP } from './fight.js';
 import { LUNKER, angler, progress } from './ranks.js';
-import { today, swimOf, dayOf, ANGLER } from './daily.js';
+import { SKIES, today, swimOf, dayOf, ANGLER } from './daily.js';
 import { cleanName, isRude } from './boardrules.js';
 import { T } from './text.js';
 import { createPostcard } from './postcard.js';
@@ -26,7 +26,7 @@ function ageOf(len) {
 export function createGame({ view, input, ui, sound, scenery, board, photo }) {
   const log = load(), rand = mulberry(Date.now() | 0);
   let mode = 'title', water = null, spot = SPOTS.find(s => s.id === log.spot) || SPOTS[0], lureId = log.lure in REACH ? log.lure : 'shad';
-  let aim = { yaw: 0, dist: 18 }, since = 0, back = 0, flight = null, twitch = 0, twitchNow = false, strikeNow = false, struck = 0, caught = null, paused = false, drawn = false, neat = .5, wake = 0, told = 0, shown = 0, hud = 0;
+  let aim = { yaw: 0, dist: 18 }, since = 0, back = 0, flight = null, twitch = 0, twitchNow = false, sideways = 0, strikeNow = false, struck = 0, caught = null, paused = false, drawn = false, neat = .5, wake = 0, told = 0, shown = 0, hud = 0;
   const say = ui.message, pan = x => clamp((x - view.me.x) / 25, -1, 1);
 
   const lesson = createTutorial({ ui, onEnd() { log.tutored = true; store(log); } });
@@ -111,19 +111,21 @@ export function createGame({ view, input, ui, sound, scenery, board, photo }) {
       else if (e.type === 'jump') { scenery.splash(e.x, e.z, .5 + big * .5); sound.play('bigsplash', .8, p); say(GAME.jump, ''); }
       else if (e.type === 'run') { scenery.ripple(e.x, e.z, .8); if (e.w > 3) say(GAME.run, ''); }
       else if (e.type === 'shake') view.kick(.35);
+      else if (e.type === 'roll') { scenery.splash(e.x, e.z, .2 + big * .25); sound.play('splash', .25 + big * .2, p); }
+      else if (e.type === 'dive') { scenery.splash(e.x, e.z, .3 + big * .4); sound.play('splash', .5, p); view.kick(.5); say(GAME.dive, ''); }
       else if (e.type === 'snag') say(mode === 'fight' ? GAME.making : GAME.caughtUp, mode === 'fight' ? '' : GAME.free);
     }
   }
 
   input.on('back', () => { if (mode === 'aim') drawn = true; }); input.on('cancel', () => { drawn = false; });
   input.on('flick', flick); input.on('strike', strike);
-  const jerk = () => { if (mode === 'retrieve' || mode === 'strike') { twitchNow = true; twitch = 1; sound.play('twitch', .5); lesson.did('twitch'); } };
+  const jerk = way => { if (mode === 'retrieve' || mode === 'strike') { twitchNow = way === 1 || way === -1 ? way : true; twitch = 1; sideways = twitchNow === true ? 0 : way; sound.play('twitch', .5); lesson.did('twitch'); } };
   input.on('twitch', jerk);
   const press = name => {
     if (name === 'release') putBack();
     else if (name === 'lures') { if (mode === 'aim') ui.showLures(LURES, lureId); }
     else if (name === 'spots') { if (mode === 'aim' && !daily) ui.showSpots(SPOTS, spot.id); }
-    else if (name === 'menu') { if (mode === 'aim') fade(menu); }
+    else if (name === 'menu') { leave(); }
     else if (name === 'log') ui.showLog({ ...log, rank: rankWords(), goals: Object.entries(GAME.goals).map(([id, [name, how]]) => ({ name, how, done: !!log.goals[id] })) });
     else if (name === 'sound') { sound.mute(!sound.muted); ui.setSound(!sound.muted); }
   };
@@ -133,9 +135,16 @@ export function createGame({ view, input, ui, sound, scenery, board, photo }) {
   ui.on('panel', open => { paused = open; if (open) { sound.reel(0); sound.drag(0); } });
   // ---- the main menu, and starting from it
   let daily = null, swim = swimOf();
+  // back to the menu, whenever you like. With a fish on it takes a second tap, so that a stray thumb can't lose it
+  let sure = -9;
+  function leave() {
+    if (mode === 'title' || mode === 'catch' || mode === 'land') return;
+    if (mode === 'fight' && performance.now() - sure > 3500) { sure = performance.now(); return say(GAME.fishOn, GAME.leaveIt); }
+    if (daily && !daily.left) finish(); else fade(menu);
+  }
   function menu() {
     if (lesson.on) lesson.end();
-    water?.lift(); water = null; daily = null; ui.casts(null); view.forget(); view.clearMat(); ui.message(''); swim = swimOf();
+    water?.lift(); water = null; daily = null; flight = null; ui.casts(null); view.forget(); view.clearMat(); ui.message(''); swim = swimOf();
     scenery.setTime(swim.time, swim.weather); sound.setTime(swim.time); stand(SPOTS.find(s => s.id === swim.spot), true, true); view.shade?.(); go('title');
     ui.menu.show({ swim: named(), today: today(log), best: log.best, rank: rankWords(), tutored: log.tutored, tables: board?.tables, name: board?.name });
     if (board) winning(2);
@@ -155,8 +164,8 @@ export function createGame({ view, input, ui, sound, scenery, board, photo }) {
   ui.on('start', ({ mode: what, time }) => {
     sound.start(); input.askMotion(); if (mode !== 'title') return;
     fade(() => {
-      ui.menu.hide(); const day = what === 'daily', when = day ? swim.time : time || 'dawn', sky = day ? swim.weather : what === 'teach' ? 'fair' : undefined; daily = null;
-      scenery.setTime(when, sky); sound.setTime(when);
+      ui.menu.hide(); const day = what === 'daily', when = day ? swim.time : time || 'dawn', sky = day ? swim.weather : what === 'teach' ? 'fair' : SKIES[when][Math.floor(rand() * SKIES[when].length)]; daily = null;
+      scenery.setTime(when, sky, day ? (swim.seed % 97) / 97 : rand()); sound.setTime(when);
       if (day) { daily = { ...today(log) }; if (daily.day !== swim.day) swim = swimOf(daily.day); }
       water = day ? new Water(mulberry(swim.seed + daily.left), when, ANGLER) : new Water(rand, when, angler(log));
       for (let i = 0; i < 60; i++) water.update(.1, { wind: 0, twitch: false, from: view.from() }); water.events.length = 0; view.forget();
@@ -187,7 +196,7 @@ export function createGame({ view, input, ui, sound, scenery, board, photo }) {
   function update(dt, t) {
     if (paused) dt = 0;
     since += dt; struck = Math.max(0, struck - dt * 1.6); twitch = Math.max(0, twitch - dt * 5);
-    const drag = input.takeLook(), s = { mode, ring: null, lure: null, follow: null, zoom: 0, swing: 0, bend: 0, lean: 0, lift: 0, crank: input.crank, slack: .5, drag };
+    const drag = input.takeLook(), s = { mode, ring: null, lure: null, mark: null, follow: null, zoom: 0, swing: 0, bend: 0, lean: 0, lift: 0, crank: input.crank, slack: .5, drag };
     let wind = input.wind * PER_TURN; const from = view.from(mode === 'fight' ? input.lean : 0);
     if (mode === 'aim') {
       aim.yaw = clampYaw(aim.yaw - input.aim.x * TURN * dt * (14 / (aim.dist + 6))); aim.dist = clamp(aim.dist + input.aim.y * REEL_OUT * dt, NEAR, REACH[lureId]);
@@ -213,7 +222,8 @@ export function createGame({ view, input, ui, sound, scenery, board, photo }) {
       const l = water.lure;
       if (l) {
         s.lure = { x: l.x, y: -l.y + (l.y < .03 ? .015 : 0), z: l.z, h: l.h, speed: l.speed, action: l.action, twitch };
-        s.follow = { x: l.x, y: 0, z: l.z }; s.zoom = 1; s.lift = twitch * .7 + struck; s.slack = clamp(.6 - wind * .6, .06, .6); s.bend = clamp(.04 + wind * .06 + (l.caught ? .35 * clamp(wind) : 0) + (water.bite ? .4 : 0) + twitch * .12, 0, .8);
+        s.follow = { x: l.x, y: 0, z: l.z }; s.zoom = 1; s.lean = sideways * twitch * .8; s.lift = twitch * (sideways ? .35 : .7) + struck; ui.snag(l.caught ? l.side : 0); s.slack = clamp(.6 - wind * .6, .06, .6); s.bend = clamp(.04 + wind * .06 + (l.caught ? .35 * clamp(wind) : 0) + (water.bite ? .4 : 0) + twitch * .12, 0, .8);
+        s.mark = { x: l.x, z: l.z, a: .8, warm: clamp(water.interest * 1.2) };
         if ((wake += dt * (.3 + l.speed)) > .35 && l.y < .35) { wake = 0; scenery.ripple(l.x, l.z, .12 + twitch * .3); }
       }
       if ((hud += dt) > .1) { hud = 0; ui.interest(water.interest, l?.advice || 'good'); if (l) ui.far(feet(castAt), feet(Math.max(0, Math.hypot(l.x - from.x, l.z - from.z) - 1.4) * castAt / Math.max(1, castAt - 1.4))); }
@@ -222,6 +232,7 @@ export function createGame({ view, input, ui, sound, scenery, board, photo }) {
     } else if (mode === 'fight') {
       const f = water.fight; f.lean = input.lean; water.update(dt, { wind, twitch: false, from });
       const fish = f.fish; s.follow = { x: fish.x, y: 0, z: fish.z }; s.zoom = f.mood === 'thrash' ? 1 : .7; s.lean = input.lean; s.lift = .45 + f.tension / f.limit * .25; s.slack = f.tension < .3 ? .4 : 0; s.bend = clamp(.1 + f.tension / f.limit * .9);
+      if (f.mood !== 'thrash') s.mark = { x: fish.x, z: fish.z, a: .55, warm: 0 };
       ui.tension(clamp(f.tension / f.limit, f.mood === 'thrash' ? .16 : 0), f.stamina); ui.fishOut(feet(Math.max(0, f.dist - 2.6))); sound.drag(f.giving ? clamp((f.tension / f.limit - .55) * 2.2, .15, 1) : 0);
       if ((wake += dt * (.5 + fish.speed)) > .5) { wake = 0; if (fish.y < 1) scenery.ripple(fish.x, fish.z, clamp(.7 - fish.y * .6, .1, .7)); }
       if ((hud += dt) > .25) { hud = 0; const word = f.mood === 'thrash' ? GAME.ease : f.snagged ? GAME.leanOut : f.tension < .25 && f.dist > 3 ? GAME.slackLine : f.tension > f.limit * .8 ? GAME.tooHard : Math.abs(f.side || 0) > .45 && f.mood === 'run' ? (f.side > 0 ? GAME.leanLeft : GAME.leanRight) : f.giving ? GAME.letRun : f.mood === 'rest' ? GAME.windNow : ''; if (!lesson.on) ui.coach(word);

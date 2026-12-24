@@ -1,12 +1,13 @@
 // Church Island: the little old chapel, its graves and wall, and the causeway to the Anglesey shore.
 import * as THREE from '../lib/three.module.min.js';
 import { Shape, dress, noise } from './air.js';
+import { frosted } from './frost.js';
 import { ISLAND as I, bankZ, islandDist, mulberry } from './strait.js';
 import { stoneMaterial } from './bridge.js';
 import { land } from './terrain.js';
 
 export function createIsland(renderer, scene) {
-  const r = mulberry(12), wall = new Shape(), roof = new Shape(), plain = new Shape(), W = [1, 1, 1], T = [1.12, 1.1, 1.05], dark = [.018, .02, .022], oak = [.09, .06, .035];
+  const r = mulberry(12), wall = new Shape(), roof = new Shape(), plain = new Shape(), lit = new Shape(), W = [1, 1, 1], T = [1.12, 1.1, 1.05], glow = [1.25, .58, .17], oak = [.09, .06, .035];
   // the chapel: x along its length, on the crown of the island
   const cx = I.x + .5, cz = I.z - .5, L = 3.7, H = 2.05, B = 2.35, R = 4.35, y0 = Math.min(land(cx - L, cz - H), land(cx + L, cz - H), land(cx - L, cz + H), land(cx + L, cz + H)) - .3, g = land(cx, cz) - .1;
   wall.box(cx - L, y0, cz - H, cx + L, g + B, cz + H, W); wall.box(cx - L - .12, y0, cz - H - .12, cx + L + .12, g + .25, cz + H + .12, T);
@@ -19,9 +20,12 @@ export function createIsland(renderer, scene) {
   const bx = cx - L + .22, by = g + R - .25; wall.box(bx - .24, by, cz - .55, bx + .24, by + .55, cz + .55, T); for (const s of [-1, 1]) wall.box(bx - .2, by + .55, cz + s * .36 - .13, bx + .2, by + 1.25, cz + s * .36 + .13, W);
   wall.box(bx - .22, by + 1.25, cz - .52, bx + .22, by + 1.45, cz + .52, T); wall.box(bx - .22, by + 1.45, cz - .46, bx + .22, by + 1.95, cz + .46, W, .8, .12); plain.tube([[bx, by + .72, cz, .17], [bx, by + .85, cz, .12], [bx, by + 1.08, cz, .07], [bx, by + 1.2, cz, .02]], 9, [.16, .12, .05]);
   // door on the north side facing you, small windows, the east window
-  const lancet = (x, y, z, w, h, ax, col) => { const s = plain, n = 7, F = .05; const P = (u, v) => ax === 'z' ? [x + u, y + v, z + F * Math.sign(z - cz)] : [x + F * Math.sign(x - cx), y + v, z + u], flip = ax === 'z' ? z < cz : x > cx; for (let i = 0; i < n; i++) { const a = -w + 2 * w * i / n, b = -w + 2 * w * (i + 1) / n, t = u => h + w * 1.25 * Math.sqrt(Math.max(0, 1 - (u / w) ** 2)), q = [P(a, 0), P(b, 0), P(b, t(b)), P(a, t(a))]; s.quad(...(flip ? q.reverse() : q), col); }
+  const lancet = (x, y, z, w, h, ax, col) => { const s = col === glow ? lit : plain, n = 7, F = .05; const P = (u, v) => ax === 'z' ? [x + u, y + v, z + F * Math.sign(z - cz)] : [x + F * Math.sign(x - cx), y + v, z + u], flip = ax === 'z' ? z < cz : x > cx; for (let i = 0; i < n; i++) { const a = -w + 2 * w * i / n, b = -w + 2 * w * (i + 1) / n, t = u => h + w * 1.25 * Math.sqrt(Math.max(0, 1 - (u / w) ** 2)), q = [P(a, 0), P(b, 0), P(b, t(b)), P(a, t(a))]; s.quad(...(flip ? q.reverse() : q), col); }
     const d = z - cz > 0 ? 1 : -1; if (ax === 'z') { wall.box(x - w - .16, y - .12, z - .02, x + w + .16, y, z + d * .12 + .02, T); for (const e of [-1, 1]) wall.box(x + e * (w + .09) - .08, y, Math.min(z, z + d * .07), x + e * (w + .09) + .08, y + h, Math.max(z, z + d * .07), T); } };
-  for (const s of [-1, 1]) { lancet(cx - 1.9, g + .15, cz + s * H, .46, 1.35, 'z', oak); lancet(cx + .2, g + .95, cz + s * H, .15, .65, 'z', dark); lancet(cx + 2.1, g + .95, cz + s * H, .15, .65, 'z', dark); } lancet(cx + L, g + .9, cz, .34, .95, 'x', dark); lancet(cx - L, g + 1.2, cz, .16, .6, 'x', dark);
+  for (const s of [-1, 1]) { lancet(cx - 1.9, g + .15, cz + s * H, .46, 1.35, 'z', oak); lancet(cx + .2, g + .95, cz + s * H, .15, .65, 'z', glow); lancet(cx + 2.1, g + .95, cz + s * H, .15, .65, 'z', glow); } lancet(cx + L, g + .9, cz, .34, .95, 'x', glow); lancet(cx - L, g + 1.2, cz, .16, .6, 'x', glow);
+  // a small wreath on each door: holly and ivy, a red bow
+  for (const e of [-1, 1]) { const x = cx - 1.9, y = g + 1.42, z = cz + e * (H + .10), N = 30, leaves = new THREE.OctahedronGeometry(1); for (let i = 0; i < N * 2; i++) { const a = i / N * 3.14159, d = .165 + .035 * (r() - .5), k = .6 + .8 * r(); plain.add(leaves, new THREE.Matrix4().compose(new THREE.Vector3(x + Math.cos(a) * d, y + Math.sin(a) * d, z + e * .02 * r()), new THREE.Quaternion().setFromEuler(new THREE.Euler(r() * 3, r() * 3, a)), new THREE.Vector3(.055, .022, .030)), i % 7 ? [.022 * k, .060 * k, .020 * k] : [.32, .018, .014]); }
+    for (const q of [-1, 0, 1]) plain.add(leaves, new THREE.Matrix4().compose(new THREE.Vector3(x + q * .055, y - .17 - Math.abs(q) * .015, z + e * .035), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, q * .5)), new THREE.Vector3(q ? .055 : .024, .030, .018)), [.38, .016, .018]); }
   // graves: slate and stone, most of them leaning
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), stone = new Shape(), pts = [];
   for (let i = 0; i < 200 && pts.length < 30; i++) { const a = r() * 6.283, d = 4.4 + 5 * r(), x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d * .85; if (Math.abs(x - cx) < L + .7 && Math.abs(z - cz) < H + .9 || pts.some(p => Math.hypot(p[0] - x, p[1] - z) < 1.35)) continue; pts.push([x, z]);
@@ -38,6 +42,9 @@ export function createIsland(renderer, scene) {
     surf: `vec2 q = vec2(vMurkPos.x / .26, vMurkPos.y / .16); float rw = floor(q.y); q.x += .5 * mod(rw, 2.); vec2 id = vec2(floor(q.x), rw), f = fract(q); float s = hs(id), px = fwidth(q.x); float ed = (1. - smoothstep(.0, .10 + px, min(f.x, 1. - f.x))) + (1. - smoothstep(0., .16 + px, f.y)); ed *= 1. - smoothstep(.3, 1.2, px);
       vec3 col = mix(vec3(.068, .072, .086), vec3(.125, .118, .128), s) * (1. - .5 * min(ed, 1.)); col = mix(col, vec3(.20, .19, .09), step(.90, hs(id + 7.)) * .5); diffuseColor.rgb *= col;` });
   const add = (s, mat) => { const m = new THREE.Mesh(s.build(), mat); m.castShadow = m.receiveShadow = true; scene.add(m); };
-  add(wall, stoneMaterial(renderer, { row: .24, block: .46, rubble: 1 })); add(roof, slate); add(plain, dress(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8 })));
+  add(wall, stoneMaterial(renderer, { row: .24, block: .46, rubble: 1, lying: { snow: .95, frost: .10, above: 1.0, edge: .62 } })); add(roof, frosted(slate, { snow: .93, frost: .45, above: 1.3, edge: .50, scale: 1.6 }));
+  add(plain, frosted(dress(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8 })), { snow: .95, frost: .16, above: 1.0, edge: .5, scale: .5 }));
+  // candles inside: small leaded panes, brighter low down
+  const panes = new THREE.Mesh(lit.build(), dress(new THREE.MeshBasicMaterial({ vertexColors: true }), { last: 'vec2 pq = vec2(vMurkPos.x + vMurkPos.z, vMurkPos.y) / vec2(.085, .12); pq = abs(fract(pq + pq.yx * vec2(1., 1.)) - .5); outgoingLight *= mix(.30, 1., smoothstep(.02, .10, min(pq.x, pq.y))) * (.75 + .35 * sin(vMurkPos.y * 5.)) * (.96 + .04 * sin(vMurkPos.x * 9. + vMurkPos.y * 3.));' })); scene.add(panes);
   return {};
 }

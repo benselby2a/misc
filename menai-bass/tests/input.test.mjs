@@ -45,7 +45,7 @@ try {
   await go('retrieve'); await p.keyboard.down('KeyR'); await settle(700); const w1 = await inp(p, 'wind'); await p.keyboard.down('ShiftLeft'); await settle(600); const w2 = await inp(p, 'wind'); await p.keyboard.up('ShiftLeft'); await p.keyboard.up('KeyR'); await settle(900);
   assert(Math.abs(w1 - 1.3) < .1 && Math.abs(w2 - 2.6) < .2 && await inp(p, 'wind') === 0, `steady winding ${w1} ${w2}`);
   await p.mouse.move(600, 300); const c0 = await inp(p, 'crank'); for (let i = 0; i < 5; i++) await p.mouse.wheel(0, 100); await settle(400); const c1 = await inp(p, 'crank'); assert(c1 - c0 > 5, 'wheel ' + (c1 - c0));
-  await p.keyboard.press('KeyT'); assert.equal(await names(p), 'twitch'); await p.keyboard.press('Enter'); assert.equal(await names(p), 'twitch strike', 'an early strike counts');
+  await p.keyboard.press('ArrowRight'); assert.deepEqual(await p.evaluate(() => seen.at(-1)), ['twitch', 1]); await go('retrieve'); await p.keyboard.press('KeyT'); assert.equal(await names(p), 'twitch'); await p.keyboard.press('Enter'); assert.equal(await names(p), 'twitch strike', 'an early strike counts');
   await p.keyboard.down('Space'); await settle(80); await go('strike'); await settle(50); assert.equal(await names(p), ''); await p.keyboard.up('Space'); await p.keyboard.press('Space'); await p.keyboard.press('Space'); assert.equal(await names(p), 'strike', 'once');
   await go('fight'); await p.keyboard.down('KeyD'); await settle(500); assert(await inp(p, 'lean') > .95); await p.evaluate(() => dispatchEvent(new Event('blur'))); await settle(900); assert.equal(await inp(p, 'lean'), 0, 'blur lets go');
   await p.keyboard.up('KeyD'); await go('aim'); await p.keyboard.press('KeyL'); assert.equal(await names(p), 'button');
@@ -66,7 +66,7 @@ try {
   }
   { const from = await inp(q, 'crank'); await touch('touchStart', [[cx, cy + 40]]); for (let i = 0; i < 40; i++) await touch('touchMove', [[cx + (i % 8 < 4 ? i % 4 : 4 - i % 4) * 8, cy + 40]]); await touch('touchEnd', []); await wait(300); assert(await inp(q, 'crank') - from < 1.5, 'rubbing to and fro winds nothing'); }
   await touch('touchStart', [[cx, cy]]); await wait(900); assert(Math.abs(await inp(q, 'wind') - 1.3) < .12, 'holding the middle'); await touch('touchCancel', []); await wait(900); assert.equal(await inp(q, 'wind'), 0);
-  await g('retrieve'); await q.touchscreen.tap(...await mid(q, '[data-ctl=twitch]')); await q.touchscreen.tap(...await mid(q, '[data-ctl=strike]')); assert.equal(await names(q), 'twitch strike');
+  await g('retrieve'); await q.touchscreen.tap(...await mid(q, '[data-ctl=twitch-left]')); await q.touchscreen.tap(...await mid(q, '[data-ctl=strike]')); assert.equal(await names(q), 'twitch strike');
   await g('strike'); await touch('touchStart', [[180, 420]]); for (let i = 1; i < 8; i++) await touch('touchMove', [[180, 420 - i * 16]]); await touch('touchEnd', []); assert.equal(await names(q), 'strike', 'swipe up');
   // movement, asked for as an iPhone does: first refused, then allowed
   assert.equal(await q.evaluate(() => { window.say = 'denied'; for (const E of [DeviceMotionEvent, DeviceOrientationEvent]) E.requestPermission = async () => say; return input.askMotion(); }), false);

@@ -60,7 +60,8 @@ export function createLine(scene, front) {     // front: how many points lie bet
     update(dt, to, loose, load, calm) {
       now += dt; const far = tip.distanceTo(to); u.uTo.value.copy(to);
       const was = slack, k = Math.max(0, loose - .05); slack += (loose - slack) * (1 - Math.exp(-dt * 10)); if (calm) slack = loose;
-      u.uSag.value = Math.max(0, slack - .05) ** 1.7 * 1.1 * (.12 + far * .16) * (1 - clamp(load * 3 - .6));
+      // a cast line hardly dips: seen from the rod, any deep belly looks as if it drops straight into the sea at your feet
+      u.uSag.value = Math.max(0, slack - .05) ** 1.7 * 1.1 * (far < 1.5 ? .12 + far * .16 : .36 * 1.5 / far + far * .022) * (1 - clamp(load * 3 - .6));
       // it snaps tight: a hum, and what water it was carrying flies off
       const snap = dt > 0 && !calm ? (was - slack) / dt : 0; if (snap > .9 && far > 2 && hum < .3) { hum = 1; for (let i = 0; i < 12; i++) { p.lerpVectors(tip, to, (.02 + .5 * r() * r())); if (p.y > .03) shed(p, .02, .5, .0055); } }
       hum *= Math.exp(-dt * 5); q.subVectors(to, tip); u.uHum.value.set(q.z, 0, -q.x).normalize().multiplyScalar(.022 * hum * hum * Math.cos(now * 71)); u.uHum.value.y = .012 * hum * hum * Math.sin(now * 63);

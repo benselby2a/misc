@@ -19,6 +19,8 @@ export function createWater(renderer, scene, sky) {
   const ripple = (x, z, k = .5) => { old.unshift([x, z, shared.uTime.value, k]); if (old.length > RINGS) old.length = RINGS; };
   return { mesh, ripple, foam: U.uFoam,
     // k: the time of day, from sky.js. k.rain and k.calm (0..1) may be left out
+    // the weather moving on, between one sky and the next
+    weather(rain, calm) { const s = shared.uSea.value; s.set((.55 + .45 * Math.abs(s.w)) * (1 - .72 * calm) * (1 + .35 * rain), rain, calm, s.w); },
     set(k, tide) {
       const rain = k.rain || 0, calm = k.calm || 0; U.uPower.value = k.power; U.uFoam.value.copy(k.foam);
       shared.uSea.value.set((.55 + .45 * Math.abs(tide)) * (1 - .72 * calm) * (1 + .35 * rain), rain, calm, tide); if (map.tide !== tide) map.set(tide);

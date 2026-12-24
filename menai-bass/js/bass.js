@@ -37,7 +37,8 @@ const FISH = [ null, null,        // two of the famous; then the good ones. The 
 const COUNT = 14, AREAS = [0, 0, 0, 1, 1, 1, 2, 2, 2];       // areas: 0 Church Island, 1 the Swellies, 2 the bridge
 const areaOf = x => x < -20 ? 0 : x < 23 ? 1 : 2;
 
-const SWEEP = .1;          // how much of the tide's speed carries the lure sideways: just enough to feel, without your having to turn after it
+const STEER = .28;         // metres a twitch moves it to one side
+const SWEEP = .25;          // how much of the tide's speed carries the lure sideways: a slow swing downtide
 export const lengthOf = w => .35 * Math.cbrt(w);
 export function weightText(w) {
   const oz = Math.round(w * 16), lb = Math.floor(oz / 16);
@@ -179,18 +180,18 @@ export class Water {
     this.lure = null; this.home = false;
   }
   swimLure(dt, wind, twitch, from) {
-    const l = this.lure, m = this.held, W = WORK[l.id], r = this.rand; m.t += dt;
+    const l = this.lure, m = this.held, W = WORK[l.id], r = this.rand, way = twitch === 1 || twitch === -1 ? twitch : twitch ? (m.tw = -(m.tw || 1)) : 0; m.t += dt;
     if (twitch) { m.twitches.push(m.t); if (m.twitches.length > 12) m.twitches.shift(); }
     if (l.caught) {
       l.speed = 0;
-      if (twitch && (r() < .55 || ++m.tugs > 1)) { l.caught = null; m.tugs = 0; m.freed = m.t; }
-      else { l.action += (0 - l.action) * Math.min(1, dt * 2); l.advice = 'twitch'; return; }
+      if (twitch) this.tug(way, from);
+      if (l.caught) { l.action += (0 - l.action) * Math.min(1, dt * 2); l.advice = l.side < 0 ? 'snagLeft' : 'snagRight'; return; }
     }
     const ox = l.x, oz = l.z, flow = current(l.x, l.z, this.tide), d0 = Math.hypot(l.x - from.x, l.z - from.z) || .01;
     m.line = clamp((m.line ?? d0) - wind * dt - (twitch ? .22 : 0), .4, d0 + .5);
     let nx = l.x + flow * SWEEP * dt, nz = l.z; const d1 = Math.hypot(nx - from.x, nz - from.z) || .01;
     if (d1 > m.line) { const k = Math.max(m.line, d1 - 3 * dt - (twitch ? .22 : 0)) / d1; nx = from.x + (nx - from.x) * k; nz = from.z + (nz - from.z) * k; }
-    const side = twitch && l.id === 'surface' ? (m.tw = -(m.tw || 1)) * .1 : 0;      // walks the dog
+    const side = way * STEER * (l.id === 'surface' ? 1.3 : 1);       // a twitch darts it that way, so it can be led round things. Right is +
     glide(l, nx - ox + side * -(oz - from.z) / d0, nz - oz + side * (ox - from.x) / d0, .1, .3);
     const mx = (l.x - ox) / dt - flow * SWEEP, mz = (l.z - oz) / dt, v = Math.min(3, Math.hypot(mx, mz));
     l.speed += (v - l.speed) * Math.min(1, dt * 6);
@@ -208,9 +209,34 @@ export class Water {
       const c = cover(l.x, l.z), low = l.y > bed - .12;
       if (c.kind === 'weed' && c.d < -.2 && r() < W.snag * dt) l.caught = 'weed';
       else if (l.id !== 'surface' && low && r() < dt * (c.kind !== 'weed' && c.d < 1.5 ? .22 : .025) * (l.id === 'soft' ? .5 : 1)) l.caught = 'rock';
-      if (l.caught) { m.tugs = 0; this.say('snag', l); }
+      if (l.caught) { m.tugs = 0; l.side = r() < .5 ? -1 : 1; this.say('snag', l); }
     }
+    // the line itself, laid across a rock that stands out of the water
+    if (!l.caught && wind > .1 && m.t > .6 && d > 2.5) { const over = this.across(from, .7); if (over && over.rock !== m.clear) { l.caught = 'line'; l.side = over.s > 0 ? -1 : 1; m.rock = over.rock; m.tugs = 0; l.speed = 0; this.say('snag', l); } }
     this.work(dt, wind, W);
+  }
+  // the rock the line crosses, if any: k, how much of its width counts. s: how far its middle is to the right of the line
+  across(from, k, only) {
+    const l = this.lure, dx = l.x - from.x, dz = l.z - from.z, d = Math.hypot(dx, dz) || .01;
+    for (const rock of only ? [only] : ROCKS) {
+      if (rock.h < 0) continue;
+      const ax = rock.x - from.x, az = rock.z - from.z, along = (ax * dx + az * dz) / d, s = (az * dx - ax * dz) / d;
+      if (along > .5 && along < d - .2 && Math.abs(s) < rock.r * k) return { rock, s, along, d };
+    }
+    return null;
+  }
+  // a twitch while it is snagged: the right way works it free, the wrong way does nothing or makes it worse
+  tug(way, from) {
+    const l = this.lure, m = this.held, right = way === l.side; m.tugs++;
+    const free = () => { l.caught = null; m.tugs = 0; m.freed = m.t; this.say('free', l); };
+    if (l.caught !== 'line') { if (right ? this.rand() < .65 || m.tugs > 2 : m.tugs > 5) free(); return; }
+    const o = this.across(from, .92, m.rock);
+    if (o) {                                                     // swing the line across the rock, about a pace at a time
+      const go = (right ? .75 : -.3) * l.side * Math.min(2.6, o.d / o.along);
+      glide(l, go * -(l.z - from.z) / o.d, go * (l.x - from.x) / o.d, .1, .3);
+      if (m.tugs < 7 && this.across(from, .92, m.rock)) return;
+    }
+    m.clear = m.rock; free();                                    // clear of it, or it has ridden up and over
   }
   // how well is it being worked? The band of speed first, then the pauses and twitches that make it look alive
   work(dt, wind, W) {
@@ -321,7 +347,7 @@ export class Water {
     if (from) this.from = { x: from.x, z: from.z };
     wind = clamp(+wind || 0, 0, 2.5);
     this.showing(dt);
-    for (let n = Math.ceil(dt / .051), i = 0; i < n; i++) this.step(dt / n, wind, twitch && i === 0);
+    for (let n = Math.ceil(dt / .051), i = 0; i < n; i++) this.step(dt / n, wind, i === 0 && twitch);
   }
   step(dt, wind, twitch) {
     for (const f of this.fish) if (f.state !== 'follow' && f.state !== 'bite' && f.state !== 'hooked' && f.state !== 'landed') this.move(f, dt);
