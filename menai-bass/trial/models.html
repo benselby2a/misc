@@ -1,0 +1,31 @@
+<!doctype html><meta charset=utf8><style>body{margin:0;overflow:hidden}canvas{display:block}</style><script type=module>
+import * as THREE from '../lib/three.module.min.js';
+const q=new URLSearchParams(location.search),v=q.get('v')||'bass',num=(k,d)=>q.has(k)?+q.get(k):d;
+const r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(num('dpr',1));r.setSize(innerWidth,innerHeight);r.toneMapping=THREE.ACESFilmicToneMapping;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;document.body.append(r.domElement);
+const scene=new THREE.Scene(),env=new THREE.Scene();
+env.add(new THREE.Mesh(new THREE.SphereGeometry(50,32,24),new THREE.ShaderMaterial({side:1,vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+fragmentShader:`varying vec3 p;void main(){vec3 d=normalize(p);float c=sin(d.x*5.+d.z*3.)*sin(d.z*7.-d.x*2.)*.5+.5;vec3 s=mix(vec3(.95,.93,.88),vec3(.28,.45,.75),smoothstep(0.,.7,d.y));s=mix(s,vec3(1.25),c*smoothstep(.1,.5,d.y)*.6);s+=vec3(9.,7.5,5.5)*pow(max(dot(d,normalize(vec3(-.5,.62,.5))),0.),90.);
+vec3 g=mix(vec3(.10,.12,.10),vec3(.13,.13,.12),smoothstep(0.,-.5,d.y));gl_FragColor=vec4(d.y>0.?mix(vec3(.12,.16,.12),s,smoothstep(.02,.09,d.y)):g,1.);}`})));
+scene.environment=new THREE.PMREMGenerator(r).fromScene(env,.01).texture;scene.background=new THREE.Color(q.get('bg')?'#'+q.get('bg'):'#7b8a90');
+const sun=new THREE.DirectionalLight(0xffeed8,2.6);sun.position.set(-2.4,4,2);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-2,right:2,top:2,bottom:-2,near:.5,far:12});sun.shadow.bias=-.0004;sun.shadow.normalBias=.01;scene.add(sun);
+const cam=new THREE.PerspectiveCamera(num('fov',55),innerWidth/innerHeight,.05,300);scene.add(cam);cam.layers.enable(1);
+const at=(k,d)=>new THREE.Vector3(...(q.get(k)||d).split(',').map(Number));
+window.THREE=THREE;window.info=r.info;let step=()=>{};
+if(v=='bass'){const {createBass}=await import('../js/bassmodel.js');const t0=performance.now(),b=createBass(num('w',9),{id:q.get('id')||0,name:q.get('name')||''});console.log('built ms',Math.round(performance.now()-t0));{const t1=performance.now();createBass(4,{id:9});console.log('second ms',Math.round(performance.now()-t1));b.group.traverse(m=>m.isMesh&&console.log('tris',m.geometry.index.count/3));}b.group.position.y=5;scene.add(b.group);
+ cam.position.copy(at('p','0,0.05,0.95')).add({x:0,y:5,z:0});cam.lookAt(at('t','0,0,0').add({x:0,y:5,z:0}));if(q.has('lie'))b.group.rotation.x=-Math.PI/2;
+ step=()=>{for(let i=0;i<12;i++)b.update(.03,{speed:num('speed',0),turn:num('turn',0),mouth:num('mouth',0),limp:num('limp',0),flap:num('flap',0)});}}
+if(v=='lure'){const {createLure}=await import('../js/lures.js');const all=(q.get('id')||'surface,minnow,metal,soft').split(',').map((id,i,a)=>{const l=createLure(id);l.group.position.set(0,5+(a.length-1)*.026-i*.052,0);scene.add(l.group);return l;});
+ cam.position.copy(at('p','0.02,0.02,0.24')).add({x:0,y:5,z:0});cam.lookAt(at('t','0,0,0').add({x:0,y:5,z:0}));step=()=>{for(const l of all)for(let i=0;i<num('n',1);i++)l.update(.03,{speed:num('speed',0),action:1,twitch:!i,depth:num('depth',1)});}}
+if(v=='ledge'||v=='catch'){const L=(await import('../js/ledge.js')).createLedge();L.group.position.y=.95;scene.add(L.group);L.group.updateMatrixWorld(true);const m=L.group.localToWorld(L.matPos.clone());
+ if(v=='catch'){const b=(await import('../js/bassmodel.js')).createBass(num('w',9),{id:q.get('id')||0,name:q.get('name')||''});scene.add(b.group);L.lay(b);step=()=>{for(let i=0;i<9;i++){b.group.updateMatrixWorld(true);b.update(.03,{limp:1,mouth:num('mouth',.15),flap:num('flap',0)});}};
+  const h=num('h',1.25);cam.position.set(m.x+num('dx',0),m.y+h,m.z+num('dz',.45));if(q.has('roll'))cam.up.set(1,0,0);cam.lookAt(m.x+num('dx',0),m.y,m.z+num('tz',0));}
+ else{cam.position.copy(at('p','0,2.55,.3'));cam.lookAt(at('t','0,.95,-.6'));}}
+if(v=='rig'){const {createTackle}=await import('../js/tackle.js');const T=createTackle({scene,camera:cam});scene.background=new THREE.Color('#93a7ad');
+ const w=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshStandardMaterial({color:0x2c4a4c,roughness:.35}));w.rotation.x=-Math.PI/2;scene.add(w);
+ cam.position.set(0,2.55,0);cam.rotation.x=num('pitch',-.12);const f0=Math.tan(cam.fov*Math.PI/360);cam.fov=num('z',cam.fov);cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
+ const s={swing:num('swing',0),lift:num('lift',0),lean:num('lean',0),bend:num('bend',0),crank:num('crank',0),target:at('target','3,0,-22'),slack:num('slack',.2),aspect:cam.aspect,fovScale:Math.tan(cam.fov*Math.PI/360)/f0};
+ step=()=>{for(let i=0;i<40;i++)T.update(.03,s);};window.T=T;cam.traverse(m=>m.isMesh&&console.log("mesh",m.geometry.index.count/3|0));window.s=s;
+ if(q.has('orbit')){const o=new THREE.PerspectiveCamera(num('ofov',30),cam.aspect,.01,300);o.layers.enable(1);const c=at('orbit','0,0,0'),tt=at('t','.1,-.2,-.5');cam.updateMatrixWorld();o.position.copy(cam.localToWorld(c));o.lookAt(cam.localToWorld(tt));step();window.other=o;}}
+step();scene.updateMatrixWorld(true);step();const go=()=>{r.info.autoReset=false;r.info.reset();r.shadowMap.needsUpdate=true;r.render(scene,window.other||cam);console.log('calls',r.info.render.calls,'tris',r.info.render.triangles,'(with shadows)');};
+go();window.go=()=>{step();go();};window.ready=true;
+</script>

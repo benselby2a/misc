@@ -1,0 +1,18 @@
+<!doctype html><meta name="viewport" content="width=device-width"><style>body{margin:0;background:#000}canvas{display:block}</style>
+<script type="module">
+import * as THREE from '../lib/three.module.min.js'; import { buildScenery } from '../js/scenery.js'; import { SPOTS, LEDGE_Y, EYE } from '../js/strait.js';
+const q = new URLSearchParams(location.search), renderer = new THREE.WebGLRenderer({ antialias: q.get('aa') !== '0', powerPreference: 'high-performance' }); renderer.debug.checkShaderErrors = true;
+renderer.setPixelRatio(+(q.get('dpr') || 1)); renderer.setSize(innerWidth, innerHeight); document.body.append(renderer.domElement);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(+(q.get('fov') || (innerWidth > innerHeight ? 52 : 68)), innerWidth / innerHeight, .08, 3500); scene.add(camera);
+const s = SPOTS.find(s => s.id === (q.get('spot') || 'swellies')); camera.rotation.order = 'YXZ';
+camera.position.set(+(q.get('x') || s.x), +(q.get('y') || LEDGE_Y + EYE), +(q.get('z') || s.z)); camera.rotation.set(+(q.get('pitch') || -.06), s.yaw + +(q.get('yaw') || 0), 0);
+const t0 = performance.now(), view = buildScenery({ renderer, scene, camera, quality: +(q.get('q') || 2) }); view.setTime(q.get('time') || 'dawn');
+if (q.get('ledge')) { const { createLedge } = await import('../js/ledge.js'), l = createLedge(); l.group.position.set(s.x, LEDGE_Y, s.z); l.group.rotation.y = s.yaw; scene.add(l.group); view.refreshShadows(); }
+if (q.get('hide')) scene.children[+q.get('hide')].visible = false;
+renderer.info.autoReset = false; let t = +(q.get('t') || 20); const n = +(q.get('n') || 1);
+view.update(.016, t); if (q.get('splash')) { view.splash(s.x + 1, s.z + 8, +q.get('splash')); view.ripple(s.x - 2, s.z + 9, .6); t += .35; }
+renderer.info.reset(); view.update(.016, t); const a = { ...renderer.info.render }; renderer.render(scene, camera); const b = renderer.info.render;
+console.log(`ready ${Math.round(performance.now() - t0)} ms; reflection ${a.triangles} tris ${a.calls} calls; all ${b.triangles} tris ${b.calls} calls`);
+window.game = { scene, camera, renderer, view }; window.ready = true;
+if (q.get('run')) { let l = performance.now(); (function f(now) { requestAnimationFrame(f); const d = Math.min(.05, (now - l) / 1000) || 0; l = now; t += d; view.update(d, t); renderer.render(scene, camera); })(l); }
+</script>

@@ -1,0 +1,54 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>UI trial</title>
+<link rel="stylesheet" href="../style.css"></head><body><canvas id="view"></canvas><div id="ui"></div>
+<script type="module">
+// Drives every state of the interface over a painted view. ?m=aim|power|retrieve|strike|fight|strain|land|catch|lunker|lures|spots|log|help|title ; with none, a little pretend game to play
+import { createUI } from '../js/ui.js'; import { createInput } from '../js/input.js'; import { createSound } from '../js/sound.js'; import { SPOTS } from '../js/strait.js';
+const cv = document.getElementById('view'), g = cv.getContext('2d'), root = document.getElementById('ui');
+function paint() {
+  const w = cv.width = innerWidth, h = cv.height = innerHeight, y = h * .42, s = g.createLinearGradient(0, 0, 0, y);
+  s.addColorStop(0, '#7fa9c0'); s.addColorStop(1, '#f1d9b4'); g.fillStyle = s; g.fillRect(0, 0, w, y);
+  const hill = (base, amp, c, f) => { g.fillStyle = c; g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= w; x += 4) g.lineTo(x, y - base - amp * (Math.sin(x * f) + .5 * Math.sin(x * f * 2.7 + 1))); g.lineTo(w, y); g.fill(); };
+  hill(h * .09, h * .035, '#8c9fae', .011); hill(h * .035, h * .012, '#4d6350', .03);
+  const t = g.createLinearGradient(0, y, 0, h); t.addColorStop(0, '#b9c9c4'); t.addColorStop(.3, '#5e8a90'); t.addColorStop(1, '#1f454c'); g.fillStyle = t; g.fillRect(0, y, w, h - y);
+  g.strokeStyle = 'rgba(255,255,255,.14)'; for (let i = 0; i < 160; i++) { const yy = y + (h - y) * (i / 160) ** 1.6, x = (i * 97.3) % w; g.beginPath(); g.moveTo(x, yy); g.lineTo(x + 20 + i * .5, yy); g.stroke(); }
+}
+paint(); addEventListener('resize', paint);
+const LURES = [{ id: 'surface', name: 'Surface walker', tip: 'Floats. Twitch and pause to make it zigzag.' }, { id: 'minnow', name: 'Shallow minnow', tip: 'Dives a little. Steady wind, with pauses.' },
+  { id: 'metal', name: 'Metal spoon', tip: 'Casts furthest and sinks. Wind it fast.' }, { id: 'soft', name: 'Soft sandeel', tip: 'Weedless. Slow, with little hops.' }];
+const m = new URLSearchParams(location.search).get('m'), hints = new URLSearchParams(location.search).has('hints');
+if (hints) localStorage.removeItem('menai-hints'); else localStorage.setItem('menai-hints', JSON.stringify({ aim: 1, cast: 1, wind: 1, twitch: 1, fight: 1, lean: 1 })); 
+const ui = createUI(root), input = createInput({ canvas: cv, root }), sound = createSound();
+Object.assign(window, { ui, input, sound, seen: [] });
+const catches = [{ weight: 9.3, length: .88, name: 'Old Tysilio', lure: 'Soft sandeel', spot: 'Under the Bridge', when: 'Dawn' }, { weight: 3.2, length: .61, lure: 'Metal spoon', spot: 'The Swellies', when: 'Evening' }, { weight: 1.1, length: .4, lure: 'Surface walker', spot: 'Church Island', when: 'Dawn' }];
+const LOG = { count: 14, best: catches[0], lunkers: 1, last: catches };
+for (const n of ['back', 'flick', 'strike', 'twitch', 'button', 'cancel']) input.on(n, a => { seen.push([n, a]); console.debug(n, a); });
+const go = m => { ui.setMode(m); input.setMode(m); window.gameMode = m; };
+window.go = go; ui.setLure(LURES[1]); let muted = false;
+input.on('button', n => { sound.play('click', .5); if (n === 'lures') ui.showLures(LURES, 'minnow'); if (n === 'spots') ui.showSpots(SPOTS, 'swellies'); if (n === 'log') ui.showLog(LOG); if (n === 'sound') { muted = !muted; sound.mute(muted); ui.setSound(!muted); } });
+ui.on('lure', id => ui.setLure(LURES.find(l => l.id === id)));
+if (m) {
+  const base = { power: 'aim', strain: 'fight', lunker: 'catch', lures: 'aim', spots: 'aim', log: 'aim', help: 'aim', message: 'aim' }[m] || m;
+  if (m === 'title') ui.title({ onStart() {} }); else go(base);
+  ui.ringLabel('24 m, beside weed', ...(m === 'power' ? [innerWidth / 2, innerHeight * .52] : []));
+  if (m === 'power') ui.power(.56); if (m === 'retrieve') ui.interest(.8, 'pause');
+  if (m === 'fight') ui.tension(.5, .7); if (m === 'strain') ui.tension(.94, .4);
+  if (m === 'land') ui.message('Steady', 'Slide it over the net', 0); if (m === 'message') ui.message('Missed it', 'A touch too soon. It may come back.', 0);
+  if (m === 'catch') ui.showCatch({ weight: 2.44, length: .56, best: true }); if (m === 'lunker') ui.showCatch({ weight: 10.27, length: .91, best: true, lunker: true, name: 'The Admiral' });
+  if (m === 'lures') ui.showLures(LURES, 'minnow'); if (m === 'spots') ui.showSpots(SPOTS, 'swellies'); if (m === 'log') ui.showLog(LOG); if (m === 'help') root.querySelector('[data-help]').click();
+} else {      // a pretend game
+  let t = 0, tens = .4, stam = 1; const at = { x: innerWidth / 2, y: innerHeight * .55 };
+  ui.title({ async onStart({ time }) { sound.start(); sound.setTime(time); const ask = input.askMotion(); go('aim'); ui.message('The Swellies', 'Rocks and boiling tide'); await ask; } });
+  input.on('back', () => sound.play('twitch', .4));
+  input.on('flick', f => { sound.play('whoosh', .5 + f.power / 2); go('cast'); setTimeout(() => { sound.play('plop', .8); ui.message(`Power ${f.power.toFixed(2)}`, f.by, 1.5); go('retrieve'); t = 0; }, 1200); });
+  input.on('twitch', () => sound.play('twitch', .6));
+  input.on('strike', () => { if (window.gameMode === 'strike') { sound.play('strike', 1); go('fight'); tens = .4; stam = 1; } else ui.message('Too soon'); });
+  ui.on('release', () => { sound.play('splash', .7); go('aim'); });
+  let last = performance.now(); (function loop(now) { requestAnimationFrame(loop); const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; const md = window.gameMode;
+    if (md === 'aim') { at.x += input.aim.x * 260 * dt; at.y -= input.aim.y * 200 * dt; const l = input.takeLook(); at.x -= l.x; at.y -= l.y; ui.ringLabel(`${Math.round(45 - at.y / innerHeight * 40)} m, open water`, at.x, at.y); ui.power(input.power); }
+    if (md === 'retrieve') { t += dt; sound.reel(input.wind); ui.interest(t / 9, input.wind > 2 ? 'slower' : input.wind < .3 ? 'faster' : 'good'); if (t > 9) { go('strike'); sound.play('splash', .8); setTimeout(() => window.gameMode === 'strike' && (go('retrieve'), t = 5), 2500); } }
+    else if (md === 'fight') { tens += ((input.wind * .3 + stam * .3 - Math.abs(input.lean) * .1 + .1 * Math.sin(now / 700)) - tens) * dt * 3; stam -= dt * .05 * input.wind; ui.tension(tens, stam); sound.reel(input.wind); sound.drag(tens > .8 ? tens : 0); if (stam <= 0) { go('catch'); sound.play('fanfare', .8); ui.showCatch({ weight: 8.6, length: .86, best: true }); } }
+    else sound.reel(0);
+  })(last);
+}
+window.ready = true;
+</script></body></html>
