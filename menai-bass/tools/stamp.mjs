@@ -3,7 +3,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import { createHash } from 'node:crypto';
 const root = path.resolve(import.meta.dirname, '..'), out = path.join(root, 'js/version.js');
 export function stamp() {
-  const list = ['index.html', 'style.css', 'manifest.webmanifest', ...['js', 'lib'].flatMap(d => fs.readdirSync(path.join(root, d), { recursive: true }).map(f => `${d}/${f}`))].filter(f => f !== 'js/version.js' && fs.statSync(path.join(root, f)).isFile()).sort();
+  const list = ['index.html', 'style.css', 'manifest.webmanifest', ...['js', 'lib', 'sounds'].flatMap(d => fs.readdirSync(path.join(root, d), { recursive: true }).map(f => `${d}/${f}`))].filter(f => f !== 'js/version.js' && !f.endsWith('.md') && fs.statSync(path.join(root, f)).isFile()).sort();
   const files = Object.fromEntries(list.map(f => [f, createHash('sha256').update(fs.readFileSync(path.join(root, f))).digest('hex').slice(0, 16)]));
   const build = createHash('sha256').update(JSON.stringify(files)).digest('hex').slice(0, 12);
   const sizes = Object.fromEntries(list.map(f => [f, fs.statSync(path.join(root, f)).size]));

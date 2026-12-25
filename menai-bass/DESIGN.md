@@ -5,7 +5,7 @@ Anglesey side: Church Island and its tiny chapel (St Tysilio's) to the west, the
 opposite, Snowdonia's mountains beyond them to the south-east. Distances are squeezed. European sea bass (Dicentrarchus labrax): silver, spiny, two dorsal fins.
 Phones first (iPhone Safari, portrait and landscape, 60 fps), desktop too. The goal is lunkers (8 lb and over); double figures is the fish of a lifetime. Every fish goes back.
 Plain ES modules, no build step, no CDN, three.js r180 in `lib/`. One job per file, under 500 lines. Everything original: no real tackle brands,
-no assets from elsewhere: textures drawn on canvas or in shaders, sounds synthesised. No emoji in the interface. British spelling, dry and brief.
+no assets from elsewhere: textures drawn on canvas or in shaders, except the sounds, which are real recordings (sounds/, credited in sounds/CREDITS.md) with synthesised ones for the rest and as a fallback. No emoji in the interface. British spelling, dry and brief.
 Map numbers come only from `js/strait.js`. Anything drawn that can be under water uses `murk()` from `js/murk.js`. Metres; water at y = 0.
 The time picked sets the tide (`TIDE`): dawn a good flood running east, midday nearly slack, evening a hard ebb running west.
 
@@ -56,6 +56,7 @@ createInput({ canvas, root }) -> { aim: {x -1..1, y -1..1} (arrows held: keys or
 createUI(root) -> { setMode(mode), message(big, small), hint(text), tension(0..1, stamina), interest(0..1, advice), power(null|0..1), ringLabel(text),
   setLure(lure), showLures(LURES, current), showSpots(SPOTS, current), showCatch({ weight, length, title, best, lunker, name }), showLog(log), title({ onStart }), on(name, fn) }
 createSound() -> { start() (in a tap), setTime(time), play(name, volume 0..1, pan -1..1), reel(turnsPerSec), drag(0..1), mute(bool) }
+  js/recordings.js fetches and picks the recordings (cut by tools/build_sounds.py; names and loop lengths must match), js/awake.js brings the sound back after the phone has stopped it.
   names: 'whoosh','plop','splash','bigsplash','strike','twitch','net','click','fanfare','gull','oystercatcher','snap','slurp'
 ```
 ## js/main.js, js/game.js

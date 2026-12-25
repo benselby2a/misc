@@ -15,7 +15,7 @@ export function createUpdates({ free, go, get = (...a) => fetch(...a), now = Dat
   try { last = JSON.parse(store.getItem(KEY)); } catch { /* private browsing */ }
   // has the browser swap its copies for the new ones. false if any is not the one it should be: the site is still changing over
   async function bring(next) {
-    const want = Object.keys(next.files).filter(f => !f.startsWith('lib/') || next.files[f] !== mine.files[f]);
+    const want = Object.keys(next.files).filter(f => !/^(lib|sounds)\//.test(f) || next.files[f] !== mine.files[f]);
     const right = await Promise.all(want.map(async f => { const r = await get(f, { cache: 'reload' }); return r.ok && await print(await r.arrayBuffer()) === next.files[f]; }));
     if (!right.every(Boolean)) return false;
     const r = await get('js/version.js', { cache: 'reload' }); if (!r.ok || parse(await r.text())?.build !== next.build) return false;
