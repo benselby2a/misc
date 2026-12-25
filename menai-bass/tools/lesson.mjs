@@ -1,6 +1,6 @@
 // node tools/lesson.mjs outdir w h [mobile] : plays the tutorial on the real page through its real controls, with a picture of each step
 import { createRequire } from 'node:module'; import { serve, ARGS } from './shot.mjs';
-const { chromium } = createRequire(import.meta.url)('playwright'), [dir, w = 390, h = 760, mobile] = process.argv.slice(2);
+const { chromium } = createRequire(import.meta.url)('playwright'), [dir = process.env.OUT || "/tmp", w = 390, h = 760, mobile] = process.argv.slice(2);
 const s = await serve(), b = await chromium.launch({ args: ARGS }), c = await b.newContext({ viewport: { width: +w, height: +h }, hasTouch: !!mobile, isMobile: !!mobile }), p = await c.newPage(); let bad = 0;
 p.on('pageerror', e => { bad++; console.log('PAGE ERROR', e.message); });
 const kill = setTimeout(() => { console.log('took too long'); process.exit(1); }, 170000), seen = [];

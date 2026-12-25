@@ -14,7 +14,7 @@ const PAGE = `<!doctype html><meta name="viewport" content="width=device-width">
   // phone movement in real time: steps of [milliseconds, degrees of beta reached, sideways gravity]
   window.move = async (steps, b0 = 60, wrongAxes) => { let b = b0; for (const [ms, to] of steps) { const n = Math.max(1, Math.round(ms / 16)), from = b, t0 = performance.now(); for (let i = 1; i <= n; i++) {
       b = from + (to - from) * i / n; const v = (to - from) / ms * 1000;
-      dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: b, gamma: 0 }));
+      dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: (360 + (b - b0) * (window.swing || 0)) % 360, beta: b, gamma: 0 }));
       dispatchEvent(new DeviceMotionEvent('devicemotion', { rotationRate: wrongAxes ? { alpha: v, beta: 1, gamma: 2 } : { alpha: 1, beta: v, gamma: 2 }, accelerationIncludingGravity: { x: window.gx || 0, y: 9, z: 2 } }));
       while (performance.now() < t0 + i * 16) await new Promise(r => setTimeout(r, 1)); } } };
   window.ready = true;</script>`;
@@ -80,6 +80,7 @@ try {
   await q.evaluate(async () => { go('strike'); await move([[150, 88], [150, 88]]); }); assert.equal(await names(q), 'strike', 'jerk up');
   await q.evaluate(async () => { go('strike'); await move([[150, 32], [150, 32]]); }); assert.equal(await names(q), '', 'not down');
   await q.evaluate(async () => { go('retrieve'); await move([[600, 60], [100, 78], [200, 78]]); }); assert.equal(await names(q), 'twitch', 'small flick');
+  for (const [swing, way] of [[1, -1], [-1, 1]]) { await q.evaluate(async w => { go('retrieve'); swing = w; await move([[600, 60], [100, 78], [200, 78]]); swing = 0; }, swing); assert.deepEqual(await q.evaluate(() => seen.find(s => s[0] === 'twitch')), ['twitch', way], 'flicked to a side'); }
   await q.evaluate(async () => { go('retrieve'); await move([[600, 60], [120, 115], [200, 115]]); }); assert.equal(await names(q), 'strike', 'too soon');
   await q.evaluate(async () => { go('fight'); gx = -5.5; await move([[600, 60]]); }); assert(await inp(q, 'lean') > .7, 'tilt right'); await q.evaluate(() => { gx = 0; });
   await q.evaluate(() => move([[500, 60]]));

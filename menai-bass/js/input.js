@@ -9,7 +9,7 @@ export const TUNE = {
   phoneNeed: 150, fingerNeed: 250, flickLife: 700,
   aimStart: .16, aimRamp: 1.3, nudge: 90,         // a tap is always this slow for this long (ms)
   steady: 1.3, fast: 2.6, wheel: 1 / 420, top: 5, // turns a second; turns a wheel pixel
-  strike: 170, early: 340, twitch: 140,           // phone jerks, degrees a second
+  strike: 170, early: 340, twitch: 140, aside: 3.5,  // phone jerks, degrees a second
   leanPx: 90, sweep: 1.05,                        // pixels for a full lean; seconds for the needle to cross
 };
 const WINDING = ['retrieve', 'strike', 'fight'], STRIKING = ['retrieve', 'strike'];
@@ -74,12 +74,12 @@ export function createInput({ canvas, root }) {
   }
 
   // ---- the phone's own movement ----
-  const phone = { beta: null, rate: 0, betaAt: 0, live: false, on: false, spike: null, fired: false,
+  const phone = { beta: null, way: 0, rate: 0, betaAt: 0, live: false, on: false, spike: null, fired: false,
     angle: () => screen.orientation?.angle ?? ((window.orientation || 0) + 360) % 360,
     pitch() { return this.beta !== null && innerHeight > innerWidth && this.angle() % 180 === 0; } };    // is beta the way the rod tips?
   function onTurn(e) {
     if (e.beta === null || e.beta === undefined) return;
-    phone.beta = e.beta;
+    phone.beta = e.beta; if (Number.isFinite(e.alpha)) phone.way = e.alpha;
     if (phone.spike) phone.spike.low = Math.min(phone.spike.low, phone.spike.b0 + turn180(e.beta - phone.spike.b0));
     if (!cast || cast.kind !== 'pad' || !phone.pitch()) return;
     if (cast.beta0 === null) cast.beta0 = e.beta;
@@ -89,6 +89,8 @@ export function createInput({ canvas, root }) {
     if (cast.max >= 8) wentBack();
     if (cast.back) tiltTo = clamp(Math.max(rel, cast.pull), 0, 60);
   }
+  // which way a flick went: the phone swung round (its heading, which grows to the left) or tipped over. 0: neither, so straight up
+  const sideOf = s => { const swung = turn180(s.way - phone.way), tipped = (roll - s.roll) * 57, by = Math.abs(swung) > Math.abs(tipped) ? swung : tipped; return Math.abs(by) < TUNE.aside ? 0 : Math.sign(by); };
   function onMotion(e) {
     const r = e.rotationRate, g = e.accelerationIncludingGravity, now = performance.now();
     if (g && g.x !== null && g.x !== undefined) {
@@ -108,13 +110,13 @@ export function createInput({ canvas, root }) {
     }
     if (!STRIKING.includes(mode) || modal()) { phone.spike = null; return; }
     let s = phone.spike;
-    if (!s) { if (speed > 90 && now - modeAt > (mode === 'strike' ? 0 : 450)) s = phone.spike = { t: now, peak: speed, b0: phone.beta ?? 0, low: phone.beta ?? 0, done: false }; else return; }
+    if (!s) { if (speed > 90 && now - modeAt > (mode === 'strike' ? 0 : 450)) s = phone.spike = { t: now, peak: speed, way: phone.way, roll, b0: phone.beta ?? 0, low: phone.beta ?? 0, done: false }; else return; }
     s.peak = Math.max(s.peak, speed);
     const rose = !phone.pitch() || s.b0 + turn180(phone.beta - s.b0) - s.low > 2;     // up, not down
     if (!s.done && rose && s.peak >= (mode === 'strike' ? TUNE.strike : TUNE.early)) { s.done = true; strike(); }
     if (speed < 60) {
       const winding = [...fingers.values()].some(f => f.ctl === 'reel');     // a busy thumb shakes the phone
-      if (!s.done && mode === 'retrieve' && now - s.t < 380 && s.peak >= TUNE.twitch * (winding ? 1.5 : 1)) twitch();
+      if (!s.done && mode === 'retrieve' && now - s.t < 380 && s.peak >= TUNE.twitch * (winding ? 1.5 : 1)) twitch(sideOf(s));
       phone.spike = null;
     }
   }

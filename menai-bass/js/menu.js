@@ -1,6 +1,7 @@
 // The main menu and what opens from it: the swim of the day, high scores, your name for the board, the day's result, and the toast of who is winning.
 import { T } from './text.js';
 import { ICONS } from './icons.js';
+import { SCENARIOS } from './scenarios.js';
 
 const M = T.menu, SHOWS = 5200;      // how long each line of the toast stays up, in ms
 export function createMenu({ root, layer, emit, open, close, esc, lbText, rankBar, setMode, byKeys }) {
@@ -17,20 +18,29 @@ export function createMenu({ root, layer, emit, open, close, esc, lbText, rankBa
     const show = () => { const l = all[line++ % all.length]; el.innerHTML = `${ICONS.cup}<span><small>${l.what}</small><b>${l.none || `${l.name ? esc(l.name) + ', ' : ''}${oz(l.oz)}`}</b></span>`; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); };
     line = 0; show(); if (all.length > 1) turning = setInterval(() => ($('.title .toast') ? show() : clearInterval(turning)), SHOWS);
   }
-  const table = (rows, me) => rows.length ? `<ol class="board">${rows.map((r, i) => `<li class="${r.name === me ? 'me' : ''} ${r.oz >= 128 ? 'big' : ''}"><i>${i + 1}</i><b>${esc(r.name)}</b><span>${oz(r.oz)}</span><small>${esc([T.lureNames[r.lure], T.spotNames[r.spot]].filter(Boolean).join(', '))}</small></li>`).join('')}</ol>` : `<p class="empty">${M.nobody}</p>`;
+  const where = r => [T.lureNames[r.lure], T.spotNames[r.spot]].filter(Boolean).join(', '), date = ts => new Date(ts).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const table = (rows, me) => rows.length ? `<ol class="board">${rows.map((r, i) => `<li class="${r.name === me ? 'me' : ''} ${r.oz >= 128 ? 'big' : ''}"><i>${i + 1}</i><b>${esc(r.name)}</b><span>${oz(r.oz)}</span><small>${esc(where(r))}</small></li>`).join('')}</ol>` : `<p class="empty">${M.nobody}</p>`;
+  // the biggest from each place: the board's, or yours if it is bigger or there is no board to be had
+  function places(top, own = {}, me) {
+    return `<ul class="places">${SCENARIOS.map(s => {
+      const r = top?.[s.id], mine = Math.round((own[s.id] || 0) * 16), yours = mine > (r?.oz || 0), n = yours ? mine : r?.oz, holds = yours || r?.name === me;
+      const words = !n ? [top ? M.placeNone : M.placeNoneYours] : yours ? [top && M.notUp] : [[where(r), r.ts && date(r.ts)].filter(Boolean).join(', '), mine && !holds && M.yours(oz(mine))];
+      return `<li class="${n && holds ? 'me' : ''} ${n >= 128 ? 'big' : ''}"><h3>${esc(s.name)}</h3>${n ? `<b>${yours ? M.you : esc(r.name)}</b><span>${oz(n)}</span>` : ''}${words.filter(Boolean).map(w => `<small>${esc(w)}</small>`).join('')}</li>`;
+    }).join('')}</ul>`;
+  }
 
   const menu = {
     // o: { swim: { name, time, weather, casts }, today: { left, best }, best, rank, tutored, tables, name }
     show(o) {
       board = o; setMode('title'); $('.title')?.remove();
       const asks = typeof globalThis.DeviceMotionEvent?.requestPermission === 'function' && !byKeys(), d = o.today, over = d.left <= 0, begun = d.left < o.swim.casts;
-      const learn = `<button class="${o.tutored ? 'tile' : 'main'}" data-go="teach">${o.tutored ? ICONS.help : ''}<span>${o.tutored ? M.learn : M.learnFirst}</span></button>`;
+      const learn = o.tutored ? `<button class="again" data-go="teach">${M.again}</button>` : `<button class="main lead" data-go="teach">${ICONS.help}<span>${M.learnFirst}</span></button>`, fish = `<button class="${o.tutored ? 'main lead' : 'how'}" data-go="free">${o.tutored ? ICONS.fish : ''}<span>${T.go}</span></button>`;
       layer.insertAdjacentHTML('beforeend', `<section class="title"><div class="name"><button class="toast" data-go="scores" hidden></button><h1>${T.name}</h1><p>${T.strap}</p></div>
-        <nav class="setup" aria-label="${M.name}">${o.tutored ? '' : learn}
+        <nav class="setup" aria-label="${M.name}">${o.tutored ? fish : learn}
           <button class="swim" data-go="${over ? 'scores' : 'daily'}"><span class="when">${ICONS[o.swim.time]}<small>${M.swim}</small></span><b>${esc(o.swim.name)}</b>
             <span class="sky">${M.skies[o.swim.time][o.swim.weather]}</span><em>${over ? M.over(d.best ? lbText(d.best) : '') : begun ? M.left(d.left, d.best ? lbText(d.best) : '') : M.rule(o.swim.casts)}</em></button>
-          <button class="${o.tutored ? 'main' : 'how'}" data-go="free">${T.go}</button>
-          <div class="tiles">${o.tutored ? learn : ''}<button class="tile" data-go="scores">${ICONS.cup}<span>${M.scores}</span></button><button class="tile" data-go="log">${ICONS.log}<span>${T.log}</span></button></div>
+          ${o.tutored ? '' : fish}
+          <div class="tiles"><button class="tile" data-go="scores">${ICONS.cup}<span>${M.scores}</span></button><button class="tile" data-go="log">${ICONS.log}<span>${T.log}</span></button></div>${o.tutored ? learn : ''}
           ${o.best ? `<div class="standing">${rankBar(o.rank)}</div>` : ''}${asks ? `<p class="ask">${T.motion}</p>` : ''}</nav></section>`);
       root.querySelectorAll('.title [data-go]').forEach(b => { b.onclick = () => {
         const go = b.dataset.go;       // these run inside the tap, so sound and motion can be asked for in them
@@ -45,13 +55,13 @@ export function createMenu({ root, layer, emit, open, close, esc, lbText, rankBa
       open('times', T.when, `<div class="choices">${T.times.map(t => `<button class="choice" data-time="${t.id}"><span class="pic">${ICONS[t.id]}</span><span class="words"><b>${t.name}</b><small>${t.tide}</small></span></button>`).join('')}</div>`);
       layer.querySelectorAll('[data-time]').forEach(b => { b.onclick = () => { const time = b.dataset.time; close(); emit('start', { mode: 'free', time }); }; });
     },
-    // o: { tables, name, today, best, swim }
+    // o: { tables, name, today, best, places (your best at each, lb), waiting }
     scores(o) {
       const draw = () => {
-        const t = o.tables, mine = tab === 'day' ? o.today.best : o.best;
-        open('scores', M.scores, `<div class="tabs" role="tablist">${['day', 'all'].map(k => `<button role="tab" aria-selected="${k === tab}" data-tab="${k}">${M.tabs[k]}</button>`).join('')}</div>
-          <p class="mine">${mine ? M.yours(lbText(mine)) : M.yoursNone}</p>${t ? table(t[tab], o.name) : `<p class="empty">${o.waiting ? M.loading : M.offline}</p>`}
-          ${t && !o.name && mine ? `<button class="main" data-join>${M.join}</button>` : ''}<p class="note">${M.dayRule}</p>`);
+        const t = o.tables, byPlace = tab === 'place', top = t?.places, got = byPlace ? top : t, mine = tab === 'day' ? o.today.best : o.best;
+        open('scores', M.scores, `<div class="tabs" role="tablist">${['day', 'all', 'place'].map(k => `<button role="tab" aria-selected="${k === tab}" data-tab="${k}">${M.tabs[k]}</button>`).join('')}</div>
+          ${byPlace ? places(top, o.places, o.name) : `<p class="mine">${mine ? M.yours(lbText(mine)) : M.yoursNone}</p>`}${got ? (byPlace ? '' : table(t[tab], o.name)) : `<p class="empty">${o.waiting ? M.loading : M.offline}</p>`}
+          ${t && !o.name && mine ? `<button class="main" data-join>${M.join}</button>` : ''}<p class="note">${byPlace ? M.placeRule : M.dayRule}</p>`);
         layer.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => { tab = b.dataset.tab; draw(); }; });
         const j = layer.querySelector('[data-join]'); if (j) j.onclick = () => menu.askName('');
       };

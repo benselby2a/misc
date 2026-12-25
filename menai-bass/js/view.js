@@ -51,14 +51,18 @@ export function createView({ scene, camera }) {
   // the water under the rod tip
   function from(lean = 0) { const y = cam.yaw - lean * .35; return { x: me.x - Math.sin(y) * TIP, z: me.z - Math.cos(y) * TIP }; }
 
-  // out of the water when it thrashes: up in an arc, head shaking, then beating the surface. The rules only know that it is at the top
-  const flat = { y: 0, pitch: 0, roll: 0, out: false };
+  // out of the water when it thrashes: it drives up, clears the surface in an arc under its own weight, goes back in nose first and rolls about.
+  // Some come right out, some only half. The rules only know that it is at the top
+  const flat = { y: 0, pitch: 0, roll: 0, out: false }, ease = q => q * q * (3 - 2 * q);
   function leap(f, F) {
     flat.y = -f.y; flat.pitch = flat.roll = 0; flat.out = false;
     if (F?.fish !== f || F.mood !== 'thrash') return flat;
-    const t = F.toss - F.left, q = t / LEAP, high = .3 + f.len * .55;
-    if (q < 1) { flat.out = true; flat.y = lerp(-f.y, high, 4 * q * (1 - q)); flat.pitch = lerp(1.05, -.95, smooth(0, 1, q)); flat.roll = Math.sin(t * 21) * .55; }
-    else { flat.y = -f.y + .05 * Math.abs(Math.sin(t * 15)); flat.pitch = .3; flat.roll = Math.sin(t * 24) * .5; }
+    const t = F.toss - F.left, { rise, fly, sink } = LEAP, odd = (F.toss * 7.3) % 1, high = (.10 + f.len * .42) * (.45 + .75 * odd), up = .5 + .35 * odd, a = t - rise, b = a - fly;
+    const shake = smooth(0, .3, t) * (1 - smooth(rise + fly, rise + fly + sink * 1.6, t));        // the head goes from side to side two or three times, no more
+    if (a < 0) { const q = ease(clamp(t / rise)); flat.y = lerp(-f.y - .22, -.05, q * q); flat.pitch = up * q; }
+    else if (b < 0) { const q = a / fly; flat.out = true; flat.y = -.05 + high * 4 * q * (1 - q); flat.pitch = lerp(up, -up * .95, ease(q)); }
+    else { const q = clamp(b / sink), s = ease(q); flat.y = lerp(-.05, -f.y - .06, s) - .16 * Math.sin(Math.PI * q); flat.pitch = lerp(-up * .95, .08, s) + .05 * Math.sin(t * 5) * s; }
+    flat.roll = Math.sin(t * 9.5 + odd * 6) * .26 * shake + .16 * Math.sin(t * 4.2) * smooth(0, sink, b);
     return flat;
   }
   function showFish(water, dt) {
@@ -133,6 +137,8 @@ export function createView({ scene, camera }) {
     else { // hanging from the tip, swinging a little
       swayAt.lerp(tmp.copy(tackle.tip).add({ x: Math.sin(t * 1.7) * .03, y: -.55, z: Math.cos(t * 1.3) * .03 }), k(9)); target.copy(swayAt);
     }
+    // out at sea the line runs to where it meets the water over the lure, not to the lure itself, which would point it at your feet
+    if (fish || s.lure) target.y = Math.max(target.y, -.1 - 3 * (1 - smooth(2.2, 5.5, Math.hypot(target.x - me.x, target.z - me.z) - 1.5)));
     const put = s.mode === 'title' || s.mode === 'release'; tackle.setVisible(pose < .4 && crouch < .3 && !put);
     tackle.update(dt, { giving: !!water?.fight?.giving, shake: water?.fight?.mood === 'thrash', swing, lift, lean, bend, crank: s.crank, target, slack, aspect, fovScale: Math.tan(camera.fov * Math.PI / 360) / Math.tan(base * Math.PI / 360) });
     if (lure) {

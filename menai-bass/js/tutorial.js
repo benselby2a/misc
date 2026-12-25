@@ -11,13 +11,13 @@ export function createTutorial({ ui, onEnd }) {
   return {
     get on() { return !!step; }, get step() { return step; }, mark: MARK,
     start: () => { turned = false; go('aim'); },
-    end() { if (!step) return; step = null; ui.teach(null); onEnd(); },
+    end(done) { if (!step) return; step = null; ui.teach(null); onEnd(done === true); },          // done: played right through, not skipped
     // may you cast yet?
     get canCast() { return !step || step === 'cast' || step === 'done'; },
     // the game reports what happened: mode changes and twitches
     did(what) {
       if (!step) return;
-      if (what === 'cast' && step === 'done') this.end();
+      if (what === 'cast' && step === 'done') this.end(true);
       else if (what === 'retrieve' && step === 'cast') go('wind');
       else if (what === 'twitch' && step === 'twitch') wait = .01;
       else if (what === 'strike') go('strike');

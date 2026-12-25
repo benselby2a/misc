@@ -32,8 +32,18 @@ export const LURE_PICS = {
   soft: () => lure('soft', [[0, '#5b6f45'], [.45, '#a9b48a'], [1, '#eee9d2']], f =>
     `<path d="M8 21c5-6 16-8 32-7 22 1 34 5 46 5 7 0 11-3 16-9 5 6 4 18-3 22-1-7-6-9-13-9-14 0-28 5-46 5-16 0-27-1-32-7Z" fill="${f}"/><path d="M30 15c16 0 32 4 50 5" stroke="#4a5c38" stroke-width="1.6" fill="none" opacity=".6"/><path d="M8 21c6 1 12 0 17-3 6-4 17-6 21-10" stroke="#c9d3d6" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M46 8l-1 5" stroke="#c9d3d6" stroke-width="1.5" stroke-linecap="round"/>${eye(16, 19, 2.2)}`),
 };
-export const REEL = `<svg viewBox="-100 -100 200 200" aria-hidden="true">
-  <circle r="92" class="rim"/><circle r="70" class="track"/>
-  <g class="ticks">${Array.from({ length: 24 }, (_, i) => `<path d="M0-88V-83" transform="rotate(${i * 15})"/>`).join('')}</g>
-  <g class="arm"><path d="M-9 0 L-6-66 A6 6 0 0 1 6-66 L9 0Z" class="bar"/><path d="M-9 0 L-7 26 A7 7 0 0 0 7 26 L9 0Z" class="bar"/><circle cy="-66" r="24" class="knob"/><circle cy="-66" r="15" class="dimple"/></g>
-  <circle r="27" class="hub"/></svg>`;
+// the reel from the side: a knurled rim, drilled spool, steel handle and a cork knob
+export const REEL = `<svg viewBox="-100 -100 200 200" aria-hidden="true"><defs>
+  <linearGradient id="reel-steel" x1=".2" x2=".8" y2="1"><stop offset="0" stop-color="#f4f8f8"/><stop offset=".3" stop-color="#7f8e96"/><stop offset=".52" stop-color="#dbe3e5"/><stop offset=".78" stop-color="#55646c"/><stop offset="1" stop-color="#a9b6bb"/></linearGradient>
+  <linearGradient id="reel-face" x2="0" y2="1"><stop offset="0" stop-color="#384c57" stop-opacity=".58"/><stop offset="1" stop-color="#091720" stop-opacity=".62"/></linearGradient>
+  <linearGradient id="reel-arm"><stop offset="0" stop-color="#6f7f87"/><stop offset=".35" stop-color="#eef3f4"/><stop offset="1" stop-color="#7b8a92"/></linearGradient>
+  <radialGradient id="reel-cork" cx=".4" cy=".34" r=".75"><stop offset="0" stop-color="#eccb9b"/><stop offset=".6" stop-color="#cfa06a"/><stop offset="1" stop-color="#9a6d3f"/></radialGradient>
+  <radialGradient id="reel-hub" cx=".5" cy=".2" r=".9"><stop offset="0" stop-color="#456270"/><stop offset="1" stop-color="#12242e"/></radialGradient></defs>
+  <circle r="92" fill="url(#reel-face)" stroke="url(#reel-steel)" stroke-width="3"/><circle r="92" class="glow"/><circle r="87" class="knurl"/>
+  <circle r="66" class="track"/><circle r="83" class="lip"/><circle r="49" class="lip"/>
+  <g class="ticks">${Array.from({ length: 12 }, (_, i) => `<path d="M0-82V-76" transform="rotate(${i * 30})"/>`).join('')}</g>
+  <g class="ports">${Array.from({ length: 8 }, (_, i) => `<circle cy="-39" r="5.5" transform="rotate(${i * 45 + 22.5})"/>`).join('')}</g>
+  <g class="arm"><path d="M-9 0 L-6-66 A6 6 0 0 1 6-66 L9 0 L7 32 A7 7 0 0 1-7 32Z" fill="url(#reel-arm)" stroke="#33434b"/>
+    <circle cy="-66" r="24" fill="url(#reel-cork)" stroke="#6b4a2a" stroke-width="1.5"/><circle cy="-66" r="17.5" class="grain"/><path class="grain" d="M-19-74l2-1M-10-86l1 2M14-81l2 1M20-62l-1 2M7-46l-2 1M-14-53l-1-2M-11-70l1-2M10-59l2 1M3-79h2"/>
+    <circle cy="-66" r="8" fill="url(#reel-steel)" stroke="#4a3520"/><path d="M-4-66H4" stroke="#33434b" stroke-width="1.8" stroke-linecap="round"/></g>
+  <circle r="27" class="hub" fill="url(#reel-hub)"/></svg>`;

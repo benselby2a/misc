@@ -1,19 +1,32 @@
-// The Christmas Bass Challenge high score board: one Durable Object holding one small table. Rules for what may go in are the game's own (js/boardrules.js).
-//   GET  /scores?day=2026-12-24  ->  { day: [{ name, oz, lure, spot }], all: [...] }   the best of each name, heaviest first
-//   POST /scores { name, device, oz, lure, spot, day|null }  ->  { ok, rank }, or 409 { suggestion } if the name is somebody else's
+// The Christmas Bass Challenge high score board: one Durable Object holding a few small tables. Rules for what may go in are the game's own (js/boardrules.js).
+//   GET  /scores?day=2026-12-24  ->  { day: [{ name, oz, lure, spot, scenario }], all: [...], places: { menai: { ..., ts } } }
+//        day and all: the best of each name, heaviest first. places: the biggest ever at each place in js/scenarios.js that has had one
+//   POST /scores { name, device, oz, lure, spot, day|null, scenario }  ->  { ok, rank }, or 409 { suggestion } if the name is somebody else's
 //   DELETE /scores?name=Someone  with the header Authorization: Bearer <the ADMIN secret>, to take somebody off
 import { DurableObject } from 'cloudflare:workers';
 import { NAME_MAX, cleanName, validEntry } from '../js/boardrules.js';
+import { SCENARIOS, HOME } from '../js/scenarios.js';
 const TOP = 25, json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', ...headers } });
 
 export class Board extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env); this.sql = ctx.storage.sql; this.last = new Map();
-    this.sql.exec(`CREATE TABLE IF NOT EXISTS best (key TEXT, day TEXT, name TEXT, oz INTEGER, lure TEXT, spot TEXT, ts INTEGER, PRIMARY KEY (key, day));
-      CREATE INDEX IF NOT EXISTS heavy ON best (day, oz DESC, ts); CREATE TABLE IF NOT EXISTS names (key TEXT PRIMARY KEY, owner TEXT);`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS best (key TEXT, day TEXT, name TEXT, oz INTEGER, lure TEXT, spot TEXT, ts INTEGER, scenario TEXT NOT NULL DEFAULT '${HOME}', PRIMARY KEY (key, day));
+      CREATE INDEX IF NOT EXISTS heavy ON best (day, oz DESC, ts); CREATE TABLE IF NOT EXISTS names (key TEXT PRIMARY KEY, owner TEXT);
+      CREATE TABLE IF NOT EXISTS places (scenario TEXT, key TEXT, name TEXT, oz INTEGER, lure TEXT, spot TEXT, ts INTEGER, PRIMARY KEY (scenario, key));
+      CREATE INDEX IF NOT EXISTS biggest ON places (scenario, oz DESC, ts);`);
+    // a table from before there were places: all of it was caught at the first
+    if (!this.sql.exec('PRAGMA table_info(best)').toArray().some(c => c.name === 'scenario')) {
+      this.sql.exec(`ALTER TABLE best ADD COLUMN scenario TEXT NOT NULL DEFAULT '${HOME}'`);
+      this.sql.exec('INSERT OR IGNORE INTO places (scenario, key, name, oz, lure, spot, ts) SELECT scenario, key, name, oz, lure, spot, ts FROM best ORDER BY oz DESC, ts');
+    }
   }
-  table(day) { return this.sql.exec('SELECT name, oz, lure, spot FROM best WHERE day = ? ORDER BY oz DESC, ts LIMIT ?', day, TOP).toArray(); }
-  tables(day) { return { day: day ? this.table(day) : [], all: this.table('') }; }
+  table(day) { return this.sql.exec('SELECT name, oz, lure, spot, scenario FROM best WHERE day = ? ORDER BY oz DESC, ts LIMIT ?', day, TOP).toArray(); }
+  tables(day) { return { day: day ? this.table(day) : [], all: this.table(''), places: this.places() }; }
+  places() {
+    const top = id => this.sql.exec('SELECT name, oz, lure, spot, ts FROM places WHERE scenario = ? ORDER BY oz DESC, ts LIMIT 1', id).toArray()[0];
+    return Object.fromEntries(SCENARIOS.map(s => [s.id, top(s.id)]).filter(p => p[1]));
+  }
   owner(key) { return this.sql.exec('SELECT owner FROM names WHERE key = ?', key).toArray()[0]?.owner; }
   add(e, device, ip, now) {
     const seen = (this.last.get(ip) || []).filter(t => now - t < 36e5);         // at most 8 in ten seconds and 120 an hour from one place
@@ -26,12 +39,14 @@ export class Board extends DurableObject {
     }
     if (!own) this.sql.exec('INSERT INTO names (key, owner) VALUES (?, ?)', key, device);
     const day = e.day || '', old = this.sql.exec('SELECT oz FROM best WHERE key = ? AND day = ?', key, day).toArray()[0]?.oz || 0;
-    if (e.oz > old) this.sql.exec('INSERT OR REPLACE INTO best (key, day, name, oz, lure, spot, ts) VALUES (?, ?, ?, ?, ?, ?, ?)', key, day, e.name, e.oz, e.lure, e.spot, now);
+    if (e.oz > old) this.sql.exec('INSERT OR REPLACE INTO best (key, day, name, oz, lure, spot, ts, scenario) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', key, day, e.name, e.oz, e.lure, e.spot, now, e.scenario);
+    const here = this.sql.exec('SELECT oz FROM places WHERE scenario = ? AND key = ?', e.scenario, key).toArray()[0]?.oz || 0;      // everybody's best at each place, so that if one is taken off the next is there
+    if (e.oz > here) this.sql.exec('INSERT OR REPLACE INTO places (scenario, key, name, oz, lure, spot, ts) VALUES (?, ?, ?, ?, ?, ?, ?)', e.scenario, key, e.name, e.oz, e.lure, e.spot, now);
     this.sql.exec("DELETE FROM best WHERE day != '' AND ts < ?", now - 60 * 864e5);
     const oz = Math.max(old, e.oz);
     return { status: 200, ok: true, rank: 1 + this.sql.exec('SELECT COUNT(*) AS n FROM best WHERE day = ? AND oz > ?', day, oz).one().n };
   }
-  remove(name) { const key = name.toLowerCase(); this.sql.exec('DELETE FROM best WHERE key = ?', key); return { ok: true }; }
+  remove(name) { const key = name.toLowerCase(); for (const t of ['best', 'places']) this.sql.exec(`DELETE FROM ${t} WHERE key = ?`, key); return { ok: true }; }
 }
 
 const hex = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');

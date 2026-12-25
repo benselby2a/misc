@@ -2,10 +2,10 @@
 // 'quick' leaves out the browser; or name the ones you want: node tests/run.mjs game fish
 import { createHash } from 'node:crypto'; import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { spawn } from 'node:child_process'; import { availableParallelism } from 'node:os';
-const QUICK = ['update', 'board', 'game', 'fish'], BROWSER = ['input', 'page', 'lesson'], a = process.argv.slice(2), dir = import.meta.dirname + '/', root = dir + '../', KEPT = dir + '.passed.json';
+const QUICK = ['update', 'board', 'game', 'fish', 'lures'], BROWSER = ['input', 'page', 'lesson'], a = process.argv.slice(2), dir = import.meta.dirname + '/', root = dir + '../', KEPT = dir + '.passed.json';
 // what each depends on. The first three take a second between them, so they always run
 const RULES = ['strait', 'bass', 'fight'], WORDS = ['text', 'gametext', 'ui', 'menu', 'input'], js = n => `js/${n}.js`, page = ['index.html', 'style.css'];
-const NEEDS = { fish: RULES.map(js), input: [...page, ...WORDS.map(js)], page: [...page, ...readdirSync(root + 'js').filter(f => f !== 'version.js').map(f => 'js/' + f)], lesson: [...page, ...[...RULES, ...WORDS, 'game', 'tutorial', 'view', 'main'].map(js), 'tools/lesson.mjs'] };
+const NEEDS = { fish: [...RULES.map(js), 'tests/angler.mjs'], lures: [...RULES.map(js), 'tests/angler.mjs'], input: [...page, ...WORDS.map(js)], page: [...page, ...readdirSync(root + 'js').filter(f => f !== 'version.js').map(f => 'js/' + f)], lesson: [...page, ...[...RULES, ...WORDS, 'game', 'tutorial', 'view', 'main'].map(js), 'tools/lesson.mjs'] };
 let kept = {}; try { kept = JSON.parse(readFileSync(KEPT, 'utf8')); } catch { /* none yet */ }
 const print = n => { const h = createHash('sha256'); for (const f of [...NEEDS[n], ...(n === 'lesson' ? [] : [`tests/${n}.test.mjs`])]) h.update(f).update(readFileSync(root + f)); return h.digest('hex').slice(0, 16); };
 const named = a.filter(n => n !== 'all' && n !== 'quick'), pool = a[0] === 'quick' ? QUICK : [...QUICK, ...BROWSER], names = named.length ? named : pool.filter(n => a[0] === 'all' || !NEEDS[n] || kept[n] !== print(n)); let bad = 0;

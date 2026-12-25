@@ -4,6 +4,7 @@ import { buildScenery } from './scenery.js';
 import { createView } from './view.js';
 import { createInput } from './input.js';
 import { createUI } from './ui.js';
+import { createDepthChart } from './depthchart.js';
 import { createSound } from './sound.js';
 import { createBoard } from './board.js';
 import { createGame } from './game.js';
@@ -26,7 +27,7 @@ camera.layers.enable(1); scene.add(camera);
 const scenery = buildScenery({ renderer, scene, camera, quality });
 await step('tackle');
 const view = createView({ scene, camera }), input = createInput({ canvas, root }), sound = createSound();
-const game = createGame({ view, input, ui, sound, scenery, camera, board: createBoard(), photo: (w, h) => view.photograph(renderer, w, h) });
+const game = createGame({ view, input, ui, sound, scenery, camera, depths: createDepthChart(root.querySelector('.interest > div'), T.depth), board: createBoard(), photo: (w, h) => view.photograph(renderer, w, h) });
 
 function resize() {
   renderer.setPixelRatio(ratio); renderer.setSize(innerWidth, innerHeight, false); view.resize(innerWidth, innerHeight);

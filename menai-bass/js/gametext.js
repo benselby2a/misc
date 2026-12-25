@@ -1,7 +1,7 @@
 // What the game says as you fish. The interface's own words are in text.js.
 import { weightText } from './bass.js';
 export const GAME = {
-  perfect: 'Perfect cast', big: 'Something big is behind it', refused: 'A big one turned away',
+  perfect: 'Perfect cast', perfectMore: 'Not a splash. Fish close by take notice', parted: ['The line\u2019s parted', 'Never wind against a snag. Twitch it free.'], big: 'Something big is behind it', refused: 'A big one turned away',
   why: { slower: 'Too fast for it. Wind slower.', faster: 'Too slow. Keep it moving.', pause: 'It wanted a pause.', twitch: 'It wanted a twitch.', good: 'So close. Cast tight to cover and try again.', home: 'It ran out of water. Cast further, or work it slower.', snag: 'The lure caught up.' },
   away: (w, most) => `About ${Math.round(w)} lb${most ? ', the biggest you’ve hooked and lost' : ''}.`,
   ranks: ['Beginner', 'Off the mark', 'Angler', 'Regular', 'Lunker hunter', 'Double figures', 'Old hand', 'Legend of the Strait'],
@@ -25,7 +25,9 @@ export const GAME = {
   making: 'It\u2019s in the snags', caughtUp: 'Caught up', free: 'Twitch to pull it free',
   ease: 'Thrashing: stop winding', leanOut: 'Snagged: lean the rod to pull it clear', slackLine: 'Slack line: wind!', tooHard: 'Too tight: ease off',
   leanLeft: 'Going right: lean left', leanRight: 'Going left: lean right', letRun: 'Let it run', windNow: 'It\u2019s tiring: wind',
-  lost: { snapped: ['The line\u2019s gone', 'Too much pressure on a running fish.'], threw: ['It threw the hook', 'Keep the line tight, and stop winding when it thrashes.'], snagged: ['Lost in the snags', 'Lean the rod early to turn it.'] },
+  lost: { pulled: ['The hook pulled out', 'When it runs one way, lean the other. Big ones need it.'], frayed: ['The line\u2019s cut', 'Frayed on the rocks. Lean the fish away from them, and wind gently.'], snapped: ['The line\u2019s gone', 'Too much pressure on a running fish.'], threw: ['It threw the hook', 'Keep the line tight, and stop winding when it thrashes.'], snagged: ['Lost in the snags', 'Lean the rod early to turn it.'] },
+  // where the biggest one within reach is lying
+  lies: (kind, side, ft, deep) => `${{ rock: 'Tight to the rocks', pier: 'Beside the bridge pier', weed: 'Along the edge of the weed', shallow: 'In the shallows' }[kind] || 'Out'}, ${side < 0 ? 'to your left' : side > 0 ? 'to your right' : 'straight ahead'}, about ${ft} ft out. The water’s ${deep} ft deep there.`,
   tide: { dawn: 'Dawn, flood', midday: 'Midday, slack', evening: 'Evening, ebb' },
   facts: ['Bass grow slowly. A big one is older than most boats here.', 'They hunt sandeels, crabs and prawns, often in water barely over their backs.', 'Mind the first back fin and the gill covers: both are sharp.',
     'The biggest bass are nearly all females.', 'Bass spawn out at sea in late winter and spring, and the young grow up in estuaries.', 'Small ones are called schoolies, because they swim in shoals. Old ones hunt alone.'],

@@ -20,6 +20,10 @@ const arc = (id, parts) => `<svg class="arc" viewBox="0 0 240 62" aria-hidden="t
   <g id="${id}"><path d="M120 1V28" class="needleback"/><path d="M120 2V27" class="needle"/></g></svg>`;
 const point = (el, v) => el.setAttribute('transform', `rotate(${(-HALF + 2 * HALF * clamp01(v)).toFixed(2)} 120 180.8)`);
 
+// a hook for Strike, and what is engraved on the cast pad
+const HOOK = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="4.2" r="1.9"/><path d="M15 6.2V15a4.7 4.7 0 0 1-9.4 0v-3.6L9 14.6"/></svg>';
+const DIAL = '<svg class="dial" viewBox="0 0 168 168" aria-hidden="true"><circle class="knurl" cx="84" cy="84" r="77"/><rect class="groove" x="57" y="10" width="54" height="148" rx="27"/></svg>';
+
 const SHOW = {      // which parts are out in which mode
   hud: 'aim cast retrieve fight land', bag: 'aim', arrows: 'aim', pad: 'aim', ring: 'aim',
   reel: 'retrieve strike fight', twitch: 'retrieve', strike: 'retrieve strike', cue: 'strike',
@@ -54,11 +58,11 @@ export function createUI(root) {
   <div class="left">
     <div class="arrows" data-part="arrows" role="group" aria-label="${T.aimGroup}">
       ${['up', 'left', 'right', 'down'].map(d => `<button data-ctl="${d}" class="go-${d}" aria-label="${L[d]}">${ICONS[d]}</button>`).join('')}</div>
-    <button class="round strike" data-part="strike" data-ctl="strike"><span>${T.strike}</span><kbd>${K.strike}</kbd></button>
+    <button class="round strike" data-part="strike" data-ctl="strike">${HOOK}<span>${T.strike}</span><kbd>${K.strike}</kbd></button>
     <div class="twitches" data-part="twitch" role="group" aria-label="${T.twitch}">${['left', 'right'].map(d => `<button class="round twitch to-${d}" data-ctl="twitch-${d}" aria-label="${T.twitchTo[d]}">${ICONS[d]}<span>${T.twitch}</span></button>`).join('')}</div>
   </div>
   <div class="right">
-    <button class="pad" data-part="pad" data-ctl="pad" aria-label="${T.padName}"><i class="up">${ICONS.up}</i>
+    <button class="pad" data-part="pad" data-ctl="pad" aria-label="${T.padName}">${DIAL}<i class="up">${ICONS.up}</i>
       <span class="thumb"><b class="idle">${T.cast}</b><b class="flick">${T.castHeld}</b><kbd>${K.cast}</kbd></span><i class="down">${ICONS.down}</i></button>
     <button class="reel" data-part="reel" data-ctl="reel" aria-label="${T.reelName}">${REEL}<span>${T.hold}</span><kbd>${K.reel}</kbd></button>
   </div>
@@ -220,6 +224,13 @@ export function createUI(root) {
     showLures(list, current) {
       open('lures', T.lures, choices(list, idOf(current), l => `<span class="pic">${LURE_PICS[l.id]?.() || ''}</span><span class="words"><b>${esc(l.name)}</b><small>${esc(l.tip)}</small><span class="bars">${Object.entries(T.strengths).map(([k, n]) => `<span role="img" aria-label="${T.outOf(l[k], n)}"><i>${n}</i><u>${'<s></s>'.repeat(l[k])}${'<s class="no"></s>'.repeat(5 - l[k])}</u></span>`).join('')}</span><small class="work">${esc(l.how || '')}</small></span>`));
       choose('lure');
+    },
+    // before each trip: where, with what, and how. o: from advise() in game.js
+    showTips(o) {
+      const M = T.tips, row = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
+      open('tips', M.title, `<p class="when">${esc(o.place)}. ${esc(o.when)}</p><dl>${row(M.where, esc(o.where) + (o.named ? ' <b>' + esc(M.named(o.named)) + '</b>' : ''))}${row(M.lure, `<span class="hotlure"><span class="pic">${LURE_PICS[o.lure.id]?.() || ''}</span><b>${esc(o.lure.name)}</b></span>${esc(o.how)}`)}${row(M.big, M.lean)}</dl>
+        <button class="main" data-lure="${o.using ? '' : o.lure.id}">${o.using ? M.go : M.use(o.lure.name)}</button>${o.using ? '' : `<button class="how" data-lure="">${M.keep(o.keep)}</button>`}`);
+      layer.querySelectorAll('.tips [data-lure]').forEach(b => { b.onclick = () => { const id = b.dataset.lure; if (id) emit('lure', id); else close(); }; });
     },
     showSpots(list, current) {
       open('spots', T.spots, choices(list, idOf(current), s => `<span class="words"><b>${esc(s.name)}</b><small>${esc(s.about)}</small>${s.id === idOf(current) ? `<em>${T.here}</em>` : ''}</span>`));
